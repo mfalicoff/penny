@@ -243,6 +243,8 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `iphone-trip-form-currency` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `iphone-currency-rates` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `iphone-currency-rates-off` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
+| `iphone-schedule-form-currency` | — | Draft card (MAZ-151, 2026-11-28), waiting for the owner's review; recurring rules in another currency aren't built yet | Gap: draft card, not built yet |
+| `iphone-recurring-currencies` | — | Draft card (MAZ-151, 2026-11-28), waiting for the owner's review; recurring rules in another currency aren't built yet | Gap: draft card, not built yet |
 | `ipad-add-entry-currency` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `ipad-activity-currencies` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `ipad-trip-currencies` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
@@ -256,6 +258,8 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `web-trip-form-currency` | — | Web-only reference (MAZ-270): native behavior is traced through `iphone-trip-form-currency`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-currency-rates` | — | Web-only reference (MAZ-270): native behavior is traced through `iphone-currency-rates`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-currency-rates-off` | — | Web-only reference (MAZ-270): native behavior is traced through `iphone-currency-rates-off`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-schedule-form-currency` | — | Web-only draft reference (MAZ-151): native behavior is traced through `iphone-schedule-form-currency`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-recurring-currencies` | — | Web-only draft reference (MAZ-151): native behavior is traced through `iphone-recurring-currencies`; the browser journeys are MAZ-96 | Not applicable to native |
 | `iphone-inbox-captured` | `PurchaseInboxJourneyTests`, `CardCaptureTests` | Purchases above emailed receipts; Not synced yet while the server can't take a capture, then the upload; No account for this card; Add all | Covered; emailed receipts aren't seeded on the test stack |
 | `iphone-inbox-captured-empty` | `CardCaptureTests` | Nothing to review, opened from Home's Inbox row, which stays when nothing waits; Set up Apple Pay capture (Settings › Shortcuts) and the receipt address | Covered |
 | `iphone-capture-add` | `PurchaseInboxJourneyTests`, `CardCaptureTests` | Add saves the expense with the card's account (server-checked) and resolves the purchase as added; Undo puts it back | Covered; published rates aren't fetched on the test stack (unit-tested) |

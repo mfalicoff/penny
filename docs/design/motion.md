@@ -195,6 +195,19 @@ Haptics (iOS), one per action, from the [Haptics](#haptics-ios) table:
 
 Haptics stay under Reduce Motion, as everywhere else.
 
+## Recurring rules in another currency (MAZ-151)
+
+The [recurring-currency cards](visual-acceptance.md#drafted-cards-recurring-rules-in-another-currency-maz-151-2026-11-28) reuse the [entries in several currencies](#entries-in-several-currencies-maz-151) moments on the schedule form, with the same tokens and haptics. Nothing new gets its own timing.
+
+| What | Motion | Token | Reduced |
+| --- | --- | --- | --- |
+| **The rule's currency changes** (the Currency row's picker on iOS, the menu beside the amount on the web) | As **The currency changes** on the entry form: the picker or menu closes, the amount keeps its digits and its symbol crossfades (US$ to €), digits beyond the new currency's minor units are dropped at once, and the "≈ $15.10 CAD at today's rate" line crossfades to the new currency. Picking the home currency fades the approximate line and the Rate row out, and the rows below close up with the Disclosures height motion; picking another currency again fades them in. | sheet: system; web menu out `quick` + `exit`; crossfade `quick`; height `standard` | Crossfades (`quick`); the rows appear and go at once. |
+| **The amount at today's rate as you type** | As on the entry form: each keystroke shows the new amount at once, with tabular figures, and no count. | — | Same. |
+| **Today's rate arrives or refreshes** while the form or Recurring is open | The approximate amount counts to its new value as Totals; on Recurring, the row's "≈ … today" line does the same without the Edited highlight, since Penny made the change. | `emphasized` | The new amount appears at once. |
+| **A recorded entry in another currency** (the rule records its next entry) | No new motion: the entry arrives in Recent and Activity as any recurring entry, with its own date's rate. | — | — |
+
+Haptics (iOS): picking the rule's currency plays `.selection`, as in the entry form's picker; saving the schedule stays `.success`. Nothing else plays one.
+
 ## Apple Pay purchases in the Inbox (MAZ-291)
 
 The [MAZ-291 cards](visual-acceptance.md#drafted-cards-apple-pay-purchases-in-the-inbox-and-siri-maz-291-2026-11-27) add the moments below. Each one reuses a moment above, with the same tokens; nothing gets its own timing. Capture itself has no Penny motion at all: the Shortcuts automation runs in the background and the only thing on screen is the system's own Shortcuts banner.
