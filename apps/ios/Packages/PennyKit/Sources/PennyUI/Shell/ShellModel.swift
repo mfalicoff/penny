@@ -78,6 +78,9 @@ final class ShellModel {
     /// The receipt address and the receipt inbox (MAZ-184). Without a service (the demo,
     /// previews) it shows nothing.
     var receiptInbox = ReceiptInboxModel(service: nil)
+    /// Apple Pay purchases in the Inbox and the card mapping (MAZ-291). Without a service (the demo,
+    /// previews) it shows nothing.
+    var purchaseInbox = PurchaseInboxModel(service: nil)
     /// Attaches inbox files with the normal saves; nil in the demo and previews.
     var receiptAttacher: ReceiptAttacher?
     /// An inbox file Receipt inbox › New expense opens Add entry with, taken once by the form.

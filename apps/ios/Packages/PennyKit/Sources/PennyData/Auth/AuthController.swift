@@ -38,6 +38,8 @@ public final class AuthController {
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private var pendingSingleSignOn: PendingSingleSignOn?
     @ObservationIgnored private var replayGuard = CallbackReplayGuard()
+    /// The launch restore in flight: a second caller (the shell and an App Intent, MAZ-291) waits for it.
+    @ObservationIgnored private var restoring: Task<Void, Never>?
     /// Moving local data after a launch-time email change; sign-out waits for it.
     @ObservationIgnored private var emailMigration: Task<Void, Never>?
 
@@ -81,8 +83,21 @@ public final class AuthController {
 
     /// Reads the saved server and session. A saved session signs in at once (unverified, so
     /// local data shows offline) and is then confirmed with `/api/auth/me`: a 401 ends it,
-    /// a network failure keeps it. Call again from `.keychainUnavailable` after unlock.
+    /// a network failure keeps it. Call again from `.keychainUnavailable` after unlock. Callers that
+    /// arrive while it runs wait for the same restore.
     public func restore() async {
+        if let restoring {
+            await restoring.value
+            return
+        }
+        guard state == .restoring || state == .keychainUnavailable else { return }
+        let task = Task { await performRestore() }
+        restoring = task
+        await task.value
+        restoring = nil
+    }
+
+    private func performRestore() async {
         guard state == .restoring || state == .keychainUnavailable else { return }
         state = .restoring
         var purged = true

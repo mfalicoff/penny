@@ -223,6 +223,12 @@ public final class LedgerSyncModel {
         requestSync(force: true)
     }
 
+    /// Something outside the app's screens saved to this account's ledger on this device (an App
+    /// Intent, MAZ-291): sync when the network and the server allow, as after a save.
+    public func changedElsewhere() {
+        requestSync()
+    }
+
     /// Call when the scene becomes active: reads a copy that was locked, records occurrences
     /// that came due and syncs.
     public func sceneDidBecomeActive() {

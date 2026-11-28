@@ -1,4 +1,7 @@
-/// The four root tabs (contracts/design-baseline.json `navigation.iPhone.tabs`). There is no
+                switch path(for: next).first {
+                case .insights?, .receiptInbox?: paths[next] = []
+                default: break
+                }/// The four root tabs (contracts/design-baseline.json `navigation.iPhone.tabs`). There is no
 /// More tab: Recurring, Accounts, Categories and Settings open from Home's settings button.
 public enum AppTab: String, CaseIterable, Hashable, Sendable {
     case home, activity, shared, trips
@@ -40,6 +43,8 @@ public enum DetailRoute: Hashable, Sendable {
 /// iPad sidebar lists directly.
 public enum SettingsRoute: String, CaseIterable, Hashable, Sendable {
     case recurring, accounts, categories, appearance, currency, appLock, server, receiptEmail, receiptInbox, profile
+    /// MAZ-291: the Apple Pay automation's setup, the card mapping and the default category.
+    case shortcuts
     /// MAZ-129: the crash and performance report switches and the privacy policy.
     case privacy
 
@@ -55,7 +60,8 @@ public enum SettingsRoute: String, CaseIterable, Hashable, Sendable {
         case .appLock: "Face ID lock"
         case .server: "Server"
         case .receiptEmail: "Receipt email"
-        case .receiptInbox: "Receipts to attach"
+        case .receiptInbox: "Inbox"
+        case .shortcuts: "Shortcuts"
         case .profile: "Profile"
         case .privacy: "Privacy"
         }
@@ -76,6 +82,8 @@ public enum SidebarItem: Hashable, Sendable {
     case tab(AppTab)
     /// Insights, a page of the Home stack.
     case insights
+    /// The Inbox (MAZ-291): Apple Pay purchases and emailed receipts, a page of the Home stack.
+    case inbox
     /// A household's page, from the root of Shared.
     case household(id: String)
     /// A trip's page (personal or shared), from the root of Trips.
@@ -245,6 +253,7 @@ public struct ShellRoute: Equatable, Sendable {
             guard isSettingsPresented else {
                 switch (tab, path(for: tab).first) {
                 case (.home, .insights): return .insights
+                case (.home, .receiptInbox): return .inbox
                 case (.shared, .household(let id)): return .household(id: id)
                 case (.trips, .trip(let id)): return .trip(id: id)
                 default: return .tab(tab)
@@ -262,10 +271,14 @@ public struct ShellRoute: Equatable, Sendable {
             case .tab(let next):
                 isSettingsPresented = false
                 settingsPath = []
-                // Home's row leaves Insights, which has a row of its own.
-                if path(for: next).first == .insights { paths[next] = [] }
+                // Home's row leaves Insights and the Inbox, which have rows of their own.
+                switch path(for: next).first {
+                case .insights?, .receiptInbox?: paths[next] = []
+                default: break
+                }
                 select(next)
             case .insights: show(.home, [.insights])
+            case .inbox: show(.home, [.receiptInbox(itemID: nil)])
             case .household(let id): show(.shared, [.household(id: id)])
             case .trip(let id): show(.trips, [.trip(id: id)])
             case .manage(let page): openSettings(page)

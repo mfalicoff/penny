@@ -220,7 +220,10 @@ public final class PushNotifications {
     /// token and the notification callbacks, and becomes the notification center's delegate
     /// before launch finishes, so a notification that launched the app is delivered.
     public final class PennyAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-        public let notifications = PushNotifications.live()
+        /// One per process, made before any scene so the App Intents' runtime (MAZ-291) and the
+        /// delegate share it.
+        public static let sharedNotifications = PushNotifications.live()
+        public let notifications = PennyAppDelegate.sharedNotifications
 
         public func application(
             _ application: UIApplication,
