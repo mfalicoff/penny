@@ -2551,7 +2551,7 @@
     {
       "id": "iphone-trip-balances-currency",
       "source": "docs/design/penny-ios/iphone/trip-balances-currency.html",
-      "sourceSha256": "541bf4d7492093a1f3cc9ead791f8ed5c174f8d71645e5b0f500db520bf8ee90",
+      "sourceSha256": "3590adfabb3701f867abf56a91c12b303bc287d6ae38a64d9de8dae8d98d6594",
       "viewport": {
         "w": 482,
         "h": 954
@@ -2560,12 +2560,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-trip-balances-currency.light.png",
-          "sha256": "b8ad3c34cb67ae3512334b74ca70ea7a8a007becd8bad10eec70f53042aed8c4"
+          "sha256": "8a0b09c23f6d198e085d3064a5579b75bbe947909ac5acc2bedebcf0a4267a91"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-trip-balances-currency.dark.png",
-          "sha256": "67a90472c2e4dc51c610785329a3da7a108d131171a45857b1b162c674aab77c"
+          "sha256": "59638e86f58a9015ad7d68337cd45d68a619efe9bf3449574f9f1748f331e98e"
         }
       ]
     },
@@ -3349,7 +3349,7 @@
     {
       "id": "ipad-trip-currencies",
       "source": "docs/design/penny-ios/ipad/trip-currencies.html",
-      "sourceSha256": "55d2773873092a0790855515458510c2aa08f95621c665dfb75b39f27ff26542",
+      "sourceSha256": "0758e9d4d16ab1ec9757ccd26cc5798d2f012352af357649fdfc40ac7e341fe1",
       "viewport": {
         "w": 1290,
         "h": 914
@@ -3358,12 +3358,12 @@
         {
           "appearance": "light",
           "file": "previews/ipad-trip-currencies.light.png",
-          "sha256": "9c7b6f2b2a85d889363b0f6c40d645079b6e29d1ee3a8f04c8bb8796f87d6bdb"
+          "sha256": "a42c177efbcb81187df700a10ce8f2d8e1b56629447dbcc1bcb0f83dbaf6ab37"
         },
         {
           "appearance": "dark",
           "file": "previews/ipad-trip-currencies.dark.png",
-          "sha256": "30c810c20dcc22c949e2010ddbb0c386ec932819345759d6d06ee0523b2ae753"
+          "sha256": "5c1cd18fdd848ade47940fb3ed97d173bf8e1372b42f542582a6ce71d109ab25"
         }
       ]
     },
@@ -4861,7 +4861,7 @@
     {
       "id": "web-trip-currencies",
       "source": "docs/design/penny-ios/web/trip-currencies.html",
-      "sourceSha256": "d9a4c1b2fd0bb78c680dccfaafb39b868537eda580d83d556a050cb22b5a33a6",
+      "sourceSha256": "d0662798176d213e1d34f03d49c505845d75bb79275901974d72fea76458c311",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4870,12 +4870,12 @@
         {
           "appearance": "light",
           "file": "previews/web-trip-currencies.light.png",
-          "sha256": "477505367c9a6540749171dd3c56829d7343877c27d001e6a41fbc228dee7cdd"
+          "sha256": "18490d251697d7aadb66c8bec6927a98c59fb5980756f424c2cf2dc0ccf41095"
         },
         {
           "appearance": "dark",
           "file": "previews/web-trip-currencies.dark.png",
-          "sha256": "32fa708d613361046701e0289fcf3f9401fccd547497834bd303c3d4052eff9d"
+          "sha256": "8ed4df7c79bb7d2ef1356ff655cbf5623363fae7da0197de738ddd45ca7d21f4"
         }
       ]
     },

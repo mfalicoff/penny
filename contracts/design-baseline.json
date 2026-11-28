@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "e1ae5a3b44fc6b1bf5804be31e4fe75d519213e713cf2c645935ab31f280908f"
+      "sha256": "940efe379d67f0ff221db307c77e01858766b18935e189632a139805e1c910e5"
     }
   ],
   "tokens": {
@@ -3157,7 +3157,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/trip-balances-currency.html",
-      "sha256": "541bf4d7492093a1f3cc9ead791f8ed5c174f8d71645e5b0f500db520bf8ee90",
+      "sha256": "3590adfabb3701f867abf56a91c12b303bc287d6ae38a64d9de8dae8d98d6594",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/trips",
@@ -3666,7 +3666,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/ipad/trip-currencies.html",
-      "sha256": "55d2773873092a0790855515458510c2aa08f95621c665dfb75b39f27ff26542",
+      "sha256": "0758e9d4d16ab1ec9757ccd26cc5798d2f012352af357649fdfc40ac7e341fe1",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/trips",
@@ -5256,7 +5256,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/trip-currencies.html",
-      "sha256": "d9a4c1b2fd0bb78c680dccfaafb39b868537eda580d83d556a050cb22b5a33a6",
+      "sha256": "d0662798176d213e1d34f03d49c505845d75bb79275901974d72fea76458c311",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/trips",

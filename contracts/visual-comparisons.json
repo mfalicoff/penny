@@ -1664,7 +1664,7 @@
       "native": {
         "status": "blocked",
         "owner": "MAZ-75",
-        "note": "The redrawn card (MAZ-151, 2026-11-28) only drops the currency line, and the app's join footer now reads the same; the capture fails on this machine because CardCaptureTests' Shared tab tap returns to Home before Join with a code shows, so it isn't recaptured"
+        "note": "The redrawn card (MAZ-151, 2026-11-28) only drops the currency line, and the app's join footer now reads the same. Not recaptured: in this card's seed the app shows Shared with Join with a code, then returns to Home a few seconds later, before the capture taps it (four runs on 2026-11-28)"
       },
       "web": {
         "status": "deviates",
@@ -3141,35 +3141,21 @@
       "id": "iphone-trip-balances-currency",
       "view": "Lisbon trip balances and suggested payments in euros, each person's own currency under it",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card draws it on every payment (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "402x874",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card shows it on every payment (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       }
     },
@@ -3668,19 +3654,12 @@
       "id": "ipad-trip-currencies",
       "view": "iPad Lisbon trip with expenses in three currencies, balances and payments in euros",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card draws it on every payment (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       },
       "web": {
@@ -5004,19 +4983,12 @@
         "followUp": "MAZ-151"
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card shows it on every payment (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       }
     },
