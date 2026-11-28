@@ -97,6 +97,15 @@ Since contract 2.7.0 a shared trip settles as a whole ([settlement](settlement.m
 - `GET /api/households/{id}/trip-settlement` returns `TripSettlement` `{reimbursements, balances, suggestions, overdue}` for the whole trip, and `POST /api/households/{id}/trip-settlement/reimbursements` records a whole-trip suggestion at any time. A household without a trip answers `404 Trip not found.` (`settlement.trip_not_found`).
 - On a trip, the month endpoints older apps call use the whole trip: a month recap carries the trip's balances, suggestions and overdue state with no overdue months, and a month reimbursement matches a whole-trip suggestion with no month-end cutoff. `paymentsClosed` is true for every expense of a trip once it has a whole-trip reimbursement. Households are unchanged.
 
+## Any home currency, and server-final shared rates
+
+Contract 2.7.0 (MAZ-151 phase 3).
+
+- `Ledger.currency` is any `CurrencyCode` (before: CAD, USD, EUR or GBP). Every home amount (`total`, `share`, recurring rules, reports) is in that currency's minor units: none for JPY, three for KWD. The rules (`homeCurrencies`, `convertAmount`, `entryAmounts`) and their golden cases are `contracts/fixtures/currency.json`. Storage: `ck_ledgers_currency` accepts any three-letter code (migration `AllowAnyHomeCurrency`); the API checks it against the list. A client before 2.7.0 can't read a ledger in another currency than the four (its `Ledger.currency` enum), so a person who picks one should update every app first; nothing changes for ledgers in the four.
+- `SearchItem.entry` of a shared result carries `home`, the viewer's amounts in their own currency, as `ProjectedExpense.home` does in the projection. Older servers leave it out; clients then show the household's currency, as before.
+- The entries CSV (`GET /api/export/entries`, `entries.csv` in the full export) writes each amount with its currency's decimals (`1240` yen, `12.345` dinars, before always two), and fills `Original amount`, `Original currency` and `Exchange rate` for a shared expense paid in another currency than its household's too (the rate is household units per unit paid).
+- The server replaces the provisional rate of a shared expense with the published one once the rates worker has a publication for its date ([shared expenses](shared-expenses.md#provisional-rates)): `rate`, `rateStatus` (`published`), `rateDate`, `totalCents` and the splits change and the revision goes up, with an `expense.rate_published` audit event. Clients refresh the expense like any other change; a stale edit gets the usual `409 expense.changed`.
+
 ## Error codes
 
 Since contract 2.1.0 (MAZ-187) every error body carries a stable, machine-readable `code` next to the English `error` message, for example `{"error":"Your data changed on another device. Please refresh and try again.","code":"ledger.conflict"}`. The message is unchanged, so clients that read only `error` keep working.

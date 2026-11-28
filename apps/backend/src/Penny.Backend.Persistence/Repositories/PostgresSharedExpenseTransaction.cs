@@ -314,6 +314,13 @@ internal sealed class PostgresSharedExpenseTransaction(
         await Context.SaveChangesAsync(Cancellation);
     }
 
+    public async Task<bool> HasSettlementAsync(string householdId) =>
+        await Context.HouseholdReimbursements.AnyAsync(
+            reimbursement =>
+                reimbursement.HouseholdId == householdId && reimbursement.ExpenseId == null,
+            Cancellation
+        );
+
     public Task<IReadOnlyList<BalanceContribution>> VisibleBalancesAsync(
         string householdId,
         FormerMember viewer

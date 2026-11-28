@@ -98,7 +98,7 @@ Unknown fields and invalid values return 400. Other errors: 401 without a sessio
 ```
 
 - `key` is `personal:<entryId>` or `shared:<expenseId>`. Results are deduplicated by key, never by title.
-- `entry` is the existing `Entry` (personal) or `ProjectedExpense` (shared) shape. Shared money stays `totalCents`/`shareCents`.
+- `entry` is the existing `Entry` (personal) or `ProjectedExpense` (shared) shape. Shared money stays `totalCents`/`shareCents`. Since contract 2.7.0 a shared result also carries `home`, the viewer's amounts in their own ledger currency, exactly as the projection's rows do ([shared expenses](shared-expenses.md#several-currencies)); the ledger currency is read in the search snapshot and the amounts are computed after it, from the cached rates. Sorting by amount still uses the household-currency amounts.
 - `match` is the best tier: `title`, `text`, `typo` or `meaning`. It lets clients explain why a result appears. No snippets are returned.
 - `totalCount` counts authorized matching results once; it is not a money total. Meaning matches count only within the 200-result cap.
 

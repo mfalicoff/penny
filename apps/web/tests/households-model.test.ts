@@ -130,6 +130,18 @@ describe("audit sentences", () => {
     expect(describeAudit(event("member.joined", null, { userId: "b" }), name, money, "trip").summary).toBe("bea@example.test joined the trip");
   });
 
+  it("describes a provisional rate the server made final, without naming an actor", () => {
+    // MAZ-151 phase 3: the actor is the member who saved the rate; nobody edited the expense.
+    expect(
+      describeAudit(
+        event("expense.rate_published", { title: "Museum", totalCents: 6824, rate: "0.682361" }, { title: "Museum", totalCents: 6831, rate: "0.68306" }),
+        name,
+        money,
+        "trip",
+      ),
+    ).toMatchObject({ summary: "Museum now uses the published exchange rate", changes: ["Total: $68.24 → $68.31"], emphasis: ["Museum"] });
+  });
+
   it("describes invitations by email without naming the address", () => {
     expect(describeAudit(event("invite.emailed", null, { expiresAt: 1_800_000_000_000 }, "a"), name, money)).toMatchObject({ summary: "You emailed an invitation", changes: [] });
     expect(describeAudit(event("invite.revoked", { expiresAt: 1_800_000_000_000 }, null), name, money).summary).toBe("bea@example.test revoked an invitation");

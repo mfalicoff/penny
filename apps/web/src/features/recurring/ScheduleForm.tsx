@@ -64,7 +64,7 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
   const layout = useMediaQuery(TABLET) ? "desktop" : "phone";
   const today = dateKey();
   const [original, setOriginal] = useState(opened);
-  const [draft, setDraft] = useState<ScheduleDraft>(() => (opened ? draftFromRule(opened) : suggestion ? draftFromSuggestion(suggestion) : emptyDraft(ledger, today)));
+  const [draft, setDraft] = useState<ScheduleDraft>(() => (opened ? draftFromRule(opened, ledger.currency) : suggestion ? draftFromSuggestion(suggestion, ledger.currency) : emptyDraft(ledger, today)));
   const [errors, setErrors] = useState<DraftErrors>({});
   const { save, saving, error, clearError } = useScheduleSave();
   const amountRef = useRef<HTMLInputElement>(null);
@@ -157,7 +157,7 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
                 variant="quiet"
                 onClick={() => {
                   setOriginal(live);
-                  setDraft(draftFromRule(live));
+                  setDraft(draftFromRule(live, ledger.currency));
                   setErrors({});
                   clearError();
                 }}

@@ -744,16 +744,17 @@ public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFil
                     ),
                     StringComparer.Ordinal
                 );
+        var shared = new PostgresSharedExpenseTransaction(context, files, cancellationToken);
         var expenses =
             expenseIds.Count == 0
                 ? new Dictionary<string, StoredProjectedExpense>(StringComparer.Ordinal)
-                : (
-                    await new PostgresSharedExpenseTransaction(
-                        context,
-                        files,
-                        cancellationToken
-                    ).ProjectedAsync(expenseIds)
-                ).ToDictionary(row => row.Expense.Id, StringComparer.Ordinal);
+                : (await shared.ProjectedAsync(expenseIds)).ToDictionary(
+                    row => row.Expense.Id,
+                    StringComparer.Ordinal
+                );
+        // Shared hits carry the viewer's home amounts (contract 2.7.0), computed by the
+        // service from this snapshot's ledger currency.
+        var home = expenseIds.Count == 0 ? null : await shared.HomeCurrencyAsync(viewer);
         return new(
             total,
             [
@@ -768,7 +769,8 @@ public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFil
                     row.Amount
                 )),
             ],
-            receipts
+            receipts,
+            home
         );
     }
 

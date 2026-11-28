@@ -242,7 +242,8 @@ public sealed class AccountExport(
                               ("you", or "signInProvider" when your sign-in provider sends it).
         profile/picture.webp  Your picture, if you have one.
         ledger.json           Your personal ledger: accounts, categories, entries, schedules
-                              and trips. Amounts are in cents.
+                              and trips. Amounts are whole minor units of their
+                              currency (cents; yen have none, dinars have three).
         entries.csv           Your entries and your share of shared expenses, for a spreadsheet.
         households/           Each household and trip you joined: its members, the expenses
                               you can see with everyone's share, its schedules and its history.

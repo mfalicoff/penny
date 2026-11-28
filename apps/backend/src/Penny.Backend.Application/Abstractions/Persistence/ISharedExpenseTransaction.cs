@@ -84,6 +84,11 @@ public interface ISharedExpenseTransaction : IHouseholdTransaction
     // Records a monthly or whole-trip reimbursement (`ExpenseId` null).
     Task AddReimbursementAsync(StoredReimbursement reimbursement);
 
+    // Whether the household has any reimbursement that settles a period rather than one
+    // expense's share (`ExpenseId` null), in any month: a shared trip with one is settled
+    // as a whole for the rate finaliser (MAZ-151 phase 3).
+    Task<bool> HasSettlementAsync(string householdId);
+
     // The balance contributions a former member can see: live expenses in which they
     // have a share, and reimbursements recorded by the time they left or involving them.
     Task<IReadOnlyList<BalanceContribution>> VisibleBalancesAsync(

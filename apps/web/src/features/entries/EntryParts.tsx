@@ -1,4 +1,5 @@
 import type { Kind } from "@domain/ledger.ts";
+import { currencyInfo } from "@domain/currency.ts";
 import {
   useId,
   useState,
@@ -288,12 +289,18 @@ interface AmountHeroProps {
  * plus for income (`iphone-add-income`), the currency as a pill under it on the iPhone and iPad
  * cards. Typed with the keyboard (MAZ-227); grouped with commas when not being typed.
  */
+/** "0.00", "0" (JPY) or "0.000" (KWD): an empty amount in `code`'s minor units. */
+export function amountPlaceholder(code: string): string {
+  const units = currencyInfo(code)?.minorUnits ?? 2;
+  return units === 0 ? "0" : `0.${"0".repeat(units)}`;
+}
+
 export function AmountHero({
   id,
   symbol,
   currencyControl,
   conversion,
-  placeholder = "0.00",
+  placeholder,
   inputRef,
   value,
   onChange,
@@ -323,7 +330,7 @@ export function AmountHero({
           className="amount-hero__input"
           inputMode="decimal"
           autoComplete="off"
-          placeholder={placeholder}
+          placeholder={placeholder ?? amountPlaceholder(currency)}
           size={Math.max(shown.length, 4)}
           value={shown}
           disabled={disabled}

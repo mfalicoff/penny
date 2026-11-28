@@ -10,10 +10,7 @@ internal sealed class LedgerMapping : IEntityTypeConfiguration<Ledger>
     {
         builder.ToTable("ledgers", table =>
         {
-            table.HasCheckConstraint(
-                "ck_ledgers_currency",
-                Checks.In("currency", Checks.Currencies)
-            );
+            table.HasCheckConstraint("ck_ledgers_currency", Checks.CurrencyCode("currency"));
             table.HasCheckConstraint("ck_ledgers_revision", Checks.Revision("revision"));
         });
         builder.HasKey(ledger => ledger.UserId);

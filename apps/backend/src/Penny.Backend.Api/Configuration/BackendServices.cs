@@ -266,6 +266,9 @@ public static class BackendServices
             rates.Settings,
             provider.GetRequiredService<TimeProvider>()
         ));
+        // After each refresh the worker finalises provisional rates on shared expenses
+        // (MAZ-151 phase 3).
+        services.AddSingleton<SharedRateFinalizer>();
         if (rates.Settings.Enabled && rates.Worker)
             services.AddHostedService<ExchangeRateWorker>();
     }

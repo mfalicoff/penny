@@ -191,8 +191,11 @@ export const currencies: readonly CurrencyInfo[] = [
 
 const byCode = new Map(currencies.map((info) => [info.code, info]));
 
-/** The home currencies a ledger may use today (contract 2.4.0 keeps them; every entry may use any of `currencies`). */
-export const homeCurrencies = ["CAD", "USD", "EUR", "GBP"] as const;
+/**
+ * The home currencies a ledger may use: every currency of `currencies` (contract 2.7.0, MAZ-151
+ * phase 3; before, CAD, USD, EUR or GBP). Home amounts are in the home currency's minor units.
+ */
+export const homeCurrencies: readonly string[] = currencies.map((info) => info.code);
 
 export function currencyInfo(code: string): CurrencyInfo | undefined {
   return byCode.get(code);

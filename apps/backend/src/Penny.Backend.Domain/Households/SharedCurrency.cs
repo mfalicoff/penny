@@ -60,6 +60,74 @@ public static class SharedCurrency
         return new(total, Currencies.ProportionHalfUp(shareCents, totalCents, total));
     }
 
+    // The total and splits of a shared expense paid in another currency at a new rate
+    // (MAZ-151 phase 3: the server replaces a provisional rate with the published one,
+    // docs/reference/shared-expenses.md#provisional-rates). The total is what was paid,
+    // converted again (rounded once, half up). An equal split is divided again among the
+    // same members with the equal rule (remainder one unit each to the first ids). An exact
+    // or percentage split keeps each share's proportion of the old total: floor shares, and
+    // the units left over one each to the largest remainders, ties to the lower id (the
+    // percentage rule's remainder, with the old shares as weights; the percentages
+    // themselves aren't stored). An unchanged total keeps the splits as they are.
+    public static (long TotalCents, IReadOnlyList<SplitShare> Splits) Reconvert(
+        ForeignAmount foreign,
+        string householdCurrency,
+        string rate,
+        string splitMode,
+        long totalCents,
+        IReadOnlyList<SplitShare> splits
+    )
+    {
+        var total = Currencies.ConvertAmount(
+            foreign.OriginalAmount,
+            foreign.OriginalCurrency,
+            rate,
+            householdCurrency
+        );
+        if (total <= 0 || total > LedgerLimits.MaxCents)
+            throw new ArgumentOutOfRangeException(
+                nameof(rate),
+                "The converted total is outside the amounts an expense may hold."
+            );
+        if (total == totalCents)
+            return (total, splits);
+        if (string.Equals(splitMode, ExpenseSplit.Equal, StringComparison.Ordinal))
+            return (total, HouseholdSplits.Equal(total, splits.Select(share => share.UserId)));
+        return (total, Proportional(total, totalCents, splits));
+    }
+
+    private static IReadOnlyList<SplitShare> Proportional(
+        long total,
+        long oldTotal,
+        IReadOnlyList<SplitShare> splits
+    )
+    {
+        if (oldTotal <= 0 || splits.Sum(share => share.AmountCents) != oldTotal)
+            throw new ArgumentException("Shares must add up to the expense total.");
+        var ordered = splits.OrderBy(share => share.UserId, StringComparer.Ordinal).ToList();
+        var amounts = new long[ordered.Count];
+        var leftovers = new Int128[ordered.Count];
+        for (var index = 0; index < ordered.Count; index++)
+        {
+            var scaled = (Int128)ordered[index].AmountCents * total;
+            amounts[index] = (long)(scaled / oldTotal);
+            leftovers[index] = scaled % oldTotal;
+        }
+        var left = total - amounts.Sum();
+        foreach (
+            var index in Enumerable
+                .Range(0, ordered.Count)
+                .OrderByDescending(index => leftovers[index])
+                .ThenBy(index => ordered[index].UserId, StringComparer.Ordinal)
+        )
+        {
+            if (left-- <= 0)
+                break;
+            amounts[index]++;
+        }
+        return [.. ordered.Select((share, index) => new SplitShare(share.UserId, amounts[index]))];
+    }
+
     // Balances and suggested payments shown in another currency (`settleIn`, "Settle
     // in"), at one rate (`to` units per unit of `from`, today's). Payments are suggested
     // in the household's currency first, then each figure is converted on its own, half

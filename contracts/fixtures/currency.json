@@ -779,10 +779,161 @@
     }
   ],
   "homeCurrencies": [
+    "AED",
+    "AFN",
+    "ALL",
+    "AMD",
+    "AOA",
+    "ARS",
+    "AUD",
+    "AWG",
+    "AZN",
+    "BAM",
+    "BBD",
+    "BDT",
+    "BGN",
+    "BHD",
+    "BIF",
+    "BMD",
+    "BND",
+    "BOB",
+    "BRL",
+    "BSD",
+    "BTN",
+    "BWP",
+    "BYN",
+    "BZD",
     "CAD",
-    "USD",
+    "CDF",
+    "CHF",
+    "CLP",
+    "CNY",
+    "COP",
+    "CRC",
+    "CUP",
+    "CVE",
+    "CZK",
+    "DJF",
+    "DKK",
+    "DOP",
+    "DZD",
+    "EGP",
+    "ERN",
+    "ETB",
     "EUR",
-    "GBP"
+    "FJD",
+    "FKP",
+    "GBP",
+    "GEL",
+    "GHS",
+    "GIP",
+    "GMD",
+    "GNF",
+    "GTQ",
+    "GYD",
+    "HKD",
+    "HNL",
+    "HTG",
+    "HUF",
+    "IDR",
+    "ILS",
+    "INR",
+    "IQD",
+    "IRR",
+    "ISK",
+    "JMD",
+    "JOD",
+    "JPY",
+    "KES",
+    "KGS",
+    "KHR",
+    "KMF",
+    "KPW",
+    "KRW",
+    "KWD",
+    "KYD",
+    "KZT",
+    "LAK",
+    "LBP",
+    "LKR",
+    "LRD",
+    "LSL",
+    "LYD",
+    "MAD",
+    "MDL",
+    "MGA",
+    "MKD",
+    "MMK",
+    "MNT",
+    "MOP",
+    "MRU",
+    "MUR",
+    "MVR",
+    "MWK",
+    "MXN",
+    "MYR",
+    "MZN",
+    "NAD",
+    "NGN",
+    "NIO",
+    "NOK",
+    "NPR",
+    "NZD",
+    "OMR",
+    "PAB",
+    "PEN",
+    "PGK",
+    "PHP",
+    "PKR",
+    "PLN",
+    "PYG",
+    "QAR",
+    "RON",
+    "RSD",
+    "RUB",
+    "RWF",
+    "SAR",
+    "SBD",
+    "SCR",
+    "SDG",
+    "SEK",
+    "SGD",
+    "SHP",
+    "SLE",
+    "SOS",
+    "SRD",
+    "SSP",
+    "STN",
+    "SVC",
+    "SYP",
+    "SZL",
+    "THB",
+    "TJS",
+    "TMT",
+    "TND",
+    "TOP",
+    "TRY",
+    "TTD",
+    "TWD",
+    "TZS",
+    "UAH",
+    "UGX",
+    "USD",
+    "UYU",
+    "UZS",
+    "VES",
+    "VND",
+    "VUV",
+    "WST",
+    "XAF",
+    "XCD",
+    "XCG",
+    "XOF",
+    "XPF",
+    "YER",
+    "ZAR",
+    "ZMW",
+    "ZWG"
   ],
   "parse": [
     {
@@ -1298,6 +1449,109 @@
         "total": 5531,
         "share": 5531
       }
+    },
+    {
+      "amount": "1200",
+      "currency": "JPY",
+      "home": "JPY",
+      "mode": "equal",
+      "split": "3",
+      "expected": {
+        "originalAmount": 1200,
+        "total": 1200,
+        "share": 400
+      }
+    },
+    {
+      "amount": "1201",
+      "currency": "JPY",
+      "home": "JPY",
+      "mode": "amount",
+      "split": "400",
+      "expected": {
+        "originalAmount": 1201,
+        "total": 1201,
+        "share": 400
+      }
+    },
+    {
+      "amount": "1200.5",
+      "currency": "JPY",
+      "home": "JPY",
+      "mode": "full",
+      "split": "",
+      "error": "Enter a whole amount, with no decimal places."
+    },
+    {
+      "amount": "85.00",
+      "currency": "EUR",
+      "home": "JPY",
+      "rate": "161.23",
+      "mode": "equal",
+      "split": "2",
+      "expected": {
+        "originalAmount": 8500,
+        "total": 13705,
+        "share": 6853
+      }
+    },
+    {
+      "amount": "85.00",
+      "currency": "EUR",
+      "home": "JPY",
+      "rate": "161.23",
+      "mode": "amount",
+      "split": "40.50",
+      "expected": {
+        "originalAmount": 8500,
+        "total": 13705,
+        "share": 6530
+      }
+    },
+    {
+      "amount": "12.345",
+      "currency": "KWD",
+      "home": "KWD",
+      "mode": "percent",
+      "split": "33.33",
+      "expected": {
+        "originalAmount": 12345,
+        "total": 12345,
+        "share": 4115
+      }
+    },
+    {
+      "amount": "12.345",
+      "currency": "KWD",
+      "home": "KWD",
+      "mode": "amount",
+      "split": "1.5",
+      "expected": {
+        "originalAmount": 12345,
+        "total": 12345,
+        "share": 1500
+      }
+    },
+    {
+      "amount": "12.3456",
+      "currency": "KWD",
+      "home": "KWD",
+      "mode": "full",
+      "split": "",
+      "error": "Enter an amount with up to three decimal places."
+    },
+    {
+      "amount": "85.00",
+      "currency": "EUR",
+      "home": "KWD",
+      "rate": "0.3312",
+      "mode": "equal",
+      "split": "3",
+      "expected": {
+        "originalAmount": 8500,
+        "total": 28152,
+        "share": 9384
+      }
     }
   ],
   "reconversions": [
@@ -1485,6 +1739,64 @@
         "kind": "expense",
         "total": 7022,
         "share": 7022
+      }
+    },
+    {
+      "home": "JPY",
+      "entry": {
+        "kind": "expense",
+        "originalAmount": 4800,
+        "originalCurrency": "EUR",
+        "rate": "161.2",
+        "rateStatus": "provisional",
+        "rateDate": "2026-11-06",
+        "total": 7738,
+        "share": 3869,
+        "participants": 2
+      },
+      "next": {
+        "rate": "161.23",
+        "rateStatus": "published",
+        "rateDate": "2026-11-09"
+      },
+      "expected": {
+        "kind": "expense",
+        "originalAmount": 4800,
+        "originalCurrency": "EUR",
+        "rate": "161.23",
+        "rateStatus": "published",
+        "total": 7739,
+        "share": 3870,
+        "participants": 2,
+        "rateDate": "2026-11-09"
+      }
+    },
+    {
+      "home": "KWD",
+      "entry": {
+        "kind": "expense",
+        "originalAmount": 4800,
+        "originalCurrency": "EUR",
+        "rate": "0.3312",
+        "rateStatus": "provisional",
+        "rateDate": "2026-11-06",
+        "total": 15898,
+        "share": 5000
+      },
+      "next": {
+        "rate": "0.3315",
+        "rateStatus": "published",
+        "rateDate": "2026-11-09"
+      },
+      "expected": {
+        "kind": "expense",
+        "originalAmount": 4800,
+        "originalCurrency": "EUR",
+        "rate": "0.3315",
+        "rateStatus": "published",
+        "total": 15912,
+        "share": 5004,
+        "rateDate": "2026-11-09"
       }
     }
   ],
@@ -2179,10 +2491,186 @@
       "valid": true
     },
     {
-      "name": "home currency outside the home list",
+      "name": "yen home ledger",
       "ledger": {
         "version": 4,
         "currency": "JPY",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1240,
+            "share": 620,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "participants": 2
+          }
+        ],
+        "recurring": []
+      },
+      "valid": true
+    },
+    {
+      "name": "dinar home ledger with a euro entry",
+      "ledger": {
+        "version": 4,
+        "currency": "KWD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 28152,
+            "share": 28152,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 8500,
+            "originalCurrency": "EUR",
+            "rate": "0.3312",
+            "rateStatus": "published",
+            "rateDate": "2026-11-03"
+          }
+        ],
+        "recurring": []
+      },
+      "valid": true
+    },
+    {
+      "name": "dinar home ledger with a total that doesn't match the conversion",
+      "ledger": {
+        "version": 4,
+        "currency": "KWD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 2815,
+            "share": 2815,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 8500,
+            "originalCurrency": "EUR",
+            "rate": "0.3312",
+            "rateStatus": "published",
+            "rateDate": "2026-11-03"
+          }
+        ],
+        "recurring": []
+      },
+      "valid": false
+    },
+    {
+      "name": "yen home ledger with a euro entry",
+      "ledger": {
+        "version": 4,
+        "currency": "JPY",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 13705,
+            "share": 13705,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 8500,
+            "originalCurrency": "EUR",
+            "rate": "161.23",
+            "rateStatus": "published",
+            "rateDate": "2026-11-03"
+          }
+        ],
+        "recurring": []
+      },
+      "valid": true
+    },
+    {
+      "name": "unknown home currency",
+      "ledger": {
+        "version": 4,
+        "currency": "XXX",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 12420,
+            "share": 12420,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": ""
+          }
+        ],
+        "recurring": []
+      },
+      "valid": false
+    },
+    {
+      "name": "lower-case home currency",
+      "ledger": {
+        "version": 4,
+        "currency": "jpy",
         "accounts": [],
         "trips": [],
         "categories": [
