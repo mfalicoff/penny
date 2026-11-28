@@ -77,15 +77,33 @@ public struct SettleView: Equatable, Sendable {
 
     /// The household's own figures.
     public init(recap: WireMonthRecap, currency: String) {
+        self.init(balances: recap.balances, suggestions: recap.suggestions, currency: currency)
+    }
+
+    /// The household's own figures: a month's, or a shared trip's as a whole.
+    public init(settlement: HouseholdSettlement, currency: String) {
+        self.init(balances: settlement.balances, suggestions: settlement.suggestions, currency: currency)
+    }
+
+    private init(balances: [WireBalance], suggestions: [WireTransfer], currency: String) {
         self.currency = currency
-        balances = Dictionary(recap.balances.map { ($0.userId, $0.balanceCents) }, uniquingKeysWith: { a, _ in a })
-        payments = recap.suggestions.map { Payment(transfer: $0, shownCents: $0.amountCents) }
+        self.balances = Dictionary(balances.map { ($0.userId, $0.balanceCents) }, uniquingKeysWith: { a, _ in a })
+        payments = suggestions.map { Payment(transfer: $0, shownCents: $0.amountCents) }
     }
 
     /// The figures in `to` at `rate` (`to` units per unit of the household's `from`, today's), with
     /// `SharedCurrency.settleIn`. Nil when the balances don't add up or a figure can't convert.
     public init?(recap: WireMonthRecap, from: String, to: String, rate: String) {
-        let balances = recap.balances.map { SharedBalance(userId: $0.userId, balanceCents: $0.balanceCents) }
+        self.init(balances: recap.balances, suggestions: recap.suggestions, from: from, to: to, rate: rate)
+    }
+
+    /// A month's or a shared trip's figures in `to` at `rate`.
+    public init?(settlement: HouseholdSettlement, from: String, to: String, rate: String) {
+        self.init(balances: settlement.balances, suggestions: settlement.suggestions, from: from, to: to, rate: rate)
+    }
+
+    private init?(balances wire: [WireBalance], suggestions: [WireTransfer], from: String, to: String, rate: String) {
+        let balances = wire.map { SharedBalance(userId: $0.userId, balanceCents: $0.balanceCents) }
         guard let converted = try? SharedCurrency.settleIn(balances, from: from, to: to, rate: rate) else { return nil }
         currency = to
         self.balances = Dictionary(
@@ -93,7 +111,7 @@ public struct SettleView: Equatable, Sendable {
         var shown: [String: Int64] = [:]
         for item in converted.suggestions { shown["\(item.fromUserId)>\(item.toUserId)"] = item.amountCents }
         var payments: [Payment] = []
-        for transfer in recap.suggestions {
+        for transfer in suggestions {
             let key = "\(transfer.fromUserId)>\(transfer.toUserId)"
             guard
                 let cents = shown[key]

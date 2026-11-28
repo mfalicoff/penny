@@ -345,7 +345,7 @@ describe("shared trips", { timeout: 20_000 }, () => {
     expect(screen.queryByRole("button", { name: "Edit trip" })).not.toBeInTheDocument();
   });
 
-  it("lets the organizer change the dates without moving expenses, and keeps balances monthly", async () => {
+  it("lets the organizer change the dates without moving expenses, and settles the whole trip", async () => {
     vi.setSystemTime(new Date("2026-10-01T12:00:00Z"));
     const trip = server.handle(ALEX, "POST", "/api/households/trips", { name: "Coast", currency: "CAD", startDate: "2026-11-01", endDate: "2026-11-03" }).body as { household: { id: string } };
     const id = trip.household.id;
@@ -376,16 +376,20 @@ describe("shared trips", { timeout: 20_000 }, () => {
     expect(await screen.findByText(/Nov 1–5 · /)).toBeInTheDocument();
     expect(server.state.expenses[0]?.date).toBe("2026-10-02");
 
-    // Balances settle month by month. Before the trip they open on its first month (card
-    // `ipad-trip`'s "November balance"); October, with the early booking, is one month back.
+    // A trip settles as a whole: October's early booking counts in the trip's balances, there is
+    // no month bar, and Record paid is open before the trip has even started.
     await user.click(screen.getByRole("link", { name: "Balances" }));
-    expect(await screen.findByText(/A trip settles month by month/)).toBeInTheDocument();
-    // The month is the navigation bar's month control (MAZ-229).
-    expect(screen.getByLabelText("Month")).toHaveValue("2026-11");
-    await user.click(screen.getByRole("button", { name: "Previous month" }));
+    const balances = await screen.findByRole("list", { name: "Balances for the whole trip" });
+    expect(within(balances).getByText("+$40.00")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Month")).not.toBeInTheDocument();
+    expect(screen.queryByText(/month by month/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^Record that .* paid You \$40\.00$/ }));
+    const record = await dialog("Record payment");
+    await user.click(within(record).getByRole("button", { name: "Mark $40.00 as paid" }));
     await waitFor(() => {
-      expect(screen.getByLabelText("Month")).toHaveValue("2026-10");
+      expect(server.state.reimbursements).toEqual([expect.objectContaining({ month: "2026-10", amountCents: 4000, fromUserId: server.userId(BEA), toUserId: server.userId(ALEX) })]);
     });
+    expect(await screen.findByText("Everyone is settled for this trip.")).toBeInTheDocument();
   });
 
   it("opens a shared expense with ?expense= and sends a household id under /trips to the household", async () => {

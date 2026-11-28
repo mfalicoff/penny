@@ -110,20 +110,22 @@ struct OrganizeTests {
             Self.rule("weekly", next: "2026-11-17", anchor: 17, frequency: .weekly),
         ]
         for rule in rules {
-            let draft = EntryDraft(schedule: rule)
-            #expect(try draft.buildSchedule(categories: Ledger.defaultCategories, original: rule) == rule, "\(rule.id)")
+            let draft = EntryDraft(schedule: rule, home: .cad)
+            #expect(
+                try draft.buildSchedule(categories: Ledger.defaultCategories, original: rule, home: .cad) == rule,
+                "\(rule.id)")
         }
-        let split = EntryDraft(schedule: rules[1])
+        let split = EntryDraft(schedule: rules[1], home: .cad)
         #expect(split.split == .amount && split.shareInput == "40.00" && split.amount == "120.00")
-        #expect(EntryDraft(schedule: rules[2]).date == "2027-02-28")
+        #expect(EntryDraft(schedule: rules[2], home: .cad).date == "2027-02-28")
     }
 
     @Test("whenTheNextDateMoves_BuildSchedule_ShouldReAnchorOnTheNewDay")
     func reAnchor() throws {
         let original = Self.rule("month-end", next: "2027-02-28", anchor: 31)
-        var draft = EntryDraft(schedule: original)
+        var draft = EntryDraft(schedule: original, home: .cad)
         draft.date = "2027-03-15"
-        let moved = try draft.buildSchedule(categories: Ledger.defaultCategories, original: original)
+        let moved = try draft.buildSchedule(categories: Ledger.defaultCategories, original: original, home: .cad)
         #expect(moved.nextDate == Self.day("2027-03-15") && moved.anchorDay == 15)
         #expect(moved.date == original.date, "the first date never changes")
     }
@@ -131,26 +133,26 @@ struct OrganizeTests {
     @Test("whenAScheduleDraftIsInvalid_BuildSchedule_ShouldThrowTheSharedMessage")
     func invalidDraft() {
         let original = Self.rule()
-        var draft = EntryDraft(schedule: original)
+        var draft = EntryDraft(schedule: original, home: .cad)
         draft.amount = "12.345"
         #expect(throws: LedgerRuleError.invalidAmount) {
-            try draft.buildSchedule(categories: Ledger.defaultCategories, original: original)
+            try draft.buildSchedule(categories: Ledger.defaultCategories, original: original, home: .cad)
         }
-        draft = EntryDraft(schedule: original)
+        draft = EntryDraft(schedule: original, home: .cad)
         draft.title = "   "
         #expect(throws: LedgerRuleError.missingTitle) {
-            try draft.buildSchedule(categories: Ledger.defaultCategories, original: original)
+            try draft.buildSchedule(categories: Ledger.defaultCategories, original: original, home: .cad)
         }
-        draft = EntryDraft(schedule: original)
+        draft = EntryDraft(schedule: original, home: .cad)
         draft.frequency = nil
         #expect(throws: LedgerRuleError.chooseRepeat) {
-            try draft.buildSchedule(categories: Ledger.defaultCategories, original: original)
+            try draft.buildSchedule(categories: Ledger.defaultCategories, original: original, home: .cad)
         }
     }
 
     @Test("whenTheKindSwitches_EntryDraft_ShouldPickACategoryOfThatKindAndDropTheSplit")
     func switchKind() {
-        var draft = EntryDraft(schedule: Self.rule(total: 12_000, share: 4_000))
+        var draft = EntryDraft(schedule: Self.rule(total: 12_000, share: 4_000), home: .cad)
         draft.switchKind(to: .income, categories: Ledger.defaultCategories)
         #expect(draft.kind == .income && draft.categoryId == "salary" && draft.split == .full)
         draft.categoryId = "freelance"
@@ -183,11 +185,11 @@ struct OrganizeTests {
         #expect(recorded.map(\.id) == ["internet:2026-10-18", "internet:2026-11-18"])
         let current = try #require(ledger.rule(id: "internet"))
 
-        var draft = EntryDraft(schedule: current)
+        var draft = EntryDraft(schedule: current, home: .cad)
         draft.amount = "70.00"
         draft.accountId = "wallet"
         draft.categoryId = "other"
-        let edited = try draft.buildSchedule(categories: ledger.categories, original: current)
+        let edited = try draft.buildSchedule(categories: ledger.categories, original: current, home: .cad)
         ledger = try LedgerChange.saveSchedule(edited, original: current).apply(to: ledger)
         #expect(ledger.transactions == recorded, "history is untouched")
 
@@ -275,12 +277,14 @@ struct OrganizeTests {
     func scheduleEqualSplit() throws {
         var rule = Self.rule(total: 10_001, share: 3_334)
         rule.participants = 3
-        let draft = EntryDraft(schedule: rule)
+        let draft = EntryDraft(schedule: rule, home: .cad)
         #expect(draft.split == .equal && draft.shareInput == "3")
-        #expect(try draft.buildSchedule(categories: Ledger.defaultCategories, original: rule) == rule)
+        #expect(try draft.buildSchedule(categories: Ledger.defaultCategories, original: rule, home: .cad) == rule)
         var amount = draft
         amount.split = .amount
         amount.shareInput = "33.34"
-        #expect(try amount.buildSchedule(categories: Ledger.defaultCategories, original: rule).participants == nil)
+        #expect(
+            try amount.buildSchedule(categories: Ledger.defaultCategories, original: rule, home: .cad).participants
+                == nil)
     }
 }

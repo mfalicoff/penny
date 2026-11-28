@@ -369,7 +369,8 @@ private struct ServerPage: View {
 
 /// When the ledger currency can't change, and why (the same checks as the API).
 enum CurrencyPolicy {
-    /// The currencies the API accepts (contracts/openapi.json `Ledger.currency`).
+    /// The currencies the API accepts (contracts/openapi.json `Ledger.currency`, any listed
+    /// `CurrencyCode` since contract 2.7.0), offered through the currency picker.
     static let options = Currency.allCases
 
     /// Under Preferences in Settings while the currency is locked, the same sentence on iOS and the

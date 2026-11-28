@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ApiError } from "../../api/client";
-import { expenseQuery, monthRecapQuery, recordMonthlyPayment, recordSharePayment, refreshHousehold } from "../../api/households";
+import { expenseQuery, monthRecapQuery, recordMonthlyPayment, recordSharePayment, recordTripPayment, refreshHousehold, tripSettlementQuery } from "../../api/households";
 import type { MonthRecap, SharedExpense, Transfer } from "../../api/schemas";
 import { useAccountEmail } from "../../auth/account";
 import { Avatar, Button } from "../../design/controls";
@@ -131,26 +131,29 @@ function StaleState({
 /**
  * Record a full suggested monthly payment (card `iphone-record-payment`, monthly). It documents a
  * transfer that already happened outside Penny. If the balance changed meanwhile, the server
- * refuses (409) and the dialog shows the old and new amounts instead of recording anything.
+ * refuses (409) and the dialog shows the old and new amounts instead of recording anything. With
+ * `month` null it records a whole-trip payment: a shared trip settles as a whole, at any time.
  */
-export function RecordMonthlyDialog({ view, month, transfer, onClose }: { view: HouseholdView; month: string; transfer: Transfer; onClose: () => void }) {
+export function RecordMonthlyDialog({ view, month, transfer, onClose }: { view: HouseholdView; month: string | null; transfer: Transfer; onClose: () => void }) {
   const email = useAccountEmail();
   const queryClient = useQueryClient();
   const toast = useToast();
-  const [stale, setStale] = useState<MonthRecap | null>(null);
+  const [stale, setStale] = useState<Pick<MonthRecap, "suggestions"> | null>(null);
   /** Why re-reading the month after a 409 failed; the balance changed but the new amount is unknown. */
   const [rereadFailed, setRereadFailed] = useState<string | null>(null);
   const staleRef = useRef<HTMLDivElement>(null);
   const from = view.who.name(transfer.fromUserId);
   const to = view.who.name(transfer.toUserId);
-  const monthName = monthLabel(month);
+  // "November 2026", or "This trip" for a whole-trip payment.
+  const monthName = month === null ? "This trip" : monthLabel(month);
+  const forWhat = month === null ? "the trip" : monthName;
 
   const record = useMutation({
     mutationKey: ["households", "reimbursement"],
-    mutationFn: () => recordMonthlyPayment(view.householdId, month, transfer),
+    mutationFn: () => (month === null ? recordTripPayment(view.householdId, transfer) : recordMonthlyPayment(view.householdId, month, transfer)),
     onSuccess: async () => {
       await refreshHousehold(queryClient, email, view.householdId);
-      toast.show({ title: "Payment recorded", detail: `${from} paid ${to} ${view.money(transfer.amountCents)} for ${monthName}. No money moved in Penny.` });
+      toast.show({ title: "Payment recorded", detail: `${from} paid ${to} ${view.money(transfer.amountCents)} for ${forWhat}. No money moved in Penny.` });
       onClose();
     },
     onMutate: () => {
@@ -161,7 +164,11 @@ export function RecordMonthlyDialog({ view, month, transfer, onClose }: { view: 
       // The month changed under us: re-read it and show what is owed now. If that read fails too,
       // say so (nothing was recorded) instead of showing only the server's 409 text.
       try {
-        setStale(await queryClient.query({ ...monthRecapQuery(email, view.householdId, month), staleTime: 0 }));
+        setStale(
+          month === null
+            ? await queryClient.query({ ...tripSettlementQuery(email, view.householdId), staleTime: 0 })
+            : await queryClient.query({ ...monthRecapQuery(email, view.householdId, month), staleTime: 0 }),
+        );
       } catch (failure) {
         setRereadFailed(describeLoadError(failure));
       }
@@ -201,7 +208,7 @@ export function RecordMonthlyDialog({ view, month, transfer, onClose }: { view: 
     <Dialog title="Record payment" onClose={onClose}>
       <div className="form">
         {failure ? <SaveErrorBanner message={failure.message} {...(failure.kind === "offline" || failure.kind === "unreachable" || failure.kind === "other" ? { onRetry: () => { record.mutate(); }, retrying: record.isPending } : {})} /> : null}
-        <PaymentSummary view={view} fromUserId={transfer.fromUserId} toUserId={transfer.toUserId} cents={transfer.amountCents} detail={`${monthName} balance`} pill="Full balance" />
+        <PaymentSummary view={view} fromUserId={transfer.fromUserId} toUserId={transfer.toUserId} cents={transfer.amountCents} detail={month === null ? "Trip balance" : `${monthName} balance`} pill="Full balance" />
         <PaymentNote>Record this once the money has changed hands outside Penny. Penny keeps track — it doesn't send money, and nobody's spending changes.</PaymentNote>
         <Button variant="primary" icon="checkmark" className="wbtn--block" busy={record.isPending} onClick={() => { record.mutate(); }}>
           {record.isPending ? "Recording…" : `Mark ${view.money(transfer.amountCents)} as paid`}

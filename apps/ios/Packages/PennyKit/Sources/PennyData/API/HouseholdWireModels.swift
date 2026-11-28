@@ -414,6 +414,27 @@ public struct WireMonthRecap: Codable, Equatable, Sendable {
     }
 }
 
+/// `GET /api/households/{id}/trip-settlement` (no envelope): a shared trip settles as a whole,
+/// so its balances and suggestions add up every month of the trip. The shapes are the month
+/// recap's. A household that isn't a trip answers 404.
+public struct WireTripSettlement: Codable, Equatable, Sendable {
+    public var reimbursements: [WireReimbursement]
+    public var balances: [WireBalance]
+    public var suggestions: [WireTransfer]
+    /// The trip ended before today (UTC) and still has a suggestion.
+    public var overdue: Bool
+
+    public init(
+        reimbursements: [WireReimbursement] = [], balances: [WireBalance] = [], suggestions: [WireTransfer] = [],
+        overdue: Bool = false
+    ) {
+        self.reimbursements = reimbursements
+        self.balances = balances
+        self.suggestions = suggestions
+        self.overdue = overdue
+    }
+}
+
 /// Any JSON value, for audit snapshots whose shape depends on the action.
 public enum WireJSON: Codable, Equatable, Sendable {
     case null

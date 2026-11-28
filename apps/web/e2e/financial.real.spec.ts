@@ -41,12 +41,13 @@ test("currency, organize, income, expense, investment, a schedule and Home's tot
   // Currency can be chosen while the ledger is empty, and the server stores it.
   await page.goto("/settings/currency");
   await expect(page.getByText(/Choose your home currency before adding entries/)).toBeVisible();
-  const eur = page.getByRole("radio", { name: "EUR" });
-  await expect(async () => {
-    await eur.check({ force: true, timeout: 2_000 });
-  }).toPass();
+  // Contract 2.7.0: the home currency row opens the entry form's currency menu, with every currency.
+  await page.getByRole("button", { name: /^Currency: CAD/ }).click();
+  const menu = page.getByRole("dialog", { name: "Currency" });
+  await menu.getByRole("searchbox", { name: "Search currencies" }).fill("EUR");
+  await menu.getByRole("searchbox", { name: "Search currencies" }).press("Enter");
   await expect.poll(async () => (await server.read()).ledger.currency).toBe("EUR");
-  await expect(eur).toBeChecked();
+  await expect(page.getByRole("button", { name: "Currency: EUR, Euro" })).toBeVisible();
 
   // An account and a category.
   await page.goto("/accounts");

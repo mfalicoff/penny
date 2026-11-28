@@ -127,6 +127,13 @@ function ledgerServer(initial: { currency: string; categories?: unknown[]; trans
   return { state, fetchMock };
 }
 
+/** Opens the home currency row's menu and picks `code` from the search, as the entry form's menu does. */
+async function pickCurrency(user: ReturnType<typeof userEvent.setup>, code: string) {
+  await user.click(await screen.findByRole("button", { name: /^Currency: / }));
+  const menu = screen.getByRole("dialog", { name: "Currency" });
+  await user.type(within(menu).getByRole("searchbox", { name: "Search currencies" }), `${code}{Enter}`);
+}
+
 describe("currency", () => {
   it("changes the currency of an empty ledger, keeping the rest of the ledger as read", async () => {
     const { state, fetchMock } = ledgerServer({ currency: "CAD" });
@@ -134,21 +141,48 @@ describe("currency", () => {
     renderApp("/settings/currency");
     const group = await screen.findByRole("group", { name: "Ledger currency" });
     expect(group).toHaveAccessibleDescription(/Choose your home currency before adding entries/);
-    expect(within(group).getByRole("radio", { name: /CAD/ })).toBeChecked();
+    expect(group).toHaveTextContent("CADCanadian dollar");
+    expect(within(group).getByRole("button", { name: "Currency: CAD, Canadian dollar" })).toBeEnabled();
 
-    await user.click(within(group).getByRole("radio", { name: /EUR/ }));
+    await pickCurrency(user, "EUR");
     expect(await screen.findByText("Currency set to EUR")).toBeInTheDocument();
     expect(state.ledger.currency).toBe("EUR");
     const put = callsTo(fetchMock, "/api/ledger").find((init) => init?.method === "PUT");
     expect(bodyOf(put)).toEqual({ revision: 3, ledger: { version: 4, accounts: [], trips: [], categories: [], transactions: [], recurring: [], currency: "EUR" } });
-    expect(within(group).getByRole("radio", { name: /EUR/ })).toBeChecked();
+    expect(within(group).getByRole("button", { name: "Currency: EUR, Euro" })).toBeInTheDocument();
+  });
+
+  it("offers every listed currency, not only the four it used to (contract 2.7.0)", async () => {
+    const { state } = ledgerServer({ currency: "CAD" });
+    const user = userEvent.setup();
+    renderApp("/settings/currency");
+    await user.click(await screen.findByRole("button", { name: /^Currency: / }));
+    const menu = screen.getByRole("dialog", { name: "Currency" });
+    const all = within(menu).getByRole("region", { name: "All currencies" });
+    expect(within(all).getAllByRole("button").length).toBeGreaterThan(150);
+    await user.click(within(all).getByRole("button", { name: /^KWD, Kuwaiti dinar/ }));
+    await waitFor(() => {
+      expect(state.ledger.currency).toBe("KWD");
+    });
+    expect(screen.getByRole("group", { name: "Ledger currency" })).toHaveTextContent("KWDKuwaiti dinar");
+    await pickCurrency(user, "JPY");
+    await waitFor(() => {
+      expect(state.ledger.currency).toBe("JPY");
+    });
+  });
+
+  it("names a yen or dinar home currency in the locked sentence", async () => {
+    ledgerServer({ currency: "KWD", transactions: [{ id: "t1" }] });
+    renderApp("/settings/currency");
+    const group = await screen.findByRole("group", { name: "Ledger currency" });
+    expect(group).toHaveAccessibleDescription(/add up in Kuwaiti dinars\./);
   });
 
   it("undoes the change from the toast", async () => {
     const { state } = ledgerServer({ currency: "CAD" });
     const user = userEvent.setup();
     renderApp("/settings/currency");
-    await user.click(await screen.findByRole("radio", { name: /USD/ }));
+    await pickCurrency(user, "USD");
     await user.click(await screen.findByRole("button", { name: "Undo" }));
     await waitFor(() => {
       expect(state.ledger.currency).toBe("CAD");
@@ -164,7 +198,7 @@ describe("currency", () => {
     expect(group).toHaveAccessibleDescription(/add up in US dollars. Your home currency is locked once your ledger has entries. Each entry can be in any currency./);
     expect(group).toHaveTextContent("USDUS dollar");
     expect(within(group).getByRole("img", { name: "Locked" })).toBeInTheDocument();
-    expect(within(group).queryByRole("radio")).not.toBeInTheDocument();
+    expect(within(group).queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("says why under Preferences on phones, in the iOS app's words, once the ledger has entries", async () => {
@@ -182,17 +216,18 @@ describe("currency", () => {
     renderApp("/settings/currency");
     const group = await screen.findByRole("group", { name: "Ledger currency" });
     expect(group).toHaveAccessibleDescription(/couldn't confirm that your ledger is empty/);
-    expect(within(group).getByRole("radio", { name: /EUR/ })).toBeDisabled();
+    expect(within(group).queryByRole("button")).not.toBeInTheDocument();
+    expect(within(group).getByRole("img", { name: "Locked" })).toBeInTheDocument();
   });
 
   it("reloads and asks again after a conflict", async () => {
     const { state } = ledgerServer({ currency: "CAD" }, { put: () => json({ error: "The ledger changed." }, 409) });
     const user = userEvent.setup();
     renderApp("/settings/currency");
-    await user.click(await screen.findByRole("radio", { name: /GBP/ }));
+    await pickCurrency(user, "GBP");
     expect(await screen.findByRole("alert")).toHaveTextContent("Your ledger changed somewhere else");
     expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
-    expect(screen.getByRole("radio", { name: /CAD/ })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Currency: CAD, Canadian dollar" })).toBeInTheDocument();
     expect(state.ledger.currency).toBe("CAD");
   });
 
@@ -201,7 +236,7 @@ describe("currency", () => {
     const { state } = ledgerServer({ currency: "CAD" }, { put: () => (fail ? json({ error: "Down." }, 503) : undefined) });
     const user = userEvent.setup();
     renderApp("/settings/currency");
-    await user.click(await screen.findByRole("radio", { name: /EUR/ }));
+    await pickCurrency(user, "EUR");
     expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't save");
     fail = false;
     await user.click(screen.getByRole("button", { name: "Retry" }));
@@ -227,7 +262,7 @@ describe("toast", () => {
     ledgerServer({ currency: "CAD" });
     const user = userEvent.setup();
     renderApp("/settings/currency");
-    await user.click(await screen.findByRole("radio", { name: /EUR/ }));
+    await pickCurrency(user, "EUR");
     await screen.findByText("Currency set to EUR");
 
     vi.useFakeTimers();

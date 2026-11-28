@@ -35,6 +35,10 @@ struct IPadLayoutTests {
         #expect(
             together.households.map(\.detail) == ["$142", "\u{2212}$38", nil], "no balance when it couldn't be read")
         #expect(together.households[0].spoken?.contains("142.50") == true, "VoiceOver keeps the cents")
+        // Whole units of the currency's own minor units (contract 2.7.0): yen have none.
+        #expect(SidebarTogether.short(14_250, currency: "JPY", locale: english).filter(\.isNumber) == "14250")
+        #expect(SidebarTogether.short(-3_820, currency: "KWD", locale: english).filter(\.isNumber) == "3")
+        #expect(SidebarTogether.short(-3_820, currency: "KWD", locale: english).hasPrefix("\u{2212}"))
     }
 
     @Test("whenThereAreTrips_SidebarTogether_ShouldListCurrentAndComingTripsByStartDate")

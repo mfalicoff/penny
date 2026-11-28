@@ -220,6 +220,19 @@ extension APIClient {
         return envelope.reimbursement
     }
 
+    /// A shared trip's balances and suggestions across the whole trip (404 for a household).
+    public func tripSettlement(householdId: String) async throws -> WireTripSettlement {
+        try await json(.get, "\(try base(householdId))/trip-settlement")
+    }
+
+    /// Records a full suggested whole-trip transfer that already happened outside Penny. There is
+    /// no date cutoff; a transfer that is no longer suggested is `409`.
+    public func recordTripPayment(householdId: String, transfer: WireTransfer) async throws -> WireReimbursement {
+        let envelope: ReimbursementEnvelope = try await json(
+            .post, "\(try base(householdId))/trip-settlement/reimbursements", body: transfer)
+        return envelope.reimbursement
+    }
+
     /// Newest first (at most 500 for the household; every event for one expense).
     public func householdAudit(householdId: String, expenseId: String? = nil) async throws -> [WireAuditEvent] {
         let query = expenseId.map { [URLQueryItem(name: "expenseId", value: $0)] } ?? []

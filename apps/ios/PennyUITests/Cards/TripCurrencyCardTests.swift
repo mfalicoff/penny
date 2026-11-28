@@ -38,7 +38,7 @@ extension CardCaptureTests {
         }
         try await card(
             "iphone-trip-balances-currency",
-            note: "October's balances: Penny settles shared trips month by month"
+            note: "Balances for the whole trip: Penny settles a shared trip as a whole"
         ) { card in
             let trip = try await card.seedTripCurrencies()
             try card.openTrip(trip)
@@ -73,7 +73,7 @@ extension CardCaptureTests {
         guard try await stack().servesRates() else { return try blocked("ipad-trip-currencies", note: Self.needsRates) }
         try await card(
             "ipad-trip-currencies",
-            note: "Porto stands in for Lisbon (the seed's Lisbon trip is in CAD); October's balances"
+            note: "Porto stands in for Lisbon (the seed's Lisbon trip is in CAD); balances for the whole trip"
         ) { card in
             let trip = try await card.seedTripCurrencies()
             try card.openTrip(trip)

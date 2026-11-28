@@ -47,6 +47,12 @@ struct WidgetLockScreenTests {
         #expect(french.contains("$"))
         #expect(french.filter(\.isNumber) == "1116")
         #expect(LockText.whole(Self.snapshot(left: 99), locale: Self.locale) == "$0")
+        // A yen home (contract 2.7.0): its amounts are whole yen already, never divided by 100.
+        let yen = WidgetSnapshot(
+            month: "2026-11", currency: "JPY", generatedAt: Date(timeIntervalSince1970: 1_794_000_000),
+            income: 320_000, spent: 148_335, invested: 0, leftToSpend: 171_665, projectedRemaining: 171_665,
+            recentExpenses: [], waitingToSync: false)
+        #expect(LockText.whole(yen, locale: Self.locale).filter(\.isNumber) == "171665")
     }
 
     @Test("whenReadByVoiceOver_LockText_ShouldSpeakEveryStateWithoutSymbols")

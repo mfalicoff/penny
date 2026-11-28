@@ -88,7 +88,7 @@ final class TripJourneyTests: PennyUITestCase {
         try penny.waitForLabel(try penny.wait(for: IDs.yourSpending), containing: "134.00", on: IDs.Screen.sharedTrip)
         screenshot("shared-trip-totals")
 
-        // Balances settle by month.
+        // Balances add up across the whole trip: no month pill, and Record paid is open at once.
         // The wide iPad trip (`ipad-trip`) shows each person's balance on their People row.
         if Device.isPad, !penny.element(Shared.section).waitForExistence(timeout: 3) {
             let member = try penny.wait(for: Shared.member(bea.userID), timeout: 20)

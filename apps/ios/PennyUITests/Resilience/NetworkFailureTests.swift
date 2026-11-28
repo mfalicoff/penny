@@ -17,8 +17,7 @@ final class NetworkFailureTests: PennyUITestCase {
         try penny.openSettingsPage("currency", screen: AccessibilityID.Screen.currency)
         // The ledger is loaded; from here the server drops every ledger request.
         try await stack.setFaults([FaultRule(method: "PUT", pathPrefix: "/api/ledger", abort: true)])
-        try penny.tap(AccessibilityID.Settings.currency("USD"))
-        try penny.waitForSelection(AccessibilityID.Settings.currency("USD"))
+        try penny.chooseHomeCurrency("USD")
         try penny.closeSettings()
         try penny.openHome()
         try penny.wait(for: AccessibilityID.Feedback.syncBanner, timeout: 30)

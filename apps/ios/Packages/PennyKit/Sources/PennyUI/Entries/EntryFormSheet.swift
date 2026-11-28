@@ -225,7 +225,7 @@ private struct EntryForm: View {
     static func fresh(_ mode: EntryEditor.Mode, today: CalendarDate, ledger: Ledger) -> EntryEditor {
         switch mode {
         case .new: EntryEditor(new: .expense, today: today, ledger: ledger)
-        case .edit(let entry): EntryEditor(editing: entry)
+        case .edit(let entry): EntryEditor(editing: entry, home: ledger.currency)
         }
     }
 
@@ -358,7 +358,7 @@ private struct EntryForm: View {
             if showsKeypad {
                 AmountKeypad { key in
                     model.editor.draft.amount = AmountInput.apply(
-                        key, to: model.draft.amount, minorUnits: model.draft.minorUnits)
+                        key, to: model.draft.amount, minorUnits: model.draft.minorUnits(home: model.editor.home))
                 }
             } else if isTwoColumn {
                 EntryShortcutFooter()
@@ -416,7 +416,8 @@ private struct EntryForm: View {
             case .date:
                 EntryDatePickerSheet(date: $model.editor.draft.date, today: shell.today)
             case .split:
-                EntrySplitSheet(draft: $model.editor.draft, currency: ledger.currency.rawValue)
+                EntrySplitSheet(
+                    draft: $model.editor.draft, currency: model.draft.currency ?? ledger.currency.rawValue)
             case .category:
                 EntryCategoryPickerSheet(
                     kind: draft.kind, selection: $model.editor.draft.categoryId, ledger: ledger,
@@ -563,17 +564,20 @@ private struct EntryForm: View {
                     Text((draft.kind == .income ? "+" : "") + symbol)
                         .foregroundStyle(AmountDisplay.signStyle(draft.kind))
                         .accessibilityHidden(true)
-                    TextField("0.00", text: $model.editor.draft.amount)
-                        .decimalEntry()
-                        .focused($amountFocused)
-                        .onAppear { if editingAmount { amountFocused = true } }
-                        .onChange(of: amountFocused) { if !amountFocused { editingAmount = false } }
-                        .fixedSize()
-                        .foregroundStyle(EntryText.meaning(draft.kind).color)
-                        // The copper caret after the amount, as on the card.
-                        .tint(PennyColor.tint)
-                        .accessibilityLabel("Amount")
-                        .accessibilityIdentifier("entryForm.amount")
+                    TextField(
+                        AmountInput.placeholder(minorUnits: draft.minorUnits(home: ledger.currency)),
+                        text: $model.editor.draft.amount
+                    )
+                    .decimalEntry()
+                    .focused($amountFocused)
+                    .onAppear { if editingAmount { amountFocused = true } }
+                    .onChange(of: amountFocused) { if !amountFocused { editingAmount = false } }
+                    .fixedSize()
+                    .foregroundStyle(EntryText.meaning(draft.kind).color)
+                    // The copper caret after the amount, as on the card.
+                    .tint(PennyColor.tint)
+                    .accessibilityLabel("Amount")
+                    .accessibilityIdentifier("entryForm.amount")
                 }
                 .modifier(HeroAmountFont())
                 .frame(maxWidth: .infinity)

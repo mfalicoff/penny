@@ -1024,12 +1024,13 @@ struct DailySpendingPanel: View {
                 }
             }
             // The scale's top in dollars: the biggest day, or 1 when nothing was spent yet.
-            let top = max(Double(calendar.days.map(\.spent).max() ?? 0) / 100, 1)
+            let scale = Double(MoneyFormat.scale(currency))
+            let top = max(Double(calendar.days.map(\.spent).max() ?? 0) / scale, 1)
             let last = calendar.days.count
             Chart(calendar.days) { day in
                 let tone = Self.tone(day.spent, date: day.date, today: today, average: average)
                 // Days still to come are a short stub, as on the card.
-                let height = tone == .future ? top * 0.015 : Double(day.spent) / 100
+                let height = tone == .future ? top * 0.015 : Double(day.spent) / scale
                 BarMark(x: .value("Day", day.date.day), y: .value("Spent", height))
                     .foregroundStyle(tone.color)
                     .accessibilityLabel(DayText.date(day.date).formatted(.dateTime.month(.wide).day()))

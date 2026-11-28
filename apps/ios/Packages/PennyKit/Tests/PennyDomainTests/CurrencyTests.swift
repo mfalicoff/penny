@@ -30,6 +30,7 @@ struct CurrencyTests {
         #expect(Currencies.all.map(\.minorUnits) == fixture.currencies.map(\.minorUnits))
         #expect(Currencies.homeCurrencies == fixture.homeCurrencies)
         #expect(Currency.allCases.map(\.rawValue) == fixture.homeCurrencies)
+        #expect(fixture.homeCurrencies == fixture.currencies.map(\.code), "contract 2.7.0: any listed currency")
         #expect(Currencies.all.allSatisfy { !$0.countries.isEmpty })
     }
 

@@ -11,6 +11,8 @@ final class FakeHouseholds: HouseholdService {
         var households: [WireHousehold] = []
         var members: [String: [WireHouseholdMember]] = [:]
         var recaps: [String: WireMonthRecap] = [:]
+        /// Whole-trip settlements of shared trips, by household id.
+        var tripSettlements: [String: WireTripSettlement] = [:]
         var expenses: [String: WireSharedExpense] = [:]
         var rules: [String: WireSharedRule] = [:]
         var events: [WireAuditEvent] = []
@@ -349,6 +351,32 @@ final class FakeHouseholds: HouseholdService {
         let stored = state.withLock { $0.expenses }
         recap.expenses = recap.expenses.map { stored[$0.id] ?? $0 }
         return recap
+    }
+
+    func tripSettlement(householdId: String) async throws -> WireTripSettlement {
+        try await call("tripSettlement")
+        return try state.withLock { state in
+            guard state.households.contains(where: { $0.id == householdId && $0.trip != nil }) else {
+                throw APIError.notFound(message: "Trip not found.")
+            }
+            return state.tripSettlements[householdId] ?? WireTripSettlement()
+        }
+    }
+
+    func recordTripPayment(householdId: String, transfer: WireTransfer) async throws -> WireReimbursement {
+        try await call("recordTripPayment")
+        return try state.withLock { state in
+            guard var settlement = state.tripSettlements[householdId],
+                let index = settlement.suggestions.firstIndex(of: transfer)
+            else {
+                throw APIError.conflict(message: "This is no longer the full suggested reimbursement.")
+            }
+            settlement.suggestions.remove(at: index)
+            state.tripSettlements[householdId] = settlement
+            return WireReimbursement(
+                id: "r-trip", householdId: householdId, month: "2026-11", fromUserId: transfer.fromUserId,
+                toUserId: transfer.toUserId, amountCents: transfer.amountCents, createdBy: Self.me, createdAt: 0)
+        }
     }
 
     func recordMonthlyPayment(householdId: String, month: MonthKey, transfer: WireTransfer) async throws

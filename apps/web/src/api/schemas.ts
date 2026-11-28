@@ -443,6 +443,14 @@ export const monthRecapSchema = z.object({
   overdueMonths: z.array(monthKey),
 });
 export type MonthRecap = z.infer<typeof monthRecapSchema>;
+/** A shared trip settles as a whole (contract 2.7.0): the recap's fields across every month of the trip. */
+export const tripSettlementSchema = z.object({
+  reimbursements: z.array(reimbursementSchema),
+  balances: z.array(balanceSchema),
+  suggestions: z.array(suggestionSchema),
+  overdue: z.boolean(),
+});
+export type TripSettlement = z.infer<typeof tripSettlementSchema>;
 
 export const auditEventSchema = z.object({
   id,

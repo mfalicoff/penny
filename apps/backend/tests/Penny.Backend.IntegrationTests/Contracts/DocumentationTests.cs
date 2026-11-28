@@ -124,6 +124,9 @@ public sealed class DocumentationTests(ApiFixture fixture) : IntegrationTestBase
                 ("/api/households/{id}/months/{month}", "get"),
                 ("/api/households/{id}/months/{month}/reimbursements", "post"),
                 ("/api/households/{id}/audit", "get"),
+                // Whole-trip settlement (contract 2.7.0).
+                ("/api/households/{id}/trip-settlement", "get"),
+                ("/api/households/{id}/trip-settlement/reimbursements", "post"),
                 // Receipt upload and download (MAZ-60).
                 ("/api/receipts", "post"),
                 ("/api/receipts/{id}", "get"),

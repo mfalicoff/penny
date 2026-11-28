@@ -216,8 +216,13 @@ public sealed class HouseholdService(IHouseholdRepository households, TimeProvid
         households.WriteAsync(
             async store =>
             {
-                await RequireCreatorAsync(store, householdId, userId);
-                if (!HouseholdSettlement.IsSettled(await store.BalancesAsync(householdId)))
+                var household = await RequireCreatorAsync(store, householdId, userId);
+                if (
+                    !HouseholdSettlement.IsSettled(
+                        await store.BalancesAsync(householdId),
+                        household.Trip
+                    )
+                )
                     throw new BackendFailure(
                         FailureKind.Conflict,
                         ErrorCodes.HouseholdUnsettledArchive,
@@ -369,7 +374,7 @@ public sealed class HouseholdService(IHouseholdRepository households, TimeProvid
                         ErrorCodes.HouseholdCreatorCannotLeave,
                         CreatorCannotLeave
                     );
-                await EndMembershipAsync(store, householdId, userId, userId, "member.left");
+                await EndMembershipAsync(store, household, userId, userId, "member.left");
                 return true;
             },
             cancellationToken
@@ -384,7 +389,7 @@ public sealed class HouseholdService(IHouseholdRepository households, TimeProvid
         households.WriteAsync(
             async store =>
             {
-                await RequireCreatorAsync(store, householdId, actorId);
+                var household = await RequireCreatorAsync(store, householdId, actorId);
                 if (string.Equals(actorId, userId, StringComparison.Ordinal))
                     throw new BackendFailure(
                         FailureKind.Invalid,
@@ -392,23 +397,31 @@ public sealed class HouseholdService(IHouseholdRepository households, TimeProvid
                         CreatorCannotBeRemoved
                     );
                 await RequireMemberAsync(store, householdId, userId);
-                await EndMembershipAsync(store, householdId, userId, actorId, "member.removed");
+                await EndMembershipAsync(store, household, userId, actorId, "member.removed");
                 return true;
             },
             cancellationToken
         );
 
-    // Leaving or removal: the member must be settled in every month. Their past
-    // periods, splits and payments stay, so history remains visible to them.
+    // Leaving or removal: the member must be settled in every month, or across the
+    // whole trip. Their past periods, splits and payments stay, so history remains
+    // visible to them.
     private async Task EndMembershipAsync(
         IHouseholdTransaction store,
-        string householdId,
+        StoredHousehold household,
         string userId,
         string actorId,
         string action
     )
     {
-        if (!HouseholdSettlement.IsSettled(await store.BalancesAsync(householdId), userId))
+        var householdId = household.Id;
+        if (
+            !HouseholdSettlement.IsSettled(
+                await store.BalancesAsync(householdId),
+                userId,
+                household.Trip
+            )
+        )
             throw new BackendFailure(
                 FailureKind.Conflict,
                 ErrorCodes.HouseholdUnsettledExit,

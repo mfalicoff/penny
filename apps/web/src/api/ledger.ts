@@ -1,11 +1,12 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
+import { isCurrency } from "@domain/currency.ts";
 import { apiFetch } from "./client";
 import { userKey } from "./keys";
 
-export const CURRENCIES = ["CAD", "USD", "EUR", "GBP"] as const;
-export const currencySchema = z.enum(CURRENCIES);
-export type Currency = z.infer<typeof currencySchema>;
+/** The home currency: any listed currency (contract 2.7.0, MAZ-151 phase 3; before, CAD, USD, EUR or GBP). */
+export const currencySchema = z.string().refine(isCurrency, "Invalid currency");
+export type Currency = string;
 
 /**
  * The personal ledger snapshot, read loosely: only the fields the web uses so far are checked,

@@ -55,9 +55,10 @@ struct RecurringListView: View {
                 }
             }
             .sheet(isPresented: $addingSchedule) {
-                ScheduleFormSheet(today: shell.today, categories: ledger.categories).environment(shell)
+                ScheduleFormSheet(today: shell.today, categories: ledger.categories, home: ledger.currency)
+                    .environment(shell)
             }
-            .sheet(item: $accepting) { ScheduleFormSheet(suggestion: $0).environment(shell) }
+            .sheet(item: $accepting) { ScheduleFormSheet(suggestion: $0, home: ledger.currency).environment(shell) }
         }
         .background(PennyColor.background)
         // Beside a suggestion (iPad) the title sits over the list column, as on `ipad-recurring-suggested`.
@@ -630,7 +631,9 @@ struct ScheduleDetailView: View {
                     .toolbar {
                         ToolbarItem(placement: .primaryAction) { moreMenu(rule) }
                     }
-                    .sheet(isPresented: $editing) { ScheduleFormSheet(rule: rule).environment(shell) }
+                    .sheet(isPresented: $editing) {
+                        ScheduleFormSheet(rule: rule, home: ledger.currency).environment(shell)
+                    }
                     .confirmationDialog(
                         "Remove \(rule.title)?", isPresented: $confirmingRemoval, titleVisibility: .visible
                     ) {

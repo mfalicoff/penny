@@ -1662,13 +1662,9 @@
       "id": "iphone-join-code",
       "view": "join a household with an invite code",
       "native": {
-        "status": "matches",
+        "status": "blocked",
         "owner": "MAZ-75",
-        "capture": "iPhone 18 Pro simulator, iOS 27",
-        "appearances": [
-          "light",
-          "dark"
-        ]
+        "note": "The redrawn card (MAZ-151, 2026-11-28) only drops the currency line, and the app's join footer now reads the same. Not recaptured: in this card's seed the app shows Shared with Join with a code, then returns to Home a few seconds later, before the capture taps it (four runs on 2026-11-28)"
       },
       "web": {
         "status": "deviates",
@@ -3123,35 +3119,21 @@
       "id": "iphone-trip-currencies",
       "view": "shared Lisbon trip with expenses in EUR, USD and CAD, totals in CAD",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Expenses are listed oldest first, as on iphone-trip-detail; the card lists them newest first (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "402x874",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Design decision: the expenses are listed oldest first, as on web-trip and iphone-trip-detail; this card lists them newest first",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       }
     },
@@ -3159,35 +3141,21 @@
       "id": "iphone-trip-balances-currency",
       "view": "Lisbon trip balances and suggested payments in euros, each person's own currency under it",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Balances settle month by month, as Penny does: the month pill stays beside Back and the month with its Settles tag is under the balances, Record paid opens on the month's last day (dimmed before), and the payments' note adds when it opens; the card nets the whole trip (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "402x874",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Design decision: balances are the trip's month's (Penny settles a trip month by month), so the bar keeps the month and Balances says each month settles on its own and when payments open; the card shows the whole trip's balances with Record paid on every payment",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       }
     },
@@ -3213,9 +3181,9 @@
         ],
         "deviations": [
           {
-            "summary": "A dialog with labelled fields and Cancel / Create trip, not a sheet, as the web's iphone-trip-form (approved there under the web conventions, MAZ-227)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "A dialog with labelled fields and Cancel / Create trip, not a sheet, as on iphone-trip-form (decided by the owner 2026-11-28)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           }
         ]
       }
@@ -3686,19 +3654,12 @@
       "id": "ipad-trip-currencies",
       "view": "iPad Lisbon trip with expenses in three currencies, balances and payments in euros",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Balances settle month by month, as Penny does: the month pill stays beside Back and the month with its Settles tag is under the balances, Record paid opens on the month's last day (dimmed before), and the payments' note adds when it opens; the card nets the whole trip (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       },
       "web": {
@@ -5022,24 +4983,12 @@
         "followUp": "MAZ-151"
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Design decision: balances, what each person paid and the suggested payments are the trip's month's (Penny settles a trip month by month), not the whole trip's as on the card; Record paid opens on the month's last day and shows only on payments you're part of",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          },
-          {
-            "summary": "Design decision: the expenses are listed oldest first, as on web-trip and iphone-trip-detail; this card lists them newest first",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       }
     },

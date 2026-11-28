@@ -248,7 +248,7 @@ struct OfflineLedgerStoreTests {
         new.draft.amount = "48,90"
         new.draft.frequency = .monthly
         new.draft.receipt = ReceiptReference(id: "r1", name: "receipt.jpg", uri: "file:///r1.jpg", mime: "image/jpeg")
-        var edit = EntryEditor(editing: Offline.entry("lunch", note: "x"))
+        var edit = EntryEditor(editing: Offline.entry("lunch", note: "x"), home: .cad)
         edit.draft.note = "Half was a gift"
         var shelf = EntryDraftShelf()
         shelf.keep(new)

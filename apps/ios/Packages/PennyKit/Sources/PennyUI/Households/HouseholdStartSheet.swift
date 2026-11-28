@@ -316,10 +316,10 @@ struct HouseholdStartSheet: View {
             } footer: {
                 Text(
                     joinsTrip
-                        ? "Codes last 10 minutes and work for everyone they're shared with. Your ledger currency must "
-                            + "match the trip's. Expenses added before you join keep the people they were split with."
-                        : "Codes last 10 minutes and work for everyone they're shared with. Your ledger currency must "
-                            + "match the household's. You only share expenses dated from the day you join.")
+                        ? "Codes last 10 minutes and work for everyone they're shared with. Expenses added before you "
+                            + "join keep the people they were split with."
+                        : "Codes last 10 minutes and work for everyone they're shared with. You only share expenses "
+                            + "dated from the day you join.")
             }
         }
     }

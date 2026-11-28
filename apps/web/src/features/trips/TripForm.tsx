@@ -479,7 +479,7 @@ export function ShareTripDialog({ trip, expenseCount, onClose }: { trip: Trip; e
           What you added before sharing is shown only to you, under Only you. Add trip expenses afterwards to split them with everyone.
         </li>
         <li>
-          <strong>Balances settle by month.</strong> Like a household, each month is settled on its own, and expenses can be dated outside the trip.
+          <strong>Balances add up across the whole trip.</strong> Expenses from every month, before or during the trip, count toward one balance.
         </li>
       </ul>
     </Dialog>

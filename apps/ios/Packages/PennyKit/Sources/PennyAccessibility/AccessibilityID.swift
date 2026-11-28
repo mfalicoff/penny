@@ -283,8 +283,6 @@ public enum AccessibilityID {
         public static let pageTitle = "settings.pageTitle"
         public static let account = "settings.account"
         public static let leaveDemo = "settings.leaveDemo"
-        /// `Currency` raw values (`CAD`, `EUR`, ...).
-        public static func currency(_ code: String) -> String { "currency.\(code)" }
         /// `AppearancePreference` raw values.
         public static func appearance(_ rawValue: String) -> String { "appearance.\(rawValue)" }
         /// The Display section (MAZ-250).
@@ -301,7 +299,7 @@ public enum AccessibilityID {
             done, server, syncStatus, pageTitle, account, leaveDemo, appLockToggle, appLockMessage, appLockHeader,
             showCents, reduceTransparency, weekStart, add,
         ]
-        static let prefixes = ["settings.", "currency.", "appearance.", "appLock.delay."]
+        static let prefixes = ["settings.", "appearance.", "appLock.delay."]
     }
 
     /// Entries, trips and other model rows.

@@ -423,6 +423,16 @@ Open questions for the owner:
 5. **Add all** skips purchases that match a receipt or an entry (as drawn). Should it attach them to their match instead?
 6. **Phase 2 of the original issue** (the Control Center and Action button control, Spotlight) isn't drawn here.
 
+## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
+
+The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:
+
+- **Join with a code** (`iphone-join-code`, `web-join-code`) drops "Your ledger currency must match the household's": any currency can join since contract 2.6.0.
+- **Trip expenses newest first** (`iphone-trip-detail`, `web-trip`, and the expense lists on `ipad-trip` and `web-trips`), as the trip-currency cards draw.
+- **Trips settle as a whole.** A trip's balances add up across the whole trip; households still settle by month. `iphone-trip-share` says "Balances add up across the whole trip" instead of "Balances settle by month"; `ipad-trip` and `web-trip` label People "Trip balance" instead of "November balance", and `ipad-trip`'s note says October bookings and November meals settle together. `web-trip` draws the whole-trip balances of its three shared expenses (Sam +$526.00, Mira −$286.85, Jo −$298.00, you're owed $58.85), and `web-trips` shows the same "You're owed $58.85".
+
+- **Record paid only on your own payments** (`iphone-trip-balances-currency`, `ipad-trip-currencies`, `web-trip-currencies`): a suggested payment between two other people shows its amount without Record paid, because only its payer or receiver can record it.
+
 ## Review scenarios
 
 A capture shows one state at one size. The scenarios below are covered by these suites, so a card review doesn't need to repeat them:

@@ -424,7 +424,7 @@ public sealed class LedgerReaderTests
                 ledger["version"] = "4";
                 break;
             case "unknown-currency":
-                ledger["currency"] = "JPY";
+                ledger["currency"] = "XXX";
                 break;
             case "negative-revision":
                 body["revision"] = -1;

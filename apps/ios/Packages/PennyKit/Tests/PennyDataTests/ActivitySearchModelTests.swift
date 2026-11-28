@@ -231,4 +231,30 @@ struct ActivitySearchModelTests {
         await eventually("category results") { byCategory.status == .results }
         #expect(byCategory.rows(in: ledger).rows.map(\.id) == ["lunch"])
     }
+    @Test("whenASharedResultCarriesHomeAmounts_ActivitySearch_ShouldShowItAsTheProjectionDoes")
+    func sharedHomeAmounts() async throws {
+        // Contract 2.7.0: a shared search result carries the viewer's home amounts, as
+        // ProjectedExpense does. A euro household's expense in a yen ledger shows in yen, with what
+        // was paid; without home amounts it's left out, as in the projection.
+        let item =
+            ##"{"key":"shared:paris","source":"shared","match":"title","entry":{"id":"paris","householdId":"h1","householdCurrency":"EUR","title":"Dinner","date":"2026-11-02","totalCents":8500,"shareCents":4250,"payerUserId":"u1","category":{"name":"Food","icon":"cafe-outline","color":"#E47850"},"note":"","home":{"currency":"JPY","totalCents":13705,"shareCents":6853,"rate":"161.23","rateStatus":"published","rateDate":"2026-11-02"}}}"##
+        let bare =
+            ##"{"key":"shared:lyon","source":"shared","match":"title","entry":{"id":"lyon","householdId":"h1","householdCurrency":"EUR","title":"Dinner","date":"2026-11-02","totalCents":4000,"shareCents":2000,"payerUserId":"u1","category":{"name":"Food","icon":"cafe-outline","color":"#E47850"},"note":""}}"##
+        let json = #"{"version":1,"items":[\#(item),\#(bare)],"totalCount":2,"nextCursor":null}"#
+        let response = try JSONDecoder().decode(SearchResponse.self, from: Data(json.utf8))
+        service.answers = [
+            .success(SearchPage(scope: Offline.scope(), request: SearchRequest(query: "dinner"), response: response))
+        ]
+        model.update(Self.filters("dinner"))
+        await eventually("results") { model.status == .results }
+        let yen = try #require(Currency(rawValue: "JPY"))
+        var ledger = Offline.ledger()
+        ledger.currency = yen
+        let rows = model.rows(in: ledger).rows
+        let row = try #require(rows.first { $0.id == "household:h1:paris" })
+        #expect(row.total == 13_705 && row.share == 6_853, "the viewer's yen amounts")
+        #expect(row.originalAmount == 8_500 && row.originalCurrency == "EUR" && row.rate == "161.23")
+        #expect(row.rateStatus == .published)
+        #expect(!rows.contains { $0.id == "household:h1:lyon" }, "no home amounts in yen: left out")
+    }
 }

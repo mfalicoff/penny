@@ -162,13 +162,13 @@ describe("drafts in another currency", () => {
 
   it("restores an entry in another currency, keeping its rate until its date or currency changes", () => {
     const saved = tx("x", { total: 12420, share: 12420, originalAmount: 8500, originalCurrency: "EUR", rate: "1.4612", rateStatus: "published", rateDate: "2026-11-03" });
-    const draft = draftFromEntry(saved);
+    const draft = draftFromEntry(saved, "CAD");
     expect(draft).toMatchObject({ amount: "85.00", currency: "EUR", rateInput: null, storedRate: { currency: "EUR", date: "2026-11-03", rate: "1.4612", status: "published", rateDate: "2026-11-03" } });
     expect(buildEntry(draft, ledger([saved]), saved).built?.transaction).toEqual(saved);
     expect(buildEntry({ ...draft, date: "2026-11-04" }, ledger([saved]), saved).errors.rate).toBe("Enter the exchange rate.");
     const rest: Transaction = { ...saved };
     delete rest.rateDate;
-    expect(draftFromEntry({ ...rest, rate: "1.49", rateStatus: "edited", total: 12665, share: 12665 })).toMatchObject({ rateInput: "1.49", storedRate: null });
+    expect(draftFromEntry({ ...rest, rate: "1.49", rateStatus: "edited", total: 12665, share: 12665 }, "CAD")).toMatchObject({ rateInput: "1.49", storedRate: null });
   });
 });
 

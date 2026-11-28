@@ -264,14 +264,15 @@ internal sealed class PostgresSharedExpenseTransaction(
 
     public async Task<IReadOnlyList<StoredReimbursement>> ListReimbursementsAsync(
         string householdId,
-        string month
+        string? month
     ) =>
         [
             .. (
                 await Context
                     .HouseholdReimbursements.AsNoTracking()
                     .Where(reimbursement =>
-                        reimbursement.HouseholdId == householdId && reimbursement.Month == month
+                        reimbursement.HouseholdId == householdId
+                        && (month == null || reimbursement.Month == month)
                     )
                     .ToListAsync(Cancellation)
             )
@@ -312,6 +313,13 @@ internal sealed class PostgresSharedExpenseTransaction(
         );
         await Context.SaveChangesAsync(Cancellation);
     }
+
+    public async Task<bool> HasSettlementAsync(string householdId) =>
+        await Context.HouseholdReimbursements.AnyAsync(
+            reimbursement =>
+                reimbursement.HouseholdId == householdId && reimbursement.ExpenseId == null,
+            Cancellation
+        );
 
     public Task<IReadOnlyList<BalanceContribution>> VisibleBalancesAsync(
         string householdId,
@@ -827,6 +835,25 @@ internal sealed class PostgresSharedExpenseTransaction(
         )
             .Select(month => (month.HouseholdId, month.Month))
             .ToHashSet();
+        // A shared trip settles as a whole: one whole-trip reimbursement, in any month,
+        // closes individual payments on every expense of the trip.
+        var trips = (
+            await Context
+                .Households.AsNoTracking()
+                .Where(household =>
+                    householdIds.Contains(household.Id) && household.TripStart != null
+                )
+                .Select(household => household.Id)
+                .ToListAsync(Cancellation)
+        ).ToHashSet(StringComparer.Ordinal);
+        var closedTrips = closed
+            .Select(month => month.HouseholdId)
+            .Where(trips.Contains)
+            .ToHashSet(StringComparer.Ordinal);
+        bool Closed(HouseholdExpense row) =>
+            trips.Contains(row.HouseholdId)
+                ? closedTrips.Contains(row.HouseholdId)
+                : closed.Contains((row.HouseholdId, Month(row.ExpenseDate)));
         var receiptIds = rows.Where(row => row.ReceiptId != null)
             .Select(row => row.ReceiptId!)
             .Distinct()
@@ -885,7 +912,7 @@ internal sealed class PostgresSharedExpenseTransaction(
                             payment.CreatedBy
                         )),
                 ],
-                closed.Contains((row.HouseholdId, Month(row.ExpenseDate))),
+                Closed(row),
                 row.OriginalAmount is { } originalAmount
                     ? new ForeignAmount(
                         originalAmount,

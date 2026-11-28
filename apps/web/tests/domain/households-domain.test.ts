@@ -6,6 +6,7 @@ import {
   activeMemberIds,
   calculateHouseholdSplits,
   calculateMonthlyBalances,
+  calculateTripBalances,
   calculateRecurringSplits,
   monthIsOverdue,
   suggestReimbursements,
@@ -43,12 +44,38 @@ test("golden monthly settlement fixtures shared with the .NET backend", () => {
   const golden = JSON.parse(readFileSync(new URL("../../../../contracts/fixtures/settlement.json", import.meta.url), "utf8")) as {
     cases: { name: string; month: string; expenses: SharedExpense[]; reimbursements: HouseholdReimbursement[]; expected: unknown }[];
     suggestionErrors: { name: string; balances: { userId: string; balanceCents: number }[] }[];
+    tripCases: { name: string; expenses: SharedExpense[]; reimbursements: HouseholdReimbursement[]; expected: unknown }[];
   };
   for (const item of golden.cases) {
     const balances = calculateMonthlyBalances(item.month, item.expenses, item.reimbursements);
     assert.deepEqual({ balances, suggestions: suggestReimbursements(balances) }, item.expected, item.name);
   }
   for (const item of golden.suggestionErrors) assert.throws(() => suggestReimbursements(item.balances), Error, item.name);
+  assert.ok(golden.tripCases.length > 0);
+  for (const item of golden.tripCases) {
+    const balances = calculateTripBalances(item.expenses, item.reimbursements);
+    assert.deepEqual({ balances, suggestions: suggestReimbursements(balances) }, item.expected, item.name);
+  }
+});
+
+test("a trip settles as a whole while a household settles each month", () => {
+  const expenses = [
+    expense("august", "2026-08-31", "a", 5000, ["a", "b"]),
+    expense("september", "2026-09-01", "b", 5000, ["a", "b"]),
+  ];
+  // Per month each member owes the other; across the trip the debts cancel.
+  assert.deepEqual(calculateMonthlyBalances("2026-08", expenses, []), [
+    { userId: "a", balanceCents: 2500 }, { userId: "b", balanceCents: -2500 },
+  ]);
+  assert.deepEqual(calculateTripBalances(expenses, []), [
+    { userId: "a", balanceCents: 0 }, { userId: "b", balanceCents: 0 },
+  ]);
+  // A reimbursement recorded in a later month still settles the trip.
+  const later = [...expenses, expense("october", "2026-10-03", "a", 1000, ["a", "b"])];
+  assert.deepEqual(suggestReimbursements(calculateTripBalances(later, [])), [{ fromUserId: "b", toUserId: "a", amountCents: 500 }]);
+  assert.deepEqual(calculateTripBalances(later, [{ id: "r", householdId: "home", month: "2026-11", fromUserId: "b", toUserId: "a", amountCents: 500 }]), [
+    { userId: "a", balanceCents: 0 }, { userId: "b", balanceCents: 0 },
+  ]);
 });
 
 test("equal splits give the remainder cent to stable member IDs", () => {

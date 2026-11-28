@@ -6,7 +6,8 @@ import SwiftUI
 /// What a shared trip adds to the household page (`shared-trip`, `trip-people`, `trip-balances`;
 /// cards `iphone-trip-detail`, `ipad-trip`; MAZ-76): its dates and phase, the trip total and your
 /// spending, then Expenses for the whole trip with your private expenses from before sharing
-/// under Only you. Balances (by month) and People are the household's.
+/// under Only you. Balances (for the whole trip: a trip settles as a whole) and People are the
+/// household page's.
 struct SharedTripContext {
     let household: WireHousehold
     let range: TripRange
@@ -56,8 +57,8 @@ struct SharedTripContext {
 
 /// A shared trip's hero (`iphone-trip-detail`, `ipad-trip`; MAZ-249): its name, short dates and
 /// people, then the trip total with your share (on iPad, when it is above the large name, and the
-/// two totals side by side), instead of a household's month balance (the
-/// trip's balances still settle by month, under Balances). Your share counts your shares of the
+/// two totals side by side), instead of a household's month balance (the trip's balances, for
+/// the whole trip, are under Balances). Your share counts your shares of the
 /// shared expenses and your private expenses on it, as the Trips list's Your share so far.
 struct SharedTripHero: View {
     @Environment(ShellModel.self) private var shell
@@ -160,7 +161,7 @@ struct SharedTripHero: View {
     }
 }
 
-/// Expenses for a shared trip: every shared expense of the trip whatever its month, oldest
+/// Expenses for a shared trip: every shared expense of the trip whatever its month, newest
 /// first (each opens its detail), then your private expenses from before sharing.
 /// `iphone-trip-detail` lists them as Shared with everyone, then Only you; `ipad-trip` as one
 /// Expenses card headed "4 shared · 1 private", with the private rows marked inline.
@@ -172,9 +173,9 @@ struct SharedTripExpenseSections: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        let shared = (context.expenses?.expenses ?? []).sorted { ($0.date, $0.id) < ($1.date, $1.id) }
+        let shared = (context.expenses?.expenses ?? []).sorted { ($0.date, $0.id) > ($1.date, $1.id) }
         let privateEntries =
-            context.ledger == nil ? [] : context.privateEntries.sorted { ($0.date, $0.id) < ($1.date, $1.id) }
+            context.ledger == nil ? [] : context.privateEntries.sorted { ($0.date, $0.id) > ($1.date, $1.id) }
         if combined {
             Section {
                 PanelTitle("Expenses", detail: Self.counts(shared: shared.count, private: privateEntries.count))
@@ -343,7 +344,9 @@ struct SharedTripShareByCategory: View {
                     .accessibilityElement(children: .combine)
                 }
             } footer: {
-                Text("Balances settle per month, so bookings and spending in different months are repaid separately.")
+                Text(
+                    "Balances add up across the whole trip, so bookings and spending in different months settle "
+                        + "together.")
             }
         }
     }
@@ -390,7 +393,7 @@ struct ShareBar: View {
 }
 
 /// A panel's title inside its card, with an optional note on the right (`ipad-trip`'s
-/// "People · November balance", "Expenses · 4 shared · 1 private").
+/// "People · Trip balance", "Expenses · 4 shared · 1 private").
 struct PanelTitle: View {
     let title: String
     var detail: String?

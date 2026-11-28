@@ -142,7 +142,7 @@ describe("the schedule draft", () => {
     const original = rule({ anchorDay: 31, nextDate: "2026-11-30" });
     const recorded = { id: "net:2026-10-31", title: "Internet", kind: "expense" as const, total: 6500, share: 6500, categoryId: "home", accountId: "visa", date: "2026-10-31", note: "", recurringId: "net" };
     const start = ledger({ recurring: [original], transactions: [recorded] });
-    const same = draftFromRule(original);
+    const same = draftFromRule(original, "CAD");
     const priced = { ...same, amount: "70", accountId: "" };
     const edited = editedRule(original, priced, build(priced, start, original));
     expect(edited).toMatchObject({ total: 7000, anchorDay: 31, nextDate: "2026-11-30", date: "2026-03-18" });
@@ -161,18 +161,18 @@ describe("the schedule draft", () => {
   });
 
   it("reads a rule back into the draft, with a split share as an amount", () => {
-    expect(draftFromRule(rule({ total: 6500, share: 3250 }))).toMatchObject({ amount: "65.00", split: "amount", shareInput: "32.50", accountId: "visa", date: "2026-11-18" });
-    expect(draftFromRule(rule({ kind: "income", categoryId: "salary", accountId: undefined }))).toMatchObject({ split: "full", accountId: "" });
+    expect(draftFromRule(rule({ total: 6500, share: 3250 }), "CAD")).toMatchObject({ amount: "65.00", split: "amount", shareInput: "32.50", accountId: "visa", date: "2026-11-18" });
+    expect(draftFromRule(rule({ kind: "income", categoryId: "salary", accountId: undefined }), "CAD")).toMatchObject({ split: "full", accountId: "" });
   });
 
   it("records an equal split's people on the rule and its occurrences, and drops them when the split changes (MAZ-272)", () => {
     const equal = draft({ split: "equal", shareInput: "2" });
     const created = newRule(equal, build(equal), "net");
     expect(created).toMatchObject({ share: 3250, participants: 2 });
-    expect(draftFromRule(created)).toMatchObject({ split: "equal", shareInput: "2" });
+    expect(draftFromRule(created, "CAD")).toMatchObject({ split: "equal", shareInput: "2" });
     const recorded = materialize(ledger({ recurring: [{ ...created, nextDate: "2026-11-10" }] }), TODAY).transactions;
     expect(recorded).toEqual([expect.objectContaining({ id: "net:2026-11-10", participants: 2 })]);
-    const byAmount = { ...draftFromRule(created), split: "amount" as const, shareInput: "30" };
+    const byAmount = { ...draftFromRule(created, "CAD"), split: "amount" as const, shareInput: "30" };
     expect(editedRule(created, byAmount, build(byAmount, ledger({ recurring: [created] }), created))).not.toHaveProperty("participants");
     const income = { ...draft({ kind: "income", categoryId: "salary", split: "equal", shareInput: "2" }) };
     expect(newRule(income, build(income), "p")).not.toHaveProperty("participants");
@@ -224,7 +224,7 @@ describe("suggestions (MAZ-290)", () => {
 
   it("fills in the form from a suggestion and saves a rule that keeps its anchor day", () => {
     if (!netflix) throw new Error("no Netflix suggestion");
-    const draft = draftFromSuggestion(netflix);
+    const draft = draftFromSuggestion(netflix, "CAD");
     expect(draft).toMatchObject({ kind: "expense", title: "Netflix", amount: "16.99", date: "2026-11-30", frequency: "monthly", categoryId: "home", accountId: "visa", split: "full" });
     const { built } = checkDraft(draft, book, TODAY);
     if (!built) throw new Error("draft refused");
@@ -250,5 +250,21 @@ describe("renews soon (MAZ-290)", () => {
     expect(renewsSoonIn(yearly("2026-11-13", { active: false }), TODAY)).toBeNull();
     expect(renewsSoonIn(yearly("2026-11-13", { frequency: "monthly" }), TODAY)).toBeNull();
     expect(renewsSoonIn(yearly("2026-11-13", { frequency: "weekly" }), TODAY)).toBeNull();
+  });
+});
+
+describe("schedules in a home currency without cents (contract 2.7.0)", () => {
+  it("reads and writes yen and dinar amounts in their minor units", () => {
+    const yen = ledger({ currency: "JPY" });
+    const check = (extra: Partial<ScheduleDraft>, on: Ledger) => checkDraft({ ...emptyDraft(on, TODAY), title: "Rent", categoryId: "home", ...extra }, on, TODAY);
+    expect(check({ amount: "85000", split: "amount", shareInput: "42500" }, yen).built).toMatchObject({ total: 85000, share: 42500 });
+    expect(check({ amount: "85000.5" }, yen).errors.amount).toBe("Enter a whole amount, with no decimal places.");
+    expect(check({ amount: "1201", split: "equal", shareInput: "2" }, yen).built).toMatchObject({ total: 1201, share: 601, participants: 2 });
+    const dinar = ledger({ currency: "KWD" });
+    expect(check({ amount: "12.345", split: "percent", shareInput: "50" }, dinar).built).toMatchObject({ total: 12345, share: 6173 });
+    expect(check({ amount: "12.3456" }, dinar).errors.amount).toBe("Enter an amount with up to three decimal places.");
+    const rule = { id: "r", title: "Rent", kind: "expense" as const, total: 85000, share: 42500, categoryId: "home", note: "", date: TODAY, frequency: "monthly" as const, nextDate: TODAY, anchorDay: 10, active: true };
+    expect(draftFromRule(rule, "JPY")).toMatchObject({ amount: "85000", split: "amount", shareInput: "42500" });
+    expect(draftFromRule({ ...rule, total: 12345, share: 12345 }, "KWD")).toMatchObject({ amount: "12.345", split: "full" });
   });
 });

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiError } from "../../api/client";
-import { householdDetailQuery, householdExpensesQuery, householdsQuery, monthRecapQuery } from "../../api/households";
+import { householdDetailQuery, householdExpensesQuery, householdsQuery, tripSettlementQuery } from "../../api/households";
 import { useEmailEnabled } from "../../api/info";
 import { usePageTitle, usePageTitleStyle } from "../../app/shell/pageTitle";
 import { useAccountEmail } from "../../auth/account";
@@ -27,7 +27,7 @@ import { HistoryPanel } from "../households/HistoryPanel";
 import { InviteEmailDialog } from "../households/InviteEmailDialog";
 import { GroupToolbar, MoreMenu, ToolButton, ToolContent, toolClass, type MoreItem } from "../households/GroupTools";
 import { GroupLink, type GroupSearch } from "../households/links";
-import { currentMonth, dayLabel, isCurrent, localDate, memberName, monthLabel, monthlyPaymentsOpen, people } from "../households/model";
+import { currentMonth, dayLabel, isCurrent, localDate, memberName, people } from "../households/model";
 import type { HouseholdMember, MonthRecap, Transfer } from "../../api/schemas";
 import { RecordMonthlyDialog } from "../households/PaymentDialogs";
 import { balancesTitle, settleNote, SettleInMenu, useSettleIn, type SettleView } from "../households/SettleIn";
@@ -36,13 +36,13 @@ import { formatMinor } from "../entries/currency";
 import { OnlineNotice } from "../households/OnlineNotice";
 import { PeopleTab } from "../households/PeopleTab";
 import { RuleDialog } from "../households/RuleDialog";
-import { MonthBarControls } from "../home/parts";
 import { TOUCH_TABLET, useMediaQuery, WIDE } from "../../app/useMediaQuery";
 import type { HouseholdTab } from "../households/search";
 import { useLedgerWorkspace } from "../organize/workspace";
 import { homeTripTotals, isSharedTrip, outsideRange, peopleCount, phaseLabel, privateExpenses, shareByCategory, sharedTripTotals, tripMonth, tripOverview, tripRange, type CategoryShare } from "./model";
 import type { TripSearch } from "./search";
 import { TripExpenses } from "./TripExpenses";
+import { useTripRecap } from "./useSharedTrip";
 import { ShareTripDialog, TripFormDialog } from "./TripForm";
 
 /**
@@ -234,10 +234,11 @@ const TAB_LABEL: Record<Exclude<HouseholdTab, "history">, string> = { expenses: 
  * each member's balance beside it, and Your share by category beside the expenses. On the desktop
  * (card `web-trip`; a touch tablet keeps `ipad-trip`) the hero is one surface with People and what
  * each paid, the sections are chips, and the expenses are a Shared with everyone table and an Only
- * you table; the bar has Back and a labelled Invite. Balances open
- * on the trip's month before or after it (`tripMonth`). Expenses lists the whole trip whatever the month, plus your private
- * expenses from before sharing ("Only you"); Balances still settle month by month; People invites
- * and manages. The navigation bar (MAZ-229) has Invite and a … menu with Edit trip and History;
+ * you table; the bar has Back and a labelled Invite. Expenses lists the whole trip whatever the
+ * month, newest first, plus your private expenses from before sharing ("Only you"). A trip settles
+ * as a whole (contract 2.7.0, owner decision 2026-11-28, as the trip-currency cards draw): its
+ * balances, what each person paid and the suggested payments add up across the whole trip, with no
+ * month bar, and Record paid is open at any time. People invites and manages. The navigation bar (MAZ-229) has Invite and a … menu with Edit trip and History;
  * Trip expense is the copper button from 1100px and the menu's first item below that. Balances,
  * People and History drop the trip's hero, as the household does.
  */
@@ -251,8 +252,10 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
   const month = search.month ?? (range ? tripMonth(range) : currentMonth());
   const list = useQuery(householdsQuery(email));
   const isTrip = Boolean(detail.data?.household.trip);
-  const recap = useQuery({ ...monthRecapQuery(email, householdId, month), enabled: isTrip });
+  const settlement = useQuery({ ...tripSettlementQuery(email, householdId), enabled: isTrip });
   const expenses = useQuery({ ...householdExpensesQuery(email, householdId), enabled: isTrip });
+  // The whole trip's settlement with every expense, in the month recap's shape.
+  const recap = useTripRecap(settlement, expenses, month);
   const [form, setForm] = useState<FormTarget | null>(search.add ? { kind: "new" } : null);
   const [editing, setEditing] = useState(false);
   const emailEnabled = useEmailEnabled();
@@ -322,10 +325,9 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
     { label: "History", icon: "time", onSelect: () => { go({ tab: "history" }); } },
   ];
 
-  // The month pill reports this month as no month; a trip's default is its own month, so keep it explicit.
   return (
     <div className="page trips">
-      <GroupToolbar ownAdd lead={tab === "balances" ? <MonthBarControls month={month} onChange={(next) => { go({ month: next ?? currentMonth() }); }} /> : null}>
+      <GroupToolbar ownAdd>
         {view.canWrite && view.creator && emailEnabled ? (
           // MAZ-124: with email on the server, Invite opens Invite by email, titled with the trip.
           <ToolButton icon="person-add" label="Invite" labelled={desktop} onClick={() => { setInviting(true); }} />
@@ -374,9 +376,9 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
             ) : null}
           </div>
           {multi ? (
-            <TripBalances members={current} recap={recap.data} loading={recap.isPending} month={month} view={view} settle={settle} />
+            <TripBalances members={current} recap={recap.data} loading={recap.isPending} view={view} settle={settle} />
           ) : (
-            <TripPeople members={current} recap={recap.data} loading={recap.isPending} month={month} view={view} />
+            <TripPeople members={current} recap={recap.data} loading={recap.isPending} view={view} />
           )}
         </section>
       ) : tab === "expenses" ? (
@@ -420,7 +422,7 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
               </p>
             ) : null}
           </div>
-          {wide ? <PeopleBalances members={current} balances={recap.data?.balances} loading={recap.isPending} month={month} view={view} /> : null}
+          {wide ? <PeopleBalances members={current} balances={recap.data?.balances} loading={recap.isPending} view={view} /> : null}
         </section>
       ) : null}
       {tab === "expenses" && !desktop && rates ? (
@@ -465,10 +467,7 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
           <TripExpenses view={view} expenses={expenses} mine={mine} ledger={workspace.ledger} search={linkSearch({})} onOpenPrivate={setOpenPrivate} combined={false} home={multi ? home : null} today={localDate()} />
         )
       ) : tab === "balances" ? (
-        <>
-          <p className="note">A trip settles month by month, like a household: each month's balance is separate, and months don't offset each other.</p>
-          <BalancesTab view={view} recap={recap} {...(multi ? { settle } : {})} />
-        </>
+        <BalancesTab view={view} recap={recap} trip {...(multi ? { settle } : {})} />
       ) : tab === "people" ? (
         <PeopleTab view={view} recap={recap.data} {...(view.creator ? { onEditTrip: () => { setEditing(true); } } : {})} />
       ) : (
@@ -500,19 +499,19 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
       {editing ? <TripFormDialog target={{ kind: "shared", household }} onClose={() => { setEditing(false); }} /> : null}
       {inviting && emailEnabled ? <InviteEmailDialog view={view} onClose={() => { setInviting(false); }} /> : null}
       {openPrivate ? <EntryDetailDialog entry={openPrivate} onClose={() => { setOpenPrivate(null); }} /> : null}
-      {recording ? <RecordMonthlyDialog view={view} month={month} transfer={recording} onClose={() => { setRecording(null); }} /> : null}
+      {recording ? <RecordMonthlyDialog view={view} month={null} transfer={recording} onClose={() => { setRecording(null); }} /> : null}
     </div>
   );
 }
 
 /**
- * People (card `ipad-trip`, from 1100px): each current member and their balance in the trip's
- * month, in words as well as color: "owes", "gets back" or "settled".
+ * People (card `ipad-trip`, from 1100px): each current member and their balance across the whole
+ * trip, in words as well as color: "owes", "gets back" or "settled".
  */
-function PeopleBalances({ members, balances, loading, month, view }: { members: HouseholdMember[]; balances: readonly { userId: string; balanceCents: number }[] | undefined; loading: boolean; month: string; view: HouseholdView }) {
+function PeopleBalances({ members, balances, loading, view }: { members: HouseholdMember[]; balances: readonly { userId: string; balanceCents: number }[] | undefined; loading: boolean; view: HouseholdView }) {
   return (
-    <Card title="People" action={<span className="muted">{monthLabel(month).split(" ")[0]} balance</span>} className="trip-people">
-      <ul className="row-list" aria-label={`Balances for ${monthLabel(month)}`}>
+    <Card title="People" action={<span className="muted">{TRIP_BALANCE}</span>} className="trip-people">
+      <ul className="row-list" aria-label={TRIP_BALANCES_LABEL}>
         {[...members].sort((a, b) => Number(b.userId === view.who.meId) - Number(a.userId === view.who.meId)).map((member) => {
           const cents = balances?.find((row) => row.userId === member.userId)?.balanceCents ?? 0;
           return (
@@ -538,13 +537,12 @@ function PeopleBalances({ members, balances, loading, month, view }: { members: 
 }
 
 /**
- * People on the desktop hero (`web-trip`): each current member with what they paid this month and
- * their balance: signed for the others (gets back in green), and "you owe" or "you're owed" over
- * your own amount, so the words carry the meaning as well as the color.
+ * People on the desktop hero (`web-trip`): each current member with what they paid on the trip and
+ * their balance across the whole trip: signed for the others (gets back in green), and "you owe" or
+ * "you're owed" over your own amount, so the words carry the meaning as well as the color.
  */
-function TripPeople({ members, recap, loading, month, view }: { members: HouseholdMember[]; recap: MonthRecap | undefined; loading: boolean; month: string; view: HouseholdView }) {
-  const paid = new Map<string, number>();
-  for (const expense of recap?.expenses ?? []) paid.set(expense.payerUserId, (paid.get(expense.payerUserId) ?? 0) + expense.totalCents);
+function TripPeople({ members, recap, loading, view }: { members: HouseholdMember[]; recap: MonthRecap | undefined; loading: boolean; view: HouseholdView }) {
+  const paid = paidBy(recap);
   const me = view.who.meId;
   // You come last, as on the card: the others first, then where you stand.
   const ordered = [...members].sort((a, b) => Number(a.userId === me) - Number(b.userId === me));
@@ -552,9 +550,9 @@ function TripPeople({ members, recap, loading, month, view }: { members: Househo
     <section className="trip-feature__people" aria-labelledby="trip-people-heading">
       <div className="trip-feature__people-head">
         <h2 id="trip-people-heading">People</h2>
-        <span>{monthLabel(month).split(" ")[0]} balance</span>
+        <span>{TRIP_BALANCE}</span>
       </div>
-      <ul className="trip-feature__people-rows" aria-label={`Balances for ${monthLabel(month)}`}>
+      <ul className="trip-feature__people-rows" aria-label={TRIP_BALANCES_LABEL}>
         {ordered.map((member) => {
           const cents = recap?.balances.find((row) => row.userId === member.userId)?.balanceCents ?? 0;
           const mine = member.userId === me;
@@ -617,7 +615,7 @@ function ShareByCategory({ rows, currency, note }: { rows: CategoryShare[] | nul
         <p className="note">Your share shows here once the trip has expenses.</p>
       )}
       {/* The iPad card ends with how balances settle; the desktop's Only you says what counts where. */}
-      {note ? <p className="note">Balances settle per month, so expenses in different months are reimbursed separately.</p> : null}
+      {note ? <p className="note">Balances add up across the whole trip, so bookings and spending in different months settle together.</p> : null}
     </Card>
   );
 }
@@ -625,7 +623,11 @@ function ShareByCategory({ rows, currency, note }: { rows: CategoryShare[] | nul
 /** The bar takes the category tile's own color. */
 const barColor = (category: { color: string; icon: string }) => tileStyle(category);
 
-/** What each member paid in the month's expenses, in the household's currency. */
+/** A trip's balances are the whole trip's (contract 2.7.0). */
+const TRIP_BALANCE = "Trip balance";
+const TRIP_BALANCES_LABEL = "Balances for the whole trip";
+
+/** What each member paid in the trip's expenses, in the household's currency. */
 function paidBy(recap: MonthRecap | undefined): Map<string, number> {
   const paid = new Map<string, number>();
   for (const expense of recap?.expenses ?? []) paid.set(expense.payerUserId, (paid.get(expense.payerUserId) ?? 0) + expense.totalCents);
@@ -637,9 +639,9 @@ function paidBy(recap: MonthRecap | undefined): Map<string, number> {
  * euros" with Settle in, each member with what they paid and their balance, highest first, and
  * under it their balance in their own currency at today's rate ("≈ US$349.76") when it isn't the
  * one shown, else "owes" or "gets back", so the words carry the meaning as well as the color.
- * Balances are the trip's month's: a trip settles month by month.
+ * Balances and what each paid are the whole trip's: a trip settles as a whole.
  */
-function TripBalances({ members, recap, loading, month, view, settle }: { members: HouseholdMember[]; recap: MonthRecap | undefined; loading: boolean; month: string; view: HouseholdView; settle: SettleView }) {
+function TripBalances({ members, recap, loading, view, settle }: { members: HouseholdMember[]; recap: MonthRecap | undefined; loading: boolean; view: HouseholdView; settle: SettleView }) {
   const paid = paidBy(recap);
   const converted = recap ? settle.convert(recap) : null;
   const balanceOf = (userId: string) => recap?.balances.find((row) => row.userId === userId)?.balanceCents ?? 0;
@@ -650,7 +652,7 @@ function TripBalances({ members, recap, loading, month, view, settle }: { member
         <h2 id="trip-people-heading">{balancesTitle(settle.code)}</h2>
         <SettleInMenu settle={settle} />
       </div>
-      <ul className="trip-feature__people-rows" aria-label={`Balances for ${monthLabel(month)}`}>
+      <ul className="trip-feature__people-rows" aria-label={TRIP_BALANCES_LABEL}>
         {ordered.map((member) => {
           const cents = balanceOf(member.userId);
           const shown = converted?.balances.get(member.userId) ?? (settle.code === settle.currency ? cents : null);
@@ -691,18 +693,17 @@ function TripBalances({ members, recap, loading, month, view, settle }: { member
 /**
  * Suggested payments beside the expenses with several currencies (`web-trip-currencies`): in the
  * settle currency ("in euros"), each with Record paid, which records the trip-currency amount;
- * then how the currencies count. Record paid opens on the month's last day, as everywhere.
+ * then how the currencies count. A trip settles as a whole, so Record paid is open at any time.
  */
 function TripSuggestions({ recap, loading, view, settle, onRecord }: { recap: MonthRecap | undefined; loading: boolean; view: HouseholdView; settle: SettleView; onRecord: (transfer: Transfer) => void }) {
   const converted = recap ? settle.convert(recap) : null;
-  const open = recap ? monthlyPaymentsOpen(recap.month) : false;
   const rows = recap ? (converted?.suggestions ?? (settle.code === settle.currency ? recap.suggestions.map((transfer) => ({ transfer, cents: transfer.amountCents })) : null)) : null;
   return (
     <Card title="Suggested payments" action={<span className="muted">in {currencyPlural(settle.code)}</span>} className="trip-suggestions">
       {loading || !recap || rows === null ? (
         <p className="note">Loading the balances…</p>
       ) : rows.length ? (
-        <ul className="transfer-list transfer-list--compact trip-suggestions__rows" aria-label={`Suggested payments for ${monthLabel(recap.month)}`}>
+        <ul className="transfer-list transfer-list--compact trip-suggestions__rows" aria-label="Suggested payments for the whole trip">
           {rows.map(({ transfer, cents }) => {
             const from = view.who.name(transfer.fromUserId);
             const to = view.who.name(transfer.toUserId);
@@ -719,22 +720,16 @@ function TripSuggestions({ recap, loading, view, settle, onRecord }: { recap: Mo
                 </span>
                 <b className="pk-num money">{formatMinor(cents, settle.code, settle.home)}</b>
                 {involved ? (
-                  open ? (
-                    <button type="button" className="pay-pill pay-pill--on" onClick={() => { onRecord(transfer); }} aria-label={`Record that ${from} paid ${to} ${view.money(transfer.amountCents)}`}>
-                      Record paid
-                    </button>
-                  ) : (
-                    <button type="button" className="pay-pill" disabled>
-                      Record paid
-                    </button>
-                  )
+                  <button type="button" className="pay-pill pay-pill--on" onClick={() => { onRecord(transfer); }} aria-label={`Record that ${from} paid ${to} ${view.money(transfer.amountCents)}`}>
+                    Record paid
+                  </button>
                 ) : null}
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="muted">Everyone is settled for {monthLabel(recap.month)}.</p>
+        <p className="muted">Everyone is settled for this trip.</p>
       )}
       <p className="note trip-suggestions__note">{settleNote(settle, true)}</p>
     </Card>

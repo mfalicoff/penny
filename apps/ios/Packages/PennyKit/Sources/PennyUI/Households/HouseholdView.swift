@@ -68,11 +68,14 @@ enum SharedFormRequest: Identifiable, Equatable {
 enum PaymentRequest: Identifiable, Equatable {
     case share(WireSharedExpense, from: String)
     case monthly(WireTransfer, month: MonthKey)
+    /// A shared trip's suggested payment: the trip settles as a whole, so it has no month.
+    case trip(WireTransfer)
 
     var id: String {
         switch self {
         case .share(let expense, let from): "share \(expense.id) \(from)"
         case .monthly(let transfer, let month): "monthly \(month) \(transfer.fromUserId) \(transfer.toUserId)"
+        case .trip(let transfer): "trip \(transfer.fromUserId) \(transfer.toUserId)"
         }
     }
 }
@@ -127,13 +130,12 @@ struct HouseholdPage: View {
 
     // MARK: Toolbar
 
-    /// The month pill: on a household's Expenses and Balances (and beside both panes on iPad),
-    /// and on a shared trip's Balances on iPhone, since a trip lists its expenses whatever the
-    /// month. The iPad trip, whose card has no pill, chooses the month in its … menu.
+    /// The month pill: on a household's Expenses and Balances (and beside both panes on iPad).
+    /// A shared trip has none: it lists its expenses whatever the month and settles as a whole
+    /// (`iphone-trip-balances-currency`, `ipad-trip`).
     private var showsMonthPill: Bool {
-        guard model.household != nil else { return false }
-        if isTwoColumn { return trip == nil }
-        return trip == nil ? section != .people : section == .balances
+        guard model.household != nil, trip == nil, !isTrip else { return false }
+        return isTwoColumn || section != .people
     }
 
     /// History is its own clock button on Balances and People (`iphone-shared-balances`,
@@ -141,11 +143,15 @@ struct HouseholdPage: View {
     /// on the iPad trip it is in the … menu (`iphone-shared`, `iphone-trip-detail`, `ipad-trip`).
     private var showsHistoryButton: Bool {
         guard model.household != nil else { return false }
-        return isTwoColumn ? trip == nil : section != .expenses
+        if isTwoColumn { return trip == nil }
+        // `iphone-trip-balances-currency`: a trip's Balances has Invite in the bar, History in the … menu.
+        return section != .expenses && !(trip != nil && section == .balances)
     }
 
-    /// Invite is a toolbar button where the card draws it: Expenses, and always on iPad.
-    private var showsInviteButton: Bool { canInvite && (isTwoColumn || section == .expenses) }
+    /// Invite is a toolbar button where the card draws it: Expenses, a trip's Balances, and always on iPad.
+    private var showsInviteButton: Bool {
+        canInvite && (isTwoColumn || section == .expenses || (trip != nil && section == .balances))
+    }
 
     /// Every card but `ipad-shared` has the … menu; the iPad household keeps its actions under People.
     private var showsMoreMenu: Bool { model.household != nil && !(isTwoColumn && trip == nil) }
@@ -166,18 +172,6 @@ struct HouseholdPage: View {
             if canInvite, !showsInviteButton {
                 Button("Invite someone", systemImage: "person.badge.plus") { inviting = true }
                     .accessibilityIdentifier("household.invite")
-            }
-            if trip != nil, isTwoColumn {
-                // `ipad-trip` has no month pill: People shows this month's balances.
-                Picker(selection: monthBinding) {
-                    ForEach(MonthPicker.months(through: MonthKey(shell.today)), id: \.self) { month in
-                        Text(MonthPicker.title(month, long: true)).tag(month)
-                    }
-                } label: {
-                    Label("Balances month", systemImage: "calendar")
-                }
-                .pickerStyle(.menu)
-                .accessibilityIdentifier("household.month")
             }
             householdActions
         } label: {
@@ -219,13 +213,6 @@ struct HouseholdPage: View {
                 }
             }
         }
-    }
-
-    /// The month the page shows, chosen from a menu.
-    private var monthBinding: Binding<MonthKey> {
-        Binding(
-            get: { model.month },
-            set: { month in Task { await model.show(month: month, current: MonthKey(shell.today)) } })
     }
 
     var body: some View {
@@ -454,19 +441,17 @@ struct HouseholdPage: View {
     @ViewBuilder
     private func sideColumn(_ household: WireHousehold, trip: SharedTripContext?) -> some View {
         if let trip, isMultiCurrency {
-            // `ipad-trip-currencies`: Balances in the trip's currency with Settle in, the month's
-            // payments, then the Exchange rates.
+            // `ipad-trip-currencies`: Balances in the trip's currency with Settle in, the trip's
+            // payments, then the Exchange rates. A trip settles as a whole: no month, no overdue months.
             tripCurrencyBalancesPanel
-            overdueSections
             SharedTripRatesSection(
                 context: trip, model: model, source: todayRates.source ?? shell.rates.latest[shell.currency]?.source)
         } else if let trip {
-            // `ipad-trip`: People beside the hero, each with this month's balance, then Your
-            // share by category. The month's payments to record follow.
+            // `ipad-trip`: People beside the hero, each with their balance on the whole trip, then
+            // Your share by category. The trip's payments to record follow.
             tripPeopleSection
             SharedTripShareByCategory(context: trip, model: model)
             suggestionsSection
-            overdueSections
         } else {
             Section {
                 balanceHero(alignment: .leading)
@@ -507,8 +492,8 @@ struct HouseholdPage: View {
     private func header(_ household: WireHousehold, trip: SharedTripContext?) -> some View {
         Section {
             if let trip, isTwoColumn || section == .expenses || !isMultiCurrency {
-                // A trip's balances settle by month under Balances, so its page leads with the
-                // trip, as on the card. Trip expense is in the … menu on iPhone (the card relies
+                // A trip's balances (for the whole trip) are under Balances, so its page leads
+                // with the trip, as on the card. Trip expense is in the … menu on iPhone (the card relies
                 // on Add entry) and the toolbar's copper capsule on iPad.
                 SharedTripHero(context: trip, model: model)
                     .listRowBackground(Color.clear)
@@ -764,15 +749,37 @@ struct HouseholdPage: View {
     // MARK: Balances
 
     /// `iphone-shared-balances`: each member's balance under the month and its tag, the month's
-    /// suggested payments, then each overdue month with its own payments to record.
+    /// suggested payments, then each overdue month with its own payments to record. A shared trip
+    /// settles as a whole (`iphone-trip-balances-currency`): its balances and payments add up across
+    /// every month of the trip, so there is no month, no overdue months, and Record paid is always open.
     @ViewBuilder private var balancesSection: some View {
         if isMultiCurrency {
             currencyBalancesSection
             currencySuggestionsSection
-            overdueSections
+            if !model.isTrip { overdueSections }
         } else {
             monthBalancesSection
         }
+    }
+
+    /// What a member's "Paid …" counts: a household's month, or every expense of a shared trip.
+    private var balanceExpenses: [WireSharedExpense] {
+        model.isTrip ? (trip?.expenses?.loadedExpenses ?? []) : model.expenses
+    }
+
+    /// "Nobody shared anything this month." for a household's month; a trip has no month.
+    private var noBalancesText: String {
+        model.isTrip ? "Nobody shared anything on this trip yet." : "Nobody shared anything this month."
+    }
+
+    /// "Everyone is settled for November." for a household's month; "Everyone is settled." for a trip.
+    private var settledText: String {
+        model.isTrip ? "Everyone is settled." : "Everyone is settled for \(HouseholdText.shortMonth(model.month))."
+    }
+
+    /// Record paid for a suggested payment: the month's for a household, the whole trip's for a trip.
+    private func settlementPayment(_ transfer: WireTransfer) -> PaymentRequest {
+        model.isTrip ? .trip(transfer) : .monthly(transfer, month: model.month)
     }
 
     // MARK: Several currencies (MAZ-151 phase 2)
@@ -803,16 +810,16 @@ struct HouseholdPage: View {
         return settleCurrency
     }
 
-    /// The month's balances and payments in the Settle in currency; the household's own figures
-    /// while today's rate isn't known.
-    private func settleView(_ recap: WireMonthRecap) -> SettleView {
+    /// The month's (or the trip's) balances and payments in the Settle in currency; the
+    /// household's own figures while today's rate isn't known.
+    private func settleView(_ settlement: HouseholdSettlement) -> SettleView {
         let shown = shownCurrency
         if shown != model.currency, let rate = todayRates.rates[shown],
-            let converted = SettleView(recap: recap, from: model.currency, to: shown, rate: rate)
+            let converted = SettleView(settlement: settlement, from: model.currency, to: shown, rate: rate)
         {
             return converted
         }
-        return SettleView(recap: recap, currency: model.currency)
+        return SettleView(settlement: settlement, currency: model.currency)
     }
 
     private var settleBinding: Binding<String> {
@@ -828,24 +835,36 @@ struct HouseholdPage: View {
         return TripCurrencyText.approximately(abs(converted), code: own, home: shell.currency)
     }
 
+    /// A trip's balances as `iphone-trip-balances-currency` lists them: who gets back the most
+    /// first, down to who owes the most, then by name. A household keeps the server's order.
+    private func ordered(_ balances: [WireBalance]) -> [WireBalance] {
+        guard model.isTrip else { return balances }
+        return balances.sorted {
+            $0.balanceCents != $1.balanceCents
+                ? $0.balanceCents > $1.balanceCents
+                : model.people.name($0.userId) < model.people.name($1.userId)
+        }
+    }
+
     /// `iphone-trip-balances-currency`: "Balances in euros" with Settle in, each member's balance
-    /// in that currency with their own under it. Balances still settle month by month.
+    /// in that currency with their own under it. A household's balances are its month's, with the
+    /// month and its tag under them; a trip's are the whole trip's, with only Overdue or Settled.
     @ViewBuilder private var currencyBalancesSection: some View {
-        let recap = model.recap
-        let view = recap.map(settleView)
+        let settlement = model.settlement
+        let view = settlement.map(settleView)
         Section {
-            ForEach(recap?.balances ?? [], id: \.userId) { balance in
+            ForEach(ordered(settlement?.balances ?? []), id: \.userId) { balance in
                 let shown = view?.balances[balance.userId] ?? balance.balanceCents
                 BalanceRow(
-                    balance: balance, people: model.people, expenses: model.expenses, currency: model.currency,
+                    balance: balance, people: model.people, expenses: balanceExpenses, currency: model.currency,
                     shownCents: shown, shownCurrency: view?.currency ?? model.currency,
                     own: ownCurrency(
                         balance.userId, balance: balance.balanceCents, shown: view?.currency ?? model.currency)
                 )
                 .accessibilityIdentifier("household.balanceRow.\(balance.userId)")
             }
-            if recap?.balances.isEmpty ?? true {
-                Text("Nobody shared anything this month.").font(.subheadline)
+            if settlement?.balances.isEmpty ?? true {
+                Text(noBalancesText).font(.subheadline)
                     .foregroundStyle(PennyColor.secondaryLabel)
             }
         } header: {
@@ -856,18 +875,22 @@ struct HouseholdPage: View {
                 if settleOptions.count > 1 { SettleInMenu(options: settleOptions, selection: settleBinding) }
             }
         } footer: {
-            HStack(spacing: 8) {
-                Text(HouseholdText.shortMonth(model.month)).accessibilityLabel(HouseholdText.month(model.month))
-                settlesTag(recap, month: model.month)
+            if model.isTrip {
+                settlesTag(settlement)
+            } else {
+                HStack(spacing: 8) {
+                    Text(HouseholdText.shortMonth(model.month)).accessibilityLabel(HouseholdText.month(model.month))
+                    settlesTag(settlement)
+                }
             }
         }
     }
 
-    /// The month's suggested payments in the Settle in currency, each recording the household's
-    /// amount, with how the currencies work.
+    /// The suggested payments in the Settle in currency, each recording the household's amount,
+    /// with how the currencies work.
     @ViewBuilder private var currencySuggestionsSection: some View {
-        if let recap = model.recap, !recap.suggestions.isEmpty {
-            let view = settleView(recap)
+        if let settlement = model.settlement, !settlement.suggestions.isEmpty {
+            let view = settleView(settlement)
             Section {
                 ForEach(view.payments, id: \.self) { payment in
                     SuggestionRow(
@@ -877,7 +900,7 @@ struct HouseholdPage: View {
                         people: model.people, currency: view.currency, canRecord: canRecord(payment.transfer),
                         isOpen: isOpen
                     ) {
-                        self.payment = .monthly(payment.transfer, month: model.month)
+                        self.payment = settlementPayment(payment.transfer)
                     }
                     .accessibilityIdentifier(
                         "household.suggestion.\(payment.transfer.fromUserId)-\(payment.transfer.toUserId)")
@@ -887,9 +910,9 @@ struct HouseholdPage: View {
             } footer: {
                 currencyNote(shown: view.currency)
             }
-        } else if model.recap != nil {
+        } else if model.settlement != nil {
             Section {
-                Text("Everyone is settled for \(HouseholdText.shortMonth(model.month)).")
+                Text(settledText)
                     .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
                     .accessibilityIdentifier("household.monthlyNote")
             } footer: {
@@ -914,11 +937,11 @@ struct HouseholdPage: View {
         }
     }
 
-    /// `ipad-trip-currencies`: "Balances in euros" with Settle in, everyone on the trip with this
-    /// month's balance and their own currency under it, then the month's payments to record.
+    /// `ipad-trip-currencies`: "Balances in euros" with Settle in, everyone on the trip with their
+    /// balance on the whole trip and their own currency under it, then the trip's payments to record.
     @ViewBuilder private var tripCurrencyBalancesPanel: some View {
-        let recap = model.recap
-        let view = recap.map(settleView)
+        let settlement = model.settlement
+        let view = settlement.map(settleView)
         let shown = view?.currency ?? shownCurrency
         Section {
             HStack(spacing: 8) {
@@ -928,8 +951,14 @@ struct HouseholdPage: View {
                 if settleOptions.count > 1 { SettleInMenu(options: settleOptions, selection: settleBinding) }
             }
             .listRowSeparator(.hidden)
-            ForEach(model.people.current) { member in
-                let cents = recap?.balances.first { $0.userId == member.userId }?.balanceCents ?? 0
+            // Who gets back the most first, down to who owes the most, as the card lists them.
+            ForEach(
+                model.people.current.sorted {
+                    let (a, b) = (settlement?.balance(of: $0.userId) ?? 0, settlement?.balance(of: $1.userId) ?? 0)
+                    return a != b ? a > b : model.people.name($0.userId) < model.people.name($1.userId)
+                }
+            ) { member in
+                let cents = settlement?.balance(of: member.userId) ?? 0
                 HStack(spacing: 12) {
                     Monogram(face: model.people.face(member.userId), size: 30)
                     Text(model.people.name(member.userId)).font(.body).lineLimit(2)
@@ -949,14 +978,14 @@ struct HouseholdPage: View {
                         amountCents: payment.shownCents),
                     people: model.people, currency: shown, canRecord: canRecord(payment.transfer), isOpen: isOpen
                 ) {
-                    self.payment = .monthly(payment.transfer, month: model.month)
+                    self.payment = settlementPayment(payment.transfer)
                 }
                 .accessibilityIdentifier(
                     "household.suggestion.\(payment.transfer.fromUserId)-\(payment.transfer.toUserId)")
             }
         } footer: {
-            // `ipad-trip-currencies`: the Exchange rates panel explains the rates; only when Record
-            // paid opens is said here.
+            // `ipad-trip-currencies`: the Exchange rates panel explains the rates, and a trip's
+            // Record paid is always open, so nothing more is said here.
             if !isOpen { monthlyNote }
         }
     }
@@ -964,30 +993,38 @@ struct HouseholdPage: View {
     // MARK: Balances in one currency
 
     @ViewBuilder private var monthBalancesSection: some View {
-        let recap = model.recap
+        let settlement = model.settlement
         Section {
-            ForEach(recap?.balances ?? [], id: \.userId) { balance in
+            ForEach(ordered(settlement?.balances ?? []), id: \.userId) { balance in
                 BalanceRow(
-                    balance: balance, people: model.people, expenses: model.expenses, currency: model.currency
+                    balance: balance, people: model.people, expenses: balanceExpenses, currency: model.currency
                 )
                 .accessibilityIdentifier("household.balanceRow.\(balance.userId)")
             }
-            if recap?.balances.isEmpty ?? true {
-                Text("Nobody shared anything this month.").font(.subheadline)
+            if settlement?.balances.isEmpty ?? true {
+                Text(noBalancesText).font(.subheadline)
                     .foregroundStyle(PennyColor.secondaryLabel)
             }
         } header: {
-            monthHeader { settlesTag(recap, month: model.month) }
+            if model.isTrip {
+                HStack(spacing: 8) {
+                    Text("Balances").cardSectionHeader()
+                    Spacer()
+                    settlesTag(settlement)
+                }
+            } else {
+                monthHeader { settlesTag(settlement) }
+            }
         }
         suggestionsSection
-        overdueSections
+        if !model.isTrip { overdueSections }
     }
 
-    /// The month's suggested payments, or that everyone is settled.
+    /// The suggested payments, or that everyone is settled.
     @ViewBuilder private var suggestionsSection: some View {
-        if let recap = model.recap, !recap.suggestions.isEmpty {
+        if let settlement = model.settlement, !settlement.suggestions.isEmpty {
             Section {
-                ForEach(recap.suggestions, id: \.self) { transfer in
+                ForEach(settlement.suggestions, id: \.self) { transfer in
                     suggestionRow(transfer, month: model.month, isOpen: isOpen)
                 }
             } header: {
@@ -995,9 +1032,9 @@ struct HouseholdPage: View {
             } footer: {
                 monthlyNote
             }
-        } else if model.recap != nil, trip == nil || !isTwoColumn {
+        } else if model.settlement != nil, trip == nil || !isTwoColumn {
             Section {
-                Text("Everyone is settled for \(HouseholdText.shortMonth(model.month)).")
+                Text(settledText)
                     .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
                     .accessibilityIdentifier("household.monthlyNote")
             }
@@ -1021,7 +1058,8 @@ struct HouseholdPage: View {
 
     /// Each past month still waiting for payments, as its own section: "OCTOBER" with a red
     /// Overdue tag and that month's payments, each with Record paid (`iphone-shared-balances`).
-    /// A month whose payments couldn't be read stays a link to that month.
+    /// A month whose payments couldn't be read stays a link to that month. Households only: a
+    /// shared trip settles as a whole.
     @ViewBuilder private var overdueSections: some View {
         ForEach(model.overdueRecaps, id: \.month) { recap in
             if let month = MonthKey(recap.month) {
@@ -1065,7 +1103,7 @@ struct HouseholdPage: View {
             transfer: transfer, people: model.people, currency: model.currency,
             canRecord: canRecord(transfer), isOpen: isOpen
         ) {
-            payment = .monthly(transfer, month: month)
+            payment = model.isTrip ? .trip(transfer) : .monthly(transfer, month: month)
         }
         .accessibilityIdentifier("household.suggestion.\(transfer.fromUserId)-\(transfer.toUserId)")
     }
@@ -1073,30 +1111,30 @@ struct HouseholdPage: View {
     /// `ipad-shared`'s Balances card: its title and tag inside, then each member with what they
     /// pay ("pays you $110.40") beside their balance, and the note on when payments open.
     @ViewBuilder private var wideBalancesSection: some View {
-        let recap = model.recap
+        let settlement = model.settlement
         Section {
             HStack(spacing: 8) {
                 Text("Balances").font(.headline)
                 Spacer(minLength: 8)
-                settlesTag(recap, month: model.month)
+                settlesTag(settlement)
             }
             .listRowSeparator(.hidden)
             .accessibilityElement(children: .combine)
-            ForEach(recap?.balances ?? [], id: \.userId) { balance in
+            ForEach(ordered(settlement?.balances ?? []), id: \.userId) { balance in
                 WideBalanceRow(
                     balance: balance, people: model.people, currency: model.currency,
-                    payments: (recap?.suggestions ?? []).filter { $0.fromUserId == balance.userId },
+                    payments: (settlement?.suggestions ?? []).filter { $0.fromUserId == balance.userId },
                     canRecord: canRecord, isOpen: isOpen
                 ) { transfer in
-                    payment = .monthly(transfer, month: model.month)
+                    payment = settlementPayment(transfer)
                 }
                 .accessibilityIdentifier("household.balanceRow.\(balance.userId)")
             }
-            if recap?.balances.isEmpty ?? true {
-                Text("Nobody shared anything this month.").font(.subheadline)
+            if settlement?.balances.isEmpty ?? true {
+                Text(noBalancesText).font(.subheadline)
                     .foregroundStyle(PennyColor.secondaryLabel)
             }
-            if let recap, !recap.suggestions.isEmpty {
+            if let settlement, !settlement.suggestions.isEmpty {
                 Text(
                     isOpen
                         ? "Record a payment once it has happened outside Penny. Penny doesn't move money."
@@ -1111,19 +1149,17 @@ struct HouseholdPage: View {
         }
     }
 
-    /// `ipad-trip`'s People: everyone on the trip with this month's balance.
+    /// `ipad-trip`'s People: everyone on the trip with their balance on the whole trip.
     @ViewBuilder private var tripPeopleSection: some View {
-        let balances = model.recap?.balances ?? []
+        let settlement = model.settlement
         Section {
-            PanelTitle("People", detail: "\(HouseholdText.shortMonth(model.month)) balance")
+            PanelTitle("People", detail: "Trip balance")
             ForEach(model.people.current) { member in
                 HStack(spacing: 12) {
                     Monogram(face: model.people.face(member.userId), size: 30)
                     Text(model.people.name(member.userId)).font(.body).lineLimit(2)
                     Spacer(minLength: 8)
-                    MemberBalance(
-                        cents: balances.first { $0.userId == member.userId }?.balanceCents ?? 0,
-                        currency: model.currency)
+                    MemberBalance(cents: settlement?.balance(of: member.userId) ?? 0, currency: model.currency)
                 }
                 .frame(minHeight: Metrics.minTouchTarget)
                 .accessibilityElement(children: .combine)
@@ -1132,22 +1168,25 @@ struct HouseholdPage: View {
         }
     }
 
-    /// The balances header's tag (`iphone-shared-balances`): amber "Settles Nov 30" while the month
-    /// waits for its payments, red Overdue once a past month still has some, green Settled when
-    /// nothing is left.
+    /// The balances header's tag (`iphone-shared-balances`): amber "Settles Nov 30" while a
+    /// household's month waits for its payments, red Overdue once a past month (or a trip that
+    /// ended) still has some, green Settled when nothing is left. A trip that hasn't ended has no
+    /// date to wait for, so it shows no tag while payments are suggested.
     @ViewBuilder
-    private func settlesTag(_ recap: WireMonthRecap?, month: MonthKey) -> some View {
-        if let recap, recap.suggestions.isEmpty, !recap.balances.isEmpty {
+    private func settlesTag(_ settlement: HouseholdSettlement?) -> some View {
+        if let settlement, settlement.isSettled {
             HouseholdTag(text: "Settled", systemImage: "checkmark", tone: .income)
-        } else if (recap?.overdue ?? false) || (recap?.overdueMonths ?? []).contains("\(month)") {
+        } else if settlement?.overdue ?? false {
             HouseholdTag(text: "Overdue", systemImage: "exclamationmark.circle", tone: .danger)
-        } else {
-            HouseholdTag(text: HouseholdText.settles(month), systemImage: "clock", tone: .pending)
+        } else if !model.isTrip {
+            HouseholdTag(text: HouseholdText.settles(model.month), systemImage: "clock", tone: .pending)
         }
     }
 
+    /// Whether Record paid is open: from a household month's last day (UTC); always for a trip,
+    /// which settles as a whole with no month-end cutoff.
     private var isOpen: Bool {
-        SettlementCalendar.monthlyPaymentsOpen(model.month, at: shell.now())
+        model.isTrip || SettlementCalendar.monthlyPaymentsOpen(model.month, at: shell.now())
     }
 
     private func canRecord(_ transfer: WireTransfer) -> Bool {
@@ -1235,7 +1274,21 @@ struct HouseholdPage: View {
     }
 
     private func confirmMessage(_ confirmation: Confirmation) -> String {
-        switch confirmation {
+        // A shared trip settles as a whole: the balance that must be zero is the trip's.
+        if isTrip {
+            switch confirmation {
+            case .leave:
+                return "You'll stop seeing new expenses. Expenses you shared stay in your history. You need a zero "
+                    + "balance on the trip first."
+            case .archive:
+                return "Nobody can add or change anything afterwards, and invites stop working. Everyone must be "
+                    + "settled on the trip. History stays readable."
+            case .remove(let member):
+                return "\(member.shownName) stops seeing new expenses and keeps their history. They need a zero "
+                    + "balance on the trip first."
+            }
+        }
+        return switch confirmation {
         case .leave:
             "You'll stop seeing new expenses. Expenses you shared stay in your history. You need a zero balance in "
                 + "every month first."

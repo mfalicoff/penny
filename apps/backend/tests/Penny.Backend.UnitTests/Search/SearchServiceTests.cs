@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Penny.Backend.Application.Households;
+using Penny.Backend.Application.Rates;
 using Penny.Backend.Application.Search;
 using Shouldly;
 using Xunit;
@@ -18,7 +20,18 @@ public sealed class SearchServiceTests
     {
         var embedder = new DeterministicEmbedder { Fail = true };
         var search = new InMemorySearchOutbox();
-        var service = new SearchService(search, embedder);
+        var service = new SearchService(
+            search,
+            embedder,
+            new HomeAmounts(
+                new EmptyExchangeRates(),
+                new ExchangeRateSettings(
+                    true,
+                    ExchangeRateSettings.DefaultHistoryUri,
+                    ExchangeRateSettings.DefaultRecentUri
+                )
+            )
+        );
 
         // The neutral anchors cannot be embedded yet (e.g. the model is still loading).
         await Should.ThrowAsync<InvalidOperationException>(() =>

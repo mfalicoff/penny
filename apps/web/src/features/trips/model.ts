@@ -1,6 +1,6 @@
 import { validDate, type Ledger, type Transaction, type Trip } from "@domain/ledger.ts";
 import { tripOverview, tripSummaries } from "@domain/selectors/trips.ts";
-import type { Household, SharedExpense } from "../../api/schemas";
+import type { Household, MonthRecap, SharedExpense, TripSettlement } from "../../api/schemas";
 import { localDate, shortDate, shortRange } from "../households/model";
 import { homeAmountsOf } from "../households/sharedCurrency";
 
@@ -306,13 +306,28 @@ export function paidByCell(expense: Pick<SharedExpense, "payerUserId" | "splits"
 export const expenseCount = (count: number) => `${String(count)} ${count === 1 ? "expense" : "expenses"}`;
 
 /**
- * Whether a past shared trip is settled (card `web-trips`: the green Settled pill), from the recap
- * of the current month: no earlier month is left unsettled (`overdueMonths`), the current month
- * has nothing to pay back, and no trip expense is dated after it. A trip with no expenses has
- * nothing to settle, so it isn't called settled.
+ * Whether a past shared trip is settled (card `web-trips`: the green Settled pill), from its
+ * whole-trip settlement: a trip settles as a whole, so it's settled when nothing is left to pay
+ * back. A trip with no expenses has nothing to settle, so it isn't called settled.
  */
-export function tripSettled(expenses: readonly Pick<SharedExpense, "date">[], recap: { month: string; suggestions: readonly unknown[]; overdueMonths: readonly string[] }): boolean {
-  if (!expenses.length) return false;
-  if (recap.overdueMonths.length || recap.suggestions.length) return false;
-  return expenses.every((expense) => expense.date.slice(0, 7) <= recap.month);
+export function tripSettled(expenses: readonly unknown[], settlement: { suggestions: readonly unknown[] }): boolean {
+  return expenses.length > 0 && settlement.suggestions.length === 0;
+}
+
+/**
+ * A shared trip's whole-trip settlement in the month recap's shape, for the balances screens
+ * (`BalancesTab` with `trip`): every expense of the trip, its reimbursements, balances and
+ * suggestions, and no overdue months (a trip has no months to settle). `month` only names the
+ * trip's month for links.
+ */
+export function tripRecap(settlement: TripSettlement, expenses: readonly SharedExpense[], month: string): MonthRecap {
+  return { month, expenses: [...expenses], reimbursements: settlement.reimbursements, balances: settlement.balances, suggestions: settlement.suggestions, overdue: settlement.overdue, overdueMonths: [] };
+}
+
+/**
+ * Trip expenses newest first (`web-trip-currencies`, `iphone-trip-currencies`): by date, then the
+ * newest created, then id, so the order never changes between reads.
+ */
+export function newestFirst<T extends Pick<SharedExpense, "date" | "createdAt" | "id">>(expenses: readonly T[]): T[] {
+  return [...expenses].sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt || a.id.localeCompare(b.id));
 }

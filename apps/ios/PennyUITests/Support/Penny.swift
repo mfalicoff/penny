@@ -412,6 +412,22 @@ struct Penny {
     }
 
     /// Waits until a selectable row shows as selected.
+    /// Settings › Currency on an empty ledger: the home currency row opens the currency picker, which
+    /// is searched by code (contract 2.7.0: any listed currency). Waits until the row shows `code`.
+    func chooseHomeCurrency(_ code: String, from current: String = "CAD", waitForRow: Bool = true) throws {
+        try tap(AccessibilityID.Currencies.home(current))
+        try wait(for: AccessibilityID.Currencies.Screen.picker)
+        let search = app.searchFields.firstMatch
+        guard search.waitForExistence(timeout: Penny.timeout) else {
+            throw UIExpectationFailed(description: "The currency picker has no search field")
+        }
+        search.tap()
+        search.typeText(code)
+        try tap(AccessibilityID.Currencies.option(code))
+        try waitForAbsence(of: AccessibilityID.Currencies.Screen.picker)
+        if waitForRow { try waitForSelection(AccessibilityID.Currencies.home(code)) }
+    }
+
     func waitForSelection(_ id: String, timeout: TimeInterval = Penny.timeout) throws {
         let element = try wait(for: id)
         let selected = NSPredicate(format: "isSelected == true")
@@ -621,7 +637,7 @@ struct Penny {
     ]
 
     private static let prefixTypes: [(prefix: String, type: XCUIElement.ElementType)] = [
-        ("tab.", .button), ("keypad.", .button), ("currency.", .button), ("appearance.", .button),
+        ("tab.", .button), ("keypad.", .button), ("appearance.", .button),
         // Each sidebar row is a button carrying its identifier (MAZ-182).
         ("sidebar.", .button),
         // A transaction row is a button in Activity and Home's Recent.

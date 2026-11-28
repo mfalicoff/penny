@@ -42,7 +42,7 @@ import {
   type Repeat,
   type ShareMode,
 } from "./model";
-import { addLabel, AmountHero, CategoryChips, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, KindControl, repeatText, useEntryLayout } from "./EntryParts";
+import { addLabel, amountPlaceholder, AmountHero, CategoryChips, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, KindControl, repeatText, useEntryLayout } from "./EntryParts";
 import { CategoryPickerDialog, NewAccountDialog } from "./pickers";
 import { HouseholdField, HouseholdRowList, type EntrySeed, type HouseholdScope, type ScopeChoice } from "./scope";
 import { shake } from "../../design/motion";
@@ -138,7 +138,7 @@ function EntryForm({
   const [restored] = useState(() => (keepsDraft && !seed ? draftStore.get(email) : undefined));
   const [draft, setDraftState] = useState<EntryDraft>(() =>
     editing
-      ? draftFromEntry(editing)
+      ? draftFromEntry(editing, ledger.currency)
       : tripId
         ? { ...newDraft(ledger, "expense"), tripId, currency: tripCurrencyOf(ledger, tripId) }
         : seed
@@ -556,7 +556,7 @@ function EntryForm({
         <div className="entry-split__field">
           <label htmlFor={ids.share}>{SHARE_LABEL[shareMode]}</label>
           <span className="entry-split__input">
-            <input id={ids.share} inputMode="decimal" autoComplete="off" placeholder={shareMode === "amount" ? "0.00" : "50"} value={draft.shareInput} onChange={(event) => { set("shareInput", event.currentTarget.value); }} {...invalid("share")} />
+            <input id={ids.share} inputMode="decimal" autoComplete="off" placeholder={shareMode === "amount" ? amountPlaceholder(code) : "50"} value={draft.shareInput} onChange={(event) => { set("shareInput", event.currentTarget.value); }} {...invalid("share")} />
             {shareMode === "percent" ? <span aria-hidden="true">%</span> : null}
           </span>
         </div>
@@ -805,7 +805,7 @@ function EntryForm({
               <Button
                 variant="quiet"
                 onClick={() => {
-                  setDraft(() => draftFromEntry(conflict.latest));
+                  setDraft(() => draftFromEntry(conflict.latest, ledger.currency));
                   setBase(conflict.latest);
                   setConflict(null);
                 }}
