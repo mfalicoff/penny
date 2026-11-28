@@ -143,11 +143,15 @@ struct HouseholdPage: View {
     /// on the iPad trip it is in the … menu (`iphone-shared`, `iphone-trip-detail`, `ipad-trip`).
     private var showsHistoryButton: Bool {
         guard model.household != nil else { return false }
-        return isTwoColumn ? trip == nil : section != .expenses
+        if isTwoColumn { return trip == nil }
+        // `iphone-trip-balances-currency`: a trip's Balances has Invite in the bar, History in the … menu.
+        return section != .expenses && !(trip != nil && section == .balances)
     }
 
-    /// Invite is a toolbar button where the card draws it: Expenses, and always on iPad.
-    private var showsInviteButton: Bool { canInvite && (isTwoColumn || section == .expenses) }
+    /// Invite is a toolbar button where the card draws it: Expenses, a trip's Balances, and always on iPad.
+    private var showsInviteButton: Bool {
+        canInvite && (isTwoColumn || section == .expenses || (trip != nil && section == .balances))
+    }
 
     /// Every card but `ipad-shared` has the … menu; the iPad household keeps its actions under People.
     private var showsMoreMenu: Bool { model.household != nil && !(isTwoColumn && trip == nil) }
@@ -831,6 +835,17 @@ struct HouseholdPage: View {
         return TripCurrencyText.approximately(abs(converted), code: own, home: shell.currency)
     }
 
+    /// A trip's balances as `iphone-trip-balances-currency` lists them: who gets back the most
+    /// first, down to who owes the most, then by name. A household keeps the server's order.
+    private func ordered(_ balances: [WireBalance]) -> [WireBalance] {
+        guard model.isTrip else { return balances }
+        return balances.sorted {
+            $0.balanceCents != $1.balanceCents
+                ? $0.balanceCents > $1.balanceCents
+                : model.people.name($0.userId) < model.people.name($1.userId)
+        }
+    }
+
     /// `iphone-trip-balances-currency`: "Balances in euros" with Settle in, each member's balance
     /// in that currency with their own under it. A household's balances are its month's, with the
     /// month and its tag under them; a trip's are the whole trip's, with only Overdue or Settled.
@@ -838,7 +853,7 @@ struct HouseholdPage: View {
         let settlement = model.settlement
         let view = settlement.map(settleView)
         Section {
-            ForEach(settlement?.balances ?? [], id: \.userId) { balance in
+            ForEach(ordered(settlement?.balances ?? []), id: \.userId) { balance in
                 let shown = view?.balances[balance.userId] ?? balance.balanceCents
                 BalanceRow(
                     balance: balance, people: model.people, expenses: balanceExpenses, currency: model.currency,
@@ -936,7 +951,13 @@ struct HouseholdPage: View {
                 if settleOptions.count > 1 { SettleInMenu(options: settleOptions, selection: settleBinding) }
             }
             .listRowSeparator(.hidden)
-            ForEach(model.people.current) { member in
+            // Who gets back the most first, down to who owes the most, as the card lists them.
+            ForEach(
+                model.people.current.sorted {
+                    let (a, b) = (settlement?.balance(of: $0.userId) ?? 0, settlement?.balance(of: $1.userId) ?? 0)
+                    return a != b ? a > b : model.people.name($0.userId) < model.people.name($1.userId)
+                }
+            ) { member in
                 let cents = settlement?.balance(of: member.userId) ?? 0
                 HStack(spacing: 12) {
                     Monogram(face: model.people.face(member.userId), size: 30)
@@ -974,7 +995,7 @@ struct HouseholdPage: View {
     @ViewBuilder private var monthBalancesSection: some View {
         let settlement = model.settlement
         Section {
-            ForEach(settlement?.balances ?? [], id: \.userId) { balance in
+            ForEach(ordered(settlement?.balances ?? []), id: \.userId) { balance in
                 BalanceRow(
                     balance: balance, people: model.people, expenses: balanceExpenses, currency: model.currency
                 )
@@ -1099,7 +1120,7 @@ struct HouseholdPage: View {
             }
             .listRowSeparator(.hidden)
             .accessibilityElement(children: .combine)
-            ForEach(settlement?.balances ?? [], id: \.userId) { balance in
+            ForEach(ordered(settlement?.balances ?? []), id: \.userId) { balance in
                 WideBalanceRow(
                     balance: balance, people: model.people, currency: model.currency,
                     payments: (settlement?.suggestions ?? []).filter { $0.fromUserId == balance.userId },

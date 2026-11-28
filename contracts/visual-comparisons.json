@@ -731,12 +731,19 @@
       "id": "iphone-trip-detail",
       "view": "shared trip Lisbon",
       "native": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-76",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Design decision: the expenses are listed newest first and balances are the whole trip's; the card lists them oldest first with a month's balance. The owner decided on 2026-11-28 that trips settle as a whole and list expenses newest first, as the trip-currency cards draw, so this older card needs redrawing",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       },
       "web": {
@@ -3128,19 +3135,12 @@
       "id": "iphone-trip-currencies",
       "view": "shared Lisbon trip with expenses in EUR, USD and CAD, totals in CAD",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Expenses are listed oldest first, as on iphone-trip-detail; the card lists them newest first (design decision)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       },
       "web": {
@@ -3166,7 +3166,7 @@
         ],
         "deviations": [
           {
-            "summary": "Balances settle month by month, as Penny does: the month pill stays beside Back and the month with its Settles tag is under the balances, Record paid opens on the month's last day (dimmed before), and the payments' note adds when it opens; the card nets the whole trip (design decision)",
+            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card draws it on every payment (design decision)",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }
@@ -3393,6 +3393,11 @@
             "summary": "The sidebar's toolbar keeps the + (Add entry) and the sidebar button above the penny. mark (follow-up recorded on MAZ-182: Add entry moves to the toolbar capsule)",
             "kind": "follow-up",
             "ref": "MAZ-182"
+          },
+          {
+            "summary": "Design decision: the expenses are listed newest first and balances are the whole trip's; the card lists them oldest first with a month's balance. The owner decided on 2026-11-28 that trips settle as a whole and list expenses newest first, as the trip-currency cards draw, so this older card needs redrawing",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       },
@@ -3698,7 +3703,7 @@
         ],
         "deviations": [
           {
-            "summary": "Balances settle month by month, as Penny does: the month pill stays beside Back and the month with its Settles tag is under the balances, Record paid opens on the month's last day (dimmed before), and the payments' note adds when it opens; the card nets the whole trip (design decision)",
+            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card draws it on every payment (design decision)",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }
