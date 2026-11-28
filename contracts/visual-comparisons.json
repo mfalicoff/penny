@@ -3213,9 +3213,9 @@
         ],
         "deviations": [
           {
-            "summary": "A dialog with labelled fields and Cancel / Create trip, not a sheet, as the web's iphone-trip-form (approved there under the web conventions, MAZ-227)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "A dialog with labelled fields and Cancel / Create trip, not a sheet, as on iphone-trip-form (decided by the owner 2026-11-28)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           }
         ]
       }
