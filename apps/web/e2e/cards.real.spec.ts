@@ -1474,6 +1474,23 @@ const cards: Record<string, Card> = {
   "web-capture-match": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
   "web-capture-add-all": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
   "web-capture-discard": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
+  "iphone-capture-split-shares": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-capture-split-amounts": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-capture-split-percent": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-capture-added": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-capture-details": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-capture-receipt-inbox": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-capture-repeat": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-control-center": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
+  "iphone-control-lock-screen": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
+  "iphone-control-action-button": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
+  "iphone-control-quick-add": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
+  "iphone-spotlight-add-expense": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
+  "iphone-shortcuts-app-tile": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
+  "ipad-capture-split-shares": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "ipad-capture-details": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "web-capture-split-shares": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "web-capture-added": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
 };
 
 /**

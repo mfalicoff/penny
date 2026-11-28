@@ -1,0 +1,55 @@
+<!-- @dsCard group="iPhone" name="Add expense in Control Center" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · The Add expense control in Control Center</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"add-circle":"<path d=\"M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M256 176v160M336 256H176\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>","flashlight":"<path d=\"M184 48h144v80l-40 64v248a32 32 0 01-32 32h0a32 32 0 01-32-32V192l-40-64zM184 128h144M256 272v32\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>","camera":"<path d=\"M350.54 148.68l-26.62-42.06C318.31 100.08 310.62 96 302 96h-92c-8.62 0-16.31 4.08-21.92 10.62l-26.62 42.06C155.85 155.23 148.62 160 140 160H80a32 32 0 00-32 32v192a32 32 0 0032 32h352a32 32 0 0032-32V192a32 32 0 00-32-32h-59c-8.65 0-16.85-4.77-22.46-11.32z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><circle cx=\"256\" cy=\"272\" r=\"80\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/>","bluetooth":"<path d=\"M144 352l224-192L256 48v416l112-112-224-192\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>","cellular":"<path d=\"M64 352h56v96H64zM184 280h56v168h-56zM304 192h56v256h-56zM424 96h32v352h-32z\" fill=\"currentColor\"/>","volume-high":"<path d=\"M126 192H56a8 8 0 00-8 8v112a8 8 0 008 8h69.65a15.93 15.93 0 0110.14 3.54l91.47 74.89A8 8 0 00240 392V120a8 8 0 00-12.74-6.43l-91.47 74.89A15 15 0 01126 192zM320 320c9.74-19.38 16-40.84 16-64 0-23.48-6-44.42-16-64M368 368c19.48-33.92 32-64.06 32-112s-12-77.74-32-112\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .wall { position: absolute; inset: 0; background: linear-gradient(170deg, #1E2036 0%, #3A2F4A 55%, #6B4540 100%); }
+  .home-ind { background: #fff; }
+  .wall { filter: blur(18px) brightness(.55); transform: scale(1.1); }
+  .grid { position: absolute; top: 112px; left: 26px; right: 26px; display: grid; grid-template-columns: repeat(4, 74px); grid-auto-rows: 74px; gap: 18px; z-index: 5; color: #fff; }
+  .t { border-radius: 24px; background: rgba(120,120,128,.34); backdrop-filter: blur(20px); display: grid; place-items: center; }
+  .t [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .round { border-radius: 50%; }
+  .blk { grid-column: span 2; grid-row: span 2; border-radius: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px; place-items: center; }
+  .blk .c { width: 60px; height: 60px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+  .blk .c.on { background: #0A84FF; } .blk .c.on2 { background: #30D158; }
+  .music { grid-column: span 2; grid-row: span 2; border-radius: 30px; padding: 18px; display: flex; flex-direction: column; }
+  .music .art { width: 48px; height: 48px; border-radius: 10px; background: linear-gradient(135deg, #8E8E93, #48484A); }
+  .music b { font-size: 15px; margin-top: 12px; } .music span { font-size: 13px; opacity: .6; }
+  .music .pc { display: flex; justify-content: space-around; margin-top: auto; } .music .pc [data-i] { width: 24px; height: 24px; }
+  .wide { grid-column: span 2; border-radius: 37px; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 15px; justify-content: flex-start; }
+  .wide .g { width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,.2); display: grid; place-items: center; flex: none; }
+  .wide .g [data-i] { width: 26px; height: 26px; --sw: 34px; }
+  .wide .l { min-width: 0; white-space: nowrap; } .wide .l b { display: block; font-size: 14px; font-weight: 600; } .wide .l span { font-size: 13px; opacity: .65; }
+  .sl { grid-row: span 2; border-radius: 26px; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 16px; }
+  .sl::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--lvl); background: rgba(255,255,255,.92); }
+  .sl [data-i] { position: relative; color: #6B6B70; }
+  .dots { position: absolute; top: 610px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; z-index: 5; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.35); } .dots i.on { background: #fff; }
+  .plus { position: absolute; top: 60px; left: 26px; width: 30px; height: 30px; border-radius: 50%; background: rgba(120,120,128,.34); color: #fff; display: grid; place-items: center; z-index: 5; font-size: 20px; }
+  .status .r { gap: 6px; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="wall"></div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="plus">+</div>
+  <div class="grid">
+    <div class="t blk"><div class="c on"><i data-i="airplane"></i></div><div class="c on2"><i data-i="cellular"></i></div><div class="c on"><i data-i="wifi"></i></div><div class="c on"><i data-i="bluetooth"></i></div></div>
+    <div class="t music"><div class="art"></div><b>Not Playing</b><span>Music</span><div class="pc"><i data-i="play"></i></div></div>
+    <div class="t wide"><div class="g"><i data-i="moon"></i></div><div class="l"><b>Focus</b></div></div>
+    <div class="t sl" style="--lvl:62%"><i data-i="sunny"></i></div>
+    <div class="t sl" style="--lvl:40%"><i data-i="volume-high"></i></div>
+    <div class="t round"><i data-i="flashlight"></i></div>
+    <div class="t round"><i data-i="time"></i></div>
+    <div class="t wide"><div class="g"><i data-i="add-circle"></i></div><div class="l"><b>Add expense</b><span>Penny</span></div></div>
+    <div class="t round"><i data-i="camera"></i></div>
+    <div class="t round"><i data-i="lock-closed"></i></div>
+  </div>
+  <div class="dots"><i class="on"></i><i></i><i></i></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

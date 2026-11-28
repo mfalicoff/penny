@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "565cfcfb0126f4882b634995e465cc9c78f34c7c3b7910b483302ed3d0e75230"
+      "sha256": "69eb4259a61a0591073ebb97fd8387550e56a99400d5cd5697d9017824cc5a04"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -131,7 +131,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "ddebdae0f2128ba7fc7457c0d19b16979f07fe698147de611a73bb71fa27c85a"
+      "sha256": "dbff9ee6978255d3d3a1a7e99056c580f395177657310fa190e4fd53708a235c"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "68ab7501fadd8d4d86d111b7c0fa5bb3fc7151bbc66c2c07cf04cd699bf6ff9a"
+      "sha256": "52094c9c95b1ef5abb047515b3be4661cd9761f7add05398bcf662ffb6070e7d"
     }
   ],
   "tokens": {
@@ -5908,6 +5908,397 @@
         "native": "MAZ-82",
         "web": "MAZ-96",
         "scenario": "captured purchases triaged in the shared Inbox (add, split, match, discard, add all), the Inbox count and evening reminder, card-to-account mapping, Siri results and refusals"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-split-shares",
+      "name": "Inbox · Split a purchase · shares",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-split-shares.html",
+      "sha256": "beeaebf08aed6ada2898d6ffdb57ea8fe335ef934f123b767c3770777d365e86",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-split-amounts",
+      "name": "Inbox · Split a purchase · shares don't add up",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-split-amounts.html",
+      "sha256": "8f52bfb9fa6b13b06e6fb512b0d089b90d6e835f19eddcb9b5405d26839911b2",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-split-percent",
+      "name": "Inbox · Split a purchase · by percent on a trip",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-split-percent.html",
+      "sha256": "54f7c11f8fa3d709a2f912c02336c91554e34e03858759c15badca37034245c0",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-added",
+      "name": "Inbox · Done, where each purchase went",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-added.html",
+      "sha256": "705a1903f14175050cdccb954f1ed052726f48deeb69e6ff4fb61734ac407942",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-details",
+      "name": "Inbox · Receipt, repeat, trip for a purchase",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-details.html",
+      "sha256": "074f7dac2bb1cb04faf9ea4c7d3af83fe1d37089c70b969c23fb6cdc835183ec",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-receipt-inbox",
+      "name": "Inbox · Attach an emailed receipt to a purchase",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-receipt-inbox.html",
+      "sha256": "7f69e20a567ef154da9e25f02f1f4e87e3923d9989271fa2f0fa0a3731866197",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-repeat",
+      "name": "Inbox · Purchase repeats weekly, with a receipt",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-repeat.html",
+      "sha256": "1e563cb24fe97634340523fc06a25a6fd7947e9b1826800cea227e6a7c3b4eed",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-control-center",
+      "name": "Add expense in Control Center",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/control-center.html",
+      "sha256": "d607e3ffb070a6da71f4885ddc8e933c532097db46c9afcd8f452af8e3a39379",
+      "nativeIssue": "MAZ-291",
+      "webIssue": null,
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-control-lock-screen",
+      "name": "Add expense on the Lock Screen",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/control-lock-screen.html",
+      "sha256": "9977429b08314f18953ffac2852e58fe8edb6cab397868c160ba9f7e0b9c6ff1",
+      "nativeIssue": "MAZ-291",
+      "webIssue": null,
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-control-action-button",
+      "name": "Add expense on the Action button",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/control-action-button.html",
+      "sha256": "faedaba25d826f3732ba410a04b587bd8fd2151dbb546fd48fbd2ed70032b757",
+      "nativeIssue": "MAZ-291",
+      "webIssue": null,
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-control-quick-add",
+      "name": "Quick add from the Add expense control",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/control-quick-add.html",
+      "sha256": "7149b4772c7a6234627774255baf4dc45b075972c388860ef38b26c320510297",
+      "nativeIssue": "MAZ-291",
+      "webIssue": null,
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spotlight-add-expense",
+      "name": "Add expense in Spotlight",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spotlight-add-expense.html",
+      "sha256": "c6ab81e13c3f106624ba1f9085a20cefce692db5db2a24067b3418e78061d6a9",
+      "nativeIssue": "MAZ-291",
+      "webIssue": null,
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-shortcuts-app-tile",
+      "name": "Add expense in the Shortcuts app",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/shortcuts-app-tile.html",
+      "sha256": "90c84f68516cfce1f0b6ad8bc40eadf75701651727fbdf50fd552250ba0eaf91",
+      "nativeIssue": "MAZ-291",
+      "webIssue": null,
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-capture-split-shares",
+      "name": "Inbox · Split a purchase · shares",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/capture-split-shares.html",
+      "sha256": "8f65f03a7554be88c2ba65575f6477954b2e9cccad49db1268e10e9a13b8dbc9",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-capture-details",
+      "name": "Inbox · Receipt, repeat, trip for a purchase",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/capture-details.html",
+      "sha256": "1368bdd2fbf41c94ddf91f32f32ef4f0c2e3f2964f44fe94a99023628b489f2e",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-capture-split-shares",
+      "name": "Inbox · Split a purchase · shares don't add up",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/capture-split-shares.html",
+      "sha256": "b58dbd79f385f3b50a24402b690a02306c7d26639404a2e83a6ec5a40f5111cf",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-capture-added",
+      "name": "Inbox · Done, where each purchase went",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/capture-added.html",
+      "sha256": "ff69c5e4fafc1e0368ef37eae80b560f6623c07c686327ed1176773114b2c305",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
       },
       "status": "planned"
     }

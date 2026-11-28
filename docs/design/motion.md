@@ -216,6 +216,25 @@ The [MAZ-291 cards](visual-acceptance.md#drafted-cards-apple-pay-purchases-in-th
 
 The reminder is a system notification, so iOS animates it. The cards' renderer turns animation off, so the cards show where each moment ends.
 
+## Purchase pages and the Add expense control (MAZ-291)
+
+The [second set of MAZ-291 cards](visual-acceptance.md#drafted-cards-the-purchase-sheets-pages-and-the-add-expense-control-maz-291-2026-11-28) adds the purchase sheet's Split and "Receipt, repeat, trip" pages, the Done list, the Add expense control and Spotlight. Each moment reuses one above, with the same tokens; nothing gets its own timing.
+
+| What | Motion | Token | Reduced | Haptic (iOS) |
+| --- | --- | --- | --- | --- |
+| **Open Split or "Receipt, repeat, trip"** (the purchase sheet's row) | iPhone: the system's navigation push inside the sheet, and back with the back button or Done. iPad: the system form sheet opens over the Inbox, as add entry does there. Web: the dialog's right column swaps its content in place (the dialog doesn't move or resize). | iPhone and iPad system; web `quick` | System; the web fades (`quick`). | `.selection`, as opening any pushed screen; `.impact(weight: .light)` for the iPad sheet |
+| **Pick where it goes** (Just me, a household or a trip) | The checkmark moves to the row. Paid by and the shares follow the new people: rows that join or leave use Lists › Insert and Delete, together, no stagger. The footer's sentence crossfades. Back on the purchase sheet, the Split row's value and the button's label ("Add to Lisbon") crossfade. | checkmark and text `quick`; rows `standard` | Checkmark and rows at once; text crossfades (`quick`). | `.selection` |
+| **Paid by, and Equally / Amounts / Percent** | Paid by: the selected pill's fill crossfades to the new one. The method is the system's segmented control. The share rows keep their places; their values crossfade, and the amount fields appear in place of the values (Amounts, Percent) with a `quick` crossfade. Your share counts to its new value as Saving › Totals. | `quick`; your share `emphasized` | Crossfades (`quick`); your share at once. | `.selection` (the segmented control's own) |
+| **Shares that don't add up** (typing an amount or a percent) | Values update as you type, with no counting. The "left to assign" banner opens with the Disclosures height motion the first time the shares stop adding up, and its text changes in place after that; it closes the same way when they add up. Done (iPhone, iPad) or Add to Lisbon (web) turns off and on with a `quick` crossfade. Nothing shakes: the button is off, so there's no refused save. | banner height `standard`; text and button `quick` | Banner and button at once. | None while typing; none when it adds up (it isn't a save). |
+| **Attach a receipt** | Photo and File or PDF open the system pickers. From Inbox opens as a stacked sheet (Sheets); Attach closes it, and the receipt row inserts above the buttons with Lists › Insert, without the highlight. Removing it (×) is Lists › Delete. | system; sheet as Sheets; row `standard` | System; the row appears and goes at once. | `.impact(weight: .light)` for the sheet; `.selection` on Attach and remove |
+| **Repeat** | The system's segmented control. Every and Next open below with the Disclosures height motion when a cadence is picked, and close on Never; Next's date crossfades when the cadence changes. | height `standard`; date `quick` | At once; the date crossfades (`quick`). | `.selection` (the segmented control's own) |
+| **Trip** | The checkmark moves. | `quick` | At once. | `.selection` |
+| **Done** (To review / Done) | The segmented control is the system's; the list crossfades to the other one, as any filter. A purchase that's added leaves To review with Lists › Delete and appears in Done the next time it's shown, already in place. Putting one back in To review (reopen) is Lists › Undo. | list `quick`; rows as Lists | Crossfade (`quick`); rows at once. | `.selection`; reopen `.impact(weight: .light)` |
+| **The Add expense control** (Control Center, Lock Screen, Action button) | The system's control press. Penny opens (after Face ID when the iPhone is locked) and shows quick add with Sheets › open, over whatever was on screen: no splash and no extra motion. If a sheet is already open, quick add replaces it with the system's sheet dismiss and present. | system; sheet as Sheets | System; the sheet fades in (`quick`). | The system's own: Penny adds none, so the press isn't felt twice. |
+| **Spotlight and the App Shortcut tile** | The system's Spotlight and App Intents presentation: the questions ("What did you buy?", "How much was it?") and the result snippet are Siri's, as in the Siri row above. | system | System. | System |
+
+The cards' renderer turns animation off, so the cards show where each moment ends.
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:
@@ -236,6 +255,7 @@ On iOS, **every action the person takes that animates also plays a haptic**, so 
 | Pick a currency, or accept or reset an edited exchange rate (MAZ-151) | `.selection` |
 | Discard a captured purchase from the Inbox (MAZ-291) | `.impact(weight: .light)` |
 | Add a captured purchase, attach it to its match, or Add all (MAZ-291) | One `.success` |
+| Pick where a purchase goes, who paid, the split method, a trip, or attach or remove a receipt on its pages (MAZ-291) | `.selection` |
 | **Month and period:** step to another month or period, pick one in the calendar | `.selection` |
 | Focus a chart element (a Sankey band or label, a category in Insights) | `.selection` |
 | **Lists:** delete an entry (after its confirmation, or a full swipe) | `.impact(weight: .medium)`; the system's own on a full swipe |

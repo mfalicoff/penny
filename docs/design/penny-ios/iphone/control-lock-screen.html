@@ -1,0 +1,33 @@
+<!-- @dsCard group="iPhone" name="Add expense on the Lock Screen" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · The Add expense control on the Lock Screen</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"add-circle":"<path d=\"M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M256 176v160M336 256H176\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>","camera":"<path d=\"M350.54 148.68l-26.62-42.06C318.31 100.08 310.62 96 302 96h-92c-8.62 0-16.31 4.08-21.92 10.62l-26.62 42.06C155.85 155.23 148.62 160 140 160H80a32 32 0 00-32 32v192a32 32 0 0032 32h352a32 32 0 0032-32V192a32 32 0 00-32-32h-59c-8.65 0-16.85-4.77-22.46-11.32z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><circle cx=\"256\" cy=\"272\" r=\"80\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .wall { position: absolute; inset: 0; background: linear-gradient(170deg, #1E2036 0%, #3A2F4A 55%, #6B4540 100%); }
+  .home-ind { background: #fff; }
+  .lockic { position: absolute; top: 64px; left: 0; right: 0; display: flex; justify-content: center; color: #fff; z-index: 5; }
+  .lockic [data-i] { width: 18px; height: 18px; --sw: 40px; }
+  .date { position: absolute; top: 92px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.88); font-size: 19px; font-weight: 600; z-index: 5; }
+  .time { position: absolute; top: 116px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.95); font-size: 96px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; z-index: 5; }
+  .qa { position: absolute; bottom: 46px; width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,.18); backdrop-filter: blur(10px); display: grid; place-items: center; color: #fff; z-index: 5; }
+  .qa [data-i] { width: 24px; height: 24px; --sw: 36px; }
+  .qa.press { width: 62px; height: 62px; bottom: 40px; background: rgba(255,255,255,.32); }
+  .qa.press [data-i] { width: 28px; height: 28px; }
+  .hint { position: absolute; left: 36px; bottom: 116px; z-index: 5; padding: 8px 12px; border-radius: 14px; background: rgba(30,30,32,.6); backdrop-filter: blur(16px); color: #fff; font-size: 13px; font-weight: 600; }
+  .hint span { display: block; font-weight: 500; opacity: .65; font-size: 12px; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="wall"></div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="lockic"><i data-i="lock-closed"></i></div>
+  <div class="date">Monday, November 9</div>
+  <div class="time">9:41</div>
+  <div class="qa" style="left:46px"><i data-i="add-circle"></i></div>
+  <div class="qa" style="right:46px"><i data-i="camera"></i></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

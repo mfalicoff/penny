@@ -2822,6 +2822,193 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "web inbox after discarding Metro, with the Undo toast"
+    },
+    {
+      "specimen": "iphone-capture-split-shares",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "split page for Metro: Add to Apartment (CAD), Lisbon (EUR) or Just me, paid by you, equally, $27.09 each"
+    },
+    {
+      "specimen": "iphone-capture-split-amounts",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "split page for Metro by amount in Apartment: $30.00 and $20.00, $4.18 left to assign, Done off"
+    },
+    {
+      "specimen": "iphone-capture-split-percent",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "split page for Metro by percent on Lisbon: 40/20/20/20, your share $21.67, counts as €37.08 in the trip's balances"
+    },
+    {
+      "specimen": "iphone-capture-added",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Inbox Done: Metro added to Apartment, Steam to your spending, Mill St. Coffee with its receipt, TAP to Lisbon, App Store discarded"
+    },
+    {
+      "specimen": "iphone-capture-details",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Receipt, repeat, trip page for Metro: Photo, File or PDF, From Inbox; repeat Never; no trip; empty note"
+    },
+    {
+      "specimen": "iphone-capture-receipt-inbox",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "From Inbox over the Receipt, repeat, trip page: Acme Store and Mill St. Coffee with Attach"
+    },
+    {
+      "specimen": "iphone-capture-repeat",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Receipt, repeat, trip page for Metro with a photo receipt, weekly on Sunday from Nov 15, and the note Weekly groceries"
+    },
+    {
+      "specimen": "iphone-control-center",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Control Center with the Add expense control (plus.circle, Add expense, Penny) among the system controls"
+    },
+    {
+      "specimen": "iphone-control-lock-screen",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Lock Screen with the Add expense control in place of the flashlight"
+    },
+    {
+      "specimen": "iphone-control-action-button",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Settings › Action Button on Controls, set to Add expense · Penny"
+    },
+    {
+      "specimen": "iphone-control-quick-add",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "quick add from the control: the expense form empty at $0 with the keypad, Today, Visa, Just me"
+    },
+    {
+      "specimen": "iphone-spotlight-add-expense",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Spotlight for add exp: Penny with the Add expense App Shortcut tile as the top hit"
+    },
+    {
+      "specimen": "iphone-shortcuts-app-tile",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Shortcuts app › Penny: the Add expense tile, and the Add expense, Capture purchase and Open in Penny actions"
+    },
+    {
+      "specimen": "ipad-capture-split-shares",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad split form sheet for Metro on Lisbon by amount: $20.00, $11.40, $11.39, $11.39, adds up"
+    },
+    {
+      "specimen": "ipad-capture-details",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad Receipt, repeat, trip form sheet for Metro: drop zone, From Inbox receipts, repeat, trip, note"
+    },
+    {
+      "specimen": "web-capture-split-shares",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web triage dialog for Metro split on Lisbon by amount: $50.00 of $54.18, $4.18 left to assign, Add to Lisbon off"
+    },
+    {
+      "specimen": "web-capture-added",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web Inbox Done: where each purchase went (Apartment, your spending, with its receipt, Lisbon, discarded)"
     }
   ]
 }

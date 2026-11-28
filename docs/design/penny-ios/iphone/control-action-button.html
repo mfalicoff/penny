@@ -1,0 +1,41 @@
+<!-- @dsCard group="iPhone" name="Add expense on the Action button" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Settings, Action Button set to the Add expense control</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"add-circle":"<path d=\"M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M256 176v160M336 256H176\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .scr { position: absolute; inset: 0; background: #000; color: #fff; }
+  .nav { position: absolute; top: 62px; left: 0; right: 0; display: flex; align-items: center; padding: 0 16px; z-index: 5; color: #fff; }
+  .nav .gbtn { background: rgba(120,120,128,.3); color: #fff; }
+  .nav h2 { flex: 1; text-align: center; font-size: 17px; font-weight: 600; margin-right: 44px; }
+  .edge { position: absolute; left: -2px; top: 150px; width: 34px; height: 440px; border-radius: 0 46px 46px 0; border: 3px solid #3A3A3C; border-left: 0; }
+  .btnhw { position: absolute; left: -2px; top: 230px; width: 10px; height: 52px; border-radius: 0 5px 5px 0; background: var(--tint); box-shadow: 0 0 22px 4px color-mix(in srgb, var(--tint) 60%, transparent); }
+  .glyph { position: absolute; top: 230px; left: 0; right: 0; display: grid; place-items: center; }
+  .glyph div { width: 132px; height: 132px; border-radius: 50%; background: rgba(120,120,128,.26); display: grid; place-items: center; }
+  .glyph [data-i] { width: 66px; height: 66px; --sw: 26px; }
+  .h { position: absolute; top: 400px; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 700; }
+  .p { position: absolute; top: 444px; left: 64px; right: 64px; text-align: center; font-size: 15px; color: rgba(255,255,255,.6); line-height: 1.35; }
+  .chip { position: absolute; top: 510px; left: 50%; transform: translateX(-50%); height: 44px; padding: 0 18px 0 12px; border-radius: 22px; background: rgba(120,120,128,.3); display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; white-space: nowrap; }
+  .chip [data-i] { width: 20px; height: 20px; }
+  .chip small { font-weight: 500; color: rgba(255,255,255,.6); font-size: 15px; }
+  .dots { position: absolute; top: 640px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.3); } .dots i.on { background: #fff; }
+  .home-ind { background: #fff; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="scr">
+    <div class="edge"></div><div class="btnhw"></div>
+    <div class="glyph"><div><i data-i="add-circle"></i></div></div>
+    <div class="h">Controls</div>
+    <div class="p">Press and hold the Action button to run a control.</div>
+    <div class="chip"><i data-i="add-circle"></i>Add expense <small>· Penny</small><i data-i="chevron-down" style="width:14px;height:14px;opacity:.6"></i></div>
+    <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
+  </div>
+  <div class="nav"><div class="gbtn"><i data-i="chevron-back"></i></div><h2>Action Button</h2></div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>
