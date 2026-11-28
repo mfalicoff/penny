@@ -32,13 +32,22 @@ struct SettingsView: View {
                     AccountHeader()
                 }
             }
-            // On iPad, Manage is in the sidebar (`ipad-settings`), so the list leaves it out.
-            if !shell.route.settingsIsColumn {
+            // On iPad, Accounts and Categories are in the sidebar (`ipad-settings`); Recurring and
+            // Shortcuts stay here (`ipad-shortcuts-settings`, MAZ-291).
+            let showsShortcuts = shell.account != nil && shell.purchaseInbox.isSupported
+            if !shell.route.settingsIsColumn || showsShortcuts {
                 CardSection("Manage") {
                     row(.recurring, symbol: "repeat", value: ledger.map { "\($0.recurring.count)" })
-                    row(.accounts, symbol: "wallet.bifold", value: ledger.map { "\($0.accounts.count)" })
-                    // No count on Categories, as on the card (MAZ-257).
-                    row(.categories, symbol: "tag", value: nil)
+                    if !shell.route.settingsIsColumn {
+                        row(.accounts, symbol: "wallet.bifold", value: ledger.map { "\($0.accounts.count)" })
+                        // No count on Categories, as on the card (MAZ-257).
+                        row(.categories, symbol: "tag", value: nil)
+                    }
+                    if showsShortcuts {
+                        row(
+                            .shortcuts, symbol: "square.2.layers.3d",
+                            value: ShortcutsText.cards(shell.purchaseInbox.cards.count))
+                    }
                 }
             }
             Section {
@@ -56,6 +65,10 @@ struct SettingsView: View {
                 // MAZ-292: the monthly recap's local notification, right under Notifications.
                 if shell.account != nil, shell.recap.offersNotification {
                     RecapSettingRow(recap: shell.recap, now: shell.now)
+                }
+                // MAZ-291: the evening reminder while Apple Pay purchases wait, and what it may show.
+                if shell.account != nil, shell.purchaseInbox.isSupported, shell.purchaseNudge.offersNotification {
+                    PurchaseNudgeRows(nudge: shell.purchaseNudge)
                 }
                 // MAZ-129: crash and performance reports, while the account's server takes them.
                 if shell.account != nil, shell.auth?.server?.nativeTelemetry == true {
@@ -77,18 +90,29 @@ struct SettingsView: View {
                     ? RecapSettingText.footer(device: RecapSettingText.device) : nil
                 let about = [currencyNote, recapNote].compactMap { $0 }.joined(separator: " ")
                 let recapProblem = shell.recap.permissionDenied ? RecapSettingText.denied : nil
-                let notes = [about.isEmpty ? nil : about, notificationProblem, recapProblem].compactMap { $0 }
+                let nudgeNote =
+                    shell.account != nil && shell.purchaseInbox.isSupported && shell.purchaseNudge.offersNotification
+                        && !shell.route.settingsIsColumn
+                    ? ShortcutsText.nudgeFooter(device: RecapSettingText.device) : nil
+                let nudgeProblem = shell.purchaseNudge.permissionDenied ? ShortcutsText.nudgeDenied : nil
+                let notes = [about.isEmpty ? nil : about, nudgeNote, notificationProblem, recapProblem, nudgeProblem]
+                    .compactMap { $0 }
                 if !notes.isEmpty { Text(notes.joined(separator: "\n\n")) }
             }
             if let account = shell.account {
-                // MAZ-184: emailed receipts, only when the server takes them.
-                if shell.receiptInbox.isEnabled {
+                // MAZ-184: emailed receipts, only when the server takes them; MAZ-291: the Inbox, also for
+                // Apple Pay purchases, so it opens even with nothing in it.
+                if shell.receiptInbox.isEnabled || shell.purchaseInbox.isSupported {
                     Section {
-                        row(
-                            .receiptEmail, symbol: "envelope",
-                            value: shell.receiptInbox.address == nil ? "Off" : "On")
-                        if shell.receiptInbox.address != nil || shell.receiptInbox.toAttachCount > 0 {
-                            let count = shell.receiptInbox.toAttachCount
+                        if shell.receiptInbox.isEnabled {
+                            row(
+                                .receiptEmail, symbol: "envelope",
+                                value: shell.receiptInbox.address == nil ? "Off" : "On")
+                        }
+                        if shell.purchaseInbox.isSupported || shell.receiptInbox.address != nil
+                            || shell.receiptInbox.toAttachCount > 0
+                        {
+                            let count = shell.inboxCount
                             pageLink(.receiptInbox) { selected in
                                 HStack {
                                     Label(SettingsRoute.receiptInbox.title, systemImage: "tray.and.arrow.down")
@@ -100,16 +124,16 @@ struct SettingsView: View {
                                     }
                                 }
                             }
-                            .disabled(!shell.receiptInbox.isAvailable)
+                            .disabled(!shell.receiptInbox.isAvailable && !shell.purchaseInbox.isAvailable)
                             .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(ReceiptInboxRules.spokenCount(count))
+                            .accessibilityLabel(count == 0 ? "Inbox" : "Inbox, \(count) to review")
                             .accessibilityAddTraits(.isButton)
                             .accessibilityIdentifier("settings.receiptInbox")
                         }
                     } header: {
-                        Text("Emailed receipts").cardSectionHeader()
+                        Text(shell.receiptInbox.isEnabled ? "Emailed receipts" : "Inbox").cardSectionHeader()
                     } footer: {
-                        if !shell.receiptInbox.isAvailable { Text(InboxText.offline) }
+                        if !shell.receiptInbox.isAvailable, shell.receiptInbox.isEnabled { Text(InboxText.offline) }
                     }
                 }
                 Section {
@@ -156,7 +180,11 @@ struct SettingsView: View {
         .background(PennyColor.background)
         .navigationTitle("Settings")
         .modifier(SheetTitle(isSheet: onDone != nil))
-        .task { await shell.receiptInbox.refresh() }
+        .task {
+            await shell.receiptInbox.refresh()
+            // MAZ-291: the Shortcuts row counts the mapped cards.
+            if shell.account != nil, !shell.purchaseInbox.cardsLoaded { await shell.purchaseInbox.refreshCards() }
+        }
         .toolbar {
             if let onDone {
                 ToolbarItem(placement: .confirmationAction) {
@@ -318,7 +346,8 @@ struct SettingsPage: View {
         case .appLock: AppLockSettingsView()
         case .server: ServerPage()
         case .receiptEmail: ReceiptEmailSettingsView()
-        case .receiptInbox: ReceiptInboxView()
+        case .receiptInbox: InboxView()
+        case .shortcuts: ShortcutsSettingsView()
         case .profile: ProfileView()
         case .privacy: PrivacySettingsView()
         }

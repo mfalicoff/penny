@@ -32,6 +32,9 @@ public struct AppServices {
     /// Renewal reminders for yearly schedules (MAZ-290). In memory, with no notification, outside
     /// `live()`.
     public var renewals = RenewalReminders(defaults: nil, center: nil)
+    /// The purchases reminder and the Inbox count on the app icon (MAZ-291). In memory, with no
+    /// notification, outside `live()`.
+    public var purchaseNudge = PurchaseNudge(defaults: nil, center: nil)
 
     public init(
         preferences: any DevicePreferences, lock: AppLockController,
@@ -65,6 +68,7 @@ public struct AppServices {
         #if canImport(UserNotifications)
             services.recap = .live()
             services.renewals = .live()
+            services.purchaseNudge = .live()
         #endif
         let recorder = TelemetryRecorder(resource: .current(), pending: .standard())
         services.telemetry = ClientTelemetry(store: UserDefaultsTelemetryChoiceStore(), recorder: recorder)

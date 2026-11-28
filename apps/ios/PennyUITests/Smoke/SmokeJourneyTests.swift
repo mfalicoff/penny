@@ -31,8 +31,12 @@ final class SmokeJourneyTests: PennyUITestCase {
 
         // Create: change the ledger currency (an empty ledger's only write before MAZ-73).
         try penny.openSettingsPage("currency", screen: AccessibilityID.Screen.currency)
-        try penny.chooseHomeCurrency("EUR")
+        try penny.chooseHomeCurrency("EUR", waitForRow: false)
+        // The server first, then the row once: the choice is on the device before the server. A
+        // polled wait on the row timed out on a CI simulator short of memory, where one check
+        // of the row took 14 seconds while the row already showed EUR (MAZ-151).
         try await stack.waitForLedger(token: account.token) { $0["currency"] as? String == "EUR" }
+        XCTAssertTrue(try penny.isSelected(AccessibilityID.Currencies.home("EUR")), "EUR is not shown as chosen")
         screenshot("currency-saved")
 
         // Another device adds an entry through the API.

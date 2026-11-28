@@ -41,6 +41,9 @@ struct LaunchOptions {
     /// What Appearance › System shows (`light` or `dark`; `PENNY_TEST_SYSTEM_APPEARANCE`), for cards
     /// that show System selected.
     var systemAppearance: String?
+    /// Apple Pay captures run through the real Capture purchase action once signed in (MAZ-291,
+    /// `PENNY_TEST_CAPTURES`): a JSON array of `{merchant, amount, currency, card, at}`.
+    var captures: String?
 
     /// A card capture: Reduce Motion and no animation, so every view is at rest when it is captured
     /// (docs/design/motion.md, Tests and captures).
@@ -148,6 +151,7 @@ class PennyUITestCase: XCTestCase {
         if options.standInFaceID { environment["PENNY_TEST_DEVICE_AUTH"] = "1" }
         if let minute = options.lockMinute { environment["PENNY_TEST_LOCK_MINUTE"] = String(minute) }
         if let system = options.systemAppearance { environment["PENNY_TEST_SYSTEM_APPEARANCE"] = system }
+        if let captures = options.captures { environment["PENNY_TEST_CAPTURES"] = captures }
         if let seed = options.seed { environment["PENNY_TEST_CONTAINER_SEED"] = try seed.write().path() }
         app.launchEnvironment = environment
         app.launchArguments = options.contentSize.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []

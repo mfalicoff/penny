@@ -17,6 +17,7 @@ struct AuthGate: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(PushNotifications.self) private var push: PushNotifications?
+    @Environment(\.pennyRuntime) private var runtime
 
     var body: some View {
         Group {
@@ -80,6 +81,16 @@ struct AuthGate: View {
                                     APIReceiptInboxService(client: $0) { auth.sessionDidExpire(for: account) }
                                 },
                                 available: { sync.canUseOnlineOnlyActions })
+                            // Apple Pay purchases in the Inbox (MAZ-291): triage is online-only, captures
+                            // wait on this device in the Shortcuts store.
+                            shell.purchaseInbox = PurchaseInboxModel(
+                                service: auth.client.map {
+                                    APIPurchaseInboxService(client: $0) { auth.sessionDidExpire(for: account) }
+                                },
+                                store: runtime?.shortcuts, scope: account.scope,
+                                available: { sync.canUseOnlineOnlyActions })
+                            shell.purchaseInbox.start()
+                            shell.purchaseNudge = services.purchaseNudge
                             shell.receiptAttacher = ReceiptAttacher(
                                 workspace: shell.workspace,
                                 households: auth.client.map {

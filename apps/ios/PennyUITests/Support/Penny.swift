@@ -414,7 +414,7 @@ struct Penny {
     /// Waits until a selectable row shows as selected.
     /// Settings › Currency on an empty ledger: the home currency row opens the currency picker, which
     /// is searched by code (contract 2.7.0: any listed currency). Waits until the row shows `code`.
-    func chooseHomeCurrency(_ code: String, from current: String = "CAD") throws {
+    func chooseHomeCurrency(_ code: String, from current: String = "CAD", waitForRow: Bool = true) throws {
         try tap(AccessibilityID.Currencies.home(current))
         try wait(for: AccessibilityID.Currencies.Screen.picker)
         let search = app.searchFields.firstMatch
@@ -425,7 +425,7 @@ struct Penny {
         search.typeText(code)
         try tap(AccessibilityID.Currencies.option(code))
         try waitForAbsence(of: AccessibilityID.Currencies.Screen.picker)
-        try waitForSelection(AccessibilityID.Currencies.home(code))
+        if waitForRow { try waitForSelection(AccessibilityID.Currencies.home(code)) }
     }
 
     func waitForSelection(_ id: String, timeout: TimeInterval = Penny.timeout) throws {
