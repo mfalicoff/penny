@@ -19,7 +19,6 @@ struct AddAllSheet: View {
     static func stays(_ facts: PurchaseFacts) -> String? {
         if facts.receiptMatch { return "Matches a receipt: review it first" }
         if !facts.matches.isEmpty { return "Matches an entry: review it first" }
-        if facts.isLocal { return "Not synced yet" }
         if facts.homeAmount == nil { return "No exchange rate yet: review it first" }
         if facts.suggestion == nil { return "No category yet: review it first" }
         return nil
@@ -42,17 +41,21 @@ struct AddAllSheet: View {
                 if !plan.add.isEmpty {
                     CardSection(plan.add.count == 1 ? "1 purchase" : "\(plan.add.count) purchases") {
                         ForEach(plan.add) { fact in row(fact, line: line(fact)) }
-                    }
-                    Section {
+                    } footer: {
+                        // Right under the list, as on the card.
                         HStack {
-                            Text("Total").foregroundStyle(PennyColor.secondaryLabel)
+                            Text("Total")
                             Spacer()
                             Text(MoneyFormat.amount(total, currency: home)).font(.body.weight(.bold).monospacedDigit())
+                                .foregroundStyle(PennyColor.label)
                         }
+                        .font(.body)
+                        .foregroundStyle(PennyColor.secondaryLabel)
+                        .textCase(nil)
+                        .padding(.top, 6)
                         .accessibilityElement(children: .combine)
                         .accessibilityIdentifier("addAll.total")
                     }
-                    .listRowBackground(Color.clear)
                 }
                 if !plan.stay.isEmpty {
                     CardSection("Stays in the Inbox") {

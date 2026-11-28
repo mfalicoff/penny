@@ -88,6 +88,10 @@ struct PurchaseSheet: View {
             sheet(overlay).environment(shell)
         }
         .onChange(of: householdId) { _, id in chooseHousehold(id) }
+        // The households Split offers; the Shared tab may not have read them yet.
+        .task {
+            if shell.households.isAvailable, shell.households.load == .idle { await shell.households.refresh() }
+        }
     }
 
     // MARK: Hero

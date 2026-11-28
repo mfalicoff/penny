@@ -54,7 +54,7 @@ public enum PurchaseInboxRules {
         var last: LedgerEntry?
         for entry in ledger.transactions
         where entry.kind == .expense && normalized(entry.title) == name && expense[entry.categoryId] != nil {
-            if last == nil || entry.date >= last!.date { last = entry }
+            if entry.date >= (last?.date ?? .earliest) { last = entry }
         }
         if let last, let category = expense[last.categoryId] {
             return CategorySuggestion(category: category, source: .last)

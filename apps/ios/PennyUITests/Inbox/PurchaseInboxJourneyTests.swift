@@ -11,12 +11,12 @@ private typealias Inbox = AccessibilityID.ReceiptInbox
 /// uploads once it can, and is triaged with the normal ledger save.
 final class PurchaseInboxJourneyTests: PennyUITestCase {
     /// A merchant per run and device, so parallel iPhone and iPad runs never see each other's.
-    private var bakery: String { "Corner Bakery \(Device.name)" }
-    private var station: String { "Esso \(Device.name)" }
+    @MainActor private var bakery: String { "Corner Bakery \(Device.name)" }
+    @MainActor private var station: String { "Esso \(Device.name)" }
 
     /// The account with a Visa account, Visa ··4412 mapped to it, and one purchase already on the
     /// server. Returns the server purchase's id.
-    private func seedPurchases(_ account: TestAccount) async throws -> String {
+    @MainActor private func seedPurchases(_ account: TestAccount) async throws -> String {
         let stack = try await stack()
         try await stack.updateLedger(token: account.token) { ledger in
             var accounts = ledger["accounts"] as? [[String: Any]] ?? []
@@ -40,12 +40,14 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         return Int(date.timeIntervalSince1970 * 1000)
     }
 
-    private func purchases(_ account: TestAccount, status: String = "to_review") async throws -> [[String: Any]] {
+    @MainActor private func purchases(_ account: TestAccount, status: String = "to_review") async throws -> [[String:
+        Any]]
+    {
         let page = try await stack().api("GET", "/api/purchase-inbox?status=\(status)", token: account.token)
         return page["items"] as? [[String: Any]] ?? []
     }
 
-    private func openInbox(_ penny: Penny) throws {
+    @MainActor private func openInbox(_ penny: Penny) throws {
         if Device.isPad {
             try penny.sidebarRow(AccessibilityID.Sidebar.item("inbox")).tap()
         } else {
@@ -101,9 +103,9 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         try penny.tap(Purchases.add)
         try penny.waitForAbsence(of: Purchases.row(bakeryID), timeout: 20)
         let ledger = try await stack.waitForLedger(token: account.token, timeout: 30) { ledger in
-            Stack.transaction(ledger, title: bakery) != nil
+            LedgerJSON.transaction(ledger, title: bakery) != nil
         }
-        let entry = try XCTUnwrap(Stack.transaction(ledger, title: bakery))
+        let entry = try XCTUnwrap(LedgerJSON.transaction(ledger, title: bakery))
         XCTAssertEqual(entry["total"] as? Int, 1250)
         XCTAssertEqual(entry["accountId"] as? String, "visa")
         let done = try await purchases(account, status: "done")
@@ -152,7 +154,7 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
 
         try penny.tap(Purchases.card("mastercard7781"))
         try penny.tap(Purchases.cardRemove)
-        try penny.dialogButton("Remove card").tap()
+        try penny.tap(Purchases.cardConfirmRemove)
         try penny.waitForAbsence(of: Purchases.cardScreen)
         cards = try await stack.api("GET", "/api/purchase-inbox/cards", token: account.token)
         XCTAssertEqual((cards["cards"] as? [[String: Any]])?.compactMap { $0["card"] as? String }, ["Visa ··4412"])

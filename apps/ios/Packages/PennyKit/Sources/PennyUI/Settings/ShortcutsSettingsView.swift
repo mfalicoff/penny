@@ -328,6 +328,7 @@ struct CardSheet: View {
             } icon: {
                 Image(systemName: "creditcard")
             }
+            .labelStyle(.titleAndIcon)
             .font(.subheadline.weight(.semibold))
             .padding(.horizontal, 14)
             .frame(minHeight: 36)

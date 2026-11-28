@@ -23,7 +23,9 @@ extension CardCaptureTests {
     /// Moves the server to November 9, adds Amex and Mastercard to alex's accounts, maps Visa ··4412
     /// and Amex ··1008, captures Mill St. Coffee, Metro and Steam, adds a Coffee entry today (the
     /// match), and keeps captures from reaching the server so Esso stays on the device.
-    static func seedPurchases(_ stack: Stack, _ seed: SeedContext?, keepsCapturesLocal: Bool = true) async throws {
+    @MainActor static func seedPurchases(_ stack: Stack, _ seed: SeedContext?, keepsCapturesLocal: Bool = true)
+        async throws
+    {
         guard let token = try seed?.user("alex").token else { return }
         try await stack.setClock(purchaseNow)
         try await stack.updateLedger(token: token) { ledger in
@@ -174,7 +176,13 @@ extension CardCaptureTests {
     func test_whenSeeded_IphoneCaptureNudgeSetting_ShouldBeCaptured() async throws {
         try await purchaseCard("iphone-capture-nudge-setting", freshSeedPerAppearance: true) { card in
             try card.penny.openSettings()
-            try card.penny.tap(Purchases.nudge)
+            try card.penny.reveal(Purchases.nudge, above: card.app.frame.height - 200)
+            let row = try card.penny.wait(for: Purchases.nudge)
+            if row.switches.firstMatch.exists {
+                row.switches.firstMatch.tap()
+            } else {
+                row.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            }
             _ = card.penny.acceptSystemAlert("Allow")
             try card.penny.wait(for: Purchases.nudgeDetails, timeout: 10)
             try card.penny.reveal(Purchases.nudgeDetails, above: card.app.frame.height - 160)

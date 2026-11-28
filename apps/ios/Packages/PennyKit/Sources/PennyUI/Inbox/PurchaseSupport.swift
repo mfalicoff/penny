@@ -409,11 +409,8 @@ struct PurchaseRow: View {
     @ViewBuilder private var chips: some View {
         let list = Self.chips(facts, showsOutcome: showsOutcome)
         if !list.isEmpty {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { ForEach(list, id: \.title) { $0 } }
-                VStack(alignment: .leading, spacing: 4) { ForEach(list, id: \.title) { $0 } }
-            }
-            .padding(.top, 4)
+            ChipFlow(spacing: 6) { ForEach(list, id: \.title) { $0 } }
+                .padding(.top, 4)
         }
     }
 

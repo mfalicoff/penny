@@ -80,6 +80,9 @@ struct InboxView: View {
             width = $0
         }
         .navigationTitle("Inbox")
+        .toolbarTitleDisplayModeInline()
+        // The title is drawn over the list (it sits over the list's column on iPad, not the window).
+        .toolbar { ToolbarItem(placement: .principal) { Color.clear.frame(width: 1, height: 1) } }
         .navigationDestination(item: $selectedEmail) { selection in
             ReceiptInboxItemView(id: selection.id) { done in
                 attachment = done
@@ -125,6 +128,12 @@ struct InboxView: View {
         let empty = facts.isEmpty && receipts.isEmpty && isLoaded
         return List {
             Section {
+                // The cards' large title over the list, on iPhone and beside the iPad's purchase alike.
+                Text("Inbox")
+                    .font(.largeTitle.weight(.bold))
+                    .foregroundStyle(PennyColor.label)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.bottom, 6)
                 Picker("Show", selection: $filter) {
                     Text("To review").tag(InboxFilter.toReview)
                     Text("Done").tag(InboxFilter.done)
@@ -218,7 +227,7 @@ struct InboxView: View {
                 HStack {
                     Text("Purchases").cardSectionHeader()
                     Spacer()
-                    if filter == .toReview, facts.contains(where: { $0.matches.isEmpty && !$0.isLocal }) {
+                    if filter == .toReview, facts.contains(where: { AddAllSheet.stays($0) == nil }) {
                         Button("Add all") { addingAll = true }
                             .font(.body.weight(.semibold))
                             .foregroundStyle(PennyColor.tintText)

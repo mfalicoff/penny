@@ -20,7 +20,7 @@ nonisolated struct ShortcutIntentError: Error, CustomLocalizedStringResourceConv
 /// keeps the purchase on this iPhone for the Inbox and says nothing. It never shows a sheet or
 /// asks a question; the system's own Shortcuts banner is all the person sees. It uploads on the
 /// next sync, and the same tap reported twice is kept once.
-nonisolated struct CapturePurchaseIntent: AppIntent {
+struct CapturePurchaseIntent: AppIntent {
     static let title: LocalizedStringResource = "Capture purchase"
     static let description = IntentDescription(
         "Saves a purchase to your Penny Inbox without asking anything. You review it later, on your iPhone or the web.",
@@ -60,7 +60,7 @@ nonisolated struct CapturePurchaseIntent: AppIntent {
 
 /// Siri's "Add an expense in Penny": adds a full entry right away (not to the Inbox), in the
 /// ledger's currency, with the category and account rules of `ExpenseShortcutRules`.
-nonisolated struct AddExpenseIntent: AppIntent {
+struct AddExpenseIntent: AppIntent {
     static let title: LocalizedStringResource = "Add expense"
     static let description = IntentDescription(
         "Adds an expense to Penny right away. Penny picks the category from your last entry with the same name.",
@@ -110,7 +110,7 @@ nonisolated struct AddExpenseIntent: AppIntent {
                     }
                 })
         } catch .duplicate(let kept?) {
-            let ledger = await runtime.sync.ledger
+            let ledger = runtime.sync.ledger
             return .result(
                 dialog: IntentDialog(stringLiteral: ShortcutRefusal.duplicate(kept).dialog),
                 view: ShortcutExpenseSnippet(
@@ -125,7 +125,7 @@ nonisolated struct AddExpenseIntent: AppIntent {
 }
 
 /// The result card's Undo: removes the expense Siri just added.
-nonisolated struct UndoExpenseIntent: AppIntent {
+struct UndoExpenseIntent: AppIntent {
     static let title: LocalizedStringResource = "Undo the expense"
     static let isDiscoverable = false
     static let openAppWhenRun = false
@@ -153,7 +153,7 @@ nonisolated struct UndoExpenseIntent: AppIntent {
 }
 
 /// The result card's Open in Penny: Activity, where the new expense is.
-nonisolated struct OpenInPennyIntent: AppIntent {
+struct OpenInPennyIntent: AppIntent {
     static let title: LocalizedStringResource = "Open in Penny"
     static let isDiscoverable = false
     static let openAppWhenRun = true
@@ -168,7 +168,7 @@ nonisolated struct OpenInPennyIntent: AppIntent {
 }
 
 /// Siri phrases. Capture purchase isn't one: it belongs in the Apple Pay automation.
-nonisolated struct PennyShortcuts: AppShortcutsProvider {
+struct PennyShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: AddExpenseIntent(),
