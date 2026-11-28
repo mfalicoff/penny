@@ -96,6 +96,55 @@ public sealed class PostgresSharedExpenseRepository(NpgsqlDataSource source, Rec
             );
     }
 
+    public async Task<IReadOnlyList<ProvisionalExpense>> ProvisionalExpensesAsync(
+        DateOnly latest,
+        string? afterId,
+        int limit,
+        CancellationToken cancellationToken
+    )
+    {
+        await using var context = PennyDbContext.Create(source);
+        var expenses = context
+            .HouseholdExpenses.AsNoTracking()
+            .Where(expense =>
+                expense.DeletedAt == null
+                && expense.RateStatus == "provisional"
+                && expense.OriginalCurrency != null
+                && expense.ExpenseDate <= latest
+            );
+        if (afterId is not null)
+            expenses = expenses.Where(expense => string.Compare(expense.Id, afterId) > 0);
+        // Text columns use COLLATE "C", so id order is ordinal, as the cursor needs.
+        var rows = await expenses
+            .Join(
+                context.Households.Where(household => household.ArchivedAt == null),
+                expense => expense.HouseholdId,
+                household => household.Id,
+                (expense, household) =>
+                    new
+                    {
+                        expense.Id,
+                        expense.HouseholdId,
+                        household.Currency,
+                        expense.ExpenseDate,
+                        expense.OriginalCurrency,
+                    }
+            )
+            .OrderBy(row => row.Id)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+        return
+        [
+            .. rows.Select(row => new ProvisionalExpense(
+                row.Id,
+                row.HouseholdId,
+                row.Currency,
+                row.ExpenseDate,
+                row.OriginalCurrency!
+            )),
+        ];
+    }
+
     private async Task<T> RunAsync<T>(
         IsolationLevel isolation,
         Func<ISharedExpenseTransaction, Task<T>> work,

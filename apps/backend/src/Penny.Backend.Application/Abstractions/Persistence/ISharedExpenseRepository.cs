@@ -33,4 +33,14 @@ public interface ISharedExpenseRepository
 
     // Gives up the lease if `leaseToken` still holds it.
     Task ReleaseRuleAsync(string ruleId, string leaseToken, CancellationToken cancellationToken);
+
+    // Up to `limit` live expenses of unarchived households with a provisional rate, dated
+    // on or before `latest` (the latest rate publication), with ids after `afterId`, by
+    // id. Read without locks: the finaliser re-reads each under the household lock.
+    Task<IReadOnlyList<ProvisionalExpense>> ProvisionalExpensesAsync(
+        DateOnly latest,
+        string? afterId,
+        int limit,
+        CancellationToken cancellationToken
+    );
 }

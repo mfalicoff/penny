@@ -359,6 +359,11 @@ export function describeAudit(event: AuditEvent, name: (userId: string) => strin
       emphasis = [actor, subject];
       summary = `${actor} moved ${subject} to another household`;
       break;
+    // MAZ-151 phase 3: the server replaced a provisional exchange rate with the published one.
+    case "expense.rate_published":
+      emphasis = [subject];
+      summary = `${subject} now uses the published exchange rate`;
+      break;
     case "reimbursement.created": {
       const amount = typeof after.amountCents === "number" ? money(after.amountCents) : "a payment";
       const from = name(text(after.fromUserId, ""));
@@ -383,7 +388,7 @@ export function describeAudit(event: AuditEvent, name: (userId: string) => strin
       summary = `${actor}: ${event.action}`;
   }
   const edits =
-    event.action === "expense.updated" || event.action === "recurring.updated" || event.action === "household.renamed" || event.action === "trip.edited"
+    event.action === "expense.updated" || event.action === "expense.rate_published" || event.action === "recurring.updated" || event.action === "household.renamed" || event.action === "trip.edited"
       ? Object.keys(LABELS)
           .filter((key) => key in before && key in after && JSON.stringify(before[key]) !== JSON.stringify(after[key]))
           .map((key) => ({ label: LABELS[key] ?? key, before: format(key, before[key]), after: format(key, after[key]) }))
