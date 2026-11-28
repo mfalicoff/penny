@@ -1044,7 +1044,7 @@
     {
       "id": "iphone-home-inbox-badge",
       "source": "docs/design/penny-ios/iphone/home-inbox-badge.html",
-      "sourceSha256": "f7d4e9027ba09370c4e3bf907973048b9bc5f0effe9c2886ac9057c3b53c0911",
+      "sourceSha256": "69077d7a4c03dba8d10f0f43a70dc365eba39699234955a362d9c14b9730e227",
       "viewport": {
         "w": 482,
         "h": 954
@@ -1170,7 +1170,7 @@
     {
       "id": "iphone-inbox-captured-empty",
       "source": "docs/design/penny-ios/iphone/inbox-captured-empty.html",
-      "sourceSha256": "2540fdca3fd5c81b9d86e0440e82b4503b5f8ca77bad68f3bb63405235e70f79",
+      "sourceSha256": "54f19a5e90faaf63aec60b7bd682ed8e2dc92bdc06a3b9ffccf0d807b250ec73",
       "viewport": {
         "w": 482,
         "h": 954

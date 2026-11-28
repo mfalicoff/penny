@@ -14,14 +14,16 @@ extension ShellModel {
     var inboxShown: Bool { account != nil && (purchaseInbox.isSupported || receiptInbox.isEnabled) }
 }
 
-/// Home's Inbox row (`iphone-home-inbox-badge`): only while something waits. The tray, "Inbox",
-/// what waits ("4 purchases and 2 receipts to review") and the count in a copper badge.
+/// Home's Inbox row (`iphone-home-inbox-badge`): the tray, "Inbox", what waits ("4 purchases and 2
+/// receipts to review") and the count in a copper badge. With nothing waiting it stays, says
+/// "Nothing to review" with no count, and opens the empty Inbox (owner decision, MAZ-291): on
+/// iPhone it is the Inbox's way in.
 struct InboxHomeRow: View {
     @Environment(ShellModel.self) private var shell
 
     var body: some View {
         Group {
-            if shell.inboxShown, shell.inboxCount > 0 {
+            if shell.inboxShown {
                 Button {
                     shell.route.push(.receiptInbox(itemID: nil))
                 } label: {
@@ -37,7 +39,7 @@ struct InboxHomeRow: View {
                                 .lineLimit(2)
                         }
                         Spacer(minLength: 8)
-                        CountBadge(count: shell.inboxCount)
+                        if shell.inboxCount > 0 { CountBadge(count: shell.inboxCount) }
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
                             .foregroundStyle(PennyColor.tertiaryLabel).accessibilityHidden(true)
                     }

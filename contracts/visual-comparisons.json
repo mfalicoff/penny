@@ -5142,11 +5142,6 @@
         ],
         "deviations": [
           {
-            "summary": "With nothing waiting, Home has no Inbox row, so the empty Inbox opens from Settings › Inbox, inside the Settings sheet rather than over the tab bar",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          },
-          {
             "summary": "Emailed receipts are off on the test stack, so Your receipt email address isn't offered (it shows when the server takes emailed receipts)",
             "kind": "follow-up",
             "ref": "MAZ-184"
