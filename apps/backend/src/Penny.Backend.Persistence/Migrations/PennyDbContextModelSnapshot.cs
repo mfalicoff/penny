@@ -1132,7 +1132,7 @@ namespace Penny.Backend.Persistence.Migrations
 
                     b.ToTable("ledgers", "penny", t =>
                         {
-                            t.HasCheckConstraint("ck_ledgers_currency", "currency IN ('CAD','USD','EUR','GBP')");
+                            t.HasCheckConstraint("ck_ledgers_currency", "currency ~ '^[A-Z]{3}$'");
 
                             t.HasCheckConstraint("ck_ledgers_revision", "revision BETWEEN 0 AND 9007199254740991");
                         });

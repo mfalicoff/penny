@@ -147,8 +147,7 @@ final class AuthJourneyTests: PennyUITestCase {
         try penny.openSettingsPage("currency", screen: AccessibilityID.Screen.currency)
         // The ledger is loaded; from here the server drops every ledger request.
         try await stack.setFaults([FaultRule(method: "PUT", pathPrefix: "/api/ledger", abort: true)])
-        try penny.tap(AccessibilityID.Settings.currency("EUR"))
-        try penny.waitForSelection(AccessibilityID.Settings.currency("EUR"))
+        try penny.chooseHomeCurrency("EUR")
         try penny.openSettings()
         try penny.tap(AccessibilityID.Auth.signOut)
 

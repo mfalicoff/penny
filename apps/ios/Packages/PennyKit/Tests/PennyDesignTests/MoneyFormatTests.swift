@@ -31,6 +31,20 @@ struct MoneyFormatTests {
         #expect(MoneyFormat.signedWhole(-111_665, currency: "CAD", locale: locale) == "\u{2212}$1,117")
         #expect(MoneyFormat.signedWhole(-49, currency: "CAD", locale: locale) == "$0", "no minus on a rounded zero")
         #expect(MoneyFormat.signedWhole(-50, currency: "CAD", locale: locale) == "\u{2212}$1")
+        // Contract 2.7.0: a yen or dinar home. One yen is a whole unit, so it keeps its minus.
+        #expect(MoneyFormat.signedWhole(-30, currency: "JPY", locale: locale).hasPrefix("\u{2212}"))
+        #expect(MoneyFormat.signedWhole(-30, currency: "JPY", locale: locale).hasSuffix("30"))
+        #expect(!MoneyFormat.signedWhole(-499, currency: "KWD", locale: locale).hasPrefix("\u{2212}"))
+        #expect(MoneyFormat.signedWhole(-500, currency: "KWD", locale: locale).hasPrefix("\u{2212}"))
+    }
+
+    @Test("whenTheCurrencyHasOtherMinorUnits_Scale_ShouldBeItsUnitInMinorUnits")
+    func scale() {
+        #expect(MoneyFormat.scale("CAD") == 100)
+        #expect(MoneyFormat.scale("JPY") == 1)
+        #expect(MoneyFormat.scale("KWD") == 1_000)
+        #expect(MoneyFormat.amount(1_240, currency: "JPY", locale: locale).hasSuffix("1,240"))
+        #expect(MoneyFormat.amount(12_345, currency: "KWD", locale: locale).hasSuffix("12.345"))
     }
 
     @Test("whenReadByVoiceOver_MoneyFormat_ShouldSayTheMeaningInWords")

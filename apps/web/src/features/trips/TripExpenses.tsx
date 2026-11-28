@@ -11,7 +11,7 @@ import type { HouseholdView } from "../households/context";
 import { describeLoadError } from "../households/errors";
 import { ExpenseLink, type GroupSearch } from "../households/links";
 import { shareOf, shortDate } from "../households/model";
-import { expenseCount, paidByCell, paidWords, splitCount } from "./model";
+import { expenseCount, newestFirst, paidByCell, paidWords, splitCount } from "./model";
 import { formatMinor } from "../entries/currency";
 import { homeAmountsOf, paidOf } from "../households/sharedCurrency";
 
@@ -47,7 +47,7 @@ interface Props {
 /**
  * A shared trip's expenses (cards `iphone-trip-detail`, `ipad-trip`): each row has the category
  * tile, the title, "Oct 2 · Sam paid · split 4 ways", the total and your part ("$206.00 yours").
- * The whole trip is listed, oldest first, whatever the month; balances still settle month by month.
+ * The whole trip is listed, newest first, whatever the month; a trip settles as a whole.
  */
 export function TripExpenses({ view, expenses, mine, ledger, search, onOpenPrivate, combined, tables, home = null, today }: Props) {
   const currencies = home ? { home, today } : null;
@@ -59,10 +59,9 @@ export function TripExpenses({ view, expenses, mine, ledger, search, onOpenPriva
       </ErrorState>
     );
   }
-  // Oldest first, as the cards list a trip: bookings before the trip, then the days of it.
-  const byDate = <T extends { date: string; id: string }>(rows: readonly T[]) => [...rows].sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id));
-  const shared = byDate(expenses.data);
-  const privateRows = ledger ? byDate(mine) : [];
+  // Newest first, as the trip-currency cards list a trip (`web-trip-currencies`, `iphone-trip-currencies`).
+  const shared = newestFirst(expenses.data);
+  const privateRows = ledger ? [...mine].sort((x, y) => y.date.localeCompare(x.date) || x.id.localeCompare(y.id)) : [];
   const empty = (
     <EmptyState icon="receipt" title="No trip expenses yet">
       <p>{view.canWrite ? "Add one with Trip expense. Everyone sees the full total; your reports count only your share." : "Nothing was shared with you here."}</p>

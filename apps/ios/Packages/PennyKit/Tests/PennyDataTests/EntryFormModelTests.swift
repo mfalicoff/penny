@@ -106,7 +106,7 @@ struct EntryFormModelTests {
     func staleEdit() async throws {
         let original = Offline.entry("lunch", title: "Lunch")
         let workspace = FixedWorkspace(load: .ready(Offline.ledger([original])))
-        let form = Self.form(workspace, editor: EntryEditor(editing: original))
+        let form = Self.form(workspace, editor: EntryEditor(editing: original, home: .cad))
         form.draft.title = "Team lunch"
         var changed = original
         changed.note = "From the web"
@@ -130,7 +130,7 @@ struct EntryFormModelTests {
     func deletedElsewhere() async throws {
         let original = Offline.entry("lunch", title: "Lunch")
         let workspace = FixedWorkspace(load: .ready(Offline.ledger([original])))
-        let form = Self.form(workspace, editor: EntryEditor(editing: original))
+        let form = Self.form(workspace, editor: EntryEditor(editing: original, home: .cad))
         form.draft.title = "Team lunch"
         _ = await workspace.commit(.deleteEntry(original), summary: ChangeSummary(title: "deleted"))
         let ledger = try #require(workspace.load.ledger)

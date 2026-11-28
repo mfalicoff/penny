@@ -1,6 +1,7 @@
 import type { LedgerChange } from "@domain/commands.ts";
 import { suggestedRule, type RecurringSuggestion } from "@domain/suggestions.ts";
-import { cents, dateKey, nextOccurrence, parseDate, personalShare, recordedSplit, splitParticipants, uid, validDate, type Category, type Frequency, type Kind, type Ledger, type PaymentAccount, type Recurring } from "@domain/ledger.ts";
+import { entryAmounts, minorUnits, parseAmount } from "@domain/currency.ts";
+import { dateKey, nextOccurrence, parseDate, recordedSplit, splitParticipants, uid, validDate, type Category, type Frequency, type Kind, type Ledger, type PaymentAccount, type Recurring } from "@domain/ledger.ts";
 import type { CSSProperties } from "react";
 import { tileStyle } from "../../design/categoryTint";
 import type { IconName } from "../../design/Icon";
@@ -146,7 +147,11 @@ export interface ScheduleDraft {
 export type DraftField = "title" | "amount" | "date" | "categoryId" | "accountId" | "share" | "note";
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
-const toInput = (value: number) => (value / 100).toFixed(2);
+// Rules stay in the home currency, typed with its decimals (contract 2.7.0: none for JPY, three for KWD).
+const toInput = (value: number, home: string) => {
+  const units = minorUnits(home);
+  return units === 0 ? String(value) : (value / 10 ** units).toFixed(units);
+};
 
 export function emptyDraft(ledger: Ledger, today = dateKey(), kind: Kind = "expense"): ScheduleDraft {
   return {
@@ -163,24 +168,24 @@ export function emptyDraft(ledger: Ledger, today = dateKey(), kind: Kind = "expe
   };
 }
 
-export function draftFromRule(rule: Recurring): ScheduleDraft {
+export function draftFromRule(rule: Recurring, home: string): ScheduleDraft {
   return {
     kind: rule.kind,
     title: rule.title,
-    amount: toInput(rule.total),
+    amount: toInput(rule.total, home),
     date: rule.nextDate,
     frequency: rule.frequency,
     categoryId: rule.categoryId,
     accountId: rule.accountId ?? "",
     note: rule.note,
-    ...splitDraft(rule),
+    ...splitDraft(rule, home),
   };
 }
 
 /** The split fields that reopen a rule's share (the shared `recordedSplit`). */
-function splitDraft(rule: Recurring): Pick<ScheduleDraft, "split" | "shareInput"> {
+function splitDraft(rule: Recurring, home: string): Pick<ScheduleDraft, "split" | "shareInput"> {
   const split = recordedSplit(rule);
-  return { split, shareInput: split === "equal" ? String(rule.participants) : split === "amount" ? toInput(rule.share) : "" };
+  return { split, shareInput: split === "equal" ? String(rule.participants) : split === "amount" ? toInput(rule.share, home) : "" };
 }
 
 interface Built {
@@ -205,7 +210,7 @@ export function checkDraft(draft: ScheduleDraft, ledger: Ledger, today = dateKey
   else if (title.length > MAX_TITLE) errors.title = `Use up to ${String(MAX_TITLE)} characters for the name.`;
   let total: number | null = null;
   try {
-    total = cents(draft.amount);
+    total = parseAmount(draft.amount, ledger.currency);
     if (!total) errors.amount = "Enter an amount greater than zero.";
   } catch (error) {
     errors.amount = error instanceof Error ? error.message : "Enter an amount.";
@@ -220,7 +225,7 @@ export function checkDraft(draft: ScheduleDraft, ledger: Ledger, today = dateKey
   const split = draft.kind === "expense" ? draft.split : "full";
   if (total && !errors.amount && split !== "full") {
     try {
-      share = personalShare(total, draft.split, draft.shareInput);
+      share = entryAmounts({ amount: draft.amount, currency: ledger.currency, home: ledger.currency, mode: draft.split, split: draft.shareInput }).share;
     } catch (error) {
       errors.share = error instanceof Error ? error.message : "Enter your share.";
     }
@@ -329,8 +334,8 @@ export function seenLabel(suggestion: Pick<RecurringSuggestion, "count" | "first
 }
 
 /** The schedule form, filled in from a suggestion (`web-schedule-suggested`): the rule `suggestedRule` would save. */
-export function draftFromSuggestion(suggestion: RecurringSuggestion): ScheduleDraft {
-  return draftFromRule(suggestedRule(suggestion, "suggested"));
+export function draftFromSuggestion(suggestion: RecurringSuggestion, home: string): ScheduleDraft {
+  return draftFromRule(suggestedRule(suggestion, "suggested"), home);
 }
 
 /**

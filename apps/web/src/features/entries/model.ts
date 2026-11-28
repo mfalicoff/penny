@@ -1,11 +1,9 @@
 import { saveEntry, type LedgerChange } from "@domain/commands.ts";
 import { convertAmount, entryAmounts, minorUnits, normalizeRate, parseAmount } from "@domain/currency.ts";
 import {
-  cents,
   kindLabels,
   nextOccurrence,
   parseDate,
-  personalShare,
   recordedSplit,
   splitParticipants,
   uid,
@@ -93,7 +91,6 @@ export function today(now = new Date()): string {
   return `${String(now.getFullYear())}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-export const centsToInput = (value: number) => (value / 100).toFixed(2);
 
 /**
  * The note under an income date after today (`add-income` card, MAZ-136): that pay is expected and
@@ -166,7 +163,8 @@ export function minorToInput(value: number, code: string): string {
   return units === 0 ? String(value) : (value / 10 ** units).toFixed(units);
 }
 
-export function draftFromEntry(entry: Transaction): EntryDraft {
+/** The draft that edits `entry` of a ledger in `home`: its amounts typed back with that currency's decimals. */
+export function draftFromEntry(entry: Transaction, home: string): EntryDraft {
   const split: ShareMode = recordedSplit(entry);
   const original = entry.originalCurrency && entry.originalAmount !== undefined && entry.rate && entry.rateStatus ? { code: entry.originalCurrency, amount: entry.originalAmount, rate: entry.rate, status: entry.rateStatus } : null;
   // A split typed as an amount is in the entry's currency; read it back at the entry's rate (the share's proportion).
@@ -176,14 +174,14 @@ export function draftFromEntry(entry: Transaction): EntryDraft {
     ruleId: uid(),
     kind: entry.kind,
     title: entry.title,
-    amount: original ? minorToInput(original.amount, original.code) : centsToInput(entry.total),
+    amount: original ? minorToInput(original.amount, original.code) : minorToInput(entry.total, home),
     date: entry.date,
     categoryId: entry.categoryId,
     accountId: entry.accountId ?? "",
     tripId: entry.tripId ?? "",
     note: entry.note,
     split,
-    shareInput: split === "equal" ? String(entry.participants) : split === "amount" ? (original ? minorToInput(shareAmount, original.code) : centsToInput(entry.share)) : "",
+    shareInput: split === "equal" ? String(entry.participants) : split === "amount" ? (original ? minorToInput(shareAmount, original.code) : minorToInput(entry.share, home)) : "",
     repeat: "none",
     receipt: entry.receipt ?? null,
     currency: original ? original.code : null,
@@ -251,11 +249,12 @@ export function buildEntry(draft: EntryDraft, ledger: Ledger, original?: Transac
       if (total <= 0) errors.amount = "This amount converts to less than one cent. Check the amount and the rate.";
     }
   } else {
+    // Home amounts are in the home currency's minor units (contract 2.7.0: a yen ledger has none).
     try {
-      total = cents(draft.amount);
+      total = parseAmount(draft.amount, home);
       if (total <= 0) errors.amount = "Enter an amount greater than zero.";
     } catch (error) {
-      errors.amount = message(error, "Enter an amount with up to two decimal places.");
+      errors.amount = message(error, "Enter an amount.");
     }
   }
   const title = draft.title.trim();
@@ -273,7 +272,8 @@ export function buildEntry(draft: EntryDraft, ledger: Ledger, original?: Transac
   if (!errors.amount && !errors.rate) {
     try {
       // An "amount" split of a foreign entry is typed in its currency and converted at its rate (the shared `entryAmounts`).
-      share = foreign && rate ? entryAmounts({ amount: draft.amount, currency: code, home, rate: rate.rate, mode: split, split: draft.shareInput }).share : personalShare(total, split, draft.shareInput);
+      // An "amount" split is typed in the entry's currency: the home one has its own decimals.
+      share = entryAmounts({ amount: draft.amount, currency: code, home, rate: rate?.rate, mode: split, split: draft.shareInput }).share;
     } catch (error) {
       errors.share = message(error, "Check your share.");
     }

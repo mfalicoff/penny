@@ -163,7 +163,7 @@ struct EntryRow: View {
         switch entry.payer {
         case .you:
             let total =
-                entry.total % 100 == 0
+                entry.total % MoneyFormat.scale(currency) == 0
                 ? MoneyFormat.whole(entry.total, currency: currency)
                 : MoneyFormat.amount(entry.total, currency: currency)
             return "you paid \(total)"

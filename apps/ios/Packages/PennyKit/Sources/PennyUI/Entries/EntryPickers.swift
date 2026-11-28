@@ -296,9 +296,10 @@ struct EntrySplitSheet: View {
     @State private var detent: PresentationDetent = .medium
 
     var body: some View {
-        let total = try? Money.cents(draft.amount)
+        // The amount and an amount split are in the currency the entry is typed in (minor units).
+        let total = try? Currencies.parseAmount(draft.amount, currency: currency)
         let result = Result<Int64, LedgerRuleError>(catching: { () throws(LedgerRuleError) -> Int64 in
-            try Money.personalShare(total: total ?? 0, mode: mode, input: shareInput)
+            try EntryDraft.share(total: total ?? 0, currency: currency, mode: mode, input: shareInput)
         })
         NavigationStack {
             ScrollView {
@@ -331,11 +332,15 @@ struct EntrySplitSheet: View {
                         HStack {
                             Text(mode == .amount ? "Your share" : "Your percentage")
                             Spacer()
-                            TextField(mode == .amount ? "0.00" : "50", text: $input)
-                                .decimalEntry()
-                                .multilineTextAlignment(.trailing)
-                                .font(.title3.weight(.semibold).monospacedDigit())
-                                .accessibilityIdentifier("split.input")
+                            TextField(
+                                mode == .amount
+                                    ? AmountInput.placeholder(minorUnits: Currencies.info(currency)?.minorUnits ?? 2)
+                                    : "50", text: $input
+                            )
+                            .decimalEntry()
+                            .multilineTextAlignment(.trailing)
+                            .font(.title3.weight(.semibold).monospacedDigit())
+                            .accessibilityIdentifier("split.input")
                             if mode == .percent { Text("%") }
                         }
                         .padding(16)
@@ -581,7 +586,10 @@ struct EntryExtrasView: View {
     private func receiptContext(_ draft: EntryDraft) -> ReceiptPreviewContext {
         let category = ledger.category(id: draft.categoryId)
         let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let total = (try? Money.cents(draft.amount)).map { MoneyFormat.amount($0, currency: ledger.currency.rawValue) }
+        let code = draft.currency ?? ledger.currency.rawValue
+        let total = (try? Currencies.parseAmount(draft.amount, currency: code)).map {
+            MoneyFormat.amount($0, currency: code)
+        }
         let date = CalendarDate.ledgerDate(draft.date).map { EntryText.day($0, today: shell.today) }
         return ReceiptPreviewContext(
             title: title.isEmpty ? "New expense" : title,

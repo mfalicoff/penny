@@ -82,7 +82,9 @@ struct ShellTests {
                 == "Currency is locked while you're in a household.")
         let used = DemoLedger.make(today: today)
         #expect(CurrencyPolicy.lockReason(ledger: used) == "Currency can only be changed before adding entries.")
-        #expect(CurrencyPolicy.options.map(\.rawValue) == ["CAD", "USD", "EUR", "GBP"])
+        // Contract 2.7.0: every listed currency, chosen in the currency picker.
+        #expect(CurrencyPolicy.options.map(\.rawValue) == Currencies.all.map(\.code))
+        #expect(CurrencyPolicy.options.contains(Currency(rawValue: "JPY")!) && CurrencyPolicy.options.count == 155)
         #expect(CurrencyPolicy.settingsFootnote == "Currency is locked once your ledger has entries.")
     }
 

@@ -70,11 +70,11 @@ struct EntryEditorTests {
     @Test("whenEditingASplitEntry_EntryDraft_ShouldOpenAsYourShareAmount")
     func editingSplit() {
         let entry = Sample.entry("a", "2026-11-02", share: 640, total: 1280, accountId: "visa", tripId: "lisbon")
-        let draft = EntryDraft(editing: entry)
+        let draft = EntryDraft(editing: entry, home: .cad)
         #expect(draft.amount == "12.80")
         #expect(draft.split == .amount && draft.shareInput == "6.40")
         #expect(draft.accountId == "visa" && draft.tripId == "lisbon")
-        let whole = EntryDraft(editing: Sample.entry("b", "2026-11-02", share: 5))
+        let whole = EntryDraft(editing: Sample.entry("b", "2026-11-02", share: 5), home: .cad)
         #expect(whole.amount == "0.05" && whole.split == .full && whole.shareInput.isEmpty)
     }
 
@@ -178,7 +178,7 @@ struct EntryEditorTests {
     @Test("whenTheEntryChangedOnAnotherDevice_EntryEditor_ShouldReportAConflictAndReviewTheLatest")
     func staleEdit() throws {
         let original = Sample.entry("a", "2026-11-02", title: "Lunch")
-        var editor = EntryEditor(editing: original)
+        var editor = EntryEditor(editing: original, home: .cad)
         editor.draft.title = "Team lunch"
         var latest = original
         latest.note = "Edited on the web"
@@ -249,7 +249,7 @@ struct EntryEditorTests {
         #expect(!shelf.has(.new), "a saved draft is not kept")
 
         let entry = Sample.entry("a", "2026-11-02")
-        var edit = EntryEditor(editing: entry)
+        var edit = EntryEditor(editing: entry, home: .cad)
         edit.draft.note = "Half was a gift"
         shelf.keep(edit)
         #expect(shelf.has(.edit(entry)) && !shelf.has(.new))
@@ -295,7 +295,7 @@ struct EntryEditorTests {
     func editingEqualSplit() throws {
         var entry = Sample.entry("a", "2026-11-02", share: 3334, total: 10001)
         entry.participants = 3
-        let draft = EntryDraft(editing: entry)
+        let draft = EntryDraft(editing: entry, home: .cad)
         #expect(draft.split == .equal && draft.shareInput == "3")
         let (rebuilt, _) = try draft.build(
             categories: PennyDomain.Ledger.defaultCategories, editing: entry, makeID: { "unused" })
@@ -306,10 +306,10 @@ struct EntryEditorTests {
     func editingStaleParticipants() {
         var entry = Sample.entry("a", "2026-11-02", share: 3000, total: 10001)
         entry.participants = 3
-        let draft = EntryDraft(editing: entry)
+        let draft = EntryDraft(editing: entry, home: .cad)
         #expect(draft.split == .amount && draft.shareInput == "30.00")
         entry.share = entry.total
-        let whole = EntryDraft(editing: entry)
+        let whole = EntryDraft(editing: entry, home: .cad)
         #expect(whole.split == .full && whole.shareInput.isEmpty)
     }
 }

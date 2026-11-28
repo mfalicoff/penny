@@ -14,7 +14,10 @@ import { mergeLedger } from "../../src/domain/merge.ts";
 import { dateKeyIn } from "../../src/domain/calendar.ts";
 import { monthBreakdown, summarizeMonth } from "../../src/domain/summary.ts";
 import { ledgerWithHouseholds, type ProjectedExpense } from "../../src/domain/householdProjection.ts";
-import { memberAmounts, settleIn, sharedExpenseCurrencyProblem } from "../../src/domain/households.ts";
+import {
+  calculateMonthlyBalances, calculateTripBalances, memberAmounts, settleIn, sharedExpenseCurrencyProblem, suggestReimbursements,
+  type HouseholdBalance, type HouseholdReimbursement, type SharedExpense,
+} from "../../src/domain/households.ts";
 import { monthReview, reviewBannerMonth } from "../../src/domain/monthReview.ts";
 import { recurringSuggestions, suggestionKey } from "../../src/domain/suggestions.ts";
 import { yearReviews } from "./year-review.ts";
@@ -223,6 +226,10 @@ function currency() {
     ["85.00", "EUR", "CAD", "1.4612", "percent", "25"], ["85.00", "EUR", "CAD", "1.4612", "amount", "40"], ["85.00", "EUR", "CAD", "1.4612", "amount", "85.01"],
     ["1200", "JPY", "CAD", "0.00906283", "equal", "3"], ["1200.5", "JPY", "CAD", "0.00906283", "full", ""], ["85.00", "EUR", "CAD", undefined, "full", ""],
     ["0.01", "JPY", "CAD", "0.0093", "full", ""], ["1", "JPY", "CAD", "0.0001", "full", ""], ["12.345", "KWD", "CAD", "4.48", "full", ""],
+    // Contract 2.7.0: home currencies with no minor units (JPY) and with three (KWD).
+    ["1200", "JPY", "JPY", undefined, "equal", "3"], ["1201", "JPY", "JPY", undefined, "amount", "400"], ["1200.5", "JPY", "JPY", undefined, "full", ""],
+    ["85.00", "EUR", "JPY", "161.23", "equal", "2"], ["85.00", "EUR", "JPY", "161.23", "amount", "40.50"], ["12.345", "KWD", "KWD", undefined, "percent", "33.33"],
+    ["12.345", "KWD", "KWD", undefined, "amount", "1.5"], ["12.3456", "KWD", "KWD", undefined, "full", ""], ["85.00", "EUR", "KWD", "0.3312", "equal", "3"],
   ] as const).map(([amount, code, home, rate, mode, split]) => {
     const result = attempt(() => entryAmounts({ amount, currency: code, home, rate, mode: mode as SplitMode, split }));
     const input = { amount, currency: code, home, ...(rate === undefined ? {} : { rate }), mode, split };
@@ -238,9 +245,15 @@ function currency() {
     { entry: { ...foreign, total: 7022, share: 7022 }, next: { rate: "1.5", rateStatus: "edited" as const } },
     { entry: { ...foreign, rateStatus: "edited" as const, rateDate: undefined, total: 7022, share: 7022 }, next: final },
     { entry: { kind: "expense" as const, total: 7022, share: 7022 }, next: final },
-  ].map(({ entry, next }) => {
+  ].map(({ entry, next }) => ({ home: "CAD", entry: entry as object, next: next as object }));
+  // Contract 2.7.0: re-conversion into a yen and a dinar home.
+  reconversions.push(
+    { home: "JPY", entry: { ...foreign, rate: "161.2", total: 7738, share: 3869, participants: 2 }, next: { rate: "161.23", rateStatus: "published", rateDate: "2026-11-09" } },
+    { home: "KWD", entry: { ...foreign, rate: "0.3312", total: 15898, share: 5000 }, next: { rate: "0.3315", rateStatus: "published", rateDate: "2026-11-09" } },
+  );
+  const reconverted = reconversions.map(({ home, entry, next }) => {
     const clean = JSON.parse(JSON.stringify(entry));
-    return { home: "CAD", entry: clean, next, expected: JSON.parse(JSON.stringify(reconvertEntry(clean, "CAD", next))) };
+    return { home, entry: clean, next, expected: JSON.parse(JSON.stringify(reconvertEntry(clean, home, next as Parameters<typeof reconvertEntry>[2]))) };
   });
   const base = { id: "t", title: "Cooking class", kind: "expense", total: 12420, share: 12420, categoryId: "food", date: "2026-11-03", note: "" };
   const eur = { originalAmount: 8500, originalCurrency: "EUR", rate: "1.4612", rateStatus: "published", rateDate: "2026-11-03" };
@@ -274,7 +287,13 @@ function currency() {
     ledgerCase("unknown rate status", { ...base, ...eur, rateStatus: "manual" }),
     ledgerCase("yen entry with no decimals", { ...base, originalAmount: 13700, originalCurrency: "JPY", rate: "0.00906283", rateStatus: "published", rateDate: "2026-11-03", total: 12416, share: 12416 }),
     ledgerCase("euro home with a dollar entry", { ...base, originalAmount: 3499, originalCurrency: "USD", rate: "0.9248", rateStatus: "published", rateDate: "2026-11-03", total: 3236, share: 3236 }, "transaction", "EUR"),
-    ledgerCase("home currency outside the home list", { ...base }, "transaction", "JPY"),
+    // Contract 2.7.0: any listed currency is a home currency, with amounts in its minor units.
+    ledgerCase("yen home ledger", { ...base, total: 1240, share: 620, participants: 2 }, "transaction", "JPY"),
+    ledgerCase("dinar home ledger with a euro entry", { ...base, originalAmount: 8500, originalCurrency: "EUR", rate: "0.3312", rateStatus: "published", rateDate: "2026-11-03", total: 28152, share: 28152 }, "transaction", "KWD"),
+    ledgerCase("dinar home ledger with a total that doesn't match the conversion", { ...base, originalAmount: 8500, originalCurrency: "EUR", rate: "0.3312", rateStatus: "published", rateDate: "2026-11-03", total: 2815, share: 2815 }, "transaction", "KWD"),
+    ledgerCase("yen home ledger with a euro entry", { ...base, originalAmount: 8500, originalCurrency: "EUR", rate: "161.23", rateStatus: "published", rateDate: "2026-11-03", total: 13705, share: 13705 }, "transaction", "JPY"),
+    ledgerCase("unknown home currency", { ...base }, "transaction", "XXX"),
+    ledgerCase("lower-case home currency", { ...base }, "transaction", "jpy"),
     ledgerCase("recurring rule in another currency", { ...base, ...eur }, "recurring"),
   ];
   // Contract 2.6.0: a personal trip may carry its currency.
@@ -297,7 +316,7 @@ function currency() {
     description: "MAZ-151: entries in several currencies. currencies is every ISO 4217 currency an entry may use with its minor units (homeCurrencies the ones a ledger may use); amounts are integers in minor units; a rate is a canonical decimal string of home units per unit; conversion rounds once, half up, to the home currency's minor units; cross rates round half up to 6 significant digits (at most 8 fraction digits); a date uses the latest publication on or before it, and one after every publication uses the latest provisionally.",
     currencies: currencies.map(({ code, name, minorUnits }) => ({ code, name, minorUnits })),
     homeCurrencies,
-    parse, rates, conversions, crossRates, rateDates, entryAmounts: entryCases, reconversions, ledgers,
+    parse, rates, conversions, crossRates, rateDates, entryAmounts: entryCases, reconversions: reconverted, ledgers,
   };
 }
 
@@ -662,6 +681,83 @@ function dismissalMergeCases() {
   ];
 }
 
+// Monthly settlement of a household and whole-trip settlement of a shared trip
+// (calculateMonthlyBalances, calculateTripBalances and suggestReimbursements).
+function settlement() {
+  type Split = [userId: string, amountCents: number];
+  const expense = (id: string, date: string, payerUserId: string, totalCents: number, splits: Split[], deletedAt?: number): SharedExpense => ({
+    id, date, payerUserId, totalCents,
+    splits: splits.map(([userId, amountCents]) => ({ userId, amountCents })),
+    ...(deletedAt !== undefined && { deletedAt }),
+  } as SharedExpense);
+  const paid = (id: string, month: string, fromUserId: string, toUserId: string, amountCents: number) => ({ id, month, fromUserId, toUserId, amountCents }) as HouseholdReimbursement;
+  const three = (each: number): Split[] => [["alex", each], ["bea", each], ["cam", each]];
+  const two = (each: number): Split[] => [["alex", each], ["bea", each]];
+  const settled = (balances: HouseholdBalance[]) => ({ balances, suggestions: suggestReimbursements(balances) });
+  const monthCases: { name: string; month: string; expenses: SharedExpense[]; reimbursements: HouseholdReimbursement[] }[] = [
+    { name: "one payer, equal shares among three", month: "2026-09", expenses: [expense("x1", "2026-09-28", "alex", 9000, three(3000))], reimbursements: [] },
+    { name: "remainder cent stays with the lexically first member", month: "2026-09", expenses: [expense("x1", "2026-09-01", "cam", 10000, [["alex", 3334], ["bea", 3333], ["cam", 3333]])], reimbursements: [] },
+    { name: "individual payment settles one share", month: "2026-09", expenses: [expense("x1", "2026-09-28", "alex", 9000, three(3000))], reimbursements: [paid("p1", "2026-09", "bea", "alex", 3000)] },
+    { name: "partial then complete settlement nets every balance to zero", month: "2026-09", expenses: [expense("x1", "2026-09-02", "alex", 6000, two(3000)), expense("x2", "2026-09-03", "alex", 6000, two(3000))], reimbursements: [paid("p1", "2026-09", "bea", "alex", 3000), paid("m1", "2026-09", "bea", "alex", 3000)] },
+    { name: "other months and deleted expenses are ignored", month: "2026-09", expenses: [
+      expense("x1", "2026-09-30", "alex", 4000, two(2000)),
+      expense("x2", "2026-10-01", "bea", 9000, two(4500)),
+      expense("x3", "2026-09-15", "bea", 7000, two(3500), 1),
+      expense("x4", "2026-08-31", "bea", 5000, two(2500)),
+    ], reimbursements: [paid("m1", "2026-08", "alex", "bea", 2500), paid("m2", "2026-10", "alex", "bea", 4500)] },
+    { name: "zero shares still produce a zero balance", month: "2026-09", expenses: [expense("x1", "2026-09-10", "alex", 9000, [["alex", 6000], ["bea", 0], ["cam", 3000]])], reimbursements: [] },
+    { name: "opposite debts in one month cancel", month: "2026-09", expenses: [expense("x1", "2026-09-10", "alex", 5000, two(2500)), expense("x2", "2026-09-11", "bea", 5000, two(2500))], reimbursements: [] },
+    { name: "several debtors and creditors use few full transfers", month: "2026-09", expenses: [
+      expense("x1", "2026-09-01", "alex", 12000, [["alex", 3000], ["bea", 3000], ["cam", 3000], ["dev", 3000]]),
+      expense("x2", "2026-09-02", "bea", 8000, [["alex", 2000], ["bea", 2000], ["cam", 2000], ["dev", 2000]]),
+      expense("x3", "2026-09-03", "cam", 1001, [["alex", 251], ["bea", 250], ["cam", 250], ["dev", 250]]),
+    ], reimbursements: [] },
+    { name: "equal debts and credits break ties by member id", month: "2026-09", expenses: [
+      expense("x1", "2026-09-01", "dev", 4000, [["alex", 2000], ["bea", 2000], ["cam", 0], ["dev", 0]]),
+      expense("x2", "2026-09-01", "cam", 4000, [["alex", 2000], ["bea", 2000], ["cam", 0], ["dev", 0]]),
+    ], reimbursements: [] },
+    { name: "the largest amounts stay exact", month: "2026-12", expenses: [
+      expense("x1", "2026-12-31", "alex", 99999999999, three(33333333333)),
+      expense("x2", "2026-12-01", "bea", 99999999999, [["alex", 99999999999], ["bea", 0], ["cam", 0]]),
+    ], reimbursements: [] },
+    { name: "an empty month has no balances", month: "2026-09", expenses: [], reimbursements: [] },
+  ];
+  // A trip settles as a whole: months never separate its debts.
+  const tripCases: { name: string; expenses: SharedExpense[]; reimbursements: HouseholdReimbursement[] }[] = [
+    { name: "a trip adds up its expenses across months", expenses: [
+      expense("x1", "2026-08-30", "alex", 9000, three(3000)),
+      expense("x2", "2026-09-02", "bea", 6000, three(2000)),
+    ], reimbursements: [] },
+    { name: "debts in different months cancel across the trip", expenses: [
+      expense("x1", "2026-08-31", "alex", 5000, two(2500)),
+      expense("x2", "2026-09-01", "bea", 5000, two(2500)),
+    ], reimbursements: [] },
+    { name: "payments and reimbursements recorded in other months count, leaving a partial settlement", expenses: [
+      expense("x1", "2026-10-30", "alex", 12000, three(4000)),
+      expense("x2", "2026-11-01", "cam", 3000, three(1000)),
+    ], reimbursements: [paid("p1", "2026-10", "bea", "alex", 4000), paid("m1", "2026-11", "cam", "alex", 2000)] },
+    { name: "deleted expenses are ignored and a full settlement leaves zero balances", expenses: [
+      expense("x1", "2026-12-28", "alex", 6000, three(2000)),
+      expense("x2", "2027-01-02", "bea", 3000, three(1000)),
+      expense("x3", "2026-12-29", "cam", 90000, three(30000), 1),
+    ], reimbursements: [paid("p1", "2026-12", "cam", "alex", 2000), paid("m1", "2027-01", "cam", "alex", 1000)] },
+    { name: "zero shares and several months still list every member", expenses: [
+      expense("x1", "2026-07-15", "alex", 4000, [["alex", 2000], ["bea", 2000], ["dev", 0]]),
+      expense("x2", "2026-08-15", "dev", 1001, [["alex", 334], ["bea", 333], ["cam", 334], ["dev", 0]]),
+    ], reimbursements: [paid("m1", "2026-08", "bea", "alex", 1000)] },
+    { name: "an empty trip has no balances", expenses: [], reimbursements: [] },
+  ];
+  return {
+    description: "Golden settlement cases for calculateMonthlyBalances, calculateTripBalances and suggestReimbursements (apps/web/src/domain/households.ts) and the .NET MonthlySettlement and TripSettlement ports. A household settles month by month (`cases`, one month each); a shared trip settles as a whole (`tripCases`, every month together). Amounts are integer cents; expenses with deletedAt are soft-deleted. Expected values were produced by the TypeScript implementation.",
+    cases: monthCases.map((item) => ({ ...item, expected: settled(calculateMonthlyBalances(item.month, item.expenses, item.reimbursements)) })),
+    suggestionErrors: [
+      { name: "balances that do not net to zero are rejected", balances: [{ userId: "alex", balanceCents: 100 }, { userId: "bea", balanceCents: -99 }] },
+      { name: "a member listed twice is rejected", balances: [{ userId: "alex", balanceCents: 100 }, { userId: "alex", balanceCents: -100 }] },
+    ],
+    tripCases: tripCases.map((item) => ({ ...item, expected: settled(calculateTripBalances(item.expenses, item.reimbursements)) })),
+  };
+}
+
 // Which suites consume each fixture. A language with no implementation yet names the
 // issue that adds it; a fixture only meaningful to some layers says so.
 const consumers: Record<string, Record<string, string[] | string>> = {
@@ -698,6 +794,7 @@ export function generated(): Record<string, string> {
     "money.json": serialize(money()),
     "currency.json": serialize(currency()),
     "shared-currency.json": serialize(sharedCurrency()),
+    "settlement.json": serialize(settlement()),
     "recurrence.json": serialize(recurrence()),
     "merge-conflicts.json": serialize(merge()),
     "month-totals.json": serialize(monthTotals()),

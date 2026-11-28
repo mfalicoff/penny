@@ -24,6 +24,14 @@ nonisolated public enum MoneyFormat {
     /// Decimal places of `currency`'s minor unit: 2 unless it is an exception.
     public static func minorUnits(_ currency: String) -> Int { minorUnitExceptions[currency] ?? 2 }
 
+    /// Minor units in one unit of `currency`: 100, 1 for yen, 1000 for dinars (contract 2.7.0: any
+    /// home currency, so never assume a hundredth).
+    public static func scale(_ currency: String) -> Int64 {
+        var scale: Int64 = 1
+        for _ in 0..<minorUnits(currency) { scale *= 10 }
+        return scale
+    }
+
     private static func value(_ cents: Int64, currency: String) -> Decimal {
         var scale = Decimal(1)
         for _ in 0..<minorUnits(currency) { scale *= 10 }
@@ -48,7 +56,7 @@ nonisolated public enum MoneyFormat {
     /// Show cents on Home off, MAZ-250). An amount that rounds to zero has no minus.
     public static func signedWhole(_ cents: Int64, currency: String, locale: Locale = .current) -> String {
         let text = whole(cents, currency: currency, locale: locale)
-        return cents < 0 && cents.magnitude >= 50 ? minus + text : text
+        return cents < 0 && cents.magnitude * 2 >= UInt64(scale(currency)) ? minus + text : text
     }
 
     /// The amount with the sign its meaning takes: "−$48.90", "+$3,200.00", "$200.00".

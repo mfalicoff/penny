@@ -487,6 +487,45 @@ public sealed class AccountTests(ApiFixture fixture) : ReceiptTestBase(fixture)
         );
     }
 
+    [Fact]
+    public async Task whenHomeCurrencyHasThreeMinorUnits_ExportEntries_ShouldWriteThreeDecimals()
+    {
+        At(Noon);
+        var (alex, _) = await AccountAsync("alex@example.test");
+        var snapshot = await GetLedgerAsync(alex);
+        var category = snapshot["ledger"]!["categories"]![0]!;
+        snapshot["ledger"]!["currency"] = "KWD";
+        snapshot["ledger"]!["transactions"]!
+            .AsArray()
+            .Add(
+                new JsonObject
+                {
+                    ["id"] = "class",
+                    ["title"] = "Synthetic class",
+                    ["kind"] = "expense",
+                    ["total"] = 28152,
+                    ["share"] = 14076,
+                    ["participants"] = 2,
+                    ["categoryId"] = category["id"]!.GetValue<string>(),
+                    ["date"] = "2026-09-28",
+                    ["note"] = "",
+                    ["originalAmount"] = 8500,
+                    ["originalCurrency"] = "EUR",
+                    ["rate"] = "0.3312",
+                    ["rateStatus"] = "published",
+                    ["rateDate"] = "2026-09-28",
+                }
+            );
+        using (var saved = await PutLedgerAsync(alex, snapshot))
+            saved.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var response = await SendAsync(HttpMethod.Get, "/api/export/entries", alex);
+        var text = Encoding.UTF8.GetString(await response.Content.ReadAsByteArrayAsync(Ct));
+        text.ShouldContain(
+            $"2026-09-28,Expense,Synthetic class,{category["name"]!.GetValue<string>()},,28.152,14.076,KWD,,,,85.00,EUR,0.3312\r\n"
+        );
+    }
+
     private static JsonElement Read(ZipArchive zip, string name) =>
         JsonDocument.Parse(Text(zip, name).TrimStart('\uFEFF')).RootElement.Clone();
 

@@ -27,6 +27,12 @@ The table `penny.exchange_rates` holds one row per publication and currency:
 
 The full history is about 200,000 rows (roughly 15 MB). It holds nothing personal and is rebuilt by the next fetch if lost, so restoring it is optional; it is part of the normal PostgreSQL backup.
 
+### Provisional shared expenses
+
+Contract 2.7.0 (MAZ-151 phase 3). After every refresh, also a failed one (the cache may already hold the publication), the same worker finalises shared expenses whose rate is still provisional: each live expense with `rateStatus` `provisional` whose date now has a published rate gets that rate, its `totalCents` and splits computed again, a revision bump and an `expense.rate_published` audit row, under its household's lock. Expenses with a payment recorded against them, or in a settled month or trip, keep their provisional rate, so settled balances never move. The rules are [shared expenses](shared-expenses.md#provisional-rates). It sends nothing anywhere and logs counts only. With `ExchangeRates__Enabled=false` it doesn't run; with `ExchangeRates__Worker=false` this process doesn't run it (another worker may). The full-stack test environment's `--rates` cache (no fetching, no worker) doesn't finalise either.
+
+Personal entries are finalised by the apps, on their next sync (`reconvertEntry`).
+
 ## Privacy
 
 The server only downloads the two public ECB files above. It sends the ECB no account, ledger, entry, amount, currency choice or IP address of a person; the request comes from the server, carries no cookies or credentials, and is the same for every Penny server. People's apps never contact the ECB: they ask your server. Logs carry counts only (quotes read, rows changed), never rates or amounts.
@@ -37,7 +43,7 @@ The server only downloads the two public ECB files above. It sends the ECB no ac
 ExchangeRates__Enabled=false
 ```
 
-Nothing is fetched and `GET /api/rates` answers `enabled: false`, `source: null`, `rateDate: null`, `latestDate: null`, `provisional: false` and no rates; the cached rows stay and are used again when it is turned back on. The apps then show "Turned off on this server" in Settings › Currency, ask the person to type the rate for an entry in another currency (suggesting the last one they used for that currency), and keep Save disabled until there is one. Entries keep the rate they were saved with. Shared expenses lose their `home` amounts, except those paid in the member's own currency, which need no rate.
+Nothing is fetched, provisional shared expenses are not finalised, and `GET /api/rates` answers `enabled: false`, `source: null`, `rateDate: null`, `latestDate: null`, `provisional: false` and no rates; the cached rows stay and are used again when it is turned back on. The apps then show "Turned off on this server" in Settings › Currency, ask the person to type the rate for an entry in another currency (suggesting the last one they used for that currency), and keep Save disabled until there is one. Entries keep the rate they were saved with. Shared expenses lose their `home` amounts, except those paid in the member's own currency, which need no rate.
 
 | Setting | Default | |
 | --- | --- | --- |
@@ -67,7 +73,7 @@ The full-stack test environment (`scripts/test-env`) runs with `ExchangeRates__E
 ```
 
 - `base` is any listed ISO 4217 code (the home currency, in practice); `date` is a ledger date, 2000-01-01 through 2100-12-31. Anything else is `400 Invalid exchange rate request.` (`rates.invalid_request`).
-- **Which publication.** The latest on or before `date`, so weekends and holidays use the last business day. A date after the latest publication (today before 16:00 CET, or a future date) takes the latest, with `provisional: true`; the apps mark such an entry's rate provisional and replace it with the published rate for its date on a later sync, unless the person edited it. A date before the first stored publication, or an empty cache, has `rateDate: null` and no rates. Without `date`, the answer is the latest publication itself.
+- **Which publication.** The latest on or before `date`, so weekends and holidays use the last business day. A date after the latest publication (today before 16:00 CET, or a future date) takes the latest, with `provisional: true`; the apps mark such an entry's rate provisional and replace it with the published rate for its date on a later sync, unless the person edited it. Shared expenses are finalised by the server ([above](#provisional-shared-expenses)). A date before the first stored publication, or an empty cache, has `rateDate: null` and no rates. Without `date`, the answer is the latest publication itself.
 - **Rates** are base units per one unit of each other currency the ECB quotes, euro included and the base itself left out: `rates[X] = crossRate(X per euro, base per euro)`, rounded half up to 6 significant digits and at most 8 fraction digits (a rate that rounds to zero is left out). A base the ECB doesn't quote gets no rates, and neither does a currency it doesn't quote: the apps ask the person for those.
 - **Rounding of entries** happens in the apps: the home amount is `originalAmount × rate`, rounded once, half up, to the home currency's minor units, and the server rejects a ledger whose `total` differs.
 - `Cache-Control: private, max-age=3600`. The apps cache the last answer for offline entries.

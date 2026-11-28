@@ -97,7 +97,7 @@ public sealed class HomeAmounts(IExchangeRateRepository rates, ExchangeRateSetti
         var views = new MemberHomeView?[items.Count];
         if (home is null)
             return views;
-        var resolver = new Resolver(rates, settings.Enabled, cancellationToken);
+        var resolver = new RateResolver(rates, settings.Enabled, cancellationToken);
         for (var index = 0; index < items.Count; index++)
         {
             var item = items[index];
@@ -146,59 +146,4 @@ public sealed class HomeAmounts(IExchangeRateRepository rates, ExchangeRateSetti
         LedgerDates.TryParse(date, out var day)
             ? day
             : throw new InvalidOperationException("A stored expense date is a ledger date.");
-
-    // Reads each publication once per request.
-    private sealed class Resolver(
-        IExchangeRateRepository rates,
-        bool enabled,
-        CancellationToken cancellationToken
-    )
-    {
-        private readonly Dictionary<DateOnly, RatePublication?> publications = [];
-        private readonly Dictionary<DateOnly, Dictionary<string, string>> quotes = [];
-        private bool latestRead;
-        private DateOnly? latest;
-
-        public async Task<HomeRate?> RateAsync(DateOnly date, string from, string to)
-        {
-            if (!enabled || await PublicationAsync(date) is not { } publication)
-                return null;
-            if (!quotes.TryGetValue(publication.Date, out var perEuro))
-            {
-                // Units per euro, the euro itself included.
-                perEuro = new(StringComparer.Ordinal) { ["EUR"] = "1" };
-                foreach (var rate in await rates.ReadAsync(publication.Date, cancellationToken))
-                    if (Currencies.IsCurrency(rate.Currency) && Currencies.ValidRate(rate.PerEuro))
-                        perEuro[rate.Currency] = rate.PerEuro;
-                quotes[publication.Date] = perEuro;
-            }
-            return
-                perEuro.TryGetValue(from, out var fromPerEuro)
-                && perEuro.TryGetValue(to, out var toPerEuro)
-                && Currencies.CrossRate(fromPerEuro, toPerEuro) is { } cross
-                ? new HomeRate(cross, publication)
-                : null;
-        }
-
-        private async Task<RatePublication?> PublicationAsync(DateOnly date)
-        {
-            if (publications.TryGetValue(date, out var known))
-                return known;
-            if (!latestRead)
-            {
-                latest = await rates.LatestDateAsync(cancellationToken);
-                latestRead = true;
-            }
-            var onOrBefore =
-                latest is { } last && date >= last
-                    ? last
-                    : await rates.LatestOnOrBeforeAsync(date, cancellationToken);
-            var publication = Currencies.PublishedRateDate(
-                new[] { onOrBefore, latest }.OfType<DateOnly>(),
-                date
-            );
-            publications[date] = publication;
-            return publication;
-        }
-    }
 }

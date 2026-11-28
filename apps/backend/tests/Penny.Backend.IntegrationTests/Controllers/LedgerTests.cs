@@ -664,6 +664,52 @@ public sealed class LedgerTests(ApiFixture fixture) : IntegrationTestBase(fixtur
     }
 
     [Fact]
+    public async Task whenHomeCurrencyHasNoOrThreeMinorUnits_PutLedger_ShouldStoreItsAmounts()
+    {
+        var token = await RegisterAsync("owner@example.test");
+        // Contract 2.7.0: any listed currency is a home currency. ¥1,240 split in two.
+        var snapshot = await GetAsync(token);
+        var category = snapshot["ledger"]!["categories"]![0]!["id"]!.GetValue<string>();
+        snapshot["ledger"]!["currency"] = "JPY";
+        var yen = Entry("ramen", category, 1240, 620);
+        yen["participants"] = 2;
+        snapshot["ledger"]!["transactions"] = new JsonArray(yen);
+        using (var saved = await PutAsync(token, snapshot))
+        {
+            saved.StatusCode.ShouldBe(HttpStatusCode.OK);
+            var ledger = (await ReadNodeAsync(saved))["ledger"]!;
+            ledger["currency"]!.GetValue<string>().ShouldBe("JPY");
+            ledger["transactions"]![0]!["total"]!.GetValue<long>().ShouldBe(1240);
+        }
+
+        // A dinar ledger: 85.00 EUR at 0.3312 KWD per euro is 28.152 KWD (28152 fils).
+        snapshot = await GetAsync(token);
+        snapshot["ledger"]!["currency"] = "KWD";
+        var euros = Entry("class", category, 28152, 28152);
+        euros["originalAmount"] = 8500;
+        euros["originalCurrency"] = "EUR";
+        euros["rate"] = "0.3312";
+        euros["rateStatus"] = "published";
+        euros["rateDate"] = "2026-10-01";
+        snapshot["ledger"]!["transactions"] = new JsonArray(euros);
+        using (var saved = await PutAsync(token, snapshot))
+            saved.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await GetAsync(token))["ledger"]!["transactions"]![0]!["total"]!
+            .GetValue<long>()
+            .ShouldBe(28152);
+        // The conversion is checked in fils, not cents.
+        snapshot = await GetAsync(token);
+        snapshot["ledger"]!["transactions"]![0]!["total"] = 2815;
+        snapshot["ledger"]!["transactions"]![0]!["share"] = 2815;
+        await ShouldFailAsync(token, snapshot, Invalid);
+
+        // Codes outside the list stay refused.
+        snapshot = await GetAsync(token);
+        snapshot["ledger"]!["currency"] = "XXX";
+        await ShouldFailAsync(token, snapshot, Invalid);
+    }
+
+    [Fact]
     public async Task whenHouseholdExpenseUsesAccount_PutLedger_ShouldRefuseDeletingIt()
     {
         var token = await RegisterAsync("owner@example.test");

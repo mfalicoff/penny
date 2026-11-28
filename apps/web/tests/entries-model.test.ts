@@ -45,10 +45,10 @@ describe("entry drafts", () => {
   });
 
   it("reopens an equal split with its people while they still give its share, else by amount (MAZ-272)", () => {
-    expect(draftFromEntry(entry("a", { total: 8420, share: 2807, participants: 3 }))).toMatchObject({ split: "equal", shareInput: "3" });
-    expect(draftFromEntry(entry("b", { total: 8420, share: 2000, participants: 3 }))).toMatchObject({ split: "amount", shareInput: "20.00" });
-    expect(draftFromEntry(entry("c", { total: 8420, share: 2000 }))).toMatchObject({ split: "amount" });
-    expect(draftFromEntry(entry("d"))).toMatchObject({ split: "full", shareInput: "" });
+    expect(draftFromEntry(entry("a", { total: 8420, share: 2807, participants: 3 }), "CAD")).toMatchObject({ split: "equal", shareInput: "3" });
+    expect(draftFromEntry(entry("b", { total: 8420, share: 2000, participants: 3 }), "CAD")).toMatchObject({ split: "amount", shareInput: "20.00" });
+    expect(draftFromEntry(entry("c", { total: 8420, share: 2000 }), "CAD")).toMatchObject({ split: "amount" });
+    expect(draftFromEntry(entry("d"), "CAD")).toMatchObject({ split: "full", shareInput: "" });
   });
 
   it("reports problems against their fields", () => {
@@ -74,7 +74,7 @@ describe("entry drafts", () => {
     expect(built?.transaction.recurringId).toBe(built?.rule?.id);
     // Editing never creates a rule.
     const original = entry("e1");
-    expect(buildEntry({ ...draftFromEntry(original), repeat: "weekly" }, ledger({ transactions: [original] }), original).built?.rule).toBeUndefined();
+    expect(buildEntry({ ...draftFromEntry(original, "CAD"), repeat: "weekly" }, ledger({ transactions: [original] }), original).built?.rule).toBeUndefined();
   });
 
   it("saves the same draft twice as one entry and one rule", () => {
@@ -96,7 +96,7 @@ describe("entry drafts", () => {
 
   it("refuses a stale edit with the shared rule's message, and keeps the receipt and schedule link", () => {
     const original = entry("e1", { receipt: { id: "r1", name: "receipt.pdf", mime: "application/pdf", uri: "/api/receipts/r1" }, recurringId: "rule-1" });
-    const edited = buildEntry({ ...draftFromEntry(original), title: "Edited" }, ledger({ transactions: [original] }), original).built;
+    const edited = buildEntry({ ...draftFromEntry(original, "CAD"), title: "Edited" }, ledger({ transactions: [original] }), original).built;
     if (!edited) throw new Error("expected a valid draft");
     expect(edited.transaction).toMatchObject({ receipt: original.receipt, recurringId: "rule-1" });
     const changedElsewhere = ledger({ transactions: [{ ...original, title: "Theirs" }] });
@@ -277,5 +277,22 @@ describe("entry detail helpers (MAZ-225)", () => {
     expect(repeatLabel({ recurringId: "r1" }, { recurring: [] })).toBe("Repeating");
     expect(longDay("2026-11-09", "2026-11-20")).toMatch(/^Monday, Nov\.? 9$/);
     expect(longDay("2025-11-09", "2026-11-20")).toMatch(/2025/);
+  });
+});
+
+describe("entries in a home currency without cents (contract 2.7.0)", () => {
+  it("builds and reopens yen and dinar entries in their minor units", () => {
+    const yen = ledger({ currency: "JPY" });
+    const typed = (on: Ledger, extra: Partial<EntryDraft>) => buildEntry({ ...newDraft(on, "expense", "2026-11-04"), title: "Ramen", categoryId: "food", ...extra }, on);
+    expect(typed(yen, { amount: "1240", split: "equal", shareInput: "2" }).built?.transaction).toMatchObject({ total: 1240, share: 620, participants: 2 });
+    expect(typed(yen, { amount: "1240", split: "amount", shareInput: "400" }).built?.transaction).toMatchObject({ total: 1240, share: 400 });
+    expect(typed(yen, { amount: "12.40" }).errors.amount).toBe("Enter a whole amount, with no decimal places.");
+    const dinar = ledger({ currency: "KWD" });
+    expect(typed(dinar, { amount: "12.345", split: "percent", shareInput: "25" }).built?.transaction).toMatchObject({ total: 12345, share: 3086 });
+    expect(typed(dinar, { amount: "12,3456" }).errors.amount).toBe("Enter an amount with up to three decimal places.");
+    // An entry in euros converts into fils: 85.00 EUR at 0.3312 is 28.152 KWD.
+    expect(typed(dinar, { amount: "85.00", currency: "EUR", rateInput: "0.3312" }).built?.transaction).toMatchObject({ total: 28152, share: 28152, originalAmount: 8500, originalCurrency: "EUR" });
+    expect(draftFromEntry(entry("r", { total: 1240, share: 400 }), "JPY")).toMatchObject({ amount: "1240", split: "amount", shareInput: "400" });
+    expect(draftFromEntry(entry("k", { total: 12345, share: 12345 }), "KWD")).toMatchObject({ amount: "12.345", split: "full" });
   });
 });

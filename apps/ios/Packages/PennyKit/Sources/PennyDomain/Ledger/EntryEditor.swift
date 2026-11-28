@@ -32,6 +32,8 @@ public struct EntryEditor: Hashable, Sendable {
     /// The draft as the form opened it, to tell whether there is anything to lose.
     public private(set) var initial: EntryDraft
     public private(set) var phase: Phase = .editing
+    /// The ledger's home currency as the form opened: home amounts are typed in its minor units.
+    public private(set) var home: Currency
     private var attempts = 0
     /// The category last chosen for each kind, so switching Expense → Income → Expense keeps it.
     private var categoryByKind: [EntryKind: String] = [:]
@@ -39,6 +41,7 @@ public struct EntryEditor: Hashable, Sendable {
     /// A new entry of `kind` dated `today`, on the category used most for that kind.
     public init(new kind: EntryKind = .expense, today: CalendarDate, ledger: Ledger) {
         mode = .new
+        home = ledger.currency
         let draft = EntryDraft(
             kind: kind, title: "", amount: "", date: today.description,
             categoryId: Self.defaultCategory(kind, in: ledger) ?? "")
@@ -65,10 +68,11 @@ public struct EntryEditor: Hashable, Sendable {
         initial.categoryId = draft.categoryId
     }
 
-    /// Editing a recorded entry.
-    public init(editing entry: LedgerEntry) {
+    /// Editing a recorded entry of a ledger in `home`.
+    public init(editing entry: LedgerEntry, home: Currency) {
         mode = .edit(entry)
-        let draft = EntryDraft(editing: entry)
+        self.home = home
+        let draft = EntryDraft(editing: entry, home: home)
         self.draft = draft
         initial = draft
         categoryByKind[entry.kind] = entry.categoryId
@@ -137,14 +141,15 @@ public struct EntryEditor: Hashable, Sendable {
 
     /// A draft read back from storage (`EntryDraftShelf`): `draft` as kept, on `mode`. A new
     /// entry's form counts as untouched with only its kind, date and category set.
-    public init(restoring draft: EntryDraft, mode: Mode) {
+    public init(restoring draft: EntryDraft, mode: Mode, home: Currency) {
         self.mode = mode
+        self.home = home
         switch mode {
         case .new:
             initial = EntryDraft(
                 kind: draft.kind, title: "", amount: "", date: draft.date, categoryId: draft.categoryId)
         case .edit(let entry):
-            initial = EntryDraft(editing: entry)
+            initial = EntryDraft(editing: entry, home: home)
         }
         self.draft = draft
         categoryByKind[draft.kind] = draft.categoryId
@@ -164,7 +169,7 @@ public struct EntryEditor: Hashable, Sendable {
     /// should close. The person's edits are dropped: they asked to review the latest version.
     public mutating func reviewLatest(_ latest: LedgerEntry?) -> Bool {
         guard let latest else { return false }
-        self = EntryEditor(editing: latest)
+        self = EntryEditor(editing: latest, home: home)
         return true
     }
 
@@ -214,7 +219,7 @@ extension EntryDraft {
     /// An entry in another currency (MAZ-151) opens in that currency with its rate; an amount split
     /// shows the share in that currency, at the entry's proportion (`build` keeps the stored amounts
     /// unless one of them is changed).
-    public init(editing entry: LedgerEntry) {
+    public init(editing entry: LedgerEntry, home: Currency) {
         let people = Money.equalSplitPeople(
             kind: entry.kind, total: entry.total, share: entry.share, participants: entry.participants)
         let split = entry.share != entry.total
@@ -233,9 +238,12 @@ extension EntryDraft {
                 currency: currency, rate: entry.rate, rateStatus: entry.rateStatus, rateDate: entry.rateDate)
             return
         }
-        let shareInput = people.map(String.init) ?? (split ? AmountInput.text(cents: entry.share) : "")
+        // Home amounts typed back with the home currency's decimals (contract 2.7.0).
+        let units = home.minorUnits
+        let shareInput =
+            people.map(String.init) ?? (split ? AmountInput.text(minor: entry.share, minorUnits: units) : "")
         self.init(
-            kind: entry.kind, title: entry.title, amount: AmountInput.text(cents: entry.total),
+            kind: entry.kind, title: entry.title, amount: AmountInput.text(minor: entry.total, minorUnits: units),
             date: entry.date.description, categoryId: entry.categoryId, accountId: entry.accountId,
             tripId: entry.tripId, note: entry.note, split: mode, shareInput: shareInput, receipt: entry.receipt)
     }
@@ -244,7 +252,9 @@ extension EntryDraft {
     /// draft in another currency gives its home share, once it has a rate.
     public func previewShare(home: Currency) -> Int64? {
         if foreignCurrency(home: home) != nil { return (try? foreignAmounts(home: home))?.share }
-        return previewShare
+        guard let total = try? Currencies.parseAmount(amount, currency: home.rawValue) else { return nil }
+        return try? Self.share(
+            total: total, currency: home.rawValue, mode: kind == .expense ? split : .full, input: shareInput)
     }
 
     /// The home total a draft in another currency converts to ("≈ $124.20 CAD"), or nil while the
@@ -256,10 +266,10 @@ extension EntryDraft {
         return try? Currencies.convertAmount(amount, from: code, rate: rate, home: home.rawValue)
     }
 
-    /// The share of a home draft.
-    public var previewShare: Int64? {
-        guard let total = try? Money.cents(amount) else { return nil }
-        return try? Money.personalShare(total: total, mode: kind == .expense ? split : .full, input: shareInput)
+    /// The home total a home draft records, in `home`'s minor units, or nil while the amount isn't one.
+    public func homeTotal(home: Currency) -> Int64? {
+        guard foreignCurrency(home: home) == nil else { return nil }
+        return try? Currencies.parseAmount(amount, currency: home.rawValue)
     }
 }
 
@@ -333,6 +343,11 @@ public enum AmountInput {
         for _ in 0..<minorUnits { scale *= 10 }
         let fraction = String(value % scale)
         return "\(value / scale)." + String(repeating: "0", count: minorUnits - fraction.count) + fraction
+    }
+
+    /// The empty amount field's placeholder: "0.00", "0" without decimals (JPY), "0.000" (KWD).
+    public static func placeholder(minorUnits: Int) -> String {
+        minorUnits > 0 ? "0." + String(repeating: "0", count: minorUnits) : "0"
     }
 
     /// Cents as the form shows them for editing: "12.30", "0.05".

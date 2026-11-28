@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId } from "react";
 import { ApiError } from "../../api/client";
-import { changeCurrency, CURRENCIES, currencyLock, ledgerQuery, setLedgerSnapshot, type Currency } from "../../api/ledger";
+import { changeCurrency, currencyLock, ledgerQuery, setLedgerSnapshot, type Currency } from "../../api/ledger";
 import { invalidateSearch } from "../../api/search";
 import { useAccountEmail } from "../../auth/account";
 import { currencyInfo } from "@domain/currency.ts";
@@ -11,10 +11,12 @@ import { useLedgerSync } from "../../offline/OfflineLedgerProvider";
 import { useToday } from "../../app/useToday";
 import { currencyUses, displayRate, usedText, weekdayDate } from "../entries/currency";
 import { DEFAULT_SOURCE } from "../entries/RateRow";
-import { Card, ChoiceGroup, cx } from "../../design/controls";
+import { CurrencyMenu } from "../entries/CurrencyMenu";
+import { Card, cx } from "../../design/controls";
 import { Icon } from "../../design/Icon";
 import { ErrorState, LoadingState, SaveErrorBanner, useToast } from "../../design/states";
 import { SectionTitle } from "./SectionTitle";
+import "../../design/entry.css";
 
 function describeSaveError(error: unknown): string {
   if (error instanceof ApiError) {
@@ -28,8 +30,10 @@ function describeSaveError(error: unknown): string {
 /**
  * Settings › Currency (specimen `currency`). One currency per account keeps totals consistent, so
  * it can change only while the ledger has no entries or recurring rules — the restriction is
- * stated, not hidden. Shared households keep their own currency. Each currency is named by its
- * ISO code alone (CAD, USD), as on the card.
+ * stated, not hidden. Shared households keep their own currency. The home currency row shows its
+ * ISO code and name, as on the card; while it can change, the row's currency chip opens the entry
+ * form's currency menu (`web-add-entry-currency`) with every listed currency (contract 2.7.0,
+ * MAZ-151 phase 3; before, CAD, USD, EUR or GBP).
  */
 export function CurrencySettings() {
   const email = useAccountEmail();
@@ -79,6 +83,8 @@ export function CurrencySettings() {
   const current = ledger.data.ledger.currency;
   const lock = currencyLock(ledger.data);
   const homeName = currencyInfo(current)?.name ?? current;
+  const shown = save.isPending ? save.variables.currency : current;
+  const shownName = currencyInfo(shown)?.name ?? shown;
   // web-currency-rates: totals add up in the home currency, and each entry may be in any currency (MAZ-151).
   const note =
     lock === "open"
@@ -106,40 +112,26 @@ export function CurrencySettings() {
       <SectionTitle>Currency</SectionTitle>
       <Card title="Home currency" className={cx("currency-card", lock !== "open" && "currency-card--locked")}>
         {save.isError ? <SaveErrorBanner message={describeSaveError(save.error)} {...retry} /> : null}
-        {lock === "locked" && !save.isPending ? (
-          <div className="currency-home" role="group" aria-label="Ledger currency" aria-describedby={noteId}>
-            <span className="currency-row">
-              <span className="currency-row__code">{current}</span>
-              <span className="currency-row__name">{homeName}</span>
+        <div className="currency-home" role="group" aria-label="Ledger currency" aria-describedby={noteId}>
+          <span className="currency-row">
+            <span className="currency-row__code">{shown}</span>
+            <span className="currency-row__name">{shownName}</span>
+            {lock === "open" ? (
+              <CurrencyMenu
+                className="currency-home__menu"
+                code={shown}
+                home={current}
+                recent={uses.map((use) => use.code)}
+                locked={save.isPending ? "Saving your currency…" : null}
+                onPick={(currency) => {
+                  if (currency !== current && !save.isPending) save.mutate({ currency, previous: current });
+                }}
+              />
+            ) : (
               <Icon name="lock-closed" size={14} label="Locked" />
-            </span>
-          </div>
-        ) : (
-        <ChoiceGroup<Currency>
-          legend={
-            <>
-              Ledger currency
-              {lock !== "open" ? (
-                <span className="currency-card__lock">
-                  <Icon name="lock-closed" size={13} />
-                </span>
-              ) : null}
-            </>
-          }
-          name="currency"
-          appearance="list"
-          value={save.isPending ? save.variables.currency : current}
-          describedBy={noteId}
-          onChange={(currency) => {
-            if (currency !== current) save.mutate({ currency, previous: current });
-          }}
-          options={CURRENCIES.map((code) => ({
-            value: code,
-            label: code,
-            disabled: save.isPending || (lock !== "open" && code !== current),
-          }))}
-        />
-        )}
+            )}
+          </span>
+        </div>
         <p id={noteId} className="setting-note currency-card__note">
           {lock !== "open" ? (
             <span className="currency-card__note-icon">
@@ -171,11 +163,11 @@ export function CurrencySettings() {
   );
 }
 
-/** "Canadian dollars", "euros", "pounds sterling" for the home currencies' sentence. */
+/** "Canadian dollars", "euros", "pounds sterling", "Kuwaiti dinars", "Japanese yen" for the home currency's sentence. */
 function pluralName(name: string): string {
   if (name === "Euro") return "euros";
   if (name === "Pound sterling") return "pounds sterling";
-  return name.endsWith("dollar") ? `${name}s` : name;
+  return /(dollar|dinar|franc|peso|pound|rupee|shilling|riyal|rial|dirham)$/.test(name) ? `${name}s` : name;
 }
 
 const isEntry = (value: unknown): value is Transaction => typeof value === "object" && value !== null && "id" in value && "date" in value;

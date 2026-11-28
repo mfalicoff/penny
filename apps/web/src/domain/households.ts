@@ -216,10 +216,30 @@ export function calculateMonthlyBalances(
   reimbursements: HouseholdReimbursement[],
 ): HouseholdBalance[] {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error("Use a YYYY-MM month.");
+  return balancesOf(expenses, reimbursements, month);
+}
+
+/**
+ * A shared trip settles as a whole: every live expense and every reimbursement of the
+ * trip counts, whatever its month. Positive balance means the trip owes the member.
+ */
+export function calculateTripBalances(
+  expenses: SharedExpense[],
+  reimbursements: HouseholdReimbursement[],
+): HouseholdBalance[] {
+  return balancesOf(expenses, reimbursements, null);
+}
+
+/** One month's balances, or every month's together when `month` is null. */
+function balancesOf(
+  expenses: SharedExpense[],
+  reimbursements: HouseholdReimbursement[],
+  month: string | null,
+): HouseholdBalance[] {
   const balances = new Map<string, number>();
   const add = (userId: string, amount: number) => balances.set(userId, (balances.get(userId) ?? 0) + amount);
   for (const expense of expenses) {
-    if (expense.deletedAt || expense.date.slice(0, 7) !== month) continue;
+    if (expense.deletedAt || (month !== null && expense.date.slice(0, 7) !== month)) continue;
     assertCents(expense.totalCents, "Expense total");
     if (expense.splits.reduce((sum, split) => sum + split.amountCents, 0) !== expense.totalCents) {
       throw new Error(`Expense ${expense.id} has shares that do not add up to its total.`);
@@ -231,7 +251,7 @@ export function calculateMonthlyBalances(
     }
   }
   for (const reimbursement of reimbursements) {
-    if (reimbursement.month !== month) continue;
+    if (month !== null && reimbursement.month !== month) continue;
     assertCents(reimbursement.amountCents, "Reimbursement");
     if (reimbursement.fromUserId === reimbursement.toUserId) throw new Error("A member cannot reimburse themself.");
     add(reimbursement.fromUserId, reimbursement.amountCents);

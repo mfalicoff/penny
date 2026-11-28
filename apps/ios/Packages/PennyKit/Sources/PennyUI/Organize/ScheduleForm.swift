@@ -16,18 +16,18 @@ struct ScheduleFormSheet: View {
     @State private var addingAccount = false
     @State private var pickingCategory = false
 
-    init(rule: RecurringRule) {
-        _model = State(initialValue: ScheduleFormModel(rule: rule))
+    init(rule: RecurringRule, home: Currency) {
+        _model = State(initialValue: ScheduleFormModel(rule: rule, home: home))
     }
 
-    init(today: CalendarDate, categories: [LedgerCategory]) {
-        _model = State(initialValue: ScheduleFormModel(today: today, categories: categories))
+    init(today: CalendarDate, categories: [LedgerCategory], home: Currency) {
+        _model = State(initialValue: ScheduleFormModel(today: today, categories: categories, home: home))
     }
 
     /// Make it a schedule (MAZ-290, `iphone-schedule-suggested`): the form filled in from a suggestion,
     /// with the matched entries under it, read-only.
-    init(suggestion: RecurringSuggestion) {
-        _model = State(initialValue: ScheduleFormModel(suggestion: suggestion))
+    init(suggestion: RecurringSuggestion, home: Currency) {
+        _model = State(initialValue: ScheduleFormModel(suggestion: suggestion, home: home))
     }
 
     var body: some View {
@@ -109,7 +109,10 @@ struct ScheduleFormSheet: View {
     }
 
     /// The ledger's currency code, for the Amount row's symbol.
-    private var currency: String { (shell.workspace.load.ledger?.currency ?? Ledger(categories: []).currency).rawValue }
+    private var currency: String { model.home.rawValue }
+
+    /// "0.00", or "0" for a yen ledger and "0.000" for a dinar one.
+    private var placeholder: String { AmountInput.placeholder(minorUnits: model.home.minorUnits) }
 
     /// The card's first group: Name and Amount as labelled rows with the value on the right, then
     /// Your share for an expense.
@@ -125,7 +128,7 @@ struct ScheduleFormSheet: View {
                 // "$75.00" as on the card: the field fills the rest of the row, so the whole width
                 // stays tappable, and the currency symbol is a fixed label drawn just before the
                 // typed number (the hidden copy of it keeps the symbol against the digits).
-                TextField("0.00", text: $model.draft.amount)
+                TextField(placeholder, text: $model.draft.amount)
                     .scheduleMoneyEntry()
                     .monospacedDigit()
                     .multilineTextAlignment(.trailing)
@@ -133,7 +136,7 @@ struct ScheduleFormSheet: View {
                     .overlay(alignment: .trailing) {
                         HStack(spacing: 0) {
                             Text(AmountDisplay.symbol(currency))
-                            Text(model.draft.amount.isEmpty ? "0.00" : model.draft.amount).hidden()
+                            Text(model.draft.amount.isEmpty ? placeholder : model.draft.amount).hidden()
                         }
                         .monospacedDigit()
                         .lineLimit(1)

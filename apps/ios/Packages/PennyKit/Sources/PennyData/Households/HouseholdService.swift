@@ -35,6 +35,9 @@ public protocol HouseholdService: Sendable {
     func monthRecap(householdId: String, month: MonthKey) async throws -> WireMonthRecap
     func recordMonthlyPayment(householdId: String, month: MonthKey, transfer: WireTransfer) async throws
         -> WireReimbursement
+    /// A shared trip settles as a whole: its balances and suggestions across every month.
+    func tripSettlement(householdId: String) async throws -> WireTripSettlement
+    func recordTripPayment(householdId: String, transfer: WireTransfer) async throws -> WireReimbursement
     func householdAudit(householdId: String, expenseId: String?) async throws -> [WireAuditEvent]
 
     func sharedRules(householdId: String) async throws -> [WireSharedRule]
@@ -183,6 +186,12 @@ public struct APIHouseholdService: HouseholdService {
         try await call {
             try await client.recordMonthlyPayment(householdId: householdId, month: month, transfer: transfer)
         }
+    }
+    public func tripSettlement(householdId: String) async throws -> WireTripSettlement {
+        try await call { try await client.tripSettlement(householdId: householdId) }
+    }
+    public func recordTripPayment(householdId: String, transfer: WireTransfer) async throws -> WireReimbursement {
+        try await call { try await client.recordTripPayment(householdId: householdId, transfer: transfer) }
     }
     public func householdAudit(householdId: String, expenseId: String?) async throws -> [WireAuditEvent] {
         try await call { try await client.householdAudit(householdId: householdId, expenseId: expenseId) }

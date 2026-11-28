@@ -6,7 +6,7 @@ using Penny.Backend.Application.Households;
 
 namespace Penny.Backend.Api.Controllers;
 
-// Month recaps, monthly reimbursements and audit history
+// Month recaps, whole-trip settlement, reimbursements and audit history
 // (MAZ-58). Session-protected by the fallback policy. See
 // docs/reference/settlement.md.
 [ApiController]
@@ -51,6 +51,45 @@ public sealed class HouseholdSettlementController(SettlementService settlement) 
             id,
             User.Session().UserId,
             month,
+            body?.RootElement,
+            cancellationToken
+        );
+        return StatusCode(
+            201,
+            new ReimbursementEnvelopeResponse(ReimbursementResponse.From(recorded))
+        );
+    }
+
+    // A shared trip settles as a whole (contract 2.7.0).
+    [HttpGet("{id}/trip-settlement", Name = "getApiHouseholdsIdTripSettlement")]
+    [ProducesResponseType<TripSettlementResponse>(200)]
+    [ProducesResponseType<ApiError>(404)]
+    public async Task<ActionResult<TripSettlementResponse>> Trip(
+        string id,
+        CancellationToken cancellationToken
+    ) =>
+        Ok(
+            TripSettlementResponse.From(
+                await settlement.TripAsync(id, User.Session().UserId, cancellationToken)
+            )
+        );
+
+    [HttpPost(
+        "{id}/trip-settlement/reimbursements",
+        Name = "postApiHouseholdsIdTripSettlementReimbursements"
+    )]
+    [ProducesResponseType<ReimbursementEnvelopeResponse>(201)]
+    [ProducesResponseType<ApiError>(400)]
+    [ProducesResponseType<ApiError>(403)]
+    [ProducesResponseType<ApiError>(404)]
+    [ProducesResponseType<ApiError>(409)]
+    [ProducesResponseType<ApiError>(413)]
+    public async Task<IActionResult> ReimburseTrip(string id, CancellationToken cancellationToken)
+    {
+        using var body = await LedgerBody.ReadAsync(Request, cancellationToken);
+        var recorded = await settlement.ReimburseTripAsync(
+            id,
+            User.Session().UserId,
             body?.RootElement,
             cancellationToken
         );

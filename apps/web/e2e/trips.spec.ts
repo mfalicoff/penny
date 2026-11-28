@@ -135,18 +135,16 @@ test("a shared personal trip keeps its earlier expense private, and a later memb
   await bea.page.reload();
   await expect(tripExpense(/Apartment in Alfama/).getByText(/^\$184\.00( yours)?$/)).toBeVisible();
 
-  // Balances settle by month: October (flights, Alex only) is settled, November isn't. Before the
-  // trip they open on its month, November (card `ipad-trip`).
+  // A trip settles as a whole: the flights (Alex only) and the apartment add up across October
+  // and November, with no month bar, and Bea can record paying Alex before the trip starts.
   await bea.page.getByRole("link", { name: "Balances" }).click();
-  await expect(bea.page.getByText(/A trip settles month by month/)).toBeVisible();
-  await expect(bea.page.getByLabel("Month", { exact: true })).toHaveValue("2026-11");
-  // The month control: Previous and Next from 768px, the month pill's list on phones (MAZ-229).
-  const previous = bea.page.getByRole("button", { name: "Previous month" });
-  if (await previous.isVisible()) await previous.click();
-  else await bea.page.getByLabel("Month", { exact: true }).selectOption("2026-10");
-  await expect(bea.page).toHaveURL(/month=2026-10/);
-  await bea.page.reload();
-  await expect(bea.page.getByLabel("Month", { exact: true })).toHaveValue("2026-10");
+  const balances = bea.page.getByRole("list", { name: "Balances for the whole trip" });
+  await expect(balances.getByRole("listitem").filter({ hasText: "You" })).toContainText("$184.00");
+  await expect(bea.page.getByLabel("Month", { exact: true })).toHaveCount(0);
+  await bea.page.getByRole("button", { name: /^Record that You paid .* \$184\.00$/ }).click();
+  await bea.page.getByRole("dialog", { name: "Record payment" }).getByRole("button", { name: "Mark $184.00 as paid" }).click();
+  await expect(bea.page.getByText("Everyone is settled for this trip.")).toBeVisible();
+  expect(server.state.reimbursements).toEqual([expect.objectContaining({ month: "2026-10", amountCents: 18400 })]);
 
   // Alex's list shows Lisbon once, as the shared trip; the totals never add the private train to the group.
   await alex.page.goto("/trips");

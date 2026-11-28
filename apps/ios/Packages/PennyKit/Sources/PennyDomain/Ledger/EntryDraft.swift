@@ -58,8 +58,9 @@ public struct EntryDraft: Hashable, Sendable {
         return currency
     }
 
-    /// The decimal places the amount is typed with: the draft currency's, two for the home ones.
-    public var minorUnits: Int { currency.flatMap(Currencies.info)?.minorUnits ?? 2 }
+    /// The decimal places the amount is typed with: the draft currency's, else `home`'s (contract
+    /// 2.7.0: none for a yen ledger, three for a dinar one).
+    public func minorUnits(home: Currency) -> Int { currency.flatMap(Currencies.info)?.minorUnits ?? home.minorUnits }
 
     /// The amounts of a draft in another currency (`Currencies.entryAmounts`): the original
     /// amount, the converted home total and the share. Nil for a home draft.
@@ -78,8 +79,8 @@ public struct EntryDraft: Hashable, Sendable {
         let next = code == home.rawValue ? nil : code
         guard next != currency else { return }
         currency = next
-        amount = AmountInput.fitting(amount, minorUnits: minorUnits)
-        if split == .amount { shareInput = AmountInput.fitting(shareInput, minorUnits: minorUnits) }
+        amount = AmountInput.fitting(amount, minorUnits: minorUnits(home: home))
+        if split == .amount { shareInput = AmountInput.fitting(shareInput, minorUnits: minorUnits(home: home)) }
         rate = nil
         rateStatus = nil
         rateDate = nil
@@ -129,7 +130,8 @@ public struct EntryDraft: Hashable, Sendable {
             total = amounts.total
             share = amounts.share
         } else {
-            total = try Money.cents(amount)
+            // Home amounts are in the home currency's minor units (contract 2.7.0: none for JPY).
+            total = try Currencies.parseAmount(amount, currency: home.rawValue)
             guard total > 0 else { throw .zeroAmount }
             share = 0
         }
@@ -138,7 +140,8 @@ public struct EntryDraft: Hashable, Sendable {
         guard !title.isEmpty else { throw .missingTitle }
         guard categories.contains(where: { $0.id == categoryId && $0.kind == kind }) else { throw .chooseCategory }
         if foreign == nil {
-            share = try Money.personalShare(total: total, mode: kind == .expense ? split : .full, input: shareInput)
+            share = try Self.share(
+                total: total, currency: home.rawValue, mode: kind == .expense ? split : .full, input: shareInput)
         }
         participants = try kind == .expense ? Money.splitParticipants(mode: split, input: shareInput) : nil
         if let entry, foreign != nil, keepsAmounts(of: entry, home: home) {
@@ -180,7 +183,7 @@ public struct EntryDraft: Hashable, Sendable {
     /// be shown exactly).
     func keepsAmounts(of entry: LedgerEntry, home: Currency) -> Bool {
         guard entry.isForeign, kind == entry.kind else { return false }
-        let opened = EntryDraft(editing: entry)
+        let opened = EntryDraft(editing: entry, home: home)
         return amount == opened.amount && currency == opened.currency && rate == opened.rate
             && rateStatus == opened.rateStatus && rateDate == opened.rateDate && split == opened.split
             && shareInput == opened.shareInput
@@ -191,7 +194,7 @@ public struct EntryDraft: Hashable, Sendable {
     /// new day; keeping it keeps the anchor (a rule on the 31st stays on the 31st after Feb 28).
     /// Clearing the account removes it from the rule. Recorded occurrences are not changed.
     public func buildSchedule(
-        categories: [LedgerCategory], original: RecurringRule
+        categories: [LedgerCategory], original: RecurringRule, home: Currency
     ) throws(LedgerRuleError) -> RecurringRule {
         guard let frequency else { throw .chooseRepeat }
         let asEntry = LedgerEntry(
@@ -199,7 +202,7 @@ public struct EntryDraft: Hashable, Sendable {
             participants: original.participants,
             categoryId: original.categoryId, accountId: original.accountId, date: original.nextDate,
             note: original.note)
-        let (details, _) = try build(categories: categories, editing: asEntry, makeID: { original.id })
+        let (details, _) = try build(categories: categories, editing: asEntry, home: home, makeID: { original.id })
         var rule = original
         rule.title = details.title
         rule.kind = details.kind
@@ -213,5 +216,18 @@ public struct EntryDraft: Hashable, Sendable {
         rule.nextDate = details.date
         rule.anchorDay = date == original.nextDate.description ? original.anchorDay : details.date.day
         return rule
+    }
+
+    /// The share of `total` (minor units of `currency`, the one the amount is typed in): an amount
+    /// split is typed in that currency's minor units (the shared `entryAmounts` with no conversion),
+    /// equal and percent splits work on the total as before.
+    public static func share(total: Int64, currency: String, mode: Money.SplitMode, input: String)
+        throws(LedgerRuleError) -> Int64
+    {
+        guard mode == .amount else { return try Money.personalShare(total: total, mode: mode, input: input) }
+        guard (0...Money.maxCents).contains(total) else { throw .invalidAmount }
+        let share = try Currencies.parseAmount(input, currency: currency)
+        guard share <= total else { throw .shareExceedsTotal }
+        return share
     }
 }

@@ -234,6 +234,34 @@ struct HouseholdRulesTests {
         #expect(!expense.canRecordShare(from: "b", people: people, archived: false), "the month settles monthly")
     }
 
+    @Test("whenTheServerPublishesARate_AuditDescription_ShouldSayItUsesThePublishedRateWithTheTotalChange")
+    func ratePublished() {
+        let people = HouseholdPeople(
+            members: [WireHouseholdMember(userId: "a", email: "a@example.test", joinedAt: 0)], email: "a@example.test")
+        let money: (Int64) -> String = { "$\($0 / 100).\(String(format: "%02d", $0 % 100))" }
+        // Contract 2.7.0: the rates worker replaced a provisional rate; before and after as for an edit.
+        let event = AuditDescription(
+            WireAuditEvent(
+                id: "1", householdId: "h1", expenseId: "e", actorId: "a", action: "expense.rate_published",
+                before: .object([
+                    "title": .string("Dinner in Lisbon"), "totalCents": .number(12_420), "rate": .string("1.4612"),
+                    "rateStatus": .string("provisional"),
+                ]),
+                after: .object([
+                    "title": .string("Dinner in Lisbon"), "totalCents": .number(12_465), "rate": .string("1.4665"),
+                    "rateStatus": .string("published"),
+                ]), createdAt: 0), people: people, money: money)
+        #expect(event.summary == "Dinner in Lisbon now uses the published exchange rate")
+        #expect(event.emphasis == ["Dinner in Lisbon"], "no actor: the server made the change")
+        #expect(event.changes == ["Total: $124.20 → $124.65"])
+        #expect(event.edits.map { [$0.label, $0.before, $0.after] } == [["Total", "$124.20", "$124.65"]])
+        let untitled = AuditDescription(
+            WireAuditEvent(
+                id: "2", householdId: "h1", expenseId: "e", actorId: "a", action: "expense.rate_published",
+                before: nil, after: nil, createdAt: 0), people: people, money: money)
+        #expect(untitled.summary == "an expense now uses the published exchange rate" && untitled.changes.isEmpty)
+    }
+
     @Test("whenDescribingHistory_AuditDescription_ShouldNameChangesWithoutPrivateData")
     func audit() {
         let people = HouseholdPeople(
@@ -709,6 +737,53 @@ struct SharedExpenseFormTests {
         #expect(form.reviewLatest())
         #expect(form.draft.title == "Hydro bill")
         #expect(form.draft.original?.revision == 3)
+        #expect(!form.hasChanges)
+    }
+
+    @Test("whenTheServerPublishedTheRate_HouseholdAndForm_ShouldReloadItAndRecoverAStaleEdit")
+    func ratePublishedMeanwhile() async throws {
+        // Contract 2.7.0: the server replaces a provisional rate on its own (no push): the
+        // revision goes up and the total, splits and rate status change.
+        let fake = FakeHouseholds.standard()
+        var provisional = FakeHouseholds.expense("hydro")
+        provisional.originalAmount = 6_000
+        provisional.originalCurrency = "EUR"
+        provisional.rate = "1.5"
+        provisional.rateStatus = "provisional"
+        provisional.rateDate = "2026-11-03"
+        var published = provisional
+        published.totalCents = 8_796
+        published.splits = [
+            WireSplit(userId: FakeHouseholds.me, amountCents: 2_932),
+            WireSplit(userId: FakeHouseholds.bea, amountCents: 2_932),
+            WireSplit(userId: FakeHouseholds.cam, amountCents: 2_932),
+        ]
+        published.rate = "1.466"
+        published.rateStatus = "published"
+        published.rateDate = "2026-11-04"
+        published.revision = 1
+        fake.state.withLock { state in
+            state.expenses["hydro"] = provisional
+            state.recaps["\(FakeHouseholds.home) 2026-11"]?.expenses = [provisional]
+        }
+        let form = try await Self.open(
+            fake, draft: SharedExpenseDraft(editing: provisional, viewerId: FakeHouseholds.me, currency: "CAD"))
+        form.draft.title = "Hydro (November)"
+        fake.state.withLock { state in
+            state.expenses["hydro"] = published
+            state.recaps["\(FakeHouseholds.home) 2026-11"]?.expenses = [published]
+        }
+        // The household reloads it like any other change.
+        await form.household.refresh()
+        let reloaded = try #require(form.household.expense("hydro"))
+        #expect(reloaded.revision == 1 && reloaded.totalCents == 8_796 && reloaded.rateStatus == "published")
+        // The edit made on the provisional copy is refused (409 expense.changed) and recovers.
+        #expect(await form.save() == nil)
+        #expect(form.isStale && form.failure?.kind == .stale)
+        #expect(fake.state.withLock { $0.expenses["hydro"]?.title } == "Hydro", "nothing was overwritten")
+        #expect(form.reviewLatest())
+        #expect(form.draft.original?.revision == 1)
+        #expect(form.draft.rateStatus == .published && form.draft.rate == "1.466")
         #expect(!form.hasChanges)
     }
 

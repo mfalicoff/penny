@@ -1,5 +1,5 @@
 {
-  "description": "Golden monthly settlement cases for calculateMonthlyBalances and suggestReimbursements (apps/web/src/domain/households.ts) and the .NET MonthlySettlement port. Amounts are integer cents; expenses with deletedAt are soft-deleted. Expected values were produced by the TypeScript implementation.",
+  "description": "Golden settlement cases for calculateMonthlyBalances, calculateTripBalances and suggestReimbursements (apps/web/src/domain/households.ts) and the .NET MonthlySettlement and TripSettlement ports. A household settles month by month (`cases`, one month each); a shared trip settles as a whole (`tripCases`, every month together). Amounts are integer cents; expenses with deletedAt are soft-deleted. Expected values were produced by the TypeScript implementation.",
   "cases": [
     {
       "name": "one payer, equal shares among three",
@@ -759,6 +759,420 @@
           "balanceCents": -100
         }
       ]
+    }
+  ],
+  "tripCases": [
+    {
+      "name": "a trip adds up its expenses across months",
+      "expenses": [
+        {
+          "id": "x1",
+          "date": "2026-08-30",
+          "payerUserId": "alex",
+          "totalCents": 9000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 3000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 3000
+            },
+            {
+              "userId": "cam",
+              "amountCents": 3000
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "date": "2026-09-02",
+          "payerUserId": "bea",
+          "totalCents": 6000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 2000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 2000
+            },
+            {
+              "userId": "cam",
+              "amountCents": 2000
+            }
+          ]
+        }
+      ],
+      "reimbursements": [],
+      "expected": {
+        "balances": [
+          {
+            "userId": "alex",
+            "balanceCents": 4000
+          },
+          {
+            "userId": "bea",
+            "balanceCents": 1000
+          },
+          {
+            "userId": "cam",
+            "balanceCents": -5000
+          }
+        ],
+        "suggestions": [
+          {
+            "fromUserId": "cam",
+            "toUserId": "alex",
+            "amountCents": 4000
+          },
+          {
+            "fromUserId": "cam",
+            "toUserId": "bea",
+            "amountCents": 1000
+          }
+        ]
+      }
+    },
+    {
+      "name": "debts in different months cancel across the trip",
+      "expenses": [
+        {
+          "id": "x1",
+          "date": "2026-08-31",
+          "payerUserId": "alex",
+          "totalCents": 5000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 2500
+            },
+            {
+              "userId": "bea",
+              "amountCents": 2500
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "date": "2026-09-01",
+          "payerUserId": "bea",
+          "totalCents": 5000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 2500
+            },
+            {
+              "userId": "bea",
+              "amountCents": 2500
+            }
+          ]
+        }
+      ],
+      "reimbursements": [],
+      "expected": {
+        "balances": [
+          {
+            "userId": "alex",
+            "balanceCents": 0
+          },
+          {
+            "userId": "bea",
+            "balanceCents": 0
+          }
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "name": "payments and reimbursements recorded in other months count, leaving a partial settlement",
+      "expenses": [
+        {
+          "id": "x1",
+          "date": "2026-10-30",
+          "payerUserId": "alex",
+          "totalCents": 12000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 4000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 4000
+            },
+            {
+              "userId": "cam",
+              "amountCents": 4000
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "date": "2026-11-01",
+          "payerUserId": "cam",
+          "totalCents": 3000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 1000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 1000
+            },
+            {
+              "userId": "cam",
+              "amountCents": 1000
+            }
+          ]
+        }
+      ],
+      "reimbursements": [
+        {
+          "id": "p1",
+          "month": "2026-10",
+          "fromUserId": "bea",
+          "toUserId": "alex",
+          "amountCents": 4000
+        },
+        {
+          "id": "m1",
+          "month": "2026-11",
+          "fromUserId": "cam",
+          "toUserId": "alex",
+          "amountCents": 2000
+        }
+      ],
+      "expected": {
+        "balances": [
+          {
+            "userId": "alex",
+            "balanceCents": 1000
+          },
+          {
+            "userId": "bea",
+            "balanceCents": -1000
+          },
+          {
+            "userId": "cam",
+            "balanceCents": 0
+          }
+        ],
+        "suggestions": [
+          {
+            "fromUserId": "bea",
+            "toUserId": "alex",
+            "amountCents": 1000
+          }
+        ]
+      }
+    },
+    {
+      "name": "deleted expenses are ignored and a full settlement leaves zero balances",
+      "expenses": [
+        {
+          "id": "x1",
+          "date": "2026-12-28",
+          "payerUserId": "alex",
+          "totalCents": 6000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 2000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 2000
+            },
+            {
+              "userId": "cam",
+              "amountCents": 2000
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "date": "2027-01-02",
+          "payerUserId": "bea",
+          "totalCents": 3000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 1000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 1000
+            },
+            {
+              "userId": "cam",
+              "amountCents": 1000
+            }
+          ]
+        },
+        {
+          "id": "x3",
+          "date": "2026-12-29",
+          "payerUserId": "cam",
+          "totalCents": 90000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 30000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 30000
+            },
+            {
+              "userId": "cam",
+              "amountCents": 30000
+            }
+          ],
+          "deletedAt": 1
+        }
+      ],
+      "reimbursements": [
+        {
+          "id": "p1",
+          "month": "2026-12",
+          "fromUserId": "cam",
+          "toUserId": "alex",
+          "amountCents": 2000
+        },
+        {
+          "id": "m1",
+          "month": "2027-01",
+          "fromUserId": "cam",
+          "toUserId": "alex",
+          "amountCents": 1000
+        }
+      ],
+      "expected": {
+        "balances": [
+          {
+            "userId": "alex",
+            "balanceCents": 0
+          },
+          {
+            "userId": "bea",
+            "balanceCents": 0
+          },
+          {
+            "userId": "cam",
+            "balanceCents": 0
+          }
+        ],
+        "suggestions": []
+      }
+    },
+    {
+      "name": "zero shares and several months still list every member",
+      "expenses": [
+        {
+          "id": "x1",
+          "date": "2026-07-15",
+          "payerUserId": "alex",
+          "totalCents": 4000,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 2000
+            },
+            {
+              "userId": "bea",
+              "amountCents": 2000
+            },
+            {
+              "userId": "dev",
+              "amountCents": 0
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "date": "2026-08-15",
+          "payerUserId": "dev",
+          "totalCents": 1001,
+          "splits": [
+            {
+              "userId": "alex",
+              "amountCents": 334
+            },
+            {
+              "userId": "bea",
+              "amountCents": 333
+            },
+            {
+              "userId": "cam",
+              "amountCents": 334
+            },
+            {
+              "userId": "dev",
+              "amountCents": 0
+            }
+          ]
+        }
+      ],
+      "reimbursements": [
+        {
+          "id": "m1",
+          "month": "2026-08",
+          "fromUserId": "bea",
+          "toUserId": "alex",
+          "amountCents": 1000
+        }
+      ],
+      "expected": {
+        "balances": [
+          {
+            "userId": "alex",
+            "balanceCents": 666
+          },
+          {
+            "userId": "bea",
+            "balanceCents": -1333
+          },
+          {
+            "userId": "cam",
+            "balanceCents": -334
+          },
+          {
+            "userId": "dev",
+            "balanceCents": 1001
+          }
+        ],
+        "suggestions": [
+          {
+            "fromUserId": "bea",
+            "toUserId": "dev",
+            "amountCents": 1001
+          },
+          {
+            "fromUserId": "bea",
+            "toUserId": "alex",
+            "amountCents": 332
+          },
+          {
+            "fromUserId": "cam",
+            "toUserId": "alex",
+            "amountCents": 334
+          }
+        ]
+      }
+    },
+    {
+      "name": "an empty trip has no balances",
+      "expenses": [],
+      "reimbursements": [],
+      "expected": {
+        "balances": [],
+        "suggestions": []
+      }
     }
   ]
 }

@@ -231,8 +231,8 @@ function JoinForm({ onClose, trip = false, initialCode }: { onClose: () => void;
         ) : null}
         <span id={hintId} className="form-hint">
           {trip
-            ? "Ask the trip's creator to open People and choose Invite. Codes work for 10 minutes, and your ledger currency must match the trip's. Expenses added before you join stay with the people already on the trip."
-            : "Ask a member to open the household's People section and choose Invite. Codes work for 10 minutes, and your ledger currency must match the household's."}
+            ? "Ask the trip's creator to open People and choose Invite. Codes work for 10 minutes. Expenses added before you join stay with the people already on the trip."
+            : "Ask a member to open the household's People section and choose Invite. Codes work for 10 minutes."}
         </span>
       </div>
       {/* The dialog footer of `web-join-code`: a tinted bar with Cancel and the action at the end. */}

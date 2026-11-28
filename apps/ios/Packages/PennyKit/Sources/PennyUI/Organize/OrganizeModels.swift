@@ -246,33 +246,40 @@ final class ScheduleFormModel {
     /// The suggestion this form accepts (MAZ-290): the form opens filled in from it, and saving adds
     /// one schedule (`LedgerChange.acceptSuggestion`) that records nothing before its first date.
     let suggestion: RecurringSuggestion?
+    /// The ledger's home currency: rules are typed and stored in its minor units (contract 2.7.0).
+    let home: Currency
     var draft: EntryDraft
     private(set) var failure: SaveFailure?
     private(set) var isSaving = false
     @ObservationIgnored private let entryID: String
     @ObservationIgnored private let ruleID: String
 
-    init(rule: RecurringRule) {
+    init(rule: RecurringRule, home: Currency) {
         original = rule
         suggestion = nil
-        draft = EntryDraft(schedule: rule)
+        self.home = home
+        draft = EntryDraft(schedule: rule, home: home)
         entryID = rule.id
         ruleID = rule.id
     }
 
-    init(today: CalendarDate, categories: [LedgerCategory], makeID: () -> String = OrganizeID.make) {
+    init(
+        today: CalendarDate, categories: [LedgerCategory], home: Currency, makeID: () -> String = OrganizeID.make
+    ) {
         original = nil
+        self.home = home
         draft = .newSchedule(today: today, categories: categories)
         suggestion = nil
         entryID = makeID()
         ruleID = makeID()
     }
 
-    init(suggestion: RecurringSuggestion, makeID: () -> String = OrganizeID.make) {
+    init(suggestion: RecurringSuggestion, home: Currency, makeID: () -> String = OrganizeID.make) {
         original = nil
         self.suggestion = suggestion
+        self.home = home
         let id = makeID()
-        draft = EntryDraft(schedule: RecurringSuggestions.rule(for: suggestion, id: id))
+        draft = EntryDraft(schedule: RecurringSuggestions.rule(for: suggestion, id: id), home: home)
         entryID = id
         ruleID = id
     }
@@ -310,16 +317,17 @@ final class ScheduleFormModel {
                 // The suggested rule is the "original": the form's date is its first date, and a
                 // moved date re-anchors it there (`EntryDraft.buildSchedule`).
                 let suggested = RecurringSuggestions.rule(for: suggestion, id: ruleID)
-                var built = try draft.buildSchedule(categories: categories, original: suggested)
+                var built = try draft.buildSchedule(categories: categories, original: suggested, home: home)
                 built.date = built.nextDate
                 rule = built
                 change = .acceptSuggestion(built)
             } else if let original {
-                rule = try draft.buildSchedule(categories: categories, original: original)
+                rule = try draft.buildSchedule(categories: categories, original: original, home: home)
                 change = .saveSchedule(rule, original: original)
             } else {
                 var ids = [entryID, ruleID].makeIterator()
-                let built = try draft.build(categories: categories, makeID: { ids.next() ?? OrganizeID.make() })
+                let built = try draft.build(
+                    categories: categories, home: home, makeID: { ids.next() ?? OrganizeID.make() })
                 guard let started = built.rule else { throw .chooseRepeat }
                 rule = started
                 change = .saveEntry(built.entry, rule: started)

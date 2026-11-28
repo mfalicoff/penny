@@ -281,7 +281,7 @@ struct OrganizeFormTests {
         let original = Self.rule()
         let recorded = Recurrence.occurrence(of: original, on: Self.day("2026-10-18"))
         let workspace = Self.workspace(accounts: [Self.visa, wallet], entries: [recorded], rules: [original])
-        let model = ScheduleFormModel(rule: original)
+        let model = ScheduleFormModel(rule: original, home: .cad)
         #expect(model.title == "Edit schedule" && model.date == original.nextDate)
         model.draft.amount = "70"
         model.draft.accountId = "wallet"
@@ -300,7 +300,7 @@ struct OrganizeFormTests {
         var ids = ["entry-1", "rule-1"].makeIterator()
         let categories = Ledger.defaultCategories
         let model = ScheduleFormModel(
-            today: Self.day("2027-01-31"), categories: categories, makeID: { ids.next() ?? "" })
+            today: Self.day("2027-01-31"), categories: categories, home: .cad, makeID: { ids.next() ?? "" })
         #expect(model.isNew && model.draft.frequency == .monthly)
         model.draft.title = "Rent"
         model.draft.amount = "1200"
@@ -317,7 +317,7 @@ struct OrganizeFormTests {
     @Test("whenTheDraftIsInvalid_ScheduleForm_ShouldShowTheReasonAndSaveNothing")
     func invalidSchedule() async {
         let workspace = Self.workspace(rules: [Self.rule()])
-        let model = ScheduleFormModel(rule: Self.rule())
+        let model = ScheduleFormModel(rule: Self.rule(), home: .cad)
         model.draft.amount = "0"
         #expect(await model.save(categories: Ledger.defaultCategories, with: Self.commit(workspace)) == nil)
         #expect(model.failure == .rule(.zeroAmount))
@@ -330,7 +330,8 @@ struct OrganizeFormTests {
         let workspace = Self.workspace(failure: Self.storageFull)
         var ids = ["entry-1", "rule-1", "unexpected"].makeIterator()
         let categories = Ledger.defaultCategories
-        let model = ScheduleFormModel(today: Self.today, categories: categories, makeID: { ids.next() ?? "" })
+        let model = ScheduleFormModel(
+            today: Self.today, categories: categories, home: .cad, makeID: { ids.next() ?? "" })
         model.draft.title = "Gym"
         model.draft.amount = "45"
         #expect(await model.save(categories: categories, with: Self.commit(workspace)) == nil)
@@ -346,7 +347,7 @@ struct OrganizeFormTests {
     @Test("whenAnAccountOrCategoryIsCreatedInline_ScheduleForm_ShouldSelectItAndKeepTheRestOfTheDraft")
     func inlineCreation() async throws {
         let workspace = Self.workspace(rules: [Self.rule(accountId: nil)])
-        let model = ScheduleFormModel(rule: Self.rule(accountId: nil))
+        let model = ScheduleFormModel(rule: Self.rule(accountId: nil), home: .cad)
         model.draft.title = "Fibre internet"
         model.draft.amount = "72.50"
         let before = model.draft
@@ -378,7 +379,7 @@ struct OrganizeFormTests {
 
     @Test("whenTheKindChanges_ScheduleForm_ShouldChooseACategoryOfThatKind")
     func kindChange() {
-        let model = ScheduleFormModel(rule: Self.rule())
+        let model = ScheduleFormModel(rule: Self.rule(), home: .cad)
         model.setKind(.investment, categories: Ledger.defaultCategories)
         #expect(model.draft.kind == .investment && model.draft.categoryId == "investments")
     }

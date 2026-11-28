@@ -261,6 +261,10 @@ struct DemoLedgerTests {
                 as? [String: Any])
         let ledger = try #require(schemas["Ledger"] as? [String: Any])
         let currency = try #require((ledger["properties"] as? [String: Any])?["currency"] as? [String: Any])
-        #expect(currency["enum"] as? [String] == Currency.allCases.map(\.rawValue))
+        // Contract 2.7.0: any CurrencyCode (before, an enum of CAD, USD, EUR and GBP).
+        let ref = try #require((currency["allOf"] as? [[String: Any]])?.first?["$ref"] as? String)
+        #expect(ref == "#/components/schemas/CurrencyCode")
+        let codes = try #require(schemas["CurrencyCode"] as? [String: Any])
+        #expect(codes["enum"] as? [String] == Currency.allCases.map(\.rawValue))
     }
 }
