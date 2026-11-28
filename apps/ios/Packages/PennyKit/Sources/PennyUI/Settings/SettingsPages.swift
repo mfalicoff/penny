@@ -184,14 +184,16 @@ private struct ThemePreview: View {
 }
 
 /// Currency (`settings` card's Currency row; `iphone-currency-rates`, `iphone-currency-rates-off`,
-/// `ipad-settings-currency`, MAZ-151): the home currency every total adds up in (one of the four the
-/// API accepts, locked once entries exist or while in a household), the server's exchange rates
+/// `ipad-settings-currency`, MAZ-151): the home currency every total adds up in (any listed ISO 4217
+/// currency since contract 2.7.0, chosen in the entry form's currency picker, `iphone-currency-picker`;
+/// locked once entries exist or while in a household), the server's exchange rates
 /// (daily ECB rates and their latest date, or "Turned off on this server" with your last rates),
 /// and the currencies your entries used.
 struct CurrencySettingsView: View {
     @Environment(ShellModel.self) private var shell
     @State private var failure: SaveFailure?
     @State private var saving: Currency?
+    @State private var choosing = false
 
     var body: some View {
         WorkspaceContent { ledger in
@@ -207,21 +209,23 @@ struct CurrencySettingsView: View {
                 Section {
                     if lockReason != nil {
                         // Locked: the home currency alone, with its lock (`iphone-currency-rates`).
-                        HStack(spacing: 12) {
-                            Text(ledger.currency.rawValue).font(.body.weight(.bold)).frame(
-                                width: 54, alignment: .leading)
-                            Text(Currencies.info(ledger.currency.rawValue)?.name ?? "")
-                            Spacer()
-                            Image(systemName: "lock").foregroundStyle(PennyColor.tertiaryLabel)
-                                .accessibilityLabel("Locked")
-                        }
-                        .frame(minHeight: Metrics.minTouchTarget)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isSelected)
-                        .accessibilityIdentifier("currencySettings.home.\(ledger.currency.rawValue)")
+                        homeRow(ledger.currency, locked: true)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityAddTraits(.isSelected)
+                            .accessibilityIdentifier("currencySettings.home.\(ledger.currency.rawValue)")
                     } else {
-                        ForEach(CurrencyPolicy.options, id: \.self) { currency in option(currency, ledger: ledger) }
+                        // Open: the same row with a chevron; it opens the currency picker with every
+                        // listed currency (contract 2.7.0), as the web's home currency menu does.
+                        Button {
+                            choosing = true
+                        } label: {
+                            homeRow(ledger.currency, locked: false)
+                        }
+                        .buttonStyle(.plain)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .accessibilityAddTraits(.isSelected)
+                        .accessibilityHint("Choose your home currency")
+                        .accessibilityIdentifier("currencySettings.home.\(ledger.currency.rawValue)")
                     }
                 } header: {
                     Text("Home currency").cardSectionHeader()
@@ -256,7 +260,15 @@ struct CurrencySettingsView: View {
             .insetGroupedList()
             // The list sits right under the bar, as on the card.
             .contentMargins(.top, 8, for: .scrollContent)
-            .task { await shell.rates.refresh(home: ledger.currency) }
+            .task(id: ledger.currency) { await shell.rates.refresh(home: ledger.currency) }
+            .sheet(isPresented: $choosing) {
+                CurrencyPickerSheet(
+                    selection: ledger.currency.rawValue, home: ledger.currency.rawValue,
+                    recent: usage.uses.map(\.code)
+                ) { code in
+                    if let currency = Currency(rawValue: code) { choose(currency) }
+                }
+            }
         }
         .background(PennyColor.background)
         .navigationTitle("Currency")
@@ -327,15 +339,17 @@ struct CurrencySettingsView: View {
     /// "Insights, Left to spend, budgets and recaps add up in Canadian dollars. Your home currency
     /// is locked once your ledger has entries."
     static func lockedFooter(_ home: Currency) -> String {
-        let name =
-            switch home {
-            case .cad: "Canadian dollars"
-            case .usd: "US dollars"
-            case .eur: "euros"
-            case .gbp: "pounds sterling"
-            }
-        return
-            "Insights, Left to spend, budgets and recaps add up in \(name). Your home currency is locked once your ledger has entries."
+        "Insights, Left to spend, budgets and recaps add up in \(pluralName(home)). Your home currency is locked once your ledger has entries."
+    }
+
+    /// "Canadian dollars", "euros", "pounds sterling", "Kuwaiti dinars", "Japanese yen": the home
+    /// currency's name in the footer's sentence, as the web's `pluralName` writes it.
+    static func pluralName(_ home: Currency) -> String {
+        let name = Currencies.info(home.rawValue)?.name ?? home.rawValue
+        if name == "Euro" { return "euros" }
+        if name == "Pound sterling" { return "pounds sterling" }
+        let counted = ["dollar", "dinar", "franc", "peso", "pound", "rupee", "shilling", "riyal", "rial", "dirham"]
+        return counted.contains(where: { name.hasSuffix($0) }) ? name + "s" : name
     }
 
     /// "Fri, Nov 6", or a dash before the server has answered.
@@ -350,27 +364,25 @@ struct CurrencySettingsView: View {
         return rates.isEmpty ? "None yet" : rates.joined(separator: " · ")
     }
 
-    private func option(_ currency: Currency, ledger: Ledger) -> some View {
-        let selected = ledger.currency == currency
-        return Button {
-            choose(currency)
-        } label: {
-            HStack(spacing: 12) {
-                Text(currency.rawValue).font(.body.weight(.bold)).frame(width: 54, alignment: .leading)
-                Text(Currencies.info(currency.rawValue)?.name ?? "")
-                Spacer()
-                if selected {
-                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(PennyColor.tint)
-                }
+    /// The home currency's row: its code and name, then a lock (it can't change) or a chevron (it
+    /// opens the picker).
+    private func homeRow(_ currency: Currency, locked: Bool) -> some View {
+        HStack(spacing: 12) {
+            Text(currency.rawValue).font(.body.weight(.bold)).frame(width: 54, alignment: .leading)
+            Text(Currencies.info(currency.rawValue)?.name ?? "")
+            Spacer()
+            if locked {
+                Image(systemName: "lock").foregroundStyle(PennyColor.tertiaryLabel)
+                    .accessibilityLabel("Locked")
+            } else {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                    .foregroundStyle(PennyColor.tertiaryLabel).accessibilityHidden(true)
             }
-            .foregroundStyle(PennyColor.label)
-            .frame(minHeight: Metrics.minTouchTarget)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .foregroundStyle(PennyColor.label)
+        .frame(minHeight: Metrics.minTouchTarget)
+        .contentShape(Rectangle())
         .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier("currency.\(currency.rawValue)")
     }
 
     /// The card's footer while the ledger rule locks the currency, the same sentence as Settings'

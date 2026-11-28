@@ -70,17 +70,20 @@ extension EntryDraft {
     /// The schedule form's draft for editing `rule`:
     /// the amount as typed money, the next date as the date, and a share that differs from the
     /// total as an amount split, or as an equal split when the rule's `participants` still
-    /// produce its share. Build it back with `buildSchedule(categories:original:)`;
+    /// produce its share. Build it back with `buildSchedule(categories:original:home:)`;
     /// an untouched draft rebuilds the same rule.
-    public init(schedule rule: RecurringRule) {
+    public init(schedule rule: RecurringRule, home: Currency) {
         let people = Money.equalSplitPeople(
             kind: rule.kind, total: rule.total, share: rule.share, participants: rule.participants)
         let mode: Money.SplitMode =
             people != nil ? .equal : rule.kind == .expense && rule.share != rule.total ? .amount : .full
         self.init(
-            kind: rule.kind, title: rule.title, amount: Self.moneyText(rule.total), date: rule.nextDate.description,
-            categoryId: rule.categoryId, accountId: rule.accountId, note: rule.note, split: mode,
-            shareInput: people.map(String.init) ?? Self.moneyText(rule.share), frequency: rule.frequency)
+            kind: rule.kind, title: rule.title,
+            amount: AmountInput.text(minor: rule.total, minorUnits: home.minorUnits),
+            date: rule.nextDate.description, categoryId: rule.categoryId, accountId: rule.accountId, note: rule.note,
+            split: mode,
+            shareInput: people.map(String.init)
+                ?? AmountInput.text(minor: rule.share, minorUnits: home.minorUnits), frequency: rule.frequency)
     }
 
     /// A new schedule's draft: monthly from `today`, in the first category of `kind`.
@@ -103,9 +106,4 @@ extension EntryDraft {
         if kind != .expense { split = .full }
     }
 
-    /// Cents as the form shows them ("1200.00"), which `Money.cents` reads back exactly.
-    static func moneyText(_ cents: Int64) -> String {
-        let fraction = cents % 100
-        return "\(cents / 100).\(fraction < 10 ? "0" : "")\(fraction)"
-    }
 }

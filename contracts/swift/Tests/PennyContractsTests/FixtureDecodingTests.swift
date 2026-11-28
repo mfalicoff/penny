@@ -75,7 +75,11 @@ final class FixtureDecodingTests: XCTestCase {
         XCTAssertTrue(year.window.contains { $0.banner != nil })
         // MAZ-151: entries in several currencies.
         let currency = try Fixtures.decode(CurrencyFixture.self, from: "currency.json")
-        XCTAssertEqual(currency.homeCurrencies, ["CAD", "USD", "EUR", "GBP"])
+        // Contract 2.7.0: any listed currency is a home currency (before, CAD, USD, EUR or GBP).
+        XCTAssertEqual(currency.homeCurrencies, currency.currencies.map(\.code))
+        XCTAssertTrue(currency.entryAmounts.contains { $0.home == "JPY" } && currency.entryAmounts.contains { $0.home == "KWD" })
+        XCTAssertTrue(currency.ledgers.contains { $0.valid && $0.ledger.currency == "JPY" })
+        XCTAssertTrue(currency.ledgers.contains { !$0.valid && $0.ledger.currency == "XXX" })
         XCTAssertEqual(currency.currencies.map(\.code), currency.currencies.map(\.code).sorted())
         XCTAssertTrue(currency.currencies.allSatisfy { [0, 2, 3].contains($0.minorUnits) })
         XCTAssertTrue(Set(currency.homeCurrencies).isSubset(of: currency.currencies.map(\.code)))

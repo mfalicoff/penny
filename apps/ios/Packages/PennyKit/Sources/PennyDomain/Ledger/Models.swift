@@ -11,12 +11,30 @@ public enum AccountType: String, CaseIterable, Hashable, Sendable {
     case bank, credit, cash, other
 }
 
-/// The ledger currencies every server accepts. Raw values are the ISO 4217 wire codes.
-public enum Currency: String, CaseIterable, Hashable, Sendable {
-    case cad = "CAD"
-    case usd = "USD"
-    case eur = "EUR"
-    case gbp = "GBP"
+/// A ledger's home currency: any listed ISO 4217 code (`Currencies.all`, contract 2.7.0; before,
+/// CAD, USD, EUR or GBP). The raw value is the wire code; `init(rawValue:)` refuses anything else.
+public struct Currency: RawRepresentable, CaseIterable, Hashable, Sendable, CustomStringConvertible {
+    public let rawValue: String
+
+    public init?(rawValue: String) {
+        guard Currencies.isCurrency(rawValue) else { return nil }
+        self.rawValue = rawValue
+    }
+
+    private init(listed code: String) { rawValue = code }
+
+    public static let cad = Currency(listed: "CAD")
+    public static let usd = Currency(listed: "USD")
+    public static let eur = Currency(listed: "EUR")
+    public static let gbp = Currency(listed: "GBP")
+
+    /// Every currency a ledger may use, A–Z by code (`Currencies.homeCurrencies`).
+    public static let allCases: [Currency] = Currencies.homeCurrencies.map(Currency.init(listed:))
+
+    /// Decimal places of the minor unit: 0 for JPY, 2 for CAD, 3 for KWD.
+    public var minorUnits: Int { Currencies.info(rawValue)?.minorUnits ?? 2 }
+
+    public var description: String { rawValue }
 }
 
 /// A payment account is a label (which card or account paid), never a balance.

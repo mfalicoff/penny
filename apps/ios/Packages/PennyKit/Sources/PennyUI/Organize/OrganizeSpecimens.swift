@@ -95,7 +95,7 @@ extension CalendarDate {
     let ledger = OrganizeSpecimen.ledger()
     let shell = OrganizeSpecimen.shell(ledger)
     SpecimenHost(shell: shell) {
-        if let rule = ledger.rule(id: "spec-internet") { ScheduleFormSheet(rule: rule) }
+        if let rule = ledger.rule(id: "spec-internet") { ScheduleFormSheet(rule: rule, home: ledger.currency) }
     }
 }
 
@@ -103,6 +103,6 @@ extension CalendarDate {
     let ledger = OrganizeSpecimen.ledger()
     let shell = OrganizeSpecimen.shell(ledger, failure: .storage("This device is out of space. Your draft is kept."))
     SpecimenHost(shell: shell) {
-        if let rule = ledger.rule(id: "spec-internet") { ScheduleFormSheet(rule: rule) }
+        if let rule = ledger.rule(id: "spec-internet") { ScheduleFormSheet(rule: rule, home: ledger.currency) }
     }
 }

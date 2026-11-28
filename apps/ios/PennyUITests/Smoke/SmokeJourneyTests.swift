@@ -31,8 +31,7 @@ final class SmokeJourneyTests: PennyUITestCase {
 
         // Create: change the ledger currency (an empty ledger's only write before MAZ-73).
         try penny.openSettingsPage("currency", screen: AccessibilityID.Screen.currency)
-        try penny.tap(AccessibilityID.Settings.currency("EUR"))
-        try penny.waitForSelection(AccessibilityID.Settings.currency("EUR"))
+        try penny.chooseHomeCurrency("EUR")
         try await stack.waitForLedger(token: account.token) { $0["currency"] as? String == "EUR" }
         screenshot("currency-saved")
 

@@ -47,7 +47,8 @@ extension AccessibilityID {
         public static let latestRates = "currencySettings.latestRates"
         public static let lastRates = "currencySettings.lastRates"
         public static func recent(_ code: String) -> String { "currencySettings.recent.\(code)" }
-        /// The locked home currency row (a ledger with entries): text, not a choice.
+        /// The home currency row: text with a lock once the ledger has entries, else a button that
+        /// opens the currency picker (any listed currency, contract 2.7.0).
         public static func home(_ code: String) -> String { "currencySettings.home.\(code)" }
 
         static let all =

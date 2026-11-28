@@ -74,7 +74,7 @@ struct EntryCurrencyTests {
             id: "e", title: "Dinner", kind: .expense, total: 12_420, share: 4_000, categoryId: "food",
             date: .day("2026-11-03"), originalAmount: 8_500, originalCurrency: "EUR", rate: "1.4612",
             rateStatus: .published, rateDate: .day("2026-11-03"))
-        var draft = EntryDraft(editing: entry)
+        var draft = EntryDraft(editing: entry, home: .cad)
         #expect(draft.amount == "85.00" && draft.currency == "EUR" && draft.split == .amount)
         draft.title = "Dinner in Alfama"
         let saved = try draft.build(categories: Self.categories, editing: entry, home: .cad) { "x" }.entry

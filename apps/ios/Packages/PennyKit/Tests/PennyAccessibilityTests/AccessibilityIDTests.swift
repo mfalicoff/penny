@@ -46,7 +46,7 @@ struct AccessibilityIDTests {
     func dynamic() {
         #expect(AccessibilityID.Row.entry("t-1") == "entry.t-1")
         #expect(AccessibilityID.Tab.tab("activity") == "tab.activity")
-        #expect(AccessibilityID.Settings.currency("EUR") == "currency.EUR")
+        #expect(AccessibilityID.Currencies.home("EUR") == "currencySettings.home.EUR")
         #expect(AccessibilityID.Settings.row("currency") == "settings.currency")
         #expect(AccessibilityID.Sidebar.item("activity") == "sidebar.activity")
         #expect(AccessibilityID.Settings.appLockDelay("oneMinute") == "appLock.delay.oneMinute")

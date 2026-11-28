@@ -41,6 +41,8 @@ public struct Ledger: Codable, Equatable, Sendable {
         public var kind: String
         public var total: Int64
         public var share: Int64
+        /// Contract 2.2.0: the head count of an equal split, absent otherwise.
+        public var participants: Int?
         public var categoryId: String
         public var accountId: String?
         public var tripId: String?

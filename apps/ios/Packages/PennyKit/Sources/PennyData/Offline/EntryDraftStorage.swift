@@ -47,19 +47,24 @@ struct StoredEditor: Codable {
     /// The entry being edited, in the ledger's wire form; nil for a new entry.
     var editing: WireEntry?
     var draft: StoredDraft
+    /// The ledger's home currency the draft was typed against (contract 2.7.0); drafts kept before
+    /// it was stored are CAD, USD, EUR or GBP ledgers, all with two decimals, so CAD reads them.
+    var home: String?
 
     init(_ editor: EntryEditor) {
         editing = editor.original.flatMap { WireLedger(Ledger(transactions: [$0])).transactions.first }
         draft = StoredDraft(editor.draft)
+        home = editor.home.rawValue
     }
 
     var editor: EntryEditor? {
         guard let draft = draft.value else { return nil }
-        guard let editing else { return EntryEditor(restoring: draft, mode: .new) }
+        let home = self.home.flatMap(Currency.init(rawValue:)) ?? .cad
+        guard let editing else { return EntryEditor(restoring: draft, mode: .new, home: home) }
         var wire = WireLedger(Ledger())
         wire.transactions = [editing]
         guard let entry = (try? Ledger(wire: wire))?.transactions.first else { return nil }
-        return EntryEditor(restoring: draft, mode: .edit(entry))
+        return EntryEditor(restoring: draft, mode: .edit(entry), home: home)
     }
 }
 

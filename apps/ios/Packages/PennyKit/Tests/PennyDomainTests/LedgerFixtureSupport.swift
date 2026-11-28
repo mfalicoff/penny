@@ -42,7 +42,8 @@ enum ContractLedger {
     static func entry(_ wire: PennyContracts.Ledger.Entry) throws -> LedgerEntry {
         LedgerEntry(
             id: wire.id, title: wire.title, kind: try kind(wire.kind), total: wire.total, share: wire.share,
-            categoryId: wire.categoryId, accountId: wire.accountId, tripId: wire.tripId, date: try date(wire.date),
+            participants: wire.participants, categoryId: wire.categoryId, accountId: wire.accountId,
+            tripId: wire.tripId, date: try date(wire.date),
             note: wire.note, recurringId: wire.recurringId, originalAmount: wire.originalAmount,
             originalCurrency: wire.originalCurrency, rate: wire.rate,
             rateStatus: try wire.rateStatus.map {

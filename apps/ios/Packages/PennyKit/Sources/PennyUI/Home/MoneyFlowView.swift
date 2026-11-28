@@ -490,15 +490,16 @@ struct FlowChartDescriptor: AXChartDescriptorRepresentable {
     func makeChartDescriptor() -> AXChartDescriptor {
         let nodes = flow.nodes
         let xAxis = AXCategoricalDataAxisDescriptor(title: "Flow", categoryOrder: nodes.map(\.label))
-        let maximum = Double(nodes.map(\.amount).max() ?? 0) / 100
+        let scale = Double(MoneyFormat.scale(currency))
+        let maximum = Double(nodes.map(\.amount).max() ?? 0) / scale
         let yAxis = AXNumericDataAxisDescriptor(
             title: "Amount (\(currency))", range: 0...max(maximum, 1), gridlinePositions: []
         ) { value in
-            MoneyFormat.amount(Int64((value * 100).rounded()), currency: currency)
+            MoneyFormat.amount(Int64((value * scale).rounded()), currency: currency)
         }
         let series = AXDataSeriesDescriptor(
             name: "Money flow", isContinuous: false,
-            dataPoints: nodes.map { AXDataPoint(x: $0.label, y: Double($0.amount) / 100) })
+            dataPoints: nodes.map { AXDataPoint(x: $0.label, y: Double($0.amount) / scale) })
         return AXChartDescriptor(
             title: "Money flow", summary: OverviewText.flowSummary(flow, currency: currency), xAxis: xAxis,
             yAxis: yAxis, additionalAxes: [], series: [series])

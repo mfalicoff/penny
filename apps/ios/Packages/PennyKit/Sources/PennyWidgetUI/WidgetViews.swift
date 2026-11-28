@@ -498,7 +498,8 @@ enum LockText {
         // Formatted without fraction digits rather than cut from the full amount, so locales
         // that put the symbol after the amount ("1 116 $" in fr_CA) keep it. The cents are dropped
         // (toward zero), as on the hero amount.
-        let whole = (Decimal(snapshot.leftToSpend.magnitude) / 100).formatted(
+        let scale = Decimal(MoneyFormat.scale(snapshot.currency))
+        let whole = (Decimal(snapshot.leftToSpend.magnitude) / scale).formatted(
             .currency(code: snapshot.currency).locale(locale).precision(.fractionLength(0)).rounded(rule: .down))
         return snapshot.leftToSpend < 0 ? MoneyFormat.minus + whole : whole
     }

@@ -244,8 +244,9 @@ public enum Currencies {
     private static let byCode: [String: CurrencyInfo] = Dictionary(
         all.map { ($0.code, $0) }, uniquingKeysWith: { first, _ in first })
 
-    /// The home currencies a ledger may use today (contract 2.4.0; every entry may use any of `all`).
-    public static let homeCurrencies = ["CAD", "USD", "EUR", "GBP"]
+    /// The home currencies a ledger may use: every listed one (contract 2.7.0; before, CAD, USD, EUR
+    /// or GBP). Every entry may use any of `all` too.
+    public static let homeCurrencies: [String] = all.map(\.code)
 
     public static func info(_ code: String) -> CurrencyInfo? { byCode[code] }
 

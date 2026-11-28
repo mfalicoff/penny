@@ -55,5 +55,13 @@ struct CurrencyTextTests {
         #expect(CurrencySettingsView.lastRates(usage) == "EUR 1.4600 · USD 1.3700")
         #expect(CurrencySettingsView.lastRates(CurrencyUsage(Ledger())) == "None yet")
         #expect(CurrencySettingsView.lockedFooter(.cad).contains("Canadian dollars"))
+        // Contract 2.7.0: any home currency, named as the web's footer names it.
+        #expect(CurrencySettingsView.pluralName(.eur) == "euros")
+        #expect(CurrencySettingsView.pluralName(.gbp) == "pounds sterling")
+        #expect(CurrencySettingsView.pluralName(.usd) == "US dollars")
+        #expect(CurrencySettingsView.pluralName(Currency(rawValue: "KWD")!) == "Kuwaiti dinars")
+        #expect(CurrencySettingsView.pluralName(Currency(rawValue: "JPY")!) == "Japanese yen")
+        #expect(CurrencySettingsView.pluralName(Currency(rawValue: "CHF")!) == "Swiss francs")
+        #expect(CurrencySettingsView.lockedFooter(Currency(rawValue: "JPY")!).contains("add up in Japanese yen."))
     }
 }

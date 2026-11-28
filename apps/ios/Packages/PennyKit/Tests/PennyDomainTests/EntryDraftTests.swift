@@ -104,16 +104,16 @@ struct EntryDraftTests {
         let rule = Sample.rule("gym", start: "2026-01-31", next: "2026-02-28", anchorDay: 31, accountId: "visa")
         var draft = EntryDraft(
             kind: .expense, title: " Gym ", amount: "45", date: "2026-02-28", categoryId: "fun", frequency: .monthly)
-        let kept = try draft.buildSchedule(categories: Self.categories, original: rule)
+        let kept = try draft.buildSchedule(categories: Self.categories, original: rule, home: .cad)
         #expect(kept.anchorDay == 31 && kept.nextDate == .day("2026-02-28") && kept.date == rule.date)
         #expect(kept.title == "Gym" && kept.share == 4500 && kept.categoryId == "fun")
         #expect(kept.accountId == nil, "clearing the account removes it from the rule")
         draft.date = "2026-03-15"
-        let moved = try draft.buildSchedule(categories: Self.categories, original: rule)
+        let moved = try draft.buildSchedule(categories: Self.categories, original: rule, home: .cad)
         #expect(moved.anchorDay == 15 && moved.nextDate == .day("2026-03-15"))
         draft.frequency = nil
         #expect(throws: LedgerRuleError.chooseRepeat) {
-            try draft.buildSchedule(categories: Self.categories, original: rule)
+            try draft.buildSchedule(categories: Self.categories, original: rule, home: .cad)
         }
     }
 

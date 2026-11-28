@@ -148,7 +148,7 @@ struct TripRulesTests {
         var missing = EntryEditor(new: .expense, today: Self.day("2026-11-12"), ledger: ledger)
         missing.start(onTrip: "gone", ledger: ledger)
         #expect(missing.draft.tripId == nil, "a trip that isn't in the ledger is left alone")
-        var editing = EntryEditor(editing: Self.expense("x", trip: nil, date: "2026-11-12"))
+        var editing = EntryEditor(editing: Self.expense("x", trip: nil, date: "2026-11-12"), home: .cad)
         editing.start(onTrip: "lisbon", ledger: ledger)
         #expect(editing.draft.tripId == nil, "an edit keeps its own trip")
     }

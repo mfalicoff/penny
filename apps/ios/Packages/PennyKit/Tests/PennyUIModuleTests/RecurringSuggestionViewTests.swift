@@ -72,7 +72,7 @@ struct RecurringSuggestionViewTests {
     func accept() async throws {
         let workspace = FixedWorkspace(load: .ready(Self.ledger()))
         let netflix = try #require(Self.suggestions().first { $0.kind == .expense })
-        let model = ScheduleFormModel(suggestion: netflix, makeID: { "rule-netflix" })
+        let model = ScheduleFormModel(suggestion: netflix, home: .cad, makeID: { "rule-netflix" })
         #expect(model.isNew && model.title == "New schedule")
         #expect(model.draft.title == "Netflix" && model.draft.amount == "16.99" && model.draft.categoryId == "fun")
         #expect(model.draft.accountId == "visa" && model.draft.frequency == .monthly)
@@ -91,7 +91,7 @@ struct RecurringSuggestionViewTests {
     func movedDate() async throws {
         let workspace = FixedWorkspace(load: .ready(Self.ledger()))
         let netflix = try #require(Self.suggestions().first { $0.kind == .expense })
-        let model = ScheduleFormModel(suggestion: netflix, makeID: { "rule-netflix" })
+        let model = ScheduleFormModel(suggestion: netflix, home: .cad, makeID: { "rule-netflix" })
         model.date = Self.day("2026-12-05")
         let rule = try #require(await model.save(categories: Ledger.defaultCategories, with: Self.commit(workspace)))
         #expect(rule.date == Self.day("2026-12-05") && rule.nextDate == rule.date && rule.anchorDay == 5)
@@ -105,7 +105,7 @@ struct RecurringSuggestionViewTests {
         ledger.accounts = []
         ledger.transactions.removeAll { $0.accountId == "visa" }
         let workspace = FixedWorkspace(load: .ready(ledger))
-        let model = ScheduleFormModel(suggestion: netflix, makeID: { "rule-netflix" })
+        let model = ScheduleFormModel(suggestion: netflix, home: .cad, makeID: { "rule-netflix" })
         #expect(await model.save(categories: Ledger.defaultCategories, with: Self.commit(workspace)) == nil)
         #expect(model.failure == .rule(.accountRemoved))
         #expect(workspace.load.ledger?.recurring.isEmpty == true)

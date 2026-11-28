@@ -68,8 +68,10 @@ struct SidebarTogether: Equatable {
 
     /// Whole units with the typographic minus, as on the cards: "$142", "−$38".
     static func short(_ cents: Int64, currency: String, locale: Locale = .current) -> String {
-        let value = Decimal(cents.magnitude / 100)
+        // Whole units of the currency's own minor units (contract 2.7.0: none for yen).
+        let scale = MoneyFormat.scale(currency)
+        let value = Decimal(cents.magnitude / UInt64(scale))
         let text = value.formatted(.currency(code: currency).locale(locale).precision(.fractionLength(0)))
-        return cents <= -100 ? MoneyFormat.minus + text : text
+        return cents <= -scale ? MoneyFormat.minus + text : text
     }
 }
