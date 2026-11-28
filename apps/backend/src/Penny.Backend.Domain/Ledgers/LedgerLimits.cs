@@ -21,7 +21,13 @@ public static class LedgerLimits
     // Recurring suggestions the person dismissed (contract 2.3.0): opaque, unique strings.
     public const int MaxDismissedSuggestions = 500;
     public const int DismissedSuggestionLength = 200;
-    public static readonly IReadOnlyList<string> Currencies = ["CAD", "USD", "EUR", "GBP"];
+
+    // Home currencies (contract 2.7.0, MAZ-151 phase 3): every listed currency; before,
+    // CAD, USD, EUR or GBP.
+    public static readonly IReadOnlyList<string> Currencies =
+    [
+        .. Ledgers.Currencies.All.Select(currency => currency.Code),
+    ];
     public static readonly IReadOnlyList<string> Kinds = ["income", "expense", "investment"];
     public static readonly IReadOnlyList<string> AccountTypes = ["bank", "credit", "cash", "other"];
     public static readonly IReadOnlyList<string> Frequencies = ["weekly", "monthly", "yearly"];

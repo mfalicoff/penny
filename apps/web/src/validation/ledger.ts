@@ -3,7 +3,7 @@
 // (LedgerReader); keep them in step with contracts/openapi.json.
 import { z } from "zod";
 import { accountTypes, validDate } from "../domain/ledger.ts";
-import { foreignAmountProblem, homeCurrencies, isCurrency, rateStatuses, validRate } from "../domain/currency.ts";
+import { foreignAmountProblem, isCurrency, rateStatuses, validRate } from "../domain/currency.ts";
 
 const id = z.string().min(1).max(100);
 const date = z.string().refine(validDate, "Invalid calendar date");
@@ -31,7 +31,8 @@ const receipt = z.object({
 const ledgerSchema = z
   .object({
     version: z.literal(4),
-    currency: z.enum(homeCurrencies),
+    // Contract 2.7.0 (MAZ-151 phase 3): any CurrencyCode; before, CAD, USD, EUR or GBP.
+    currency: z.string().refine(isCurrency, "Invalid currency"),
     accounts: z.array(z.object({ id, name: z.string().trim().min(1).max(50), type: z.enum(accountTypes) })).max(300),
     trips: z.array(z.object({ id, name: z.string().trim().min(1).max(80), startDate: date, endDate: date, sharedHouseholdId: id.optional(),
       // Contract 2.6.0 (MAZ-151 phase 2): a personal trip's currency, the default for its new entries.

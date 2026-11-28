@@ -223,6 +223,10 @@ function currency() {
     ["85.00", "EUR", "CAD", "1.4612", "percent", "25"], ["85.00", "EUR", "CAD", "1.4612", "amount", "40"], ["85.00", "EUR", "CAD", "1.4612", "amount", "85.01"],
     ["1200", "JPY", "CAD", "0.00906283", "equal", "3"], ["1200.5", "JPY", "CAD", "0.00906283", "full", ""], ["85.00", "EUR", "CAD", undefined, "full", ""],
     ["0.01", "JPY", "CAD", "0.0093", "full", ""], ["1", "JPY", "CAD", "0.0001", "full", ""], ["12.345", "KWD", "CAD", "4.48", "full", ""],
+    // Contract 2.7.0: home currencies with no minor units (JPY) and with three (KWD).
+    ["1200", "JPY", "JPY", undefined, "equal", "3"], ["1201", "JPY", "JPY", undefined, "amount", "400"], ["1200.5", "JPY", "JPY", undefined, "full", ""],
+    ["85.00", "EUR", "JPY", "161.23", "equal", "2"], ["85.00", "EUR", "JPY", "161.23", "amount", "40.50"], ["12.345", "KWD", "KWD", undefined, "percent", "33.33"],
+    ["12.345", "KWD", "KWD", undefined, "amount", "1.5"], ["12.3456", "KWD", "KWD", undefined, "full", ""], ["85.00", "EUR", "KWD", "0.3312", "equal", "3"],
   ] as const).map(([amount, code, home, rate, mode, split]) => {
     const result = attempt(() => entryAmounts({ amount, currency: code, home, rate, mode: mode as SplitMode, split }));
     const input = { amount, currency: code, home, ...(rate === undefined ? {} : { rate }), mode, split };
@@ -238,9 +242,15 @@ function currency() {
     { entry: { ...foreign, total: 7022, share: 7022 }, next: { rate: "1.5", rateStatus: "edited" as const } },
     { entry: { ...foreign, rateStatus: "edited" as const, rateDate: undefined, total: 7022, share: 7022 }, next: final },
     { entry: { kind: "expense" as const, total: 7022, share: 7022 }, next: final },
-  ].map(({ entry, next }) => {
+  ].map(({ entry, next }) => ({ home: "CAD", entry: entry as object, next: next as object }));
+  // Contract 2.7.0: re-conversion into a yen and a dinar home.
+  reconversions.push(
+    { home: "JPY", entry: { ...foreign, rate: "161.2", total: 7738, share: 3869, participants: 2 }, next: { rate: "161.23", rateStatus: "published", rateDate: "2026-11-09" } },
+    { home: "KWD", entry: { ...foreign, rate: "0.3312", total: 15898, share: 5000 }, next: { rate: "0.3315", rateStatus: "published", rateDate: "2026-11-09" } },
+  );
+  const reconverted = reconversions.map(({ home, entry, next }) => {
     const clean = JSON.parse(JSON.stringify(entry));
-    return { home: "CAD", entry: clean, next, expected: JSON.parse(JSON.stringify(reconvertEntry(clean, "CAD", next))) };
+    return { home, entry: clean, next, expected: JSON.parse(JSON.stringify(reconvertEntry(clean, home, next as Parameters<typeof reconvertEntry>[2]))) };
   });
   const base = { id: "t", title: "Cooking class", kind: "expense", total: 12420, share: 12420, categoryId: "food", date: "2026-11-03", note: "" };
   const eur = { originalAmount: 8500, originalCurrency: "EUR", rate: "1.4612", rateStatus: "published", rateDate: "2026-11-03" };
@@ -274,7 +284,13 @@ function currency() {
     ledgerCase("unknown rate status", { ...base, ...eur, rateStatus: "manual" }),
     ledgerCase("yen entry with no decimals", { ...base, originalAmount: 13700, originalCurrency: "JPY", rate: "0.00906283", rateStatus: "published", rateDate: "2026-11-03", total: 12416, share: 12416 }),
     ledgerCase("euro home with a dollar entry", { ...base, originalAmount: 3499, originalCurrency: "USD", rate: "0.9248", rateStatus: "published", rateDate: "2026-11-03", total: 3236, share: 3236 }, "transaction", "EUR"),
-    ledgerCase("home currency outside the home list", { ...base }, "transaction", "JPY"),
+    // Contract 2.7.0: any listed currency is a home currency, with amounts in its minor units.
+    ledgerCase("yen home ledger", { ...base, total: 1240, share: 620, participants: 2 }, "transaction", "JPY"),
+    ledgerCase("dinar home ledger with a euro entry", { ...base, originalAmount: 8500, originalCurrency: "EUR", rate: "0.3312", rateStatus: "published", rateDate: "2026-11-03", total: 28152, share: 28152 }, "transaction", "KWD"),
+    ledgerCase("dinar home ledger with a total that doesn't match the conversion", { ...base, originalAmount: 8500, originalCurrency: "EUR", rate: "0.3312", rateStatus: "published", rateDate: "2026-11-03", total: 2815, share: 2815 }, "transaction", "KWD"),
+    ledgerCase("yen home ledger with a euro entry", { ...base, originalAmount: 8500, originalCurrency: "EUR", rate: "161.23", rateStatus: "published", rateDate: "2026-11-03", total: 13705, share: 13705 }, "transaction", "JPY"),
+    ledgerCase("unknown home currency", { ...base }, "transaction", "XXX"),
+    ledgerCase("lower-case home currency", { ...base }, "transaction", "jpy"),
     ledgerCase("recurring rule in another currency", { ...base, ...eur }, "recurring"),
   ];
   // Contract 2.6.0: a personal trip may carry its currency.
@@ -297,7 +313,7 @@ function currency() {
     description: "MAZ-151: entries in several currencies. currencies is every ISO 4217 currency an entry may use with its minor units (homeCurrencies the ones a ledger may use); amounts are integers in minor units; a rate is a canonical decimal string of home units per unit; conversion rounds once, half up, to the home currency's minor units; cross rates round half up to 6 significant digits (at most 8 fraction digits); a date uses the latest publication on or before it, and one after every publication uses the latest provisionally.",
     currencies: currencies.map(({ code, name, minorUnits }) => ({ code, name, minorUnits })),
     homeCurrencies,
-    parse, rates, conversions, crossRates, rateDates, entryAmounts: entryCases, reconversions, ledgers,
+    parse, rates, conversions, crossRates, rateDates, entryAmounts: entryCases, reconversions: reconverted, ledgers,
   };
 }
 
