@@ -160,6 +160,41 @@ struct YearReviewViewTests {
         #expect(YearShareImage.title(2026) == "My 2026 in Penny")
     }
 
+    /// A transparent image of the shared size: what `ImageRenderer` returns when the GPU can't
+    /// compile the glow's blur.
+    static func blank() throws -> CGImage {
+        let context = try #require(
+            CGContext(
+                data: nil, width: 472, height: 840, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        return try #require(context.makeImage())
+    }
+
+    @Test("whenTheGlowRendersBlank_ShareImage_ShouldBeDrawnAgainWithoutIt")
+    func blankFallback() throws {
+        let review = try Self.report().yearReview(2026, today: try Self.date("2027-01-05"), households: Self.households)
+        let blank = try Self.blank()
+        #expect(!YearShareImage.isDrawn(blank))
+        for amounts in [false, true] {
+            let content = YearShareContent(review, currency: "CAD", showsAmounts: amounts)
+            var drawn: [Bool] = []
+            let image = try #require(
+                YearShareImage.render(content, scale: 2) { view, scale in
+                    drawn.append(view.glows)
+                    return view.glows ? blank : YearShareImage.draw(view, scale: scale)
+                })
+            #expect(drawn == [true, false])
+            #expect(image.width == 472 && image.height == 840)
+            let (red, green, blue) = Self.pixel(
+                try Self.rgba(image), width: image.width, x: image.width - 12, y: image.height - 60)
+            #expect(red > 230 && green > 225 && blue > 215, "paper \(red),\(green),\(blue)")
+        }
+        // Never a blank image to share: nil, and the sheet keeps its placeholder.
+        let content = YearShareContent(review, currency: "CAD", showsAmounts: false)
+        #expect(YearShareImage.render(content, scale: 2) { _, _ in blank } == nil)
+        #expect(YearShareImage.render(content, scale: 2) { _, _ in nil } == nil)
+    }
+
     static func rgba(_ image: CGImage) throws -> [UInt8] {
         var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
         let context = try #require(
