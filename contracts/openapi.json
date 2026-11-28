@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Penny API",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "description": "The HTTP API that the .NET backend serves and the iOS and web apps call. See docs/reference/.",
     "license": {
       "name": "MIT",
@@ -6845,7 +6845,7 @@
       "get": {
         "summary": "Export entries as CSV",
         "operationId": "getApiExportEntries",
-        "description": "MAZ-152. Personal entries and the person's share of recorded shared expenses for a month, a year or everything, oldest first, as a CSV file (`penny-entries-<period>.csv`, or the day's date for everything) that spreadsheets open as is: UTF-8 with a byte order mark, CRLF line ends, RFC 4180 quoting. Columns: Date, Type (Expense, Income or Investment), Title, Category, Account, Amount, Your share (positive decimals), Currency, Household (shared expenses), Trip, Note, then (contract 2.4.0) Original amount (a positive decimal in that currency's minor units), Original currency and Exchange rate for an entry paid in another currency, empty otherwise. Text that a spreadsheet would read as a formula starts with an apostrophe.",
+        "description": "MAZ-152. Personal entries and the person's share of recorded shared expenses for a month, a year or everything, oldest first, as a CSV file (`penny-entries-<period>.csv`, or the day's date for everything) that spreadsheets open as is: UTF-8 with a byte order mark, CRLF line ends, RFC 4180 quoting. Columns: Date, Type (Expense, Income or Investment), Title, Category, Account, Amount, Your share (positive decimals with the Currency column's decimals: the ledger's currency for personal entries, the household's for shared expenses; contract 2.7.0: any home currency, so none for JPY and three for KWD), Currency, Household (shared expenses), Trip, Note, then (contract 2.4.0) Original amount (a positive decimal with that currency's decimals), Original currency and Exchange rate (Currency units per unit paid) for an entry paid in another currency, empty otherwise; since 2.7.0 also for a shared expense paid in another currency than its household's. Text that a spreadsheet would read as a formula starts with an apostrophe.",
         "parameters": [
           {
             "name": "month",
@@ -8822,13 +8822,12 @@
             ]
           },
           "currency": {
-            "type": "string",
-            "enum": [
-              "CAD",
-              "USD",
-              "EUR",
-              "GBP"
-            ]
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ],
+            "description": "The home currency every total, share, budget and report is in. Contract 2.7.0 (MAZ-151 phase 3): any circulating ISO 4217 currency (CurrencyCode), with amounts in its minor units (JPY has none, KWD has three); before 2.7.0, CAD, USD, EUR or GBP. Clients before 2.7.0 can't read a ledger in another currency than those four."
           },
           "accounts": {
             "type": "array",
@@ -9774,7 +9773,7 @@
               "provisional",
               "edited"
             ],
-            "description": "Contract 2.6.0. As on a personal entry: published, provisional or edited."
+            "description": "Contract 2.6.0. As on a personal entry: published, provisional or edited. Since 2.7.0 the server replaces a provisional rate with the published one for the expense's date once it is published, recomputing totalCents and the splits and bumping the revision (docs/reference/shared-expenses.md#provisional-rates); an expense with a payment recorded against it or in a settled month or trip keeps its provisional rate."
           },
           "rateDate": {
             "type": "string",
@@ -10192,7 +10191,7 @@
               "provisional",
               "edited"
             ],
-            "description": "Contract 2.6.0. As on a personal entry: published, provisional or edited."
+            "description": "Contract 2.6.0. As on a personal entry: published, provisional or edited. Since 2.7.0 the server replaces a provisional rate with the published one for the expense's date once it is published, recomputing totalCents and the splits and bumping the revision (docs/reference/shared-expenses.md#provisional-rates); an expense with a payment recorded against it or in a settled month or trip keeps its provisional rate."
           },
           "rateDate": {
             "type": "string",
@@ -10919,7 +10918,12 @@
                 "description": "Best matching tier; null for an empty query."
               },
               "entry": {
-                "$ref": "#/components/schemas/ProjectedExpense"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/ProjectedExpense"
+                  }
+                ],
+                "description": "The shared expense as the projection shows it. Contract 2.7.0: with `home`, the viewer's amounts in their own currency, by the same rules as the projection's rows; before 2.7.0 search results left it out."
               }
             },
             "required": [
