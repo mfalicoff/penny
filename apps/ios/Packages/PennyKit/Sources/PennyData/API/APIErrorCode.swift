@@ -149,6 +149,7 @@ public struct APIErrorCode: RawRepresentable, Hashable, Sendable, Codable, Custo
     public static let settlementNotInvolved = APIErrorCode(rawValue: "settlement.not_involved")
     public static let settlementNotSuggested = APIErrorCode(rawValue: "settlement.not_suggested")
     public static let settlementSameMember = APIErrorCode(rawValue: "settlement.same_member")
+    public static let settlementTripNotFound = APIErrorCode(rawValue: "settlement.trip_not_found")
     public static let splitDistinctMembers = APIErrorCode(rawValue: "split.distinct_members")
     public static let splitEveryMember = APIErrorCode(rawValue: "split.every_member")
     public static let splitExactAmounts = APIErrorCode(rawValue: "split.exact_amounts")
@@ -297,6 +298,7 @@ public struct APIErrorCode: RawRepresentable, Hashable, Sendable, Codable, Custo
         .settlementNotInvolved,
         .settlementNotSuggested,
         .settlementSameMember,
+        .settlementTripNotFound,
         .splitDistinctMembers,
         .splitEveryMember,
         .splitExactAmounts,
