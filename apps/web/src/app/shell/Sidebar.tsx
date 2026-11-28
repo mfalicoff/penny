@@ -8,7 +8,7 @@ import { useAccountEmail, useAccountMe } from "../../auth/account";
 import { useIsDemo } from "../../demo/demo";
 import { Avatar, cx, Kbd } from "../../design/controls";
 import { Icon, TrayIcon, type IconName } from "../../design/Icon";
-import { formatCents } from "../../design/Money";
+import { formatCents, minorScale } from "../../design/Money";
 import { useOnline } from "../../design/states";
 import { currentMonth, findMe, localDate } from "../../features/households/model";
 import { useLedgerWorkspace } from "../../features/organize/workspace";
@@ -178,7 +178,7 @@ const short = (cents: number, currency: string) =>
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,
   })
-    .format(Math.trunc(cents / 100))
+    .format(Math.trunc(cents / minorScale(currency)))
     .replace("-", "\u2212");
 
 function Together() {

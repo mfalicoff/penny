@@ -10,7 +10,7 @@ import { useAccountEmail } from "../../auth/account";
 import { Badge, Button, cx, Kbd } from "../../design/controls";
 import { Icon } from "../../design/Icon";
 import { tileStyle } from "../../design/categoryTint";
-import { formatCents, formatWhole, Money } from "../../design/Money";
+import { formatCents, formatWhole, minorScale, Money } from "../../design/Money";
 import { EmptyState, LoadingState, useOnline } from "../../design/states";
 import { useLedgerSync } from "../../offline/OfflineLedgerProvider";
 import { useLedgerCurrency } from "../../offline/useLedgerCurrency";
@@ -414,7 +414,7 @@ function sharedWays(total: number, share: number): number | null {
 type SharedEntry = Extract<ActivityRow, { source: "shared" }>["entry"];
 
 /** Whole units when the total is a whole amount ("$2,900"), as the cards write it; cents otherwise. */
-const paidAmount = (entry: SharedEntry) => (entry.totalCents % 100 === 0 ? formatWhole(entry.totalCents, entry.householdCurrency) : formatCents(entry.totalCents, entry.householdCurrency));
+const paidAmount = (entry: SharedEntry) => (entry.totalCents % minorScale(entry.householdCurrency) === 0 ? formatWhole(entry.totalCents, entry.householdCurrency) : formatCents(entry.totalCents, entry.householdCurrency));
 
 /**
  * A shared row's meta (`iphone-activity`, MAZ-275): the household, then who paid ("Apartment · you

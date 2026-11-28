@@ -1341,6 +1341,22 @@
   color: var(--pk-label-3);
 }
 
+/* While the ledger is empty, the row's currency chip opens the currency menu (MAZ-151 phase 3). */
+.currency-home .currency-home__menu {
+  flex: none;
+  margin-top: 0;
+}
+
+.currency-home .currency-home__menu .currency-menu {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+
+.currency-home .currency-home__menu .icon {
+  color: inherit;
+}
+
 .currency-card__note--box {
   display: flex;
   align-items: flex-start;
