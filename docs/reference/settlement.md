@@ -1,8 +1,10 @@
-# Monthly settlement, reimbursements and audit history (MAZ-58)
+# Monthly settlement, whole-trip settlement, reimbursements and audit history (MAZ-58)
 
 The .NET API serves the month recap, monthly reimbursement and audit operations with the paths, envelopes, status codes and messages of `contracts/openapi.json`, in a fixed check order. See the [behavior notes](#behavior-notes) below.
 
-Code: `Domain/Households/MonthlySettlement` (balances, suggestions, month-end cutoff, overdue rule), `ExpenseReader.ReadReimbursement`, `Application/Households/SettlementService` (rules, check order, audit, outbox), `Persistence/Repositories/PostgresSharedExpenseTransaction` (reimbursement and audit queries) and `PostgresHouseholdTransaction.ContributionsAsync` (per-month balance rows), `Api/Controllers/HouseholdSettlementController`. Tests: `UnitTests/Households/MonthlySettlementTests` (golden cases shared with TypeScript, cutoff boundaries, overdue rule, body reader); real-PostgreSQL `IntegrationTests/Controllers/SettlementTests`, `SettlementConcurrencyTests` and `AuditTests`, and `Migrations/RedactAuditSnapshotsTests`.
+A household settles month by month; a shared trip (a household with `trip`) settles as a whole ([trips](#shared-trips-settle-as-a-whole), contract 2.7.0).
+
+Code: `Domain/Households/MonthlySettlement` (balances, suggestions, month-end cutoff, overdue rule), `Domain/Households/TripSettlement` (whole-trip balances, exits and overdue rule), `ExpenseReader.ReadReimbursement`, `Application/Households/SettlementService` (rules, check order, audit, outbox), `Persistence/Repositories/PostgresSharedExpenseTransaction` (reimbursement and audit queries) and `PostgresHouseholdTransaction.ContributionsAsync` (per-month balance rows), `Api/Controllers/HouseholdSettlementController`. Tests: `UnitTests/Households/MonthlySettlementTests` (golden month and trip cases shared with TypeScript, cutoff boundaries, overdue rule, body reader) and `HouseholdSettlementTests` (exits, whole-trip overdue rule); real-PostgreSQL `IntegrationTests/Controllers/SettlementTests`, `TripSettlementTests`, `SettlementConcurrencyTests` and `AuditTests`, and `Migrations/RedactAuditSnapshotsTests`.
 
 No schema change: the MAZ-52 tables (`household_reimbursements`, `household_audit`, `push_outbox`) and indexes already hold everything. No raw SQL was added.
 
@@ -14,9 +16,12 @@ All operations require a session (cookie or bearer). Errors use `{error: string}
 | --- | --- | --- | --- |
 | `getApiHouseholdsIdMonthsMonth` | `GET /api/households/{id}/months/{month}` | `200 MonthRecap` (no envelope) | Current members; former members up to the month they left in. Archived households stay readable |
 | `postApiHouseholdsIdMonthsMonthReimbursements` | `POST /api/households/{id}/months/{month}/reimbursements` with `{fromUserId, toUserId, amountCents}` | `201 {reimbursement}` | The debtor or the creditor of a current suggestion, current member of an unarchived household |
+| `getApiHouseholdsIdTripSettlement` | `GET /api/households/{id}/trip-settlement` | `200 TripSettlement` (no envelope) | Current and former members of a shared trip. Archived trips stay readable |
+| `postApiHouseholdsIdTripSettlementReimbursements` | `POST /api/households/{id}/trip-settlement/reimbursements` with `{fromUserId, toUserId, amountCents}` | `201 {reimbursement}` | The debtor or the creditor of a current whole-trip suggestion, current member of an unarchived trip |
 | `getApiHouseholdsIdAudit` | `GET /api/households/{id}/audit[?expenseId=]` | `200 {events}` | Current and former members, also after archiving |
 
 - `MonthRecap` is `{month, expenses, reimbursements, balances, suggestions, overdue, overdueMonths}`. `expenses` are the [expense views](shared-expenses.md#endpoints) the caller can see, newest first. `reimbursements` are `{id, householdId, month, fromUserId, toUserId, amountCents, createdBy, createdAt, expenseId?}`, oldest first (then id); `expenseId` marks an individual expense payment. `balances` are `{userId, balanceCents}` ordered by id; `suggestions` are `{fromUserId, toUserId, amountCents}`; `overdueMonths` are ascending `YYYY-MM`.
+- `TripSettlement` is `{reimbursements, balances, suggestions, overdue}`, the same shapes as the recap's fields, for the whole trip: every reimbursement the caller can see, whatever its month (oldest first, then id), every member's whole-trip balance (ordered by id) and the suggestions that settle it.
 - An audit event is `{id, householdId, expenseId?, actorId, action, before, after, createdAt}`; `before`/`after` are the stored JSON snapshots or `null`. Instants are Unix milliseconds.
 
 ## Validation and check order
@@ -25,6 +30,8 @@ All operations require a session (cookie or bearer). Errors use `{error: string}
 | --- | --- |
 | Month recap | any membership, archived or not (`404 Household not found.`) → `month` matches `YYYY-MM` (`400 Invalid household data.`) → a former member asks for a month after the one they left in (`404 Month not found.`) |
 | Reimbursement | current member of an unarchived household (`404 Household not found.`) → `month` (`400 Invalid household data.`) → body: ids 1–100 characters, `amountCents` a safe integer 1–99,999,999,999 (`400 Invalid household data.`) → two different members (`400 Choose two different members.`) → caller is `fromUserId` or `toUserId` (`403 Only people involved can record a reimbursement.`) → today (UTC) is the month's last day or later (`409 Record reimbursements on the last day of the month or later.`) → exactly matches a current suggestion: same debtor, creditor and amount (`409 This is no longer the full suggested reimbursement.`) |
+| Trip settlement | any membership, archived or not (`404 Household not found.`) → the household is a shared trip (`404 Trip not found.`, code `settlement.trip_not_found`) |
+| Trip reimbursement | current member of an unarchived household (`404 Household not found.`) → the household is a shared trip (`404 Trip not found.`) → body (`400 Invalid household data.`) → two different members (`400 Choose two different members.`) → caller is `fromUserId` or `toUserId` (`403 Only people involved can record a reimbursement.`) → exactly matches a current whole-trip suggestion (`409 This is no longer the full suggested reimbursement.`). There is no month-end cutoff |
 | Audit | any membership, archived or not (`404 Household not found.`) |
 
 Body rules are the reimbursement schema with the shared JSON rules (unknown keys ignored, no `null`, safe integers, storable text). Malformed JSON is `400 Invalid JSON.`. Path and query values: an empty or repeated `expenseId` means the whole household.
@@ -44,9 +51,20 @@ Integer cents only; months are independent, so a credit in one month never offse
 - **Individual payments close.** Once a month has a monthly reimbursement, `paymentsClosed` becomes true for every expense of that month and individual share payments answer `409 This month already has monthly reimbursements. Settle the remaining monthly balance instead.` ([shared expenses](shared-expenses.md#individual-payments)). Payments made before stay; the monthly suggestion already accounts for them, so the reimbursement pays only the remainder.
 - **Editing a settled month** remains possible for unpaid expenses. The month's balances then show the remaining difference and a new suggestion appears; settled shares are never rewritten.
 
+## Shared trips settle as a whole
+
+A shared trip's balances and suggested payments add up across the whole trip (`calculateTripBalances` in `apps/web/src/domain/households.ts`, `TripSettlement` in .NET): every live expense and every reimbursement of the trip counts, whatever its month, so a credit in one month offsets a debt in another. The golden `tripCases` in `contracts/fixtures/settlement.json` pin the rule for TypeScript and .NET.
+
+- **Any time.** A whole-trip reimbursement can be recorded before the trip has started or ended: there is no month-end cutoff. It is stored with `month` = the current UTC month, with the same audit row, push outbox rows and household lock as a monthly reimbursement.
+- **Overdue.** `overdue` is true when the trip's end date is before today (UTC) and the trip still has a suggestion.
+- **Individual payments close** once the trip has any reimbursement without an expense (in any month): `paymentsClosed` is then true for every expense of the trip, and individual share payments answer the same `409`.
+- **Month endpoints on a trip (older apps).** `GET .../months/{month}` returns that month's expenses and reimbursements as for a household, but `balances`, `suggestions` and `overdue` are the whole trip's and `overdueMonths` is `[]`. `POST .../months/{month}/reimbursements` follows the trip rule (whole-trip suggestions, no month-end cutoff) and stores the path month.
+- **Former members** see the rows the month recap would give them (expenses they have a share in, reimbursements recorded by the time they left or involving them), without the month limit.
+- **Leave, removal, archive and account deletion** use the whole-trip balance: a member leaves only with a zero trip balance, and a trip is archived only when every member's trip balance is zero.
+
 ## Membership and archive restrictions
 
-Leaving, removal and archiving use the same per-month balances (MAZ-56): a member may leave or be removed only with a zero balance in every month, and a household may be archived only when every member is settled in every month. Archived households accept no reimbursements (`404`), but their recaps and audit stay readable. A former member keeps exactly their own history:
+Leaving, removal and archiving a household use the same per-month balances (MAZ-56) (a shared trip uses its whole-trip balance, [above](#shared-trips-settle-as-a-whole)): a member may leave or be removed only with a zero balance in every month, and a household may be archived only when every member is settled in every month. Archived households accept no reimbursements (`404`), but their recaps and audit stay readable. A former member keeps exactly their own history:
 
 - recaps only for months up to the UTC month they left in (`404 Month not found.` after it);
 - only the expenses they have a share in (zero shares included), and reimbursements recorded by the time they left or that they sent or received;
