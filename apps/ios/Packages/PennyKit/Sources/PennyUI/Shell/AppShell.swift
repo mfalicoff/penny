@@ -23,14 +23,10 @@ struct AppShell: View {
         .environment(shell)
         // The Home Screen widgets follow the account's ledger (MAZ-80); never the demo's.
         .modifier(WidgetPublishing(shell: shell))
-<<<<<<< HEAD
         // Renewal reminders follow the ledger: pause, remove and edit (MAZ-290).
         .modifier(RenewalScheduling(shell: shell))
-||||||| parent of 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
-=======
         // MAZ-291: the Inbox count on the app icon and the evening reminder follow the Inbox.
         .modifier(InboxBadgeKeeper(shell: shell))
->>>>>>> 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
         // Today moves on at midnight and when the app comes back, so income dated on the new
         // day leaves Expected for Left to spend without a relaunch (MAZ-136).
         .task { await shell.followDayChanges() }

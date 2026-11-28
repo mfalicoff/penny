@@ -192,24 +192,9 @@ public final class PushNotifications {
     }
 
     public func showsInForeground(target notification: NotificationTarget?) -> Bool {
-<<<<<<< HEAD
-        // The recap notification (MAZ-292) and renewal reminders (MAZ-290) are Penny's own and
-        // local: they show for whoever is signed in (renewal reminders are removed at sign-out).
+        // The recap notification (MAZ-292), renewal reminders (MAZ-290) and the purchases reminder
+        // (MAZ-291) are Penny's own and local: they show for whoever is signed in (renewal reminders are removed at sign-out).
         if notification?.isLocal == true { return account != nil }
-||||||| parent of 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
-        // The recap notification (MAZ-292) is Penny's own, local and names no one: it shows for
-        // whoever is signed in.
-        if case .recap = notification { return account != nil }
-=======
-        // The recap notification (MAZ-292) is Penny's own, local and names no one: it shows for
-        // whoever is signed in.
-        switch notification {
-        // The evening purchases reminder (MAZ-291) is local too; it shows a count only, unless the
-        // person chose merchants and amounts.
-        case .recap?, .purchaseNudge?: return account != nil
-        default: break
-        }
->>>>>>> 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
         guard notification != nil, let account else { return false }
         return registrar.owner.map { $0 == account.owner } ?? true
     }
@@ -219,21 +204,11 @@ public final class PushNotifications {
     private func deliverPending() {
         guard let notification = pending, let account, let deliver else { return }
         pending = nil
-<<<<<<< HEAD
         // A local notification (the recap, a renewal reminder) isn't tied to the device's push
         // registration.
         if notification.isLocal {
-||||||| parent of 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
-        // A local recap notification (MAZ-292) isn't tied to the device's push registration.
-        if case .recap = notification {
-=======
-        // A local recap notification (MAZ-292) isn't tied to the device's push registration.
-        switch notification {
-        case .recap, .purchaseNudge:
->>>>>>> 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
             deliver(notification.deepLink)
             return
-        default: break
         }
         if let owner = registrar.owner, owner != account.owner { return }
         deliver(notification.deepLink)

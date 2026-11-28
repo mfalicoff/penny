@@ -7,7 +7,9 @@ public struct PurchaseNudgeNotification: Equatable, Hashable, Sendable {
     public init?(userInfo: [AnyHashable: Any]) {
         guard userInfo[Self.key] as? String == Self.value else { return nil }
         let others =
-            NotificationTarget.householdKeys + [ReceiptInboxNotification.key, RecapNotification.key, RenewalNotification.key]
+            NotificationTarget.householdKeys + [
+                ReceiptInboxNotification.key, RecapNotification.key, RenewalNotification.key,
+            ]
         guard !others.contains(where: { userInfo[$0] != nil }) else { return nil }
     }
 
