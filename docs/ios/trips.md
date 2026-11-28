@@ -42,7 +42,7 @@ No endpoint was added: the app uses the routes MAZ-56–59 already serve (`contr
 
 ## Sharing a personal trip (conversion privacy)
 
-**Share trip** (`share-personal-trip`) creates a shared trip with the same name and dates (you're the organizer; the currency is your ledger's), then saves the private link `sharedHouseholdId` on the personal trip through the offline ledger. It explains first: "Your N expenses stay private", "Balances settle across the whole trip".
+**Share trip** (`share-personal-trip`) creates a shared trip with the same name and dates (you're the organizer; the currency is your ledger's), then saves the private link `sharedHouseholdId` on the personal trip through the offline ledger. It explains first: "Your N expenses stay private", "Balances add up across the whole trip".
 
 - **Earlier private expenses are kept and never sent.** They stay in your ledger on the personal trip and show only to you under **Only you** on the shared trip ("from before sharing"). They count in your spending, never in the trip total or anyone's balance. The server never receives them (the journey test checks the shared trip has no expenses after sharing and that the other person never sees one).
 - **Nothing half done.** If the link can't be saved on this device, the new (empty) shared trip is archived again and the sheet says nothing changed. If archiving also fails, it says the shared trip exists unlinked and to archive it from People before sharing again.
@@ -52,7 +52,7 @@ No endpoint was added: the app uses the routes MAZ-56–59 already serve (`contr
 ## People and historical splits
 
 - A shared trip's expense is split among the people on the trip when it is added: every current member, whatever the date (bookings often predate the group). Someone who joins later isn't in earlier expenses ("no share") and earlier expenses don't change; people who leave keep their past shares. The server computes and stores the shares; the form previews them with the server's rounding.
-- **Join a trip** uses the same 10-minute codes, QR scanner, `penny://join` links and currency check as households (`HouseholdStartSheet` in trip words) and opens the trip it joined.
+- **Join a trip** uses the same 10-minute codes, QR scanner, `penny://join` links as households (any ledger currency can join since contract 2.6.0) (`HouseholdStartSheet` in trip words) and opens the trip it joined.
 - **Organizer controls.** Only the organizer (the creator) invites, removes people, archives and edits the name and dates. Leaving, removal and archiving need a zero balance on the trip.
 
 ## Totals, never twice

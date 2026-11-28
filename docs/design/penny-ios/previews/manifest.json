@@ -1338,7 +1338,7 @@
     {
       "id": "iphone-join-code",
       "source": "docs/design/penny-ios/iphone/join-code.html",
-      "sourceSha256": "fd39e602b03452e955a291d4d86481ea6941879f81c78c6c6d20786bf42cdf69",
+      "sourceSha256": "b5e07aad2d18862ff6aa88a9653161cd76b1ef3a845a01461d981b1ab68d119a",
       "viewport": {
         "w": 482,
         "h": 954
@@ -1347,12 +1347,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-join-code.light.png",
-          "sha256": "3993fb37cd90f25c56e57afdfc23ba09446d13accebce23eff8db633a65bbbe9"
+          "sha256": "a90c7b05af6906f1364f8ab5dd4eb1321d2eb751f7e25e197a6fc2cc4392682b"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-join-code.dark.png",
-          "sha256": "bcda095a67e93c154d912457cbb1fa4aa7c74c1219e882608c0a903be0eec6bc"
+          "sha256": "cc0a0f89984fc844ee12b715abcd0348452038681e54414121a80022043a05b0"
         }
       ]
     },
@@ -2593,7 +2593,7 @@
     {
       "id": "iphone-trip-detail",
       "source": "docs/design/penny-ios/iphone/trip-detail.html",
-      "sourceSha256": "cb48f21004224045d973583c6d9b2456ae185c19585d5c85beaccbb850702002",
+      "sourceSha256": "4422568281309e0fe9f1770febe6287756dbd060855f98f8e3267f2748402ef2",
       "viewport": {
         "w": 482,
         "h": 954
@@ -2602,12 +2602,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-trip-detail.light.png",
-          "sha256": "427410075fe117fc55bd8d849a256c6e6b7f2698b62e80f1dab14a15d9116aa1"
+          "sha256": "b324135d848f14f880de43a1c198660a7e5dcb9e0391c88fa1ee4a64735ceaea"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-trip-detail.dark.png",
-          "sha256": "1ea992ab0c1196fdac327030f84e078cad33928123c50bf7854e8a9b0480d7db"
+          "sha256": "0a5d2877781a92e38d5e376151da22989c902bf628d86bde0a48bccfead0b5ae"
         }
       ]
     },
@@ -2677,7 +2677,7 @@
     {
       "id": "iphone-trip-share",
       "source": "docs/design/penny-ios/iphone/trip-share.html",
-      "sourceSha256": "31870f23a09384b0fb114fe3faff9a951cf50d93f7730b8c9f3bef4053e09032",
+      "sourceSha256": "f2e239c39e1b17b31603d75c71e87bad91201c036640534f9644c7a9bc3d1676",
       "viewport": {
         "w": 482,
         "h": 954
@@ -2686,12 +2686,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-trip-share.light.png",
-          "sha256": "84dd50cf045b93f042494568b404a7c7a388401e6e3f169b79cbc8f0fce47e93"
+          "sha256": "e43398634b5a9e5f303e6384b5b9d8e662c744aece822c9082dc3195c01c29cb"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-trip-share.dark.png",
-          "sha256": "570a652d9f1a3de7ff9baf1b8fceb9a8b0ff4cad06b711c955fac2cd6b704803"
+          "sha256": "4a1d64104fe88090e716854018ebd353fe1801d0bf259cd296fac72257a29f0e"
         }
       ]
     },
@@ -3370,7 +3370,7 @@
     {
       "id": "ipad-trip",
       "source": "docs/design/penny-ios/ipad/trip.html",
-      "sourceSha256": "2fff4fa916cf6a8c47dbb12f50617ae045563b97d9be11e7517354411daad01f",
+      "sourceSha256": "624e6d4ed8662612bab5f51204ea80d72ac77ed970dc8473ad0b7ac116576609",
       "viewport": {
         "w": 1290,
         "h": 914
@@ -3379,12 +3379,12 @@
         {
           "appearance": "light",
           "file": "previews/ipad-trip.light.png",
-          "sha256": "aa01c335566ceae4febb640aef96d031c79a5a4783c22bbf8e47eba28a37ff17"
+          "sha256": "fcb16d2fd5b72547528657bd0511687e52d403c0085621da3361a6878a112dfd"
         },
         {
           "appearance": "dark",
           "file": "previews/ipad-trip.dark.png",
-          "sha256": "9cec225a983ecf0cb9b335b10313a32c63fb070ac1ab8c409ea36f120773d14b"
+          "sha256": "e3348d09bbbeacffb5800311e909da1e88d4b6f8f42e2c359d06069c3b9c73ed"
         }
       ]
     },
@@ -4273,7 +4273,7 @@
     {
       "id": "web-join-code",
       "source": "docs/design/penny-ios/web/join-code.html",
-      "sourceSha256": "27ad2d70ccf407be4d384c49defd621c51500102c222e0a30e4edc5bc9e65b9b",
+      "sourceSha256": "1a7cd5fc99fad2cff462a453326aaff8f56ef785dd6259af636e49684c50cfd7",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4282,12 +4282,12 @@
         {
           "appearance": "light",
           "file": "previews/web-join-code.light.png",
-          "sha256": "f9619d17de0dfc9f045c6f43f48622a49e6e915d7a46acd55de5b9272963dae6"
+          "sha256": "8accc10e733850048269d8a30591e73cb4926073f4f7da3db365433523a33239"
         },
         {
           "appearance": "dark",
           "file": "previews/web-join-code.dark.png",
-          "sha256": "74675dea7a01fd59e7398543b7394ead773a5a317f2df53a93c1fd98c7bd2c08"
+          "sha256": "db7e98c4154a2391b2fc6693d314e0f8076c4ad00bdcc8c317bc8edb77a55824"
         }
       ]
     },
@@ -4903,7 +4903,7 @@
     {
       "id": "web-trip",
       "source": "docs/design/penny-ios/web/trip.html",
-      "sourceSha256": "df3ae8f6b22bb2ebcc876a4d0a097154f68c1e5e4ed8d9523b028778e09dac08",
+      "sourceSha256": "d88970cfd2d063f3549ef41438c6f5926ecd2d4551c743e8b8b7a74951e8fd68",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4912,19 +4912,19 @@
         {
           "appearance": "light",
           "file": "previews/web-trip.light.png",
-          "sha256": "15412d68f479cf3592437c256e3ab9202c1dfdc651e3e9ca07cc0f7e41fa7e0b"
+          "sha256": "2659e12633aae982d88f7346b248fe1d66f2d8804824283ab8a9db7b70d22a19"
         },
         {
           "appearance": "dark",
           "file": "previews/web-trip.dark.png",
-          "sha256": "179ea29358924155612724e8393edf46090238530fad8e3a85218ce9cabf4423"
+          "sha256": "10078c9026ab0c917e3bbb1b2dbcdaa86c46a5a1db9adb595eb5ff3465f28af1"
         }
       ]
     },
     {
       "id": "web-trips",
       "source": "docs/design/penny-ios/web/trips.html",
-      "sourceSha256": "86cff9c7c1fcab6be1e7392bf58bc79c13a95fc05b833344f49de39a66813819",
+      "sourceSha256": "10d42ed8376ec05191a0e51710e689600620262fe2ba01504c32c9838c161953",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4933,12 +4933,12 @@
         {
           "appearance": "light",
           "file": "previews/web-trips.light.png",
-          "sha256": "58d9760d5a44b1c69c8862e7c9a34ab39b1794ceec24abaf2236fde274a0dbb9"
+          "sha256": "922c2ffd85eff37ca3fb5e1b2e4ebe035ed85791c9d553cd820f1d647ef11d1e"
         },
         {
           "appearance": "dark",
           "file": "previews/web-trips.dark.png",
-          "sha256": "7879d2bb0988d6989d491b82c9d9f6aa11d80a8bf650e96a2cb5f35ef30cbc2d"
+          "sha256": "64994f329834a964a82b1bf4f472403e0bb5bff3ff3d6e66c67bd51dc64593c4"
         }
       ]
     },

@@ -460,7 +460,7 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
             {multi ? (
               <TripSuggestions recap={recap.data} loading={recap.isPending} view={view} settle={settle} onRecord={setRecording} />
             ) : (
-              <ShareByCategory rows={expenses.data ? shareByCategory(expenses.data, who.meId, mine, workspace.ledger?.categories ?? []) : null} currency={household.currency} />
+              <ShareByCategory note={!desktop} rows={expenses.data ? shareByCategory(expenses.data, who.meId, mine, workspace.ledger?.categories ?? []) : null} currency={household.currency} />
             )}
           </div>
         ) : (
@@ -590,7 +590,7 @@ function TripPeople({ members, recap, loading, view }: { members: HouseholdMembe
 }
 
 /** Your share by category (card `ipad-trip`, from 1100px): a bar per category against the largest. */
-function ShareByCategory({ rows, currency }: { rows: CategoryShare[] | null; currency: string }) {
+function ShareByCategory({ rows, currency, note }: { rows: CategoryShare[] | null; currency: string; note: boolean }) {
   const largest = rows?.[0]?.amount ?? 0;
   return (
     <Card title="Your share by category" className="trip-categories">
@@ -614,6 +614,8 @@ function ShareByCategory({ rows, currency }: { rows: CategoryShare[] | null; cur
       ) : (
         <p className="note">Your share shows here once the trip has expenses.</p>
       )}
+      {/* The iPad card ends with how balances settle; the desktop's Only you says what counts where. */}
+      {note ? <p className="note">Balances add up across the whole trip, so bookings and spending in different months settle together.</p> : null}
     </Card>
   );
 }
