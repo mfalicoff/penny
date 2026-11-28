@@ -91,7 +91,7 @@ Choosing Repeat (weekly, monthly, yearly) on a new expense creates a shared rule
 
 ## History
 
-`iphone-history`: every change by everyone, newest first, grouped by day, with All, Expenses, Payments and Members. Each row is a sentence ("bea@example.test edited Costco run") with what changed ("Category: Shopping → Groceries"), recurring additions ("Rent was added automatically") and payments ("You recorded Jo's $61.40 share payment to …"). Former members see the history they took part in.
+`iphone-history`: every change by everyone, newest first, grouped by day, with All, Expenses, Payments and Members. Each row is a sentence ("bea@example.test edited Costco run") with what changed ("Category: Shopping → Groceries"), recurring additions ("Rent was added automatically"), a provisional exchange rate the server replaced with the published one (`expense.rate_published`, contract 2.7.0: "Dinner in Lisbon now uses the published exchange rate", with the Total change, the expense alone in bold) and payments ("You recorded Jo's $61.40 share payment to …"). Former members see the history they took part in.
 
 ## Accessibility
 

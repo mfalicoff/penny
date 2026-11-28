@@ -349,6 +349,9 @@ public struct AuditDescription: Equatable, Sendable {
             summary = "\(actor) deleted \(subject)"
         case "expense.moved":
             summary = "\(actor) moved \(subject) to another household"
+        case "expense.rate_published":
+            // Contract 2.7.0: the server replaced a provisional exchange rate with the published one.
+            summary = "\(subject) now uses the published exchange rate"
         case "reimbursement.created":
             // "You recorded Jo's payment", then what it paid on the next line.
             let from = after["fromUserId"]?.string ?? ""
@@ -371,7 +374,7 @@ public struct AuditDescription: Equatable, Sendable {
             emphasis = [memberId.map(people.name) ?? actor]
         case "member.removed":
             emphasis = [actor] + (memberId.map { [people.object($0)] } ?? [])
-        case "expense.created" where after["recurringId"]?.string != nil:
+        case "expense.created" where after["recurringId"]?.string != nil, "expense.rate_published":
             emphasis = [subject]
         case let action where action.hasPrefix("expense.") || action.hasPrefix("recurring."):
             emphasis = [actor, subject]
@@ -407,7 +410,7 @@ public struct AuditDescription: Equatable, Sendable {
             ("active", "Status"),
         ]
         switch event.action {
-        case "expense.updated", "recurring.updated", "household.renamed", "trip.edited":
+        case "expense.updated", "expense.rate_published", "recurring.updated", "household.renamed", "trip.edited":
             edits = labels.compactMap { key, label in
                 guard let old = before[key], let new = after[key], old != new else { return nil }
                 return Edit(label: label, before: format(key, old), after: format(key, new))
