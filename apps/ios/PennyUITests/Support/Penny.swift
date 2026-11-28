@@ -239,7 +239,10 @@ struct Penny {
         if Device.isPad {
             button = try sidebarRow(AccessibilityID.Sidebar.settings)
         } else {
-            try openHome()
+            // Settings is closed (checked above), so the Home tab directly: `openHome` would check
+            // for Settings again, and each check that finds nothing costs a capture of the whole
+            // accessibility tree (see `tabButton`).
+            try selectTab("Home", id: AccessibilityID.Tab.tab("home"), screen: AccessibilityID.Screen.home)
             button = try wait(for: AccessibilityID.Home.settings)
         }
         for attempt in 0..<3 {
@@ -299,10 +302,15 @@ struct Penny {
         // The cards' tab bar (`PennyTabBar`, MAZ-254), not the system's: found by identifier.
         let byID = app.buttons.matching(identifier: id).firstMatch
         // On iPhone, Activity's root shows its search bar in the tab bar's place (`activity` card,
-        // MAZ-255): its back button (× while searching) leads back to the tabs.
+        // MAZ-255): its back button (× while searching) leads back to the tabs. Both are checked
+        // once rather than waited for: each check that finds nothing makes XCTest capture the
+        // whole accessibility tree, about a second here but up to a minute and a half on a CI
+        // simulator short of memory, where the relaunch journey ran out of time (MAZ-151).
         let back = app.buttons.matching(identifier: AccessibilityID.Activity.searchBack).firstMatch
-        for _ in 0..<2 where !byID.waitForExistence(timeout: 2) && back.exists {
+        for _ in 0..<2 where !byID.exists && back.exists {
             back.tap()
+            // The tab bar slides back in as the search bar leaves.
+            if byID.waitForExistence(timeout: 5) { break }
         }
         guard byID.waitForExistence(timeout: Penny.timeout) else {
             throw UIExpectationFailed(description: "No \(title) tab")
