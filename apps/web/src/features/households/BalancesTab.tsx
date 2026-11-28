@@ -1,4 +1,4 @@
-import { useQueries, type UseQueryResult } from "@tanstack/react-query";
+import { useQueries } from "@tanstack/react-query";
 import { useId, useState, type ReactNode } from "react";
 import { monthRecapQuery } from "../../api/households";
 import type { MonthRecap, Transfer } from "../../api/schemas";
@@ -15,7 +15,16 @@ import { monthEnd, monthLabel, monthlyPaymentsOpen, shortDate } from "./model";
 import { RecordMonthlyDialog } from "./PaymentDialogs";
 import { balancesTitle, settleNote, SettleInMenu, type SettleView } from "./SettleIn";
 
-const NO_MONEY_NOTE = "Penny records payments made outside the app. It never moves money, and payments never count as spending.";
+/** A month recap query, or a shared trip's whole-trip settlement in its shape (`useTripRecap`). */
+export interface RecapResult {
+  data: MonthRecap | undefined;
+  isPending: boolean;
+  error: unknown;
+  isFetching: boolean;
+  refetch: () => unknown;
+}
+
+const NO_MONEY_NOTE ="Penny records payments made outside the app. It never moves money, and payments never count as spending.";
 
 /**
  * Balances (cards `iphone-shared-balances`, `web-household`): each member's position for the
@@ -26,12 +35,14 @@ const NO_MONEY_NOTE = "Penny records payments made outside the app. It never mov
  * card is `ipad-shared`'s: each member's suggested payment on their row ("pays you $110.40"),
  * "gets back" or "owes" under the amount, and when Record paid opens. `brief`: the side pane under an
  * open expense (`web-shared-expense`) shows the balances without the suggested payments and the
- * note; closing the expense brings them back (`web-household`).
+ * note; closing the expense brings them back (`web-household`). With `trip`, the recap is a shared
+ * trip's whole-trip settlement (`tripRecap`): a trip settles as a whole, so there are no overdue
+ * months, Record paid is open at any time, and the words name the trip instead of a month.
  */
-export function BalancesTab({ view, recap, compact = false, brief = false, settle }: { view: HouseholdView; recap: UseQueryResult<MonthRecap>; compact?: boolean; brief?: boolean; settle?: SettleView | undefined }) {
+export function BalancesTab({ view, recap, compact = false, brief = false, settle, trip = false }: { view: HouseholdView; recap: RecapResult; compact?: boolean; brief?: boolean; settle?: SettleView | undefined; trip?: boolean }) {
   const email = useAccountEmail();
   const [recording, setRecording] = useState<{ month: string; transfer: Transfer } | null>(null);
-  const overdue = (recap.data?.overdueMonths ?? []).filter((month) => month !== view.month);
+  const overdue = trip ? [] : (recap.data?.overdueMonths ?? []).filter((month) => month !== view.month);
   const older = useQueries({ queries: overdue.map((month) => monthRecapQuery(email, view.householdId, month)) });
   const touch = useMediaQuery(TOUCH_TABLET);
 
@@ -59,12 +70,12 @@ export function BalancesTab({ view, recap, compact = false, brief = false, settl
   return (
     <div className="page balances">
       {compact && touch && !settle ? (
-        <TabletBalances view={view} recap={recap.data} onRecord={record(view.month)} />
+        <TabletBalances view={view} recap={recap.data} onRecord={record(view.month)} trip={trip} />
       ) : (
-        <CurrentMonth view={view} recap={recap.data} onRecord={record(view.month)} compact={compact} note={compact && !brief && overdue.length === 0} brief={compact && brief} settle={settle} />
+        <CurrentMonth view={view} recap={recap.data} onRecord={record(view.month)} compact={compact} note={compact && !brief && overdue.length === 0} brief={compact && brief} settle={settle} trip={trip} />
       )}
       {olderMonths}
-      {recording ? <RecordMonthlyDialog view={view} month={recording.month} transfer={recording.transfer} onClose={() => { setRecording(null); }} /> : null}
+      {recording ? <RecordMonthlyDialog view={view} month={trip ? null : recording.month} transfer={recording.transfer} onClose={() => { setRecording(null); }} /> : null}
     </div>
   );
 }
@@ -75,10 +86,22 @@ function monthName(month: string): string {
   return month.slice(0, 4) === new Date().toISOString().slice(0, 4) ? (label.split(" ")[0] ?? label) : label;
 }
 
-/** The month's status beside its label: Overdue in red, Settled in green, otherwise when it settles (amber, with a clock). */
-function monthStatus(recap: MonthRecap) {
+/** "November 2026", or "the whole trip" for a shared trip's settlement. */
+const scopeLabel = (recap: MonthRecap, trip: boolean) => (trip ? "the whole trip" : monthLabel(recap.month));
+/** "Everyone is settled for November 2026." or "… for this trip." */
+const settledWords = (recap: MonthRecap, trip: boolean) => `Everyone is settled for ${trip ? "this trip" : monthLabel(recap.month)}.`;
+const noExpensesWords = (trip: boolean) => (trip ? "No shared expenses yet." : "No shared expenses this month.");
+/** Whether Record paid is open: a trip settles any time, a month from its last day (UTC). */
+const paymentsOpen = (recap: MonthRecap, trip: boolean) => trip || monthlyPaymentsOpen(recap.month);
+
+/**
+ * The month's status beside its label: Overdue in red, Settled in green, otherwise when it settles
+ * (amber, with a clock). A trip settles any time, so it has no date to wait for.
+ */
+function monthStatus(recap: MonthRecap, trip = false) {
   if (recap.overdue) return <StatusTag tone="danger" icon="alert-circle" label="Overdue" />;
   if (recap.suggestions.length === 0) return <StatusTag tone="income" icon="checkmark" label="Settled" />;
+  if (trip) return null;
   return <StatusTag tone="pending" icon="time" label={`Settles ${shortDate(monthEnd(recap.month))}`} />;
 }
 
@@ -115,7 +138,7 @@ function Section({ title, status, compact, children }: { title: string; status?:
 }
 
 /** `note`: the side pane's last card ends with what recording a payment means (`web-household`). */
-function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: { view: HouseholdView; recap: MonthRecap; onRecord: (transfer: Transfer) => void; compact: boolean; note: boolean; brief: boolean; settle?: SettleView | undefined }) {
+function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle, trip }: { view: HouseholdView; recap: MonthRecap; onRecord: (transfer: Transfer) => void; compact: boolean; note: boolean; brief: boolean; settle?: SettleView | undefined; trip: boolean }) {
   const totals = new Map<string, { paid: number; share: number; repaid: number }>();
   const sums = (userId: string) => {
     let found = totals.get(userId);
@@ -130,14 +153,14 @@ function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: {
     for (const split of expense.splits) sums(split.userId).share += split.amountCents;
     for (const payment of expense.payments) sums(payment.fromUserId).repaid += expense.splits.find((split) => split.userId === payment.fromUserId)?.amountCents ?? 0;
   }
-  const open = monthlyPaymentsOpen(recap.month);
+  const open = paymentsOpen(recap, trip);
   // MAZ-151 phase 2 (`iphone-trip-balances-currency`): in the settle currency, highest balance first.
   const converted = settle?.convert(recap) ?? null;
   const money = (cents: number) => (settle ? (settle.shown(cents) ?? "…") : view.money(cents));
   const rowsInOrder = settle ? [...recap.balances].sort((a, b) => b.balanceCents - a.balanceCents) : recap.balances;
 
   const balances = recap.balances.length ? (
-    <ul className={cx(compact ? "row-list" : "shared-group__rows")} aria-label={`Balances for ${monthLabel(recap.month)}`}>
+    <ul className={cx(compact ? "row-list" : "shared-group__rows")} aria-label={`Balances for ${scopeLabel(recap, trip)}`}>
       {rowsInOrder.map((row) => {
         const member = sums(row.userId);
         const shareShown = !settle || row.userId === view.who.meId;
@@ -177,13 +200,13 @@ function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: {
       })}
     </ul>
   ) : (
-    <p className="muted">No shared expenses this month.</p>
+    <p className="muted">{noExpensesWords(trip)}</p>
   );
 
   const suggestions = recap.suggestions.length ? (
-    <Suggestions view={view} recap={recap} onRecord={onRecord} compact={compact} settle={settle} />
+    <Suggestions view={view} recap={recap} onRecord={onRecord} compact={compact} settle={settle} trip={trip} />
   ) : recap.balances.length ? (
-    <p className="muted">Everyone is settled for {monthLabel(recap.month)}.</p>
+    <p className="muted">{settledWords(recap, trip)}</p>
   ) : null;
   const waiting =
     recap.suggestions.length && !open ? (
@@ -195,7 +218,7 @@ function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: {
       </p>
     ) : null;
   const recorded = recap.reimbursements.length ? (
-    <ul className={compact ? "row-list" : "shared-group__rows shared-group__rows--plain"} aria-label={`Recorded payments for ${monthLabel(recap.month)}`}>
+    <ul className={compact ? "row-list" : "shared-group__rows shared-group__rows--plain"} aria-label={`Recorded payments for ${scopeLabel(recap, trip)}`}>
       {recap.reimbursements.map((item) => (
         <li key={item.id} className="row row--plain">
           <span className="row__main">
@@ -203,7 +226,7 @@ function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: {
               {view.who.name(item.fromUserId)} paid {view.who.name(item.toUserId)}
             </span>
             <span className="row__meta">
-              {item.expenseId ? "One expense share" : "Monthly payment"} · recorded by {view.who.name(item.createdBy)}
+              {item.expenseId ? "One expense share" : trip ? "Trip payment" : "Monthly payment"} · recorded by {view.who.name(item.createdBy)}
             </span>
           </span>
           <Money cents={item.amountCents} currency={view.currency} />
@@ -214,7 +237,7 @@ function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: {
 
   if (compact) {
     return (
-      <Section title={settle ? balancesTitle(settle.code) : "Balances"} status={settle ? <SettleInMenu settle={settle} /> : monthStatus(recap)} compact>
+      <Section title={settle ? balancesTitle(settle.code) : "Balances"} status={settle ? <SettleInMenu settle={settle} /> : monthStatus(recap, trip)} compact>
         {balances}
         {!brief && recap.suggestions.length ? <h3 className="card__title">Suggested payments</h3> : null}
         {brief ? null : suggestions}
@@ -228,7 +251,7 @@ function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: {
   }
   return (
     <>
-      <Section title={settle ? balancesTitle(settle.code) : monthName(recap.month)} status={settle ? <SettleInMenu settle={settle} /> : monthStatus(recap)} compact={false}>
+      <Section title={settle ? balancesTitle(settle.code) : trip ? "This trip" : monthName(recap.month)} status={settle ? <SettleInMenu settle={settle} /> : monthStatus(recap, trip)} compact={false}>
         {balances}
       </Section>
       {recap.suggestions.length ? (
@@ -259,12 +282,12 @@ function CurrentMonth({ view, recap, onRecord, compact, note, brief, settle }: {
  * their name ("pays you $110.40"), the balance with "gets back" or "owes" under it, and Record paid
  * on the row once the month's payments open. Before then, a hint says when they open.
  */
-function TabletBalances({ view, recap, onRecord }: { view: HouseholdView; recap: MonthRecap; onRecord: (transfer: Transfer) => void }) {
+function TabletBalances({ view, recap, onRecord, trip }: { view: HouseholdView; recap: MonthRecap; onRecord: (transfer: Transfer) => void; trip: boolean }) {
   const me = view.who.meId;
-  const open = monthlyPaymentsOpen(recap.month);
+  const open = paymentsOpen(recap, trip);
   const person = (userId: string) => (userId === me ? "you" : view.who.name(userId));
   const recorded = recap.reimbursements.length ? (
-    <ul className="row-list" aria-label={`Recorded payments for ${monthLabel(recap.month)}`}>
+    <ul className="row-list" aria-label={`Recorded payments for ${scopeLabel(recap, trip)}`}>
       {recap.reimbursements.map((item) => (
         <li key={item.id} className="row row--plain">
           <span className="row__main">
@@ -272,7 +295,7 @@ function TabletBalances({ view, recap, onRecord }: { view: HouseholdView; recap:
               {view.who.name(item.fromUserId)} paid {view.who.name(item.toUserId)}
             </span>
             <span className="row__meta">
-              {item.expenseId ? "One expense share" : "Monthly payment"} · recorded by {view.who.name(item.createdBy)}
+              {item.expenseId ? "One expense share" : trip ? "Trip payment" : "Monthly payment"} · recorded by {view.who.name(item.createdBy)}
             </span>
           </span>
           <Money cents={item.amountCents} currency={view.currency} />
@@ -281,9 +304,9 @@ function TabletBalances({ view, recap, onRecord }: { view: HouseholdView; recap:
     </ul>
   ) : null;
   return (
-    <Section title="Balances" status={monthStatus(recap)} compact>
+    <Section title="Balances" status={monthStatus(recap, trip)} compact>
       {recap.balances.length ? (
-        <ul className="row-list balance-rows" aria-label={`Balances for ${monthLabel(recap.month)}`}>
+        <ul className="row-list balance-rows" aria-label={`Balances for ${scopeLabel(recap, trip)}`}>
           {recap.balances.map((row) => {
             const pays = recap.suggestions.filter((transfer) => transfer.fromUserId === row.userId);
             return (
@@ -319,10 +342,10 @@ function TabletBalances({ view, recap, onRecord }: { view: HouseholdView; recap:
           })}
         </ul>
       ) : (
-        <p className="muted">No shared expenses this month.</p>
+        <p className="muted">{noExpensesWords(trip)}</p>
       )}
       {recap.suggestions.length && !open ? <p className="balance-hint">Record paid opens on the last day of the month. Repay a single expense any time with Mark as paid.</p> : null}
-      {recap.balances.length && !recap.suggestions.length ? <p className="muted">Everyone is settled for {monthLabel(recap.month)}.</p> : null}
+      {recap.balances.length && !recap.suggestions.length ? <p className="muted">{settledWords(recap, trip)}</p> : null}
       {recorded ? <h3 className="card__title">Recorded payments</h3> : null}
       {recorded}
     </Section>
@@ -344,14 +367,14 @@ function OverdueMonth({ view, recap, onRecord, compact, note, settle }: { view: 
  * copper once the month's payments open and you're one of the two people; before the month's last
  * day it's shown but unavailable, as on the cards.
  */
-function Suggestions({ view, recap, onRecord, compact, settle }: { view: HouseholdView; recap: MonthRecap; onRecord: (transfer: Transfer) => void; compact: boolean; settle?: SettleView | undefined }) {
-  const open = monthlyPaymentsOpen(recap.month);
+function Suggestions({ view, recap, onRecord, compact, settle, trip = false }: { view: HouseholdView; recap: MonthRecap; onRecord: (transfer: Transfer) => void; compact: boolean; settle?: SettleView | undefined; trip?: boolean }) {
+  const open = paymentsOpen(recap, trip);
   // In the settle currency (display only): Record paid records the household's amount.
   const converted = settle?.convert(recap) ?? null;
   const amountOf = (transfer: Transfer, index: number) =>
     settle ? (converted?.suggestions[index]?.cents ?? (settle.code === settle.currency ? transfer.amountCents : null)) : transfer.amountCents;
   return (
-    <ul className={compact ? "transfer-list transfer-list--compact" : "shared-group__rows shared-group__rows--plain transfer-list"} aria-label={`Suggested payments for ${monthLabel(recap.month)}`}>
+    <ul className={compact ? "transfer-list transfer-list--compact" : "shared-group__rows shared-group__rows--plain transfer-list"} aria-label={`Suggested payments for ${scopeLabel(recap, trip)}`}>
       {recap.suggestions.map((transfer, index) => {
         const cents = amountOf(transfer, index);
         const from = view.who.name(transfer.fromUserId);

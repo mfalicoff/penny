@@ -52,7 +52,9 @@ export function useManageActions(view: HouseholdView, recap: MonthRecap | undefi
   const note =
     view.creator && !alone
       ? "Only the creator invites, removes members, renames and archives. The creator can leave once everyone else has left."
-      : "Leaving, removal and archiving need every month to be settled first: months don't offset each other.";
+      : trip
+        ? "Leaving, removal and archiving need the whole trip to be settled first."
+        : "Leaving, removal and archiving need every month to be settled first: months don't offset each other.";
   return { items, dialogs, note };
 }
 
@@ -210,7 +212,7 @@ function RemoveDialog({ view, member, onClose }: { view: HouseholdView; member: 
   return (
     <ConfirmDialog
       title={`Remove ${memberName(member)}?`}
-      description="They leave future expenses. Their past expenses and history stay. They must be settled in every month first."
+      description={`They leave future expenses. Their past expenses and history stay. They must be settled ${view.detail.household.trip ? "across the whole trip" : "in every month"} first.`}
       confirm="Remove member"
       busy={remove.isPending}
       error={remove.error}
@@ -238,7 +240,7 @@ function LeaveDialog({ view, onClose }: { view: HouseholdView; onClose: () => vo
   return (
     <ConfirmDialog
       title={`Leave ${view.detail.household.name}?`}
-      description="You stop being included in new expenses. Your past shares stay in your reports and history. You must be settled in every month first."
+      description={`You stop being included in new expenses. Your past shares stay in your reports and history. You must be settled ${view.detail.household.trip ? "across the whole trip" : "in every month"} first.`}
       confirm="Leave"
       busy={leave.isPending}
       error={leave.error}
@@ -248,7 +250,7 @@ function LeaveDialog({ view, onClose }: { view: HouseholdView; onClose: () => vo
   );
 }
 
-/** Archive (specimen `archive`): final, and only once every member is settled in every month. */
+/** Archive (specimen `archive`): final, and only once every member is settled in every month, or across a trip. */
 function ArchiveDialog({ view, recap, onClose }: { view: HouseholdView; recap: MonthRecap | undefined; onClose: () => void }) {
   const email = useAccountEmail();
   const queryClient = useQueryClient();
@@ -265,7 +267,9 @@ function ArchiveDialog({ view, recap, onClose }: { view: HouseholdView; recap: M
     },
     onError: () => void refreshHousehold(queryClient, email, view.householdId),
   });
-  const unsettled = recap ? [...recap.overdueMonths, ...(recap.suggestions.length && !recap.overdueMonths.includes(recap.month) ? [recap.month] : [])] : [];
+  // A shared trip settles as a whole: its recap is the whole trip's (`tripRecap`).
+  const trip = Boolean(view.detail.household.trip);
+  const unsettled = recap && !trip ? [...recap.overdueMonths, ...(recap.suggestions.length && !recap.overdueMonths.includes(recap.month) ? [recap.month] : [])] : [];
   return (
     <ConfirmDialog
       title={`Archive ${view.detail.household.name}?`}
@@ -276,7 +280,13 @@ function ArchiveDialog({ view, recap, onClose }: { view: HouseholdView; recap: M
       onConfirm={() => { archive.mutate(); }}
       onClose={onClose}
     >
-      {unsettled.length ? (
+      {trip ? (
+        recap?.suggestions.length ? (
+          <p className="form-error">Still unsettled: the trip has suggested payments. Every member must be settled across the whole trip before archiving.</p>
+        ) : (
+          <p className="note">Every member must be settled across the whole trip. Penny checks this when you archive.</p>
+        )
+      ) : unsettled.length ? (
         <p className="form-error">Still unsettled: {unsettled.map((month) => monthLabel(month)).join(", ")}. Every month must be settled before archiving.</p>
       ) : (
         <p className="note">Every member must be settled in every month. Penny checks this when you archive.</p>

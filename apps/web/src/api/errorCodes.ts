@@ -140,6 +140,7 @@ export const ERROR_CODES = [
   "settlement.not_involved",
   "settlement.not_suggested",
   "settlement.same_member",
+  "settlement.trip_not_found",
   "split.distinct_members",
   "split.every_member",
   "split.exact_amounts",

@@ -55,26 +55,23 @@ const EXPENSES = [
 ];
 
 /**
- * November's recap: the trip settles month by month, so its balances are November's (Fado
- * tickets and Travel insurance), not the whole trip's as on the cards.
+ * The trip's whole-trip settlement (contract 2.7.0): a trip settles as a whole, so its balances add
+ * up every expense, whatever the month, as on the cards (and `settleIn` in shared-currency.json).
  */
-const NOVEMBER = {
-  month: "2026-11",
-  expenses: EXPENSES.filter((item) => item.date.startsWith("2026-11")),
+const TRIP_SETTLEMENT = {
   reimbursements: [],
   balances: [
-    { userId: "jo", balanceCents: 9000 },
-    { userId: "mira", balanceCents: -2237 },
-    { userId: "sam", balanceCents: -3000 },
-    { userId: "you", balanceCents: -3763 },
+    { userId: "jo", balanceCents: -11500 },
+    { userId: "mira", balanceCents: -22737 },
+    { userId: "sam", balanceCents: 32900 },
+    { userId: "you", balanceCents: 1337 },
   ],
   suggestions: [
-    { fromUserId: "you", toUserId: "jo", amountCents: 3763 },
-    { fromUserId: "sam", toUserId: "jo", amountCents: 3000 },
-    { fromUserId: "mira", toUserId: "jo", amountCents: 2237 },
+    { fromUserId: "mira", toUserId: "sam", amountCents: 22737 },
+    { fromUserId: "jo", toUserId: "sam", amountCents: 10163 },
+    { fromUserId: "jo", toUserId: "you", amountCents: 1337 },
   ],
   overdue: false,
-  overdueMonths: [],
 };
 
 /**
@@ -111,10 +108,11 @@ interface Server {
   ledger: Record<string, unknown> & { trips: Record<string, unknown>[] };
   posted: Record<string, unknown>[];
   createdTrips: Record<string, unknown>[];
+  reimbursements: Record<string, unknown>[];
 }
 
 async function mockApi(context: BrowserContext): Promise<Server> {
-  const server: Server = { revision: 3, ledger: structuredClone(LEDGER), posted: [], createdTrips: [] };
+  const server: Server = { revision: 3, ledger: structuredClone(LEDGER), posted: [], createdTrips: [], reimbursements: [] };
   await context.route("**/api/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -141,7 +139,12 @@ async function mockApi(context: BrowserContext): Promise<Server> {
       }
       return route.fulfill({ json: { expenses: path.includes("lisbon") ? EXPENSES : [] } });
     }
-    if (/^\/api\/households\/(lisbon|coast)\/months\//.test(path)) return route.fulfill({ json: path.endsWith("2026-11") && path.includes("lisbon") ? NOVEMBER : { ...NOVEMBER, month: path.slice(-7), expenses: [], balances: [], suggestions: [] } });
+    if (path === "/api/households/lisbon/trip-settlement/reimbursements" && request.method() === "POST") {
+      const body = request.postDataJSON() as Record<string, unknown>;
+      server.reimbursements.push(body);
+      return route.fulfill({ status: 201, json: { reimbursement: { id: "r1", householdId: "lisbon", month: "2026-11", ...body, createdBy: "you", createdAt: NOV_9 } } });
+    }
+    if (/^\/api\/households\/(lisbon|coast)\/trip-settlement$/.test(path)) return route.fulfill({ json: path.includes("lisbon") ? TRIP_SETTLEMENT : { reimbursements: [], balances: [], suggestions: [], overdue: false } });
     if (/^\/api\/households\/(lisbon|coast)\/recurring$/.test(path)) return route.fulfill({ json: { rules: [] } });
     if (/^\/api\/households\/(lisbon|coast)\/audit$/.test(path)) return route.fulfill({ json: { events: [] } });
     if (path === "/api/ledger") {
@@ -188,25 +191,35 @@ test("a euro trip shows your totals in CAD, what each expense was paid in, and b
     await expect(row("Flights")).toContainText("$823.80");
     await expect(row("Flights")).toContainText("$205.95");
 
-    // Balances in euros, each person's own currency under it at today's rate.
+    // Balances in euros across the whole trip, as on the card: what each paid on the trip, and
+    // each person's own currency under their balance at today's rate.
     const summary = page.getByRole("region", { name: "Trip summary" });
     await expect(summary.getByRole("heading", { name: "Balances in euros" })).toBeVisible();
-    const balances = summary.getByRole("list", { name: "Balances for November 2026" });
-    await expect(balances.getByRole("listitem").filter({ hasText: "Jo Silva" })).toContainText("+€90.00");
-    await expect(balances.getByRole("listitem").filter({ hasText: "Jo Silva" })).toContainText("gets back");
-    await expect(balances.getByRole("listitem").filter({ hasText: "Sam Kim" })).toContainText("≈ −US$31.89");
-    await expect(balances.getByRole("listitem").filter({ hasText: "You" })).toContainText("≈ −$55.05");
+    const balances = summary.getByRole("list", { name: "Balances for the whole trip" });
+    const person = (name: string) => balances.getByRole("listitem").filter({ hasText: name });
+    await expect(person("Sam Kim")).toContainText("Paid €564.00");
+    await expect(person("Sam Kim")).toContainText("+€329.00");
+    await expect(person("Sam Kim")).toContainText("≈ US$349.76");
+    await expect(person("You")).toContainText("Paid €256.00");
+    await expect(person("You")).toContainText("≈ $19.56");
+    await expect(person("Jo Silva")).toContainText("−€115.00");
+    await expect(person("Jo Silva")).toContainText("owes");
+    await expect(person("Mira Ito")).toContainText("Paid €15.26");
+    await expect(balances.getByRole("listitem").first()).toContainText("Sam Kim");
     const suggestions = page.getByRole("region", { name: "Suggested payments" });
     await expect(suggestions).toContainText("in euros");
-    await expect(suggestions).toContainText("€37.63");
+    await expect(suggestions).toContainText("€227.37");
+    await expect(suggestions).toContainText("€101.63");
     await expect(suggestions).toContainText("Each expense counts in euros at its own date's rate, so balances don't move later.");
+    // A trip settles any time: Record paid is open before the trip starts, on your payments.
+    await expect(suggestions.getByRole("button", { name: "Record that Jo Silva paid You €13.37" })).toBeEnabled();
 
     // Settle in CAD: today's rate, display only.
     await summary.getByRole("button", { name: /^Settle in EUR/ }).click();
     await summary.getByRole("button", { name: /^CAD/ }).click();
     await expect(summary.getByRole("heading", { name: "Balances in Canadian dollars" })).toBeVisible();
-    await expect(balances.getByRole("listitem").filter({ hasText: "Jo Silva" })).toContainText("+$131.67");
-    await expect(suggestions).toContainText("$55.05");
+    await expect(person("Sam Kim")).toContainText("+$481.33");
+    await expect(suggestions).toContainText("$148.68");
     await expect(suggestions).toContainText("Record paid records euros.");
   } else {
     const rows = page.getByRole("list", { name: "Shared expenses" });
@@ -217,9 +230,12 @@ test("a euro trip shows your totals in CAD, what each expense was paid in, and b
 
     await page.getByRole("navigation", { name: "Trip sections" }).getByRole("link", { name: "Balances" }).click();
     await expect(page.getByRole("heading", { name: "Balances in euros" })).toBeVisible();
-    const balances = page.getByRole("list", { name: "Balances for November 2026" });
-    await expect(balances.getByRole("listitem").filter({ hasText: "Sam Kim" })).toContainText("≈ −US$31.89");
+    const balances = page.getByRole("list", { name: "Balances for the whole trip" });
+    await expect(balances.getByRole("listitem").filter({ hasText: "Sam Kim" })).toContainText("≈ US$349.76");
+    await expect(balances.getByRole("listitem").filter({ hasText: "You" })).toContainText("Paid €256.00 · share €242.63");
     await expect(page.getByText(/Each expense counts in euros at its own date's rate/)).toBeVisible();
+    // No month bar: the trip settles as a whole.
+    await expect(page.getByLabel("Month", { exact: true })).toHaveCount(0);
   }
 });
 
@@ -297,7 +313,7 @@ for (const scheme of ["light", "dark"] as const) {
       await mockApi(context);
       await open(page, "/trips/lisbon");
       await expect(page.getByText("$1,394.91").first()).toBeVisible();
-      await expect(page.getByText("+€90.00")).toBeVisible();
+      await expect(page.getByText("+€329.00")).toBeVisible();
       await capture(page, "web-trip-currencies", scheme);
 
       await page.goto("/trips");
