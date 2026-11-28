@@ -14,7 +14,10 @@ import { mergeLedger } from "../../src/domain/merge.ts";
 import { dateKeyIn } from "../../src/domain/calendar.ts";
 import { monthBreakdown, summarizeMonth } from "../../src/domain/summary.ts";
 import { ledgerWithHouseholds, type ProjectedExpense } from "../../src/domain/householdProjection.ts";
-import { memberAmounts, settleIn, sharedExpenseCurrencyProblem } from "../../src/domain/households.ts";
+import {
+  calculateMonthlyBalances, calculateTripBalances, memberAmounts, settleIn, sharedExpenseCurrencyProblem, suggestReimbursements,
+  type HouseholdBalance, type HouseholdReimbursement, type SharedExpense,
+} from "../../src/domain/households.ts";
 import { monthReview, reviewBannerMonth } from "../../src/domain/monthReview.ts";
 import { recurringSuggestions, suggestionKey } from "../../src/domain/suggestions.ts";
 import { yearReviews } from "./year-review.ts";
@@ -662,6 +665,83 @@ function dismissalMergeCases() {
   ];
 }
 
+// Monthly settlement of a household and whole-trip settlement of a shared trip
+// (calculateMonthlyBalances, calculateTripBalances and suggestReimbursements).
+function settlement() {
+  type Split = [userId: string, amountCents: number];
+  const expense = (id: string, date: string, payerUserId: string, totalCents: number, splits: Split[], deletedAt?: number): SharedExpense => ({
+    id, date, payerUserId, totalCents,
+    splits: splits.map(([userId, amountCents]) => ({ userId, amountCents })),
+    ...(deletedAt !== undefined && { deletedAt }),
+  } as SharedExpense);
+  const paid = (id: string, month: string, fromUserId: string, toUserId: string, amountCents: number) => ({ id, month, fromUserId, toUserId, amountCents }) as HouseholdReimbursement;
+  const three = (each: number): Split[] => [["alex", each], ["bea", each], ["cam", each]];
+  const two = (each: number): Split[] => [["alex", each], ["bea", each]];
+  const settled = (balances: HouseholdBalance[]) => ({ balances, suggestions: suggestReimbursements(balances) });
+  const monthCases: { name: string; month: string; expenses: SharedExpense[]; reimbursements: HouseholdReimbursement[] }[] = [
+    { name: "one payer, equal shares among three", month: "2026-09", expenses: [expense("x1", "2026-09-28", "alex", 9000, three(3000))], reimbursements: [] },
+    { name: "remainder cent stays with the lexically first member", month: "2026-09", expenses: [expense("x1", "2026-09-01", "cam", 10000, [["alex", 3334], ["bea", 3333], ["cam", 3333]])], reimbursements: [] },
+    { name: "individual payment settles one share", month: "2026-09", expenses: [expense("x1", "2026-09-28", "alex", 9000, three(3000))], reimbursements: [paid("p1", "2026-09", "bea", "alex", 3000)] },
+    { name: "partial then complete settlement nets every balance to zero", month: "2026-09", expenses: [expense("x1", "2026-09-02", "alex", 6000, two(3000)), expense("x2", "2026-09-03", "alex", 6000, two(3000))], reimbursements: [paid("p1", "2026-09", "bea", "alex", 3000), paid("m1", "2026-09", "bea", "alex", 3000)] },
+    { name: "other months and deleted expenses are ignored", month: "2026-09", expenses: [
+      expense("x1", "2026-09-30", "alex", 4000, two(2000)),
+      expense("x2", "2026-10-01", "bea", 9000, two(4500)),
+      expense("x3", "2026-09-15", "bea", 7000, two(3500), 1),
+      expense("x4", "2026-08-31", "bea", 5000, two(2500)),
+    ], reimbursements: [paid("m1", "2026-08", "alex", "bea", 2500), paid("m2", "2026-10", "alex", "bea", 4500)] },
+    { name: "zero shares still produce a zero balance", month: "2026-09", expenses: [expense("x1", "2026-09-10", "alex", 9000, [["alex", 6000], ["bea", 0], ["cam", 3000]])], reimbursements: [] },
+    { name: "opposite debts in one month cancel", month: "2026-09", expenses: [expense("x1", "2026-09-10", "alex", 5000, two(2500)), expense("x2", "2026-09-11", "bea", 5000, two(2500))], reimbursements: [] },
+    { name: "several debtors and creditors use few full transfers", month: "2026-09", expenses: [
+      expense("x1", "2026-09-01", "alex", 12000, [["alex", 3000], ["bea", 3000], ["cam", 3000], ["dev", 3000]]),
+      expense("x2", "2026-09-02", "bea", 8000, [["alex", 2000], ["bea", 2000], ["cam", 2000], ["dev", 2000]]),
+      expense("x3", "2026-09-03", "cam", 1001, [["alex", 251], ["bea", 250], ["cam", 250], ["dev", 250]]),
+    ], reimbursements: [] },
+    { name: "equal debts and credits break ties by member id", month: "2026-09", expenses: [
+      expense("x1", "2026-09-01", "dev", 4000, [["alex", 2000], ["bea", 2000], ["cam", 0], ["dev", 0]]),
+      expense("x2", "2026-09-01", "cam", 4000, [["alex", 2000], ["bea", 2000], ["cam", 0], ["dev", 0]]),
+    ], reimbursements: [] },
+    { name: "the largest amounts stay exact", month: "2026-12", expenses: [
+      expense("x1", "2026-12-31", "alex", 99999999999, three(33333333333)),
+      expense("x2", "2026-12-01", "bea", 99999999999, [["alex", 99999999999], ["bea", 0], ["cam", 0]]),
+    ], reimbursements: [] },
+    { name: "an empty month has no balances", month: "2026-09", expenses: [], reimbursements: [] },
+  ];
+  // A trip settles as a whole: months never separate its debts.
+  const tripCases: { name: string; expenses: SharedExpense[]; reimbursements: HouseholdReimbursement[] }[] = [
+    { name: "a trip adds up its expenses across months", expenses: [
+      expense("x1", "2026-08-30", "alex", 9000, three(3000)),
+      expense("x2", "2026-09-02", "bea", 6000, three(2000)),
+    ], reimbursements: [] },
+    { name: "debts in different months cancel across the trip", expenses: [
+      expense("x1", "2026-08-31", "alex", 5000, two(2500)),
+      expense("x2", "2026-09-01", "bea", 5000, two(2500)),
+    ], reimbursements: [] },
+    { name: "payments and reimbursements recorded in other months count, leaving a partial settlement", expenses: [
+      expense("x1", "2026-10-30", "alex", 12000, three(4000)),
+      expense("x2", "2026-11-01", "cam", 3000, three(1000)),
+    ], reimbursements: [paid("p1", "2026-10", "bea", "alex", 4000), paid("m1", "2026-11", "cam", "alex", 2000)] },
+    { name: "deleted expenses are ignored and a full settlement leaves zero balances", expenses: [
+      expense("x1", "2026-12-28", "alex", 6000, three(2000)),
+      expense("x2", "2027-01-02", "bea", 3000, three(1000)),
+      expense("x3", "2026-12-29", "cam", 90000, three(30000), 1),
+    ], reimbursements: [paid("p1", "2026-12", "cam", "alex", 2000), paid("m1", "2027-01", "cam", "alex", 1000)] },
+    { name: "zero shares and several months still list every member", expenses: [
+      expense("x1", "2026-07-15", "alex", 4000, [["alex", 2000], ["bea", 2000], ["dev", 0]]),
+      expense("x2", "2026-08-15", "dev", 1001, [["alex", 334], ["bea", 333], ["cam", 334], ["dev", 0]]),
+    ], reimbursements: [paid("m1", "2026-08", "bea", "alex", 1000)] },
+    { name: "an empty trip has no balances", expenses: [], reimbursements: [] },
+  ];
+  return {
+    description: "Golden settlement cases for calculateMonthlyBalances, calculateTripBalances and suggestReimbursements (apps/web/src/domain/households.ts) and the .NET MonthlySettlement and TripSettlement ports. A household settles month by month (`cases`, one month each); a shared trip settles as a whole (`tripCases`, every month together). Amounts are integer cents; expenses with deletedAt are soft-deleted. Expected values were produced by the TypeScript implementation.",
+    cases: monthCases.map((item) => ({ ...item, expected: settled(calculateMonthlyBalances(item.month, item.expenses, item.reimbursements)) })),
+    suggestionErrors: [
+      { name: "balances that do not net to zero are rejected", balances: [{ userId: "alex", balanceCents: 100 }, { userId: "bea", balanceCents: -99 }] },
+      { name: "a member listed twice is rejected", balances: [{ userId: "alex", balanceCents: 100 }, { userId: "alex", balanceCents: -100 }] },
+    ],
+    tripCases: tripCases.map((item) => ({ ...item, expected: settled(calculateTripBalances(item.expenses, item.reimbursements)) })),
+  };
+}
+
 // Which suites consume each fixture. A language with no implementation yet names the
 // issue that adds it; a fixture only meaningful to some layers says so.
 const consumers: Record<string, Record<string, string[] | string>> = {
@@ -698,6 +778,7 @@ export function generated(): Record<string, string> {
     "money.json": serialize(money()),
     "currency.json": serialize(currency()),
     "shared-currency.json": serialize(sharedCurrency()),
+    "settlement.json": serialize(settlement()),
     "recurrence.json": serialize(recurrence()),
     "merge-conflicts.json": serialize(merge()),
     "month-totals.json": serialize(monthTotals()),

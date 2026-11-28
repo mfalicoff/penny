@@ -192,8 +192,8 @@
     },
     {
       "file": "settlement.json",
-      "sha256": "4667480b02a1ed4792fce0d25c53f6d1a10c26fc5e5fcc7051c801470dd7b434",
-      "generatedBy": null,
+      "sha256": "4e4eaf7910836ff41406d679d494c68c22f6e1e1164ab137180f52dd043b007f",
+      "generatedBy": "apps/web/scripts/fixtures/generate-golden.ts",
       "consumers": {
         "typescript": [
           "apps/web/tests/domain/households-domain.test.ts"
