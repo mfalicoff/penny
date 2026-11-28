@@ -174,6 +174,44 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         }
     }
 
+    /// A purchase split into a household in another currency (contract 2.6.0): the shared expense keeps
+    /// the amount as paid and its currency, with the purchase day's rate, and its total is in the
+    /// household's currency. Needs the stack's synthetic rates (`PENNY_STACK_RATES=1`).
+    @MainActor
+    func test_whenAPurchaseIsSplitIntoAHouseholdInAnotherCurrency_Inbox_ShouldKeepTheAmountPaidAndTheRate()
+        async throws
+    {
+        let stack = try await stack()
+        let account = try await makeAccount("purchase-split-eur")
+        let rates = try await stack.api("GET", "/api/rates?base=EUR&date=\(Stack.defaultToday)", token: account.token)
+        guard rates["enabled"] as? Bool == true, (rates["rates"] as? [String: Any])?["CAD"] != nil else {
+            throw XCTSkip("The stack has no exchange rates: run with PENNY_STACK_RATES=1")
+        }
+        let bakeryID = try await seedPurchases(account)
+        let created = try await stack.api(
+            "POST", "/api/households", body: ["name": "Paris \(Device.name)", "currency": "EUR"], token: account.token)
+        let household = try XCTUnwrap((created["household"] as? [String: Any])?["id"] as? String)
+        let penny = try await launch()
+        try penny.signIn(email: account.email, password: account.password)
+        try openInbox(penny)
+        try penny.tap(Purchases.row(bakeryID), timeout: 30)
+        try penny.tap(Purchases.split)
+        try penny.tap(Purchases.splitHousehold(household), timeout: 20)
+        try penny.wait(for: Purchases.splitShare, timeout: 20)
+        screenshot("purchase-split-eur")
+        try penny.tap(Purchases.splitAdd)
+        try penny.waitForAbsence(of: Purchases.row(bakeryID), timeout: 20)
+        let expenses = try await stack.expenses(token: account.token, household: household)
+        let expense = try XCTUnwrap(expenses.first)
+        XCTAssertEqual(expense["originalCurrency"] as? String, "CAD")
+        XCTAssertEqual(expense["originalAmount"] as? Int, 1250)
+        XCTAssertNotNil(expense["rate"] as? String)
+        let total = try XCTUnwrap(expense["totalCents"] as? Int)
+        XCTAssertTrue(total > 0 && total < 1250, "the total is in euros, converted at the day's rate")
+        let done = try await purchases(account, status: "done").first { $0["id"] as? String == bakeryID }
+        XCTAssertEqual(done?["householdId"] as? String, household)
+    }
+
     /// Settings › Shortcuts: Set up a card seen in a purchase, pick its account and save; the server
     /// holds the mapping. Removing it empties the mapping again.
     @MainActor
