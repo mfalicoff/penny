@@ -35,11 +35,16 @@ public enum NotificationTarget: Equatable, Hashable, Sendable {
     case recap(RecapNotification)
     /// A yearly schedule renews in 3 days (MAZ-290): a local notification Penny scheduled itself.
     case renewal(RenewalNotification)
+    /// Apple Pay purchases wait in the Inbox (MAZ-291): Penny's own evening reminder.
+    case purchaseNudge(PurchaseNudgeNotification)
 
     static let householdKeys = ["householdId", "month", "expenseId"]
 
     public init?(userInfo: [AnyHashable: Any]) {
-        if userInfo[RenewalNotification.key] != nil {
+        if userInfo[PurchaseNudgeNotification.key] != nil {
+            guard let nudge = PurchaseNudgeNotification(userInfo: userInfo) else { return nil }
+            self = .purchaseNudge(nudge)
+        } else if userInfo[RenewalNotification.key] != nil {
             guard let renewal = RenewalNotification(userInfo: userInfo) else { return nil }
             self = .renewal(renewal)
         } else if userInfo[RecapNotification.key] != nil {
@@ -61,14 +66,16 @@ public enum NotificationTarget: Equatable, Hashable, Sendable {
         case .receiptInbox(let notification): notification.deepLink
         case .recap(let notification): notification.deepLink
         case .renewal(let notification): notification.deepLink
+        case .purchaseNudge(let notification): notification.deepLink
         }
     }
 
-    /// A notification Penny scheduled on this device (the monthly recap, a renewal reminder), not
+    /// A notification Penny scheduled on this device (the monthly recap, a renewal reminder, the
+    /// purchases reminder), not
     /// one APNs delivered for the device's push registration.
     public var isLocal: Bool {
         switch self {
-        case .recap, .renewal: true
+        case .recap, .renewal, .purchaseNudge: true
         case .household, .receiptInbox: false
         }
     }

@@ -192,8 +192,8 @@ public final class PushNotifications {
     }
 
     public func showsInForeground(target notification: NotificationTarget?) -> Bool {
-        // The recap notification (MAZ-292) and renewal reminders (MAZ-290) are Penny's own and
-        // local: they show for whoever is signed in (renewal reminders are removed at sign-out).
+        // The recap notification (MAZ-292), renewal reminders (MAZ-290) and the purchases reminder
+        // (MAZ-291) are Penny's own and local: they show for whoever is signed in (renewal reminders are removed at sign-out).
         if notification?.isLocal == true { return account != nil }
         guard notification != nil, let account else { return false }
         return registrar.owner.map { $0 == account.owner } ?? true
@@ -220,7 +220,10 @@ public final class PushNotifications {
     /// token and the notification callbacks, and becomes the notification center's delegate
     /// before launch finishes, so a notification that launched the app is delivered.
     public final class PennyAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-        public let notifications = PushNotifications.live()
+        /// One per process, made before any scene so the App Intents' runtime (MAZ-291) and the
+        /// delegate share it.
+        public static let sharedNotifications = PushNotifications.live()
+        public let notifications = PennyAppDelegate.sharedNotifications
 
         public func application(
             _ application: UIApplication,

@@ -158,6 +158,14 @@ Shared household actions and receipt uploads are not queued: they call `AuthCont
 
 Drafts are view state: a failed save, an expiry or a reconnect never touches them, and the model never discards one. App lock (MAZ-69) only conceals content.
 
+## Shortcuts actions and captured purchases (MAZ-291)
+
+Penny's App Intents run in the app's own process (no extension, no new entitlement), so they save through the same `OfflineLedgerStore` and engine as the screens. `PennyApp` makes one `PennyRuntime` (the store, `AuthController`, `LedgerSyncModel` and `ShortcutsStore`) before any scene, because an intent may launch Penny in the background with no window.
+
+- **Add expense (Siri)** commits a full entry to the account's ledger on this device (pending, like any save) and asks the sync model to sync. It refuses and writes nothing when signed out or signing out, in the demo, before the first unlock (the ledger or the Keychain can't be read), for the same title, amount and card within 2 minutes, and for an amount that isn't above zero.
+- **Capture purchase (the Apple Pay automation)** never touches the ledger. It keeps the purchase in `<ledger>.shortcuts` next to the account's ledger (merchant cut to 100 and card to 50 UTF-16 units, the amount in minor units, an `ios:<UUID>` idempotency key), and the same tap within 2 minutes is kept once. The Inbox lists it as "Not synced yet" until `POST /api/purchase-inbox` takes it; a retry of the same key answers 200, so an upload is never doubled. A 409 `purchase_inbox.full` or no network leaves it waiting; a capture the server refuses as invalid is dropped.
+- The same file keeps the card mapping as last read and Settings › Shortcuts › Default category, so Siri works offline. Removing the account's data (sign-out) removes it.
+
 ## Offline limitations
 
 - The whole ledger is rewritten on every save and sync. That is fine for typical ledgers; at the 100,000-entry limit each save writes several megabytes.

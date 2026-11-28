@@ -54,6 +54,9 @@
         /// that shows System selected is captured in dark (the simulator's own appearance does not
         /// reliably reach a freshly launched app).
         static let systemAppearanceVariable = "PENNY_TEST_SYSTEM_APPEARANCE"
+        /// Apple Pay captures (MAZ-291) to run through the real Capture purchase action once signed in:
+        /// a JSON array of `{merchant, amount, currency, card, at}` (`amount` a decimal string, `at` ISO 8601).
+        static let capturesVariable = "PENNY_TEST_CAPTURES"
 
         var serverURL: ServerURL?
         var startsInDemo = false
@@ -69,6 +72,7 @@
         var standInAuthenticator = false
         var lockMinute: Duration?
         var systemAppearance: String?
+        var captures: String?
 
         static func fromProcess(_ environment: [String: String] = ProcessInfo.processInfo.environment) -> TestControls {
             TestControls(
@@ -87,7 +91,7 @@
                 lockMinute: environment[lockMinuteVariable].flatMap { Double($0) }.flatMap {
                     $0 > 0 ? Duration.milliseconds(Int($0 * 1000)) : nil
                 },
-                systemAppearance: environment[systemAppearanceVariable])
+                systemAppearance: environment[systemAppearanceVariable], captures: environment[capturesVariable])
         }
 
         /// Runs before the app reads any stored state: the reset, then the seed.
@@ -186,6 +190,40 @@
                 return nil
             }
             return NotificationTarget(userInfo: object as [AnyHashable: Any])
+        }
+    }
+
+    /// Runs the captures TestControls carries (MAZ-291) through `PennyRuntime.actions`, the Capture
+    /// purchase intent's own work, once an account is signed in: each capture is kept on this device
+    /// and uploads as the automation's would.
+    struct TestCaptures: ViewModifier {
+        let controls: TestControls
+        let runtime: PennyRuntime?
+        @State private var done = false
+
+        private struct Capture: Decodable {
+            var merchant: String
+            var amount: String
+            var currency: String
+            var card: String?
+            var at: String?
+        }
+
+        func body(content: Content) -> some View {
+            content.onChange(of: runtime?.auth.state.account?.scope, initial: true) { _, scope in
+                guard scope != nil, !done, let runtime, let json = controls.captures,
+                    let captures = try? JSONDecoder().decode([Capture].self, from: Data(json.utf8))
+                else { return }
+                done = true
+                Task {
+                    for capture in captures {
+                        guard let amount = Decimal(string: capture.amount) else { continue }
+                        _ = try? await runtime.actions.capture(
+                            merchant: capture.merchant, amount: amount, currency: capture.currency, card: capture.card,
+                            at: capture.at.flatMap { try? Date($0, strategy: .iso8601) })
+                    }
+                }
+            }
         }
     }
 

@@ -41,12 +41,12 @@ struct HomeView: View {
                     SyncBanner()
                     DemoBanner()
                     SharedProjectionNotice()
-                    ReceiptInboxHomeRow()
                     // The month's content slides in from the side its month comes from (MAZ-287); the
                     // month control in the bar doesn't move. The ZStack lets old and new overlap.
                     ZStack(alignment: .top) {
                         VStack(alignment: .leading, spacing: 20) {
                             if Self.isEmpty(ledger: ledger, report: report) {
+                                if !dashboard { InboxHomeRow() }
                                 EmptyHomeContent(currency: currency)
                             } else if dashboard {
                                 RecapBanner(item: recapBanner)
@@ -55,6 +55,8 @@ struct HomeView: View {
                                     portrait: portrait)
                             } else {
                                 HomeHero(summary: summary, currency: currency)
+                                // MAZ-291: what waits in the Inbox, under the hero (`iphone-home-inbox-badge`).
+                                InboxHomeRow()
                                 RecapBanner(item: recapBanner)
                                 ExpectedIncomeCard(summary: summary, currency: currency, today: shell.today)
                                 FlowSummaryCard(
