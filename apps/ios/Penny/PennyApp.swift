@@ -47,9 +47,11 @@ struct PennyApp: App {
             #if PENNY_TEST_CONTROLS
                 RootView(
                     configuration: configuration, services: services, notifications: appDelegate.notifications,
-                    runtime: runtime)
-                    .modifier(TestAccessibilityOverrides(controls: controls))
-                    .modifier(TestNotificationInjection(controls: controls, notifications: appDelegate.notifications))
+                    runtime: runtime
+                )
+                .modifier(TestAccessibilityOverrides(controls: controls))
+                .modifier(TestNotificationInjection(controls: controls, notifications: appDelegate.notifications))
+                .modifier(TestCaptures(controls: controls, runtime: runtime))
             #else
                 RootView(
                     configuration: configuration, services: services, notifications: appDelegate.notifications,

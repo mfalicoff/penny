@@ -35,6 +35,11 @@ public enum PurchaseInboxRules {
         }
         public var category: LedgerCategory
         public var source: Source
+
+        public init(category: LedgerCategory, source: Source) {
+            self.category = category
+            self.source = source
+        }
     }
 
     /// The category Add starts on: the last expense whose title is the merchant (trimmed, ignoring
@@ -51,7 +56,9 @@ public enum PurchaseInboxRules {
         where entry.kind == .expense && normalized(entry.title) == name && expense[entry.categoryId] != nil {
             if last == nil || entry.date >= last!.date { last = entry }
         }
-        if let last, let category = expense[last.categoryId] { return CategorySuggestion(category: category, source: .last) }
+        if let last, let category = expense[last.categoryId] {
+            return CategorySuggestion(category: category, source: .last)
+        }
         if let defaultCategoryId, let category = expense[defaultCategoryId] {
             return CategorySuggestion(category: category, source: .chosenDefault)
         }
@@ -77,7 +84,8 @@ public enum PurchaseInboxRules {
     /// without one.
     public static func homeAmount(_ item: WirePurchaseInboxItem, home: String, rate: String?) -> Int64? {
         if item.currency == home { return item.amount }
-        guard let rate, let converted = try? Currencies.convertAmount(item.amount, from: item.currency, rate: rate, home: home)
+        guard let rate,
+            let converted = try? Currencies.convertAmount(item.amount, from: item.currency, rate: rate, home: home)
         else { return nil }
         return converted
     }

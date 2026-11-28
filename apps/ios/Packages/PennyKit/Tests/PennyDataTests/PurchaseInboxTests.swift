@@ -62,7 +62,8 @@ struct PurchaseInboxTests {
         _ = try await client.reopenPurchase(id: "p-1")
         #expect(
             transport.sent.map(path) == [
-                "POST /api/purchase-inbox", "POST /api/purchase-inbox/p-1/resolve", "POST /api/purchase-inbox/p-1/reopen",
+                "POST /api/purchase-inbox", "POST /api/purchase-inbox/p-1/resolve",
+                "POST /api/purchase-inbox/p-1/reopen",
             ])
         #expect(body(transport.sent[0])["idempotencyKey"] as? String == "ios:abc")
         #expect(body(transport.sent[1])["outcome"] as? String == "added")
@@ -160,13 +161,16 @@ struct PurchaseInboxTests {
         #expect(usual?.category.id == "transport")
         #expect(usual?.source == .usual)
         // A default that is gone (or not an expense category) is skipped.
-        #expect(PurchaseInboxRules.suggestCategory(ledger, merchant: "Esso", defaultCategoryId: "salary")?.source == .usual)
+        #expect(
+            PurchaseInboxRules.suggestCategory(ledger, merchant: "Esso", defaultCategoryId: "salary")?.source == .usual)
     }
 
     @Test("whenACardIsMapped_AccountForCard_ShouldIgnoreCaseAndSkipRemovedAccounts")
     func cardAccount() {
         let ledger = Offline.ledger()
-        let cards = [WireCardAccount(card: "Visa ··4412", accountId: "visa"), WireCardAccount(card: "Amex", accountId: "gone")]
+        let cards = [
+            WireCardAccount(card: "Visa ··4412", accountId: "visa"), WireCardAccount(card: "Amex", accountId: "gone"),
+        ]
         #expect(PurchaseInboxRules.account(forCard: "visa ··4412 ", cards: cards, ledger: ledger)?.id == "visa")
         #expect(PurchaseInboxRules.account(forCard: "Amex", cards: cards, ledger: ledger) == nil)
         #expect(PurchaseInboxRules.account(forCard: "Mastercard", cards: cards, ledger: ledger) == nil)
@@ -217,7 +221,8 @@ struct PurchaseInboxTests {
         ])
         let found = PurchaseInboxRules.matches(
             item, ledger: ledger, receipts: [far, other, receipt], accountId: "visa", calendar: Self.utc)
-        #expect(found == [.receipt(receipt, apartMilliseconds: 60_000), .entry(ledger.transactions[0], sameCard: true)])
+        #expect(
+            found == [.receipt(receipt, apartMilliseconds: 60_000), .entry(ledger.transactions[0], sameCard: true)])
         #expect(PurchaseInboxRules.apartText(60_000) == "a minute apart")
         #expect(PurchaseInboxRules.apartText(12 * 60_000) == "12 minutes apart")
         #expect(PurchaseInboxRules.apartText(3 * 3_600_000) == "3 hours apart")
@@ -251,7 +256,8 @@ struct PurchaseInboxTests {
 
     private func captured(_ key: String, at: Int64 = noon, amount: Int64 = 675) -> CapturedPurchase {
         CapturedPurchase(
-            idempotencyKey: key, merchant: "Mill St. Coffee", amount: amount, currency: "CAD", card: "Visa", capturedAt: at)
+            idempotencyKey: key, merchant: "Mill St. Coffee", amount: amount, currency: "CAD", card: "Visa",
+            capturedAt: at)
     }
 
     @Test("whenTheSameTapArrivesTwice_ShortcutsStore_ShouldKeepOnlyTheFirst")
@@ -262,7 +268,8 @@ struct PurchaseInboxTests {
         #expect(try await store.capture(captured("b", at: Self.noon + 90_000), for: scope) == .duplicate(captured("a")))
         // Another amount, or the same one after the window, is another purchase.
         #expect(try await store.capture(captured("c", amount: 700), for: scope) == .queued(captured("c", amount: 700)))
-        #expect(try await store.capture(captured("d", at: Self.noon + 200_000), for: scope) != .duplicate(captured("a")))
+        #expect(
+            try await store.capture(captured("d", at: Self.noon + 200_000), for: scope) != .duplicate(captured("a")))
         #expect(await store.queued(for: scope).map(\.idempotencyKey) == ["a", "c", "d"])
     }
 
@@ -306,14 +313,16 @@ struct PurchaseInboxTests {
     // MARK: The actions
 
     private func actions(
-        _ account: ShortcutAccount, ledger: PennyDomain.Ledger? = Offline.ledger(), fileSystem: FaultyFileSystem = .init(),
+        _ account: ShortcutAccount, ledger: PennyDomain.Ledger? = Offline.ledger(),
+        fileSystem: FaultyFileSystem = .init(),
         cards: [WireCardAccount] = [], defaultCategory: String? = nil
     ) throws -> (ShortcutActions, OfflineLedgerStore, ShortcutsStore) {
         let directory = Offline.directory()
         let files = LedgerFileStore(directory: directory, fileSystem: fileSystem)
         if let ledger {
             try files.save(
-                LocalLedgerSnapshot(base: ledger, local: ledger, baseRevision: 1, lastSyncedAt: nil), for: Offline.scope())
+                LocalLedgerSnapshot(base: ledger, local: ledger, baseRevision: 1, lastSyncedAt: nil),
+                for: Offline.scope())
         }
         let store = ShortcutsStore(files: files, now: { Date(timeIntervalSince1970: Double(Self.noon) / 1000) })
         var record = ShortcutsRecord()
@@ -360,7 +369,9 @@ struct PurchaseInboxTests {
         let (actions, _, _) = try actions(.signedIn(Offline.scope()), fileSystem: fileSystem)
         fileSystem.failReads.withLock { $0 = true }
         let before = fileSystem.writes.withLock { $0 }
-        await #expect(throws: ShortcutRefusal.lockedStorage) { try await actions.addExpense(title: "Coffee", amount: 6.75) }
+        await #expect(throws: ShortcutRefusal.lockedStorage) {
+            try await actions.addExpense(title: "Coffee", amount: 6.75)
+        }
         await #expect(throws: ShortcutRefusal.lockedStorage) {
             try await actions.capture(merchant: "Esso", amount: 62.3, currency: "CAD", card: nil)
         }
@@ -371,8 +382,10 @@ struct PurchaseInboxTests {
     func addsOffline() async throws {
         let ledger = Offline.ledger([Offline.entry("old", "2026-10-01", title: "Coffee")])
         let (actions, ledgers, _) = try actions(
-            .signedIn(Offline.scope()), ledger: ledger, cards: [WireCardAccount(card: "Visa ··4412", accountId: "visa")])
-        let added = try await actions.addExpense(title: " coffee ", amount: Decimal(string: "6.755")!, card: "visa ··4412")
+            .signedIn(Offline.scope()), ledger: ledger, cards: [WireCardAccount(card: "Visa ··4412", accountId: "visa")]
+        )
+        let added = try await actions.addExpense(
+            title: " coffee ", amount: Decimal(string: "6.755")!, card: "visa ··4412")
         #expect(added.entry.total == 676)
         #expect(added.entry.title == "coffee")
         #expect(added.category.id == "food")
@@ -393,13 +406,15 @@ struct PurchaseInboxTests {
     @Test("whenTheTitleIsNew_AddExpense_ShouldUseTheDefaultThenTheFirstExpenseCategory")
     func categoryFallback() async throws {
         let (withDefault, _, _) = try actions(.signedIn(Offline.scope()), defaultCategory: "other")
-        #expect(try await withDefault.addExpense(title: "Esso", amount: 62.3, card: "Mastercard").category.id == "other")
+        #expect(
+            try await withDefault.addExpense(title: "Esso", amount: 62.3, card: "Mastercard").category.id == "other")
         let (plain, _, _) = try actions(.signedIn(Offline.scope()))
         let added = try await plain.addExpense(title: "Esso", amount: 62.3, card: "Mastercard")
         #expect(added.category.id == "groceries")
         #expect(added.account == nil)
         // A category named in the request wins.
-        #expect(try await plain.addExpense(title: "Metro", amount: 54.18, category: "transport").category.id == "transport")
+        #expect(
+            try await plain.addExpense(title: "Metro", amount: 54.18, category: "transport").category.id == "transport")
     }
 
     @Test("whenTheLedgerWasNeverDownloaded_AddExpense_ShouldAskToOpenPennyFirst")

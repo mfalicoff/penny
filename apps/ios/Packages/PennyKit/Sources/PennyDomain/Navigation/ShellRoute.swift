@@ -1,7 +1,4 @@
-                switch path(for: next).first {
-                case .insights?, .receiptInbox?: paths[next] = []
-                default: break
-                }/// The four root tabs (contracts/design-baseline.json `navigation.iPhone.tabs`). There is no
+/// The four root tabs (contracts/design-baseline.json `navigation.iPhone.tabs`). There is no
 /// More tab: Recurring, Accounts, Categories and Settings open from Home's settings button.
 public enum AppTab: String, CaseIterable, Hashable, Sendable {
     case home, activity, shared, trips

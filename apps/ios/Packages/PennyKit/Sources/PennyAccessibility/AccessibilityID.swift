@@ -497,6 +497,7 @@ public enum AccessibilityID {
         + YearReview.all
         + Currencies.all
         + SharedCurrencies.all
+        + PurchaseInbox.all
 
     /// Prefixes of identifiers that end in a model id or raw value.
     public static let dynamicPrefixes: [String] =
@@ -510,4 +511,5 @@ public enum AccessibilityID {
         + YearReview.prefixes
         + Currencies.prefixes
         + SharedCurrencies.prefixes
+        + PurchaseInbox.prefixes
 }

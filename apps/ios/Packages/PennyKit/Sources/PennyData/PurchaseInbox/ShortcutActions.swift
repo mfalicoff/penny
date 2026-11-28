@@ -161,7 +161,8 @@ public struct ShortcutActions: Sendable {
         let scope = try await scope()
         let code = currency.uppercased()
         guard amount > 0 else { throw .notPositive }
-        guard Currencies.isCurrency(code), let minor = PurchaseCaptureRules.minorUnits(amount, currency: code), minor > 0
+        guard Currencies.isCurrency(code), let minor = PurchaseCaptureRules.minorUnits(amount, currency: code),
+            minor > 0
         else { throw amount > 0 ? .failed("Penny doesn't know this currency. Nothing was added.") : .notPositive }
         let purchase = CapturedPurchase(
             idempotencyKey: PurchaseCaptureRules.newKey(),
@@ -212,7 +213,9 @@ public struct ShortcutActions: Sendable {
         guard let minor = PurchaseCaptureRules.minorUnits(amount, currency: ledger.currency.rawValue), minor > 0 else {
             throw .notPositive
         }
-        guard let name = PurchaseCaptureRules.merchant(title) else { throw .failed(LedgerRuleError.missingTitle.message) }
+        guard let name = PurchaseCaptureRules.merchant(title) else {
+            throw .failed(LedgerRuleError.missingTitle.message)
+        }
         let fingerprint = ExpenseShortcutRules.fingerprint(title: name, amount: minor, card: card)
         if let recent = try? await shortcuts.recentExpense(fingerprint: fingerprint, for: scope) {
             throw .duplicate(ledger.entry(id: recent.entryId))

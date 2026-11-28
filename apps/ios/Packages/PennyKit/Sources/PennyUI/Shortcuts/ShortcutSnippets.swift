@@ -49,11 +49,15 @@ public struct ShortcutExpenseSnippet<Actions: View>: View {
                     color: EntryText.tileColor(.expense, category: category, id: entry.categoryId))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: entry.title).font(.callout.weight(.semibold)).lineLimit(1)
-                    Text(verbatim: ShortcutText.meta(entry, category: showsCategory ? category : nil, account: account, today: today))
-                        .font(.footnote).foregroundStyle(PennyColor.secondaryLabel).lineLimit(1)
+                    Text(
+                        verbatim: ShortcutText.meta(
+                            entry, category: showsCategory ? category : nil, account: account, today: today)
+                    )
+                    .font(.footnote).foregroundStyle(PennyColor.secondaryLabel).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                MoneyText(entry.total, meaning: .expense, currency: currency.rawValue, style: .callout.weight(.semibold))
+                MoneyText(
+                    entry.total, meaning: .expense, currency: currency.rawValue, style: .callout.weight(.semibold))
             }
             .padding(12)
             .background(PennyColor.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -73,6 +77,7 @@ public enum ShortcutText {
     public static func meta(
         _ entry: LedgerEntry, category: LedgerCategory?, account: PaymentAccount?, today: CalendarDate
     ) -> String {
-        return [DayText.short(entry.date, today: today), category?.name, account?.name].compactMap { $0 }.joined(separator: " · ")
+        return [DayText.short(entry.date, today: today), category?.name, account?.name].compactMap { $0 }.joined(
+            separator: " · ")
     }
 }

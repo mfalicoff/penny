@@ -226,7 +226,9 @@ public final class PurchaseInboxModel {
     private func serverID(_ item: WirePurchaseInboxItem, _ service: any PurchaseInboxService) async throws -> String {
         guard isLocal(item) else { return item.id }
         let key = String(item.id.dropFirst(CapturedPurchase.localPrefix.count))
-        guard let purchase = local.first(where: { $0.idempotencyKey == key }) else { throw APIError.notFound(message: nil) }
+        guard let purchase = local.first(where: { $0.idempotencyKey == key }) else {
+            throw APIError.notFound(message: nil)
+        }
         let uploaded = try await service.capture(purchase.upload)
         if let store, let scope {
             _ = await store.upload(for: scope, using: service)
@@ -265,7 +267,10 @@ public final class PurchaseInboxModel {
         }
         if let accountId {
             guard !trimmed.isEmpty else { return "Enter the card's name as Wallet shows it." }
-            guard !next.contains(where: { PurchaseInboxRules.normalized($0.card) == PurchaseInboxRules.normalized(trimmed) })
+            guard
+                !next.contains(where: {
+                    PurchaseInboxRules.normalized($0.card) == PurchaseInboxRules.normalized(trimmed)
+                })
             else { return "You already have a card with this name." }
             guard next.count < APIClient.maxCards else { return "You can map up to 50 cards." }
             next.append(WireCardAccount(card: trimmed, accountId: accountId))

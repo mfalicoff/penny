@@ -29,9 +29,16 @@ public struct AppServices {
     /// The monthly recap's dismissed banners and its notification (MAZ-292). In memory, with no
     /// notification, outside `live()`.
     public var recap = MonthlyRecap(defaults: nil, center: nil)
+<<<<<<< HEAD
     /// Renewal reminders for yearly schedules (MAZ-290). In memory, with no notification, outside
     /// `live()`.
     public var renewals = RenewalReminders(defaults: nil, center: nil)
+||||||| parent of 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
+=======
+    /// The purchases reminder and the Inbox count on the app icon (MAZ-291). In memory, with no
+    /// notification, outside `live()`.
+    public var purchaseNudge = PurchaseNudge(defaults: nil, center: nil)
+>>>>>>> 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
 
     public init(
         preferences: any DevicePreferences, lock: AppLockController,
@@ -64,7 +71,12 @@ public struct AppServices {
         services.widgets = WidgetPublisher.live()
         #if canImport(UserNotifications)
             services.recap = .live()
+<<<<<<< HEAD
             services.renewals = .live()
+||||||| parent of 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
+=======
+            services.purchaseNudge = .live()
+>>>>>>> 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
         #endif
         let recorder = TelemetryRecorder(resource: .current(), pending: .standard())
         services.telemetry = ClientTelemetry(store: UserDefaultsTelemetryChoiceStore(), recorder: recorder)

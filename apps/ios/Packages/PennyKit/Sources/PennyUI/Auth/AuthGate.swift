@@ -90,6 +90,7 @@ struct AuthGate: View {
                                 store: runtime?.shortcuts, scope: account.scope,
                                 available: { sync.canUseOnlineOnlyActions })
                             shell.purchaseInbox.start()
+                            shell.purchaseNudge = services.purchaseNudge
                             shell.receiptAttacher = ReceiptAttacher(
                                 workspace: shell.workspace,
                                 households: auth.client.map {

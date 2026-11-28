@@ -23,8 +23,14 @@ struct AppShell: View {
         .environment(shell)
         // The Home Screen widgets follow the account's ledger (MAZ-80); never the demo's.
         .modifier(WidgetPublishing(shell: shell))
+<<<<<<< HEAD
         // Renewal reminders follow the ledger: pause, remove and edit (MAZ-290).
         .modifier(RenewalScheduling(shell: shell))
+||||||| parent of 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
+=======
+        // MAZ-291: the Inbox count on the app icon and the evening reminder follow the Inbox.
+        .modifier(InboxBadgeKeeper(shell: shell))
+>>>>>>> 5b3a240 (feat(ios): triage Apple Pay purchases in the Inbox, with Settings › Shortcuts and the evening reminder)
         // Today moves on at midnight and when the app comes back, so income dated on the new
         // day leaves Expected for Left to spend without a relaunch (MAZ-136).
         .task { await shell.followDayChanges() }
@@ -252,7 +258,7 @@ struct DetailPage: View {
         case .moneyFlow: MoneyFlowView()
         case .insights: InsightsView()
         case .categorySpending(let ids, let title): CategorySpendingView(categoryIds: ids, title: title)
-        case .receiptInbox(let item): ReceiptInboxView(openItemID: item)
+        case .receiptInbox(let item): InboxView(openItemID: item)
         case .recap(let month): RecapView(month: month)
         }
     }
@@ -330,7 +336,7 @@ private struct SplitShell: View {
     @ViewBuilder
     private var detail: some View {
         switch shell.route.sidebarSelection {
-        case .tab, .insights, .household, .trip:
+        case .tab, .insights, .inbox, .household, .trip:
             // Insights and each household and trip are pages of their tab's stack (MAZ-182).
             TabStack(tab: shell.route.tab).id(shell.route.tab)
         case .manage(let page):
@@ -365,6 +371,12 @@ private struct Sidebar: View {
                 item(.tab(.home), "Home", "house", selected: selected)
                 item(.tab(.activity), "Activity", "list.bullet", selected: selected)
                 item(.insights, "Insights", "chart.pie", selected: selected)
+                // MAZ-291: the Inbox, with its count.
+                if shell.inboxShown {
+                    item(
+                        .inbox, "Inbox", "tray", detail: shell.inboxCount > 0 ? "\(shell.inboxCount)" : nil,
+                        spoken: PurchaseInboxRules.countLabel(shell.inboxCount), selected: selected, badge: true)
+                }
             } header: {
                 SidebarBrand()
             }
@@ -432,7 +444,7 @@ private struct Sidebar: View {
     /// in the tint when focused).
     private func item(
         _ value: SidebarItem, _ title: String, _ symbol: String, detail: String? = nil, spoken: String? = nil,
-        selected: SidebarItem, id: String? = nil
+        selected: SidebarItem, id: String? = nil, badge: Bool = false
     ) -> some View {
         let isSelected = value == selected
         return Button {
@@ -445,7 +457,9 @@ private struct Sidebar: View {
                     Image(systemName: symbol).foregroundStyle(isSelected ? Color.white : PennyColor.tint)
                 }
                 Spacer(minLength: 8)
-                if let detail {
+                if badge, let detail {
+                    CountBadge(count: Int(detail) ?? 0, selected: isSelected).accessibilityLabel(spoken ?? detail)
+                } else if let detail {
                     Text(detail)
                         .font(.subheadline.weight(.medium))
                         .monospacedDigit()

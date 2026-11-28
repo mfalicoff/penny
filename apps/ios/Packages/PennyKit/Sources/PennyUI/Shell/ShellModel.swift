@@ -81,6 +81,8 @@ final class ShellModel {
     /// Apple Pay purchases in the Inbox and the card mapping (MAZ-291). Without a service (the demo,
     /// previews) it shows nothing.
     var purchaseInbox = PurchaseInboxModel(service: nil)
+    /// The purchases reminder and the app icon's count (MAZ-291), from `AppServices`.
+    var purchaseNudge = PurchaseNudge(defaults: nil, center: nil)
     /// Attaches inbox files with the normal saves; nil in the demo and previews.
     var receiptAttacher: ReceiptAttacher?
     /// An inbox file Receipt inbox › New expense opens Add entry with, taken once by the form.
@@ -356,13 +358,36 @@ final class ShellModel {
 
     func undoToast() async -> SaveFailure? {
         guard let toast, toast.canUndo else { return nil }
+        let extra = toastUndo?.id == toast.id ? toastUndo : nil
+        toastUndo = nil
         dismissToast()
-        if case .failure(let failure) = await workspace.undo(toast) {
+        if extra?.replacesSave != true, case .failure(let failure) = await workspace.undo(toast) {
             failedCount += 1
             return failure
         }
+        if let extra, let message = await extra.action() {
+            failedCount += 1
+            return .unavailable(message)
+        }
         undoCount += 1
         return nil
+    }
+
+    /// What the toast's Undo does besides reverting its save, or instead of it (MAZ-291: a purchase
+    /// goes back to To review). Returns the failure's message.
+    @ObservationIgnored private var toastUndo: (id: UUID, replacesSave: Bool, action: () async -> String?)?
+
+    /// A toast whose Undo is `undo` alone (nothing was saved to the ledger: a purchase discarded).
+    func notify(_ summary: ChangeSummary, undo: @escaping () async -> String?) {
+        let saved = SavedChange(summary: summary, canUndo: true)
+        toastUndo = (saved.id, true, undo)
+        show(saved)
+    }
+
+    /// After `commit`: the toast showing now also runs `action` when it is undone.
+    func alsoOnUndo(_ action: @escaping () async -> String?) {
+        guard let toast, toast.canUndo else { return }
+        toastUndo = (toast.id, false, action)
     }
 
     /// Sync now and Retry: syncs, and plays the success or error haptic when that sync ends.
