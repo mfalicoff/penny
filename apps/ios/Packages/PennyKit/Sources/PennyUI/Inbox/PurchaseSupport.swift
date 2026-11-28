@@ -337,13 +337,13 @@ struct PurchaseChip: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if let symbol { Image(systemName: symbol).font(.caption.weight(.semibold)).accessibilityHidden(true) }
+            if let symbol { Image(systemName: symbol).font(.caption2.weight(.semibold)).accessibilityHidden(true) }
             Text(title)
         }
-        .font(.footnote.weight(.semibold))
+        .font(.caption.weight(.semibold))
         .foregroundStyle(foreground)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 9)
+        .padding(.vertical, 3)
         .background(background, in: Capsule())
     }
 

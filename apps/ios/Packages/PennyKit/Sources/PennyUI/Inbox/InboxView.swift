@@ -134,6 +134,7 @@ struct InboxView: View {
                     .foregroundStyle(PennyColor.label)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 6)
+                    .listRowSeparator(.hidden)
                 Picker("Show", selection: $filter) {
                     Text("To review").tag(InboxFilter.toReview)
                     Text("Done").tag(InboxFilter.done)

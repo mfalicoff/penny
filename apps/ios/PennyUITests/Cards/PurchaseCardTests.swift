@@ -178,12 +178,16 @@ extension CardCaptureTests {
             try card.penny.openSettings()
             try card.penny.reveal(Purchases.nudge, above: card.app.frame.height - 200)
             let row = try card.penny.wait(for: Purchases.nudge)
-            if row.switches.firstMatch.exists {
-                row.switches.firstMatch.tap()
-            } else {
-                row.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+            // The switch sits at the row's trailing end; a tap that lands while the sheet settles is retried.
+            for _ in 0..<3 where !card.penny.element(Purchases.nudgeDetails).exists {
+                if row.switches.firstMatch.exists {
+                    row.switches.firstMatch.tap()
+                } else {
+                    row.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap()
+                }
+                _ = card.penny.acceptSystemAlert("Allow", timeout: 15)
+                _ = card.penny.element(Purchases.nudgeDetails).waitForExistence(timeout: 5)
             }
-            _ = card.penny.acceptSystemAlert("Allow")
             try card.penny.wait(for: Purchases.nudgeDetails, timeout: 10)
             try card.penny.reveal(Purchases.nudgeDetails, above: card.app.frame.height - 160)
         }

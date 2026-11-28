@@ -180,7 +180,11 @@ struct SettingsView: View {
         .background(PennyColor.background)
         .navigationTitle("Settings")
         .modifier(SheetTitle(isSheet: onDone != nil))
-        .task { await shell.receiptInbox.refresh() }
+        .task {
+            await shell.receiptInbox.refresh()
+            // MAZ-291: the Shortcuts row counts the mapped cards.
+            if shell.account != nil, !shell.purchaseInbox.cardsLoaded { await shell.purchaseInbox.refreshCards() }
+        }
         .toolbar {
             if let onDone {
                 ToolbarItem(placement: .confirmationAction) {
