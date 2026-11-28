@@ -323,8 +323,8 @@ struct ShareTripSheet: View {
                         )
                         .accessibilityIdentifier("shareTrip.private")
                         point(
-                            "calendar", "Balances settle by month",
-                            "Each month's balance is separate, and months don't offset each other.")
+                            "calendar", "Balances settle across the whole trip",
+                            "Expenses in every month add up to one balance per person.")
                     }
                     .padding(.top, 26)
                     .padding(.horizontal, 8)

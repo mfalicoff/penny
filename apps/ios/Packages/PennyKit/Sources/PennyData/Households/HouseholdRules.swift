@@ -136,16 +136,20 @@ public enum ShareStatus: String, Equatable, Sendable {
     case none
     /// Recorded as repaid (an individual payment).
     case paid
-    /// The month was settled monthly, so it's part of that payment.
+    /// The month was settled monthly (a shared trip: the trip has a whole-trip payment), so it's
+    /// part of that payment.
     case monthly
     case unpaid
 
-    public var label: String {
+    public var label: String { label(isTrip: false) }
+
+    /// A shared trip settles as a whole, so its closed shares settle with the trip.
+    public func label(isTrip: Bool) -> String {
         switch self {
         case .payer: "Paid the expense"
         case .none: "Nothing to repay"
         case .paid: "Repaid"
-        case .monthly: "Settles with the month"
+        case .monthly: isTrip ? "Settles with the trip" : "Settles with the month"
         case .unpaid: "Not repaid yet"
         }
     }
@@ -206,6 +210,60 @@ extension WireMonthRecap {
     }
 
     public var monthKey: MonthKey? { MonthKey(month) }
+}
+
+extension WireTripSettlement {
+    /// The viewer's balance on the whole trip: positive gets money back, negative owes.
+    public func balance(of userId: String?) -> Int64 {
+        guard let userId else { return 0 }
+        return balances.first { $0.userId == userId }?.balanceCents ?? 0
+    }
+}
+
+/// What a page's Balances shows: a household's month, or a shared trip as a whole (a trip
+/// settles across every month of it; households settle month by month).
+public struct HouseholdSettlement: Equatable, Sendable {
+    public enum Scope: Equatable, Sendable {
+        /// One month of a household: payments open on its last day (UTC).
+        case month(MonthKey)
+        /// A shared trip as a whole: payments can be recorded at any time.
+        case trip
+    }
+
+    public var scope: Scope
+    public var balances: [WireBalance]
+    public var suggestions: [WireTransfer]
+    /// Payments are past due: a past month, or a trip that ended, still has suggestions.
+    public var overdue: Bool
+
+    public init(scope: Scope, balances: [WireBalance], suggestions: [WireTransfer], overdue: Bool) {
+        self.scope = scope
+        self.balances = balances
+        self.suggestions = suggestions
+        self.overdue = overdue
+    }
+
+    /// A household's month. It is overdue once the server says so or lists it among the overdue months.
+    public init(recap: WireMonthRecap, month: MonthKey) {
+        self.init(
+            scope: .month(month), balances: recap.balances, suggestions: recap.suggestions,
+            overdue: recap.overdue || recap.overdueMonths.contains("\(month)"))
+    }
+
+    /// A shared trip as a whole.
+    public init(trip: WireTripSettlement) {
+        self.init(scope: .trip, balances: trip.balances, suggestions: trip.suggestions, overdue: trip.overdue)
+    }
+
+    public var isTrip: Bool { scope == .trip }
+
+    /// Someone shared something and nothing is left to pay.
+    public var isSettled: Bool { suggestions.isEmpty && !balances.isEmpty }
+
+    public func balance(of userId: String?) -> Int64 {
+        guard let userId else { return 0 }
+        return balances.first { $0.userId == userId }?.balanceCents ?? 0
+    }
 }
 
 /// Which history entries a filter chip keeps.
@@ -387,7 +445,7 @@ public struct StaleShareChange: Equatable, Sendable {
     public enum Cause: Equatable, Sendable {
         /// Someone recorded a payment; `fromUserId` is the share it settled.
         case payment(recordedBy: String, fromUserId: String, at: Int64)
-        /// The month was settled with a monthly payment.
+        /// The month was settled with a monthly payment (a shared trip: the trip with a trip payment).
         case monthly
         case edit(editedBy: String, at: Int64)
     }
@@ -411,9 +469,11 @@ public struct StaleShareChange: Equatable, Sendable {
     public var cause: Cause
     public var rows: [Row]
 
-    /// `fromUserId` is the share the sheet was recording; `money` formats cents.
+    /// `fromUserId` is the share the sheet was recording; `money` formats cents; `isTrip` says
+    /// statuses for a shared trip, which settles as a whole.
     public init(
-        before: WireSharedExpense, now: WireSharedExpense, fromUserId: String, money: (Int64) -> String
+        before: WireSharedExpense, now: WireSharedExpense, fromUserId: String, isTrip: Bool = false,
+        money: (Int64) -> String
     ) {
         let added = now.payments.filter { !before.payments.contains($0) }
         let latest = added.max { $0.createdAt < $1.createdAt }
@@ -439,7 +499,8 @@ public struct StaleShareChange: Equatable, Sendable {
         let oldStatus = before.status(of: fromUserId)
         let newStatus = now.status(of: fromUserId)
         if oldStatus != newStatus {
-            rows.append(Row(value: .status, before: oldStatus.label, now: newStatus.label))
+            rows.append(
+                Row(value: .status, before: oldStatus.label(isTrip: isTrip), now: newStatus.label(isTrip: isTrip)))
         }
         self.rows = rows
     }

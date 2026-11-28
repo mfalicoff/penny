@@ -5,7 +5,7 @@ import SwiftUI
 
 /// `penny://trips/<id>` and a trip row (MAZ-76): a personal trip by its ledger id, else a shared
 /// trip by its household id, as in the browser. A shared trip is the household
-/// page in trip words (`HouseholdPage`): Expenses for the whole trip, Balances by month, People.
+/// page in trip words (`HouseholdPage`): Expenses for the whole trip, Balances for the whole trip, People.
 struct TripDetailView: View {
     @Environment(ShellModel.self) private var shell
     let id: String

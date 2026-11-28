@@ -8,7 +8,8 @@ import SwiftUI
 ///
 /// Penny never moves money: these screens say so, and recording changes balances only, never
 /// anyone's spending. A share payment settles one member's whole share of one expense; a monthly
-/// payment records a full suggested transfer, from the month's last day (UTC). If the expense
+/// payment records a full suggested transfer, from the month's last day (UTC); a shared trip's
+/// records one for the whole trip, at any time and without naming a month. If the expense
 /// or the suggestion changed after it was read, nothing is recorded: the sheet shows the old and
 /// new amounts and offers only Review (no "record anyway").
 struct PaymentSheet: View {
@@ -30,11 +31,12 @@ struct PaymentSheet: View {
                     if let staleExpense {
                         StaleExpenseView(
                             old: staleExpense.old, latest: staleExpense.latest, from: transfer.from,
-                            people: model.people, currency: model.currency, now: now()
+                            people: model.people, currency: model.currency, now: now(), isTrip: model.isTrip
                         ) { dismiss() }
                     } else if let staleSuggestions {
                         StaleMonthlyView(
-                            suggestions: staleSuggestions, people: model.people, currency: model.currency
+                            suggestions: staleSuggestions, people: model.people, currency: model.currency,
+                            isTrip: model.isTrip
                         ) { dismiss() }
                     } else {
                         details
@@ -68,7 +70,8 @@ struct PaymentSheet: View {
     private var transfer: (from: String, to: String, amount: Int64) {
         switch request {
         case .share(let expense, let from): (from, expense.payerUserId, expense.share(of: from))
-        case .monthly(let transfer, _): (transfer.fromUserId, transfer.toUserId, transfer.amountCents)
+        case .monthly(let transfer, _), .trip(let transfer):
+            (transfer.fromUserId, transfer.toUserId, transfer.amountCents)
         }
     }
 
@@ -142,20 +145,26 @@ struct PaymentSheet: View {
         .accessibilityIdentifier(isMonthly ? "recordMonthly.confirm" : "recordShare.confirm")
     }
 
+    /// A suggested payment (a household's month or a shared trip's), not one share: it keeps the
+    /// monthly sheet's identifiers.
     private var isMonthly: Bool {
-        if case .monthly = request { return true }
-        return false
+        if case .share = request { return false }
+        return true
     }
 
     private var month: MonthKey {
         switch request {
         case .monthly(_, let month): month
         case .share(let expense, _): expense.calendarDate.map(MonthKey.init) ?? model.month
+        case .trip: model.month
         }
     }
 
+    /// A household month's payments open on its last day (UTC); a trip's are always open, since a
+    /// trip settles as a whole.
     private var isOpen: Bool {
-        SettlementCalendar.monthlyPaymentsOpen(month, at: now())
+        if case .trip = request { return true }
+        return SettlementCalendar.monthlyPaymentsOpen(month, at: now())
     }
 
     private var subtitle: String {
@@ -166,6 +175,8 @@ struct PaymentSheet: View {
                 + HouseholdText.day(expense.date)
         case .monthly(_, let month):
             "The full suggested payment for \(HouseholdText.month(month)), so this month's balance between you two is settled."
+        case .trip:
+            "The full suggested payment for the trip, so the trip's balance between you two is settled."
         }
     }
 
@@ -198,6 +209,12 @@ struct PaymentSheet: View {
             case .stale(let current): staleSuggestions = current
             case .failed(let refused): failure = refused
             }
+        case .trip(let transfer):
+            switch await model.recordTrip(transfer) {
+            case .recorded: dismiss()
+            case .stale(let current): staleSuggestions = current
+            case .failed(let refused): failure = refused
+            }
         }
     }
 }
@@ -214,11 +231,15 @@ private struct StaleExpenseView: View {
     let currency: String
     /// The current instant, for "Mira · 2 min ago".
     let now: Date
+    /// A shared trip: it settles as a whole, so nothing names a month.
+    var isTrip = false
     let review: () -> Void
 
     var body: some View {
         let change = latest.map { now in
-            StaleShareChange(before: old, now: now, fromUserId: from) { MoneyFormat.amount($0, currency: currency) }
+            StaleShareChange(before: old, now: now, fromUserId: from, isTrip: isTrip) {
+                MoneyFormat.amount($0, currency: currency)
+            }
         }
         VStack(alignment: .leading, spacing: 16) {
             StatusBanner(tone: .error, title: title(change), message: message(change))
@@ -269,6 +290,10 @@ private struct StaleExpenseView: View {
             return "\(actor) already recorded \(people.possessive(from)) share as paid after you opened this "
                 + "payment\(device). There's nothing left to record for it."
         case .monthly:
+            if isTrip {
+                return "A payment for the trip was recorded after you opened this one, so this share now settles "
+                    + "with the trip."
+            }
             let month = latest.calendarDate.map { HouseholdText.month(MonthKey($0)) } ?? "its month"
             return "A monthly payment was recorded for \(month) after you opened this payment, so this share now "
                 + "settles with the month."
@@ -319,6 +344,8 @@ private struct StaleMonthlyView: View {
     let suggestions: [WireTransfer]
     let people: HouseholdPeople
     let currency: String
+    /// A shared trip: it settles as a whole, so nothing names a month.
+    var isTrip = false
     let review: () -> Void
 
     var body: some View {
@@ -332,7 +359,8 @@ private struct StaleMonthlyView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Suggested now").font(.headline)
                 if suggestions.isEmpty {
-                    Text("Nothing left to settle this month.").foregroundStyle(PennyColor.secondaryLabel)
+                    Text(isTrip ? "Nothing left to settle on this trip." : "Nothing left to settle this month.")
+                        .foregroundStyle(PennyColor.secondaryLabel)
                 }
                 ForEach(suggestions, id: \.self) { transfer in
                     HStack {

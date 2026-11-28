@@ -17,7 +17,7 @@ public enum HouseholdLoad: Equatable, Sendable {
 }
 
 /// The Shared tab's list (MAZ-75): every household the account has joined, with the viewer's
-/// balance for the current month, plus create and join. Online only: nothing here is kept on
+/// balance for the current month (a shared trip's for the whole trip), plus create and join. Online only: nothing here is kept on
 /// disk, and a failed read keeps the last list with the reason.
 ///
 /// One per signed-in shell. Unsaved shared-expense drafts live here too (`drafts`), so a draft
@@ -26,7 +26,8 @@ public enum HouseholdLoad: Equatable, Sendable {
 @Observable
 public final class HouseholdDirectory {
     public private(set) var households: [WireHousehold] = []
-    /// The viewer's balance in each household's current month, when it could be read.
+    /// The viewer's balance in each household's current month (a shared trip: the whole trip),
+    /// when it could be read.
     public private(set) var balances: [String: Int64] = [:]
     public private(set) var memberFaces: [String: [PersonFace]] = [:]
     /// The viewer's user id, from the first household whose members could be read.
@@ -73,9 +74,9 @@ public final class HouseholdDirectory {
                 for household in list {
                     group.addTask {
                         async let detail = try? service.household(id: household.id)
-                        async let recap = try? service.monthRecap(householdId: household.id, month: month)
+                        async let settlement = Self.settlement(of: household, month: month, service: service)
                         let people = await detail.map { HouseholdPeople(members: $0.members, email: email) }
-                        let balance = await recap.map { $0.balance(of: people?.meId) }
+                        let balance = await settlement.map { $0.balance(of: people?.meId) }
                         let letters = people.map { people in people.current.map { people.face($0.userId) } } ?? []
                         return (household.id, balance, letters, people?.meId)
                     }
@@ -97,7 +98,20 @@ public final class HouseholdDirectory {
         }
     }
 
-    /// The viewer's net across the households whose month could be read.
+    /// A row's balance: a household's current month, or a shared trip as a whole. Nil when it
+    /// can't be read.
+    nonisolated private static func settlement(
+        of household: WireHousehold, month: MonthKey, service: any HouseholdService
+    ) async -> HouseholdSettlement? {
+        if household.trip != nil {
+            return (try? await service.tripSettlement(householdId: household.id)).map(HouseholdSettlement.init(trip:))
+        }
+        return (try? await service.monthRecap(householdId: household.id, month: month)).map {
+            HouseholdSettlement(recap: $0, month: month)
+        }
+    }
+
+    /// The viewer's net across the households whose month (or trip) could be read.
     public var overallBalance: Int64 { balances.values.reduce(0, +) }
 
     /// Households the list returned. A household that is readable but no longer listed was
@@ -168,6 +182,10 @@ public final class HouseholdDirectory {
 /// One household's page (MAZ-75): members, the month's expenses, balances and suggestions,
 /// shared rules, the invite and the membership actions. Every write goes to the server and
 /// then the page reads again, because balances, suggestions and restrictions are the server's.
+///
+/// A shared trip settles as a whole, not by month: its page reads the trip's settlement
+/// (`tripSettlement`) instead of a month's recap, and records payments for the whole trip.
+/// Views read `settlement` for either.
 @MainActor
 @Observable
 public final class HouseholdModel {
@@ -177,7 +195,10 @@ public final class HouseholdModel {
     public private(set) var month: MonthKey
     /// Whether the last month change went to an earlier month, for the slide of the page.
     public private(set) var monthMovedEarlier = false
+    /// The month on screen, for a household (nil for a shared trip, which has no month).
     public private(set) var recap: WireMonthRecap?
+    /// A shared trip's balances and suggestions across the whole trip (nil for a household).
+    public private(set) var tripSettlement: WireTripSettlement?
     public private(set) var rules: [WireSharedRule] = []
     /// Each past month still waiting for payments, other than the one on screen, with its own
     /// suggestions, newest first (`iphone-shared-balances` lists them under the month's own).
@@ -220,8 +241,17 @@ public final class HouseholdModel {
     /// Archived, or the viewer left or was removed: history stays readable, nothing changes.
     public var isReadOnly: Bool { isArchived || !people.viewerIsCurrent }
     public var currency: String { household?.currency ?? Currency.cad.rawValue }
+    /// The month's expenses of a household. A shared trip lists its expenses for the whole trip
+    /// from `TripDirectory.expenses(for:)`, so this is empty for a trip.
     public var expenses: [WireSharedExpense] { recap?.expenses ?? [] }
-    public var viewerBalance: Int64 { recap?.balance(of: people.meId) ?? 0 }
+    /// A shared trip: it settles as a whole, not by month.
+    public var isTrip: Bool { household?.trip != nil }
+    /// What Balances shows: the month's for a household, the whole trip's for a shared trip.
+    public var settlement: HouseholdSettlement? {
+        if isTrip { return tripSettlement.map(HouseholdSettlement.init(trip:)) }
+        return recap.map { HouseholdSettlement(recap: $0, month: MonthKey($0.month) ?? month) }
+    }
+    public var viewerBalance: Int64 { settlement?.balance(of: people.meId) ?? 0 }
 
     /// Why nothing can be changed here, when that's the case.
     public var readOnlyReason: String? {
@@ -276,32 +306,74 @@ public final class HouseholdModel {
         load = .loading
         let requested = month
         let generation = monthGeneration
+        // A shared trip settles as a whole and a household by month. Whether this is a trip is
+        // known from the last read or the list, so the right one is read alongside the rest. On a
+        // first read without either, the month is read as for a household (the common case), and
+        // a trip's settlement once the household says it is one.
+        let knownTrip =
+            household.map { $0.trip != nil }
+            ?? directory?.households.first { $0.id == id }.map { $0.trip != nil }
+        let recapRead = knownTrip != true ? monthRead(requested) : nil
+        let tripRead = knownTrip == true ? tripSettlementRead() : nil
+        defer {
+            recapRead?.cancel()
+            tripRead?.cancel()
+        }
         do {
             async let detail = service.household(id: id)
-            async let recap = service.monthRecap(householdId: id, month: requested)
             async let rules = service.sharedRules(householdId: id)
             async let listed = service.households()
             let loaded = try await detail
             self.detail = loaded
             people = HouseholdPeople(members: loaded.members, email: email)
             isArchived = !(try await listed).contains { $0.id == id }
-            do {
-                let answer = try await recap
-                // The person moved to another month meanwhile: that month's own read shows it.
-                if generation == monthGeneration { self.recap = answer }
-            } catch let error as APIError {
-                // A former member asking for a month after they left: no rows, not a failure.
-                guard case .notFound = error else { throw error }
-                if generation == monthGeneration { self.recap = WireMonthRecap(month: "\(requested)") }
+            if loaded.household.trip != nil {
+                recap = nil
+                overdueRecaps = []
+                do {
+                    tripSettlement = try await Self.value(of: tripRead ?? tripSettlementRead())
+                } catch let error as APIError {
+                    // A former member whose rows are gone: nothing to settle, not a failure.
+                    guard case .notFound = error else { throw error }
+                    tripSettlement = WireTripSettlement()
+                }
+            } else {
+                tripSettlement = nil
+                do {
+                    let answer = try await Self.value(of: recapRead ?? monthRead(requested))
+                    // The person moved to another month meanwhile: that month's own read shows it.
+                    if generation == monthGeneration { self.recap = answer }
+                } catch let error as APIError {
+                    // A former member asking for a month after they left: no rows, not a failure.
+                    guard case .notFound = error else { throw error }
+                    if generation == monthGeneration { self.recap = WireMonthRecap(month: "\(requested)") }
+                }
             }
             self.rules = (try? await rules) ?? []
             directory?.update(loaded.household)
-            if generation == monthGeneration { await readOverdue(generation: generation) }
+            if !isTrip, generation == monthGeneration { await readOverdue(generation: generation) }
             load = .loaded
         } catch is CancellationError {
             load = detail == nil ? .idle : .loaded
         } catch {
             load = .failed(HouseholdFailure(error))
+        }
+    }
+
+    private func monthRead(_ month: MonthKey) -> Task<WireMonthRecap, any Error> {
+        Task { [service, id] in try await service.monthRecap(householdId: id, month: month) }
+    }
+
+    private func tripSettlementRead() -> Task<WireTripSettlement, any Error> {
+        Task { [service, id] in try await service.tripSettlement(householdId: id) }
+    }
+
+    /// A read started ahead, cancelled with the page's read.
+    private static func value<Value: Sendable>(of task: Task<Value, any Error>) async throws -> Value {
+        try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
         }
     }
 
@@ -449,20 +521,21 @@ public final class HouseholdModel {
             let updated = try await service.recordSharePayment(
                 householdId: id, expenseId: expense.id, fromUserId: fromUserId, revision: expense.revision)
             writeCount += 1
-            await reloadMonth()
+            await reloadSettlement()
             return .recorded(updated)
         } catch {
             let failure = HouseholdFailure(error)
             guard failure.kind == .stale || failure.kind == .gone else {
-                if failure.kind == .restricted || failure.kind == .membership { await reloadMonth() }
+                if failure.kind == .restricted || failure.kind == .membership { await reloadSettlement() }
                 return .failed(failure)
             }
             let latest = try? await service.sharedExpense(householdId: id, id: expense.id)
-            await reloadMonth()
+            await reloadSettlement()
             return .stale(old: expense, latest: latest)
         }
     }
 
+    /// What recording a suggested transfer came to: a household's month, or a shared trip's.
     public enum MonthlyOutcome: Equatable, Sendable {
         case recorded(WireReimbursement)
         /// The suggestion changed (someone recorded it, or an expense changed): nothing was
@@ -471,19 +544,41 @@ public final class HouseholdModel {
         case failed(HouseholdFailure)
     }
 
+    /// Records a full suggested whole-trip transfer that already happened outside Penny. A trip
+    /// settles as a whole, so there is no month and no date it waits for.
+    public func recordTrip(_ transfer: WireTransfer) async -> MonthlyOutcome {
+        guard !isReadOnly else { return .failed(HouseholdFailure(.membership, readOnlyReason ?? "")) }
+        do {
+            let recorded = try await service.recordTripPayment(householdId: id, transfer: transfer)
+            writeCount += 1
+            await reloadSettlement()
+            return .recorded(recorded)
+        } catch {
+            let failure = HouseholdFailure(error)
+            guard failure.kind == .stale else { return .failed(failure) }
+            let current = try? await service.tripSettlement(householdId: id)
+            if let current { tripSettlement = current }
+            if let detail = try? await service.household(id: id) {
+                self.detail = detail
+                people = HouseholdPeople(members: detail.members, email: email)
+            }
+            return .stale(current: current?.suggestions ?? [])
+        }
+    }
+
     /// Records a full suggested monthly transfer that already happened outside Penny.
     public func recordMonthly(_ transfer: WireTransfer, month target: MonthKey) async -> MonthlyOutcome {
         guard !isReadOnly else { return .failed(HouseholdFailure(.membership, readOnlyReason ?? "")) }
         do {
             let recorded = try await service.recordMonthlyPayment(householdId: id, month: target, transfer: transfer)
             writeCount += 1
-            await reloadMonth()
+            await reloadSettlement()
             return .recorded(recorded)
         } catch {
             let failure = HouseholdFailure(error)
             guard failure.kind == .stale else { return .failed(failure) }
             let current = (try? await service.monthRecap(householdId: id, month: target))?.suggestions ?? []
-            await reloadMonth()
+            await reloadSettlement()
             return .stale(current: current)
         }
     }
@@ -529,10 +624,18 @@ public final class HouseholdModel {
 
     // MARK: Plumbing
 
-    private func reloadMonth() async {
-        let generation = monthGeneration
-        if let recap = try? await service.monthRecap(householdId: id, month: month), generation == monthGeneration {
-            self.recap = recap
+    /// Reads the balances again after a payment: the whole trip's for a shared trip, the month
+    /// on screen's for a household.
+    private func reloadSettlement() async {
+        if isTrip {
+            if let settlement = try? await service.tripSettlement(householdId: id) { tripSettlement = settlement }
+        } else {
+            let generation = monthGeneration
+            if let recap = try? await service.monthRecap(householdId: id, month: month),
+                generation == monthGeneration
+            {
+                self.recap = recap
+            }
         }
         if let detail = try? await service.household(id: id) {
             self.detail = detail

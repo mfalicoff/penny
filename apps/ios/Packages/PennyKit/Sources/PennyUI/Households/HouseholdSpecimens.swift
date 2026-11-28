@@ -147,6 +147,23 @@ struct PreviewHouseholds: HouseholdService {
     {
         throw APIError.conflict(message: "This is no longer the full suggested reimbursement.")
     }
+    /// The Lisbon trip as a whole: its balances and payments add up across every month.
+    static let tripSettlement = WireTripSettlement(
+        balances: [
+            WireBalance(userId: jo, balanceCents: -11_500), WireBalance(userId: me, balanceCents: 34_250),
+            WireBalance(userId: mira, balanceCents: -22_750),
+        ],
+        suggestions: [
+            WireTransfer(fromUserId: mira, toUserId: me, amountCents: 22_750),
+            WireTransfer(fromUserId: jo, toUserId: me, amountCents: 11_500),
+        ])
+    func tripSettlement(householdId: String) async throws -> WireTripSettlement {
+        guard householdId == Self.lisbon.id else { throw APIError.notFound(message: "Trip not found.") }
+        return Self.tripSettlement
+    }
+    func recordTripPayment(householdId: String, transfer: WireTransfer) async throws -> WireReimbursement {
+        throw APIError.conflict(message: "This is no longer the full suggested reimbursement.")
+    }
     func createSharedRule(householdId: String, _ input: WireRuleInput) async throws -> WireSharedRule {
         throw APIError.offline
     }

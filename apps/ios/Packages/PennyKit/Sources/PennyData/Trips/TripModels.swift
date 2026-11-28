@@ -134,7 +134,7 @@ public final class TripDirectory {
 }
 
 /// Every shared expense of one shared trip, whatever its month (MAZ-76): a trip's bookings are
-/// often a month before it. Balances still settle month by month (`HouseholdModel`).
+/// often a month before it. Balances settle across the whole trip too (`HouseholdModel.tripSettlement`).
 @MainActor
 @Observable
 public final class SharedTripExpenses {

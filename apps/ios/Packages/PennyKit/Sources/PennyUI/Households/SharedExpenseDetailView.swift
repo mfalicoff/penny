@@ -327,7 +327,8 @@ extension ExpensePage {
                             .frame(minHeight: Metrics.minTouchTarget)
                             .accessibilityIdentifier("sharedExpense.markPaid.\(split.userId)")
                     } else {
-                        Text(status.label).font(.footnote).foregroundStyle(PennyColor.secondaryLabel)
+                        Text(status.label(isTrip: model.isTrip)).font(.footnote).foregroundStyle(
+                            PennyColor.secondaryLabel)
                     }
                 }
                 .frame(minHeight: 50)
@@ -337,7 +338,10 @@ extension ExpensePage {
             Text("Shares").cardSectionHeader()
         } footer: {
             if expense.paymentsClosed {
-                Text("This month has a monthly payment, so the remaining balance settles with the month.")
+                Text(
+                    model.isTrip
+                        ? "This trip has a trip payment, so the remaining balance settles with the trip."
+                        : "This month has a monthly payment, so the remaining balance settles with the month.")
             } else {
                 Text("Mark a share as paid once that person has paid outside Penny. Penny doesn't move money.")
             }
