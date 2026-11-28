@@ -1506,6 +1506,28 @@
       "view": "currency settings on a server with rate fetching turned off"
     },
     {
+      "specimen": "iphone-schedule-form-currency",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "new schedule form in US dollars: monthly Music, US$10.99 \u2248 $15.10 CAD, rate on each entry's date"
+    },
+    {
+      "specimen": "iphone-recurring-currencies",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "recurring with a monthly Music schedule in US dollars, \u2212US$10.99 \u2248 $15.10 today"
+    },
+    {
       "specimen": "ipad-home",
       "platform": "iPad",
       "appearances": [
@@ -2547,6 +2569,28 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "web currency settings on a server with rate fetching turned off"
+    },
+    {
+      "specimen": "web-schedule-form-currency",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web new schedule dialog in US dollars with the currency menu open"
+    },
+    {
+      "specimen": "web-recurring-currencies",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web recurring with a monthly Music schedule in US dollars, \u2212US$10.99 \u2248 $15.10 today"
     },
     {
       "specimen": "iphone-inbox-captured",

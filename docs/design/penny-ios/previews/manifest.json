@@ -2129,6 +2129,27 @@
       ]
     },
     {
+      "id": "iphone-recurring-currencies",
+      "source": "docs/design/penny-ios/iphone/recurring-currencies.html",
+      "sourceSha256": "df6dc6d8eef6712b2789f2a228e2141899d33661dfa38ce9e14dc85b313201bc",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-recurring-currencies.light.png",
+          "sha256": "f830b756c6d42e0e1ccc71fa84a79a68d62d9efe433e7528ace58549b6ae115c"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-recurring-currencies.dark.png",
+          "sha256": "ff5eed9ff15c22ddfd37cd1fc0d0a19d0bb310040ad8e488250398189711682f"
+        }
+      ]
+    },
+    {
       "id": "iphone-recurring-empty",
       "source": "docs/design/penny-ios/iphone/recurring-empty.html",
       "sourceSha256": "d1c6e73a6151cc4f957ee76012c9c2218c87b34c6e94f8d00ecd0b9e9b9f7e6a",
@@ -2293,6 +2314,27 @@
           "appearance": "dark",
           "file": "previews/iphone-schedule-detail.dark.png",
           "sha256": "702a608430b9ebbfd9c214c749c1e5901cbbdef7eb2412a1ee09abce1f3da904"
+        }
+      ]
+    },
+    {
+      "id": "iphone-schedule-form-currency",
+      "source": "docs/design/penny-ios/iphone/schedule-form-currency.html",
+      "sourceSha256": "a7b23a548c701bb7601f58608a5e51e2f0c9fc832800aa5e8b755dbbe4b0cc8d",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-schedule-form-currency.light.png",
+          "sha256": "af3ecf0e30552006e9e4d2a66d28eabea9bf252c7483f414441870bee048bab2"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-schedule-form-currency.dark.png",
+          "sha256": "0cd41411da4bee901ca9756d6df572a19e21ccbe848c25c971fc765425191a02"
         }
       ]
     },
@@ -5027,6 +5069,27 @@
       ]
     },
     {
+      "id": "web-recurring-currencies",
+      "source": "docs/design/penny-ios/web/recurring-currencies.html",
+      "sourceSha256": "344cd0be18b66c48dc741a3cd0994130ef135cf5490f03cd894c821ac828538c",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-recurring-currencies.light.png",
+          "sha256": "595a6b4be5d814ed8d7c207b6a0ac74153cc115c0c94fce0d78b79e491c70e8c"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-recurring-currencies.dark.png",
+          "sha256": "c4ef07d7508e11bb518fca03c80e47e3a52ec1bb050913e45e170e7c7471bccb"
+        }
+      ]
+    },
+    {
       "id": "web-recurring-empty",
       "source": "docs/design/penny-ios/web/recurring-empty.html",
       "sourceSha256": "f9ace10f0bacb725f3539b94b6ad8fd8f8e14973de393890b3882ed6a775ab81",
@@ -5107,6 +5170,27 @@
           "appearance": "dark",
           "file": "previews/web-recurring.dark.png",
           "sha256": "17c0e9025f98547842be84eb5ff51563428c4157f0d7cd16c51ccf68fd77aa57"
+        }
+      ]
+    },
+    {
+      "id": "web-schedule-form-currency",
+      "source": "docs/design/penny-ios/web/schedule-form-currency.html",
+      "sourceSha256": "de5e1bab97235e8e2498e6a05e273e2a3842528201bca011d760a00db7dca593",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-schedule-form-currency.light.png",
+          "sha256": "702cb8bac986820c50c626039754fdf32132d8df8ebdc39ac97004faa51bc611"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-schedule-form-currency.dark.png",
+          "sha256": "1e6381159b2da7bb73d03feaf9eba445be882ab4780d0b604aefacdd95fd4604"
         }
       ]
     },

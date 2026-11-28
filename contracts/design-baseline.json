@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "b5b6d84659da73e1852b67d5a1217880ece5dae16ebc12b07a5896de50908deb"
+      "sha256": "46379f48f9785580c3de04e85cbc8b1d506e11dc8ce5f425136daf43bc9c3d55"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -131,7 +131,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "1e228dbe85baaf4655fc7ef19b6bb48ad680c918afa9fd58792655e2936bf8fb"
+      "sha256": "9b14e0f1c63c1659b312c7db6fa9adb18969e124656f906f17acab9e18f341ca"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "e0d6009b69f2210b0e4a9fd2cfb9a29cd82ef42e0c16df77002a926aae782ed5"
+      "sha256": "74f4ab810ba7268eb91d96868462f5ccbd1edad3d06be4ecc0de5f3f3d5c36a7"
     }
   ],
   "tokens": {
@@ -3238,6 +3238,52 @@
       "status": "planned"
     },
     {
+      "id": "iphone-schedule-form-currency",
+      "name": "New schedule in another currency",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/schedule-form-currency.html",
+      "sha256": "a7b23a548c701bb7601f58608a5e51e2f0c9fc832800aa5e8b755dbbe4b0cc8d",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-recurring-currencies",
+      "name": "Recurring in another currency",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/recurring-currencies.html",
+      "sha256": "df6dc6d8eef6712b2789f2a228e2141899d33661dfa38ce9e14dc85b313201bc",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
+      },
+      "status": "planned"
+    },
+    {
       "id": "ipad-home",
       "name": "Home",
       "group": "iPad",
@@ -5333,6 +5379,52 @@
         "native": "MAZ-82",
         "web": "MAZ-96",
         "scenario": "entries in any ISO currency at the rate for their date, provisional and edited rates, both amounts in lists, trips converted per member and settled in one currency, rate fetching off"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-schedule-form-currency",
+      "name": "New schedule in another currency",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/schedule-form-currency.html",
+      "sha256": "de5e1bab97235e8e2498e6a05e273e2a3842528201bca011d760a00db7dca593",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-recurring-currencies",
+      "name": "Recurring in another currency",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/recurring-currencies.html",
+      "sha256": "344cd0be18b66c48dc741a3cd0994130ef135cf5490f03cd894c821ac828538c",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
       },
       "status": "planned"
     },

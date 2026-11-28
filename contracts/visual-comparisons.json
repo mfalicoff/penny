@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Visual comparison of the iOS and web apps with each redesign card (MAZ-122). Method, statuses and re-sync steps: docs/design/visual-acceptance.md. Approved deviations are in docs/reference/redesign.md; follow-ups name their issue.",
-  "reviewedAt": "2026-11-27",
+  "reviewedAt": "2026-11-28",
   "cards": [
     {
       "id": "system-foundations",
@@ -3225,6 +3225,38 @@
       }
     },
     {
+      "id": "iphone-schedule-form-currency",
+      "view": "new schedule form in US dollars: monthly Music, US$10.99 ≈ $15.10 CAD, rate on each entry's date",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      }
+    },
+    {
+      "id": "iphone-recurring-currencies",
+      "view": "recurring with a monthly Music schedule in US dollars, −US$10.99 ≈ $15.10 today",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      }
+    },
+    {
       "id": "ipad-home",
       "view": "iPad home dashboard, October 2026",
       "native": {
@@ -5045,6 +5077,36 @@
           "light",
           "dark"
         ]
+      }
+    },
+    {
+      "id": "web-schedule-form-currency",
+      "view": "web new schedule dialog in US dollars with the currency menu open",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-151",
+        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      }
+    },
+    {
+      "id": "web-recurring-currencies",
+      "view": "web recurring with a monthly Music schedule in US dollars, −US$10.99 ≈ $15.10 today",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-151",
+        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
       }
     },
     {
