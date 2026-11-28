@@ -9,9 +9,12 @@ namespace Penny.Backend.Application.Exports;
 // full export's `entries.csv`. Personal entries and the person's share of recorded shared
 // expenses, oldest first, in a form spreadsheets open as is: RFC 4180 quoting, CRLF line
 // ends and a UTF-8 byte order mark. Amounts are positive decimals in the ledger's
-// currency (the type says which way the money went); an entry paid in another currency
-// also has its original amount (in that currency's minor units), currency and rate. Text a spreadsheet would read as a
-// formula starts with an apostrophe, so a title such as "=1+1" stays text.
+// currency for personal entries and in the household's for shared expenses (the type says
+// which way the money went), with that currency's decimals (contract 2.7.0: any home
+// currency, so "1240" yen or "12.345" dinars). An entry or shared expense paid in another
+// currency also has its original amount (with that currency's decimals), currency and rate
+// (units of the Currency column per unit paid). Text a spreadsheet would read as a formula
+// starts with an apostrophe, so a title such as "=1+1" stays text.
 public static class EntriesCsv
 {
     public static readonly string[] Header =
@@ -27,7 +30,8 @@ public static class EntriesCsv
         "Household",
         "Trip",
         "Note",
-        // Contract 2.4.0: an entry paid in another currency; empty otherwise.
+        // Contract 2.4.0: an entry paid in another currency; empty otherwise. Since 2.7.0
+        // shared expenses paid in another currency than the household's fill them too.
         "Original amount",
         "Original currency",
         "Exchange rate",
@@ -81,8 +85,8 @@ public static class EntriesCsv
                         entry.AccountId is { } account
                             ? accounts.GetValueOrDefault(account, "")
                             : "",
-                        Money(entry.Total),
-                        Money(entry.Share),
+                        Amount(entry.Total, ledger.Currency),
+                        Amount(entry.Share, ledger.Currency),
                         ledger.Currency,
                         "",
                         entry.TripId is { } trip ? trips.GetValueOrDefault(trip, "") : "",
@@ -112,15 +116,18 @@ public static class EntriesCsv
                         expense.AccountId is { } account
                             ? accounts.GetValueOrDefault(account, "")
                             : "",
-                        Money(expense.TotalCents),
-                        Money(expense.ShareCents),
+                        Amount(expense.TotalCents, expense.HouseholdCurrency),
+                        Amount(expense.ShareCents, expense.HouseholdCurrency),
                         expense.HouseholdCurrency,
                         expense.HouseholdName,
                         "",
                         expense.Note,
-                        "",
-                        "",
-                        "",
+                        expense.OriginalAmount is { } original
+                        && expense.OriginalCurrency is { } paidIn
+                            ? Amount(original, paidIn)
+                            : "",
+                        expense.OriginalCurrency ?? "",
+                        expense.Rate ?? "",
                     ]
                 )
             );
@@ -134,10 +141,6 @@ public static class EntriesCsv
             Append(csv, row.Cells);
         return csv.ToString();
     }
-
-    // "48.90" from 4890 cents.
-    public static string Money(long cents) =>
-        (cents / 100m).ToString("0.00", CultureInfo.InvariantCulture);
 
     // "85.00" from 8500 euro cents, "13700" from 13700 yen, "1.234" from 1234 fils.
     public static string Amount(long minor, string currency)

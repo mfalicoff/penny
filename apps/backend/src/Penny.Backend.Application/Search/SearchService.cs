@@ -11,8 +11,13 @@ namespace Penny.Backend.Application.Search;
 // POST /api/v1/search/transactions (docs/reference/search.md). The viewer is always
 // the session's user. Authorization, matching, counting and paging run in one SQL
 // snapshot; this service validates the request, embeds the query and builds cursors.
-// Search text is never logged.
-public sealed class SearchService(ISearchRepository search, ITextEmbedder embedder)
+// Shared results carry the viewer's home amounts (`home`, contract 2.7.0) like the
+// projection's rows (HomeAmounts, after the read). Search text is never logged.
+public sealed class SearchService(
+    ISearchRepository search,
+    ITextEmbedder embedder,
+    HomeAmounts homes
+)
 {
     private static readonly string[] Matches = ["", "title", "text", "typo", "meaning"];
 
@@ -60,11 +65,26 @@ public sealed class SearchService(ISearchRepository search, ITextEmbedder embedd
             page.Hits.Count > request.PageSize
                 ? SearchCursor.Encode(fingerprint, request.Sort, Position(hits[^1]))
                 : null;
-        return new(
-            [.. hits.Select(hit => Item(hit, viewerId, page.Receipts))],
-            page.TotalCount,
-            next
-        );
+        var items = hits.Select(hit => Item(hit, viewerId, page.Receipts)).ToList();
+        var shared = items.Where(item => item.Shared is not null).ToList();
+        if (shared.Count > 0)
+        {
+            var withHome = await homes.ProjectedAsync(
+                [.. shared.Select(item => item.Shared!)],
+                page.HomeCurrency,
+                cancellationToken
+            );
+            var byKey = shared
+                .Select((item, index) => (item.Key, Row: withHome[index]))
+                .ToDictionary(pair => pair.Key, pair => pair.Row, StringComparer.Ordinal);
+            items =
+            [
+                .. items.Select(item =>
+                    item.Shared is null ? item : item with { Shared = byKey[item.Key] }
+                ),
+            ];
+        }
+        return new(items, page.TotalCount, next);
     }
 
     private static SearchPosition Position(StoredSearchHit hit) =>
