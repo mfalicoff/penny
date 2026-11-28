@@ -1,0 +1,64 @@
+<!-- @dsCard group="iPhone" name="Inbox · Done, where each purchase went" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Inbox Done: where each purchase went</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h320a32 32 0 0032-32V272z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M64 272h112a80 80 0 00160 0h112\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>","link":"<path d=\"M208 352h-64a96 96 0 010-192h64M304 160h64a96 96 0 010 192h-64M163.29 256h187.42\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,36px)\"/>"});</script>
+<style>
+  .gh { padding: 22px 32px 7px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .glist { background: var(--surface); border-radius: 22px; margin: 0 16px; overflow: hidden; }
+  .prow { display: flex; align-items: flex-start; gap: 12px; padding: 11px 16px; position: relative; }
+  .prow + .prow::before { content: ""; position: absolute; top: 0; left: 64px; right: 0; border-top: .5px solid var(--separator); }
+  .prow .cic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; color: #fff; flex: none; margin-top: 1px; }
+  .prow .cic [data-i] { width: 19px; height: 19px; --sw: 40px; }
+  .prow .cic.gone { background: var(--fill); color: var(--label-3); }
+  .prow .t { flex: 1; min-width: 0; }
+  .prow .top { display: flex; align-items: baseline; gap: 8px; }
+  .prow .top b { flex: 1; font-size: 17px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .prow .top .am { font-size: 17px; font-weight: 600; white-space: nowrap; }
+  .prow .top .am.x { color: var(--label-3); text-decoration: line-through; font-weight: 500; }
+  .prow .sub { display: flex; gap: 8px; font-size: 14px; color: var(--label-2); margin-top: 2px; }
+  .prow .sub span:first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .went { display: flex; align-items: center; gap: 6px; white-space: nowrap; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--label); }
+  .went [data-i] { width: 15px; height: 15px; --sw: 44px; color: var(--label-2); }
+  .went span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .went small { font-weight: 500; color: var(--label-2); font-size: 14px; }
+  .went.muted { color: var(--label-2); font-weight: 500; }
+  .head { padding: 112px 20px 0; }
+  .segwrap { margin: 14px 16px 0; }
+  .gf { padding: 7px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="scroll">
+    <div class="navbar"><div class="glass gbtn"><i data-i="chevron-back"></i></div><div></div></div>
+    <div class="head"><div class="largetitle">Inbox</div></div>
+    <div class="segwrap"><div class="seg"><div>To review</div><div class="on">Done</div></div></div>
+    <div class="gh">Today</div>
+    <div class="glist">
+      <div class="prow"><div class="cic" style="background:var(--c-groceries)"><i data-i="basket"></i></div><div class="t"><div class="top"><b>Metro</b><span class="am num">−$54.18</span></div><div class="sub"><span>Groceries · Visa · Yesterday, 6:40 PM</span></div><div class="went"><i data-i="people"></i><span>Added to Apartment <small class="num">· yours $27.09</small></span></div></div></div>
+      <div class="prow"><div class="cic" style="background:var(--c-entertainment)"><i data-i="musical-notes"></i></div><div class="t"><div class="top"><b>Steam</b><span class="am num">−$48.08</span></div><div class="sub"><span>Fun · Amex · Sun, Nov 8</span><span class="num">US$34.99</span></div><div class="went"><i data-i="person-add"></i><span>Added to your spending</span></div></div></div>
+      <div class="prow"><div class="cic" style="background:var(--c-food)"><i data-i="cafe"></i></div><div class="t"><div class="top"><b>Mill St. Coffee</b><span class="am num">−$6.75</span></div><div class="sub"><span>Food &amp; drinks · Visa · 8:05 AM</span></div><div class="went"><i data-i="link"></i><span>Added with its emailed receipt</span></div></div></div>
+    </div>
+    <div class="gh">Earlier</div>
+    <div class="glist">
+      <div class="prow"><div class="cic" style="background:var(--c-transport)"><i data-i="airplane"></i></div><div class="t"><div class="top"><b>TAP Air Portugal</b><span class="am num">−$412.60</span></div><div class="sub"><span>Transport · Visa · Nov 2</span><span class="num">€282.37</span></div><div class="went"><i data-i="airplane"></i><span>Added to Lisbon <small class="num">· yours $103.15</small></span></div></div></div>
+      <div class="prow"><div class="cic gone"><i data-i="trash"></i></div><div class="t"><div class="top"><b>App Store</b><span class="am num x">−$1.39</span></div><div class="sub"><span>Amex · Oct 30</span></div><div class="went muted"><i data-i="trash"></i><span>Discarded</span></div></div></div>
+    </div>
+    <div class="gf">Tap one to see its entry, or to put it back in To review.</div>
+  </div>
+  <div class="tabbar">
+    <div class="tabs glass">
+      <div class="tab on"><i data-i="home"></i>Home</div>
+      <div class="tab"><i data-i="list"></i>Activity</div>
+      <div class="tab"><i data-i="people"></i>Shared</div>
+      <div class="tab"><i data-i="airplane"></i>Trips</div>
+    </div>
+    <div class="fab glass tinted"><i data-i="add"></i></div>
+  </div>
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

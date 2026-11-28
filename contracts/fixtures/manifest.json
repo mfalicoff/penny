@@ -162,7 +162,7 @@
     },
     {
       "file": "redesign-states.json",
-      "sha256": "cd40c5953a3d6756ff4bd9ecbd9c09b1323d5bd8c466f9c0008d59bf56f9a4ce",
+      "sha256": "9a9a088b0a0fec33b28f6ded020570e93827d4ecfb727c93d208ebb3a9aedeae",
       "generatedBy": null,
       "consumers": {
         "typescript": [
