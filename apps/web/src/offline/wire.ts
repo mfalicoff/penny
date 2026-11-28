@@ -62,7 +62,10 @@ export function normalizeLedger(ledger: Ledger): Ledger {
 /** Reads a v4 wire ledger. Throws `IncompatibleLedgerError` for anything else. */
 export function parseLedger(value: unknown): Ledger {
   const current = ledgerV4.safeParse(value);
-  if (current.success) return normalizeLedger(current.data as unknown as Ledger);
+  // The parse already orders keys as `normalizeLedger` would (schema fields, then unknown ones),
+  // so one JSON round trip finishes the job: parsing a 20,000-entry ledger a second time was the
+  // longest task of a first Home.
+  if (current.success) return JSON.parse(JSON.stringify(current.data)) as Ledger;
   throw new IncompatibleLedgerError(undefined, { cause: current.error });
 }
 

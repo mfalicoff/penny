@@ -29,7 +29,21 @@ export function formatWhole(cents: number, currency?: string): string {
   return formatter(currency, false, 0).format(cents / scaleOf(currency)).replace("-", MINUS);
 }
 
+// Building an Intl.NumberFormat costs far more than formatting with one, and long lists
+// (Activity over a 20,000-entry ledger) format thousands of amounts: keep one per shape.
+const formatters = new Map<string, Intl.NumberFormat>();
+
 function formatter(currency: string | undefined, signed: boolean | undefined, digits?: number): Intl.NumberFormat {
+  const key = `${currency ?? ""}|${signed ? 1 : 0}|${digits ?? ""}`;
+  let cached = formatters.get(key);
+  if (!cached) {
+    cached = createFormatter(currency, signed, digits);
+    formatters.set(key, cached);
+  }
+  return cached;
+}
+
+function createFormatter(currency: string | undefined, signed: boolean | undefined, digits?: number): Intl.NumberFormat {
   const format: Intl.NumberFormatOptions = currency
     ? { style: "currency", currency }
     : { minimumFractionDigits: 2, maximumFractionDigits: 2 };
