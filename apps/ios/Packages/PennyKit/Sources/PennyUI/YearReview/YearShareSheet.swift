@@ -14,6 +14,8 @@ import SwiftUI
 /// app's appearance.
 struct YearShareImage: View {
     let content: YearShareContent
+    /// The warm glow behind the title. The fallback leaves it out (see `render`).
+    var glows = true
 
     static let size = CGSize(width: 236, height: 420)
     /// The rendered PNG's scale: 944 × 1680 pixels, about a phone screen.
@@ -83,8 +85,10 @@ struct YearShareImage: View {
             ZStack(alignment: .top) {
                 Self.paper
                 // The card's warm glow, the same in every appearance.
-                HeroGlow(blur: 36, blobs: GlowBlob.shareImage).frame(height: 300).padding(.horizontal, -60).offset(
-                    y: -90)
+                if glows {
+                    HeroGlow(blur: 36, blobs: GlowBlob.shareImage).frame(height: 300).padding(.horizontal, -60)
+                        .offset(y: -90)
+                }
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
@@ -127,13 +131,48 @@ struct YearShareImage: View {
         }
     }
 
-    /// Renders the image at `scale`, as shared; nil if it can't be drawn.
+    /// Renders the image at `scale`, as shared; nil if it can't be drawn. The glow's blur is a GPU
+    /// filter, and when the GPU can't compile it (a loaded device, or a simulator on CI: "Unable to
+    /// compile network") `ImageRenderer` hands back a fully transparent image instead of failing.
+    /// A blank image is never shared: it's drawn again without the glow, and nil if that is blank
+    /// too. `draw` is the renderer, replaced in tests.
     @MainActor
-    static func render(_ content: YearShareContent, scale: CGFloat = scale) -> CGImage? {
-        let renderer = ImageRenderer(content: YearShareImage(content: content))
+    static func render(
+        _ content: YearShareContent, scale: CGFloat = scale,
+        draw: (YearShareImage, CGFloat) -> CGImage? = { view, scale in YearShareImage.draw(view, scale: scale) }
+    ) -> CGImage? {
+        for glows in [true, false] {
+            if let image = draw(YearShareImage(content: content, glows: glows), scale), isDrawn(image) {
+                return image
+            }
+        }
+        return nil
+    }
+
+    @MainActor
+    static func draw(_ view: YearShareImage, scale: CGFloat) -> CGImage? {
+        let renderer = ImageRenderer(content: view)
         renderer.scale = scale
         renderer.isOpaque = false
         return renderer.cgImage
+    }
+
+    /// Whether the paper was drawn, read on the CPU: the pixel near the bottom-right corner,
+    /// inside the rounded edge and below the glow, is opaque.
+    static func isDrawn(_ image: CGImage) -> Bool {
+        guard image.width > 0, image.height > 0 else { return false }
+        var pixel: [UInt8] = [0, 0, 0, 0]
+        guard
+            let context = CGContext(
+                data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return false }
+        // Shifts the image so the sampled pixel, 1/40 of the width in from the right and 1/14 of
+        // the height up from the bottom, lands on the context's only pixel.
+        let x = image.width - max(1, image.width / 40)
+        let y = max(1, image.height / 14)
+        context.draw(image, in: CGRect(x: -x, y: -y, width: image.width, height: image.height))
+        return pixel[3] > 250
     }
 
     /// "My 2026 in Penny": the shared PNG's name.
