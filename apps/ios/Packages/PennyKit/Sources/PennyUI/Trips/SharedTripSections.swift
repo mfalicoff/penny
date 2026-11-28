@@ -160,7 +160,7 @@ struct SharedTripHero: View {
     }
 }
 
-/// Expenses for a shared trip: every shared expense of the trip whatever its month, oldest
+/// Expenses for a shared trip: every shared expense of the trip whatever its month, newest
 /// first (each opens its detail), then your private expenses from before sharing.
 /// `iphone-trip-detail` lists them as Shared with everyone, then Only you; `ipad-trip` as one
 /// Expenses card headed "4 shared · 1 private", with the private rows marked inline.
@@ -172,9 +172,9 @@ struct SharedTripExpenseSections: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        let shared = (context.expenses?.expenses ?? []).sorted { ($0.date, $0.id) < ($1.date, $1.id) }
+        let shared = (context.expenses?.expenses ?? []).sorted { ($0.date, $0.id) > ($1.date, $1.id) }
         let privateEntries =
-            context.ledger == nil ? [] : context.privateEntries.sorted { ($0.date, $0.id) < ($1.date, $1.id) }
+            context.ledger == nil ? [] : context.privateEntries.sorted { ($0.date, $0.id) > ($1.date, $1.id) }
         if combined {
             Section {
                 PanelTitle("Expenses", detail: Self.counts(shared: shared.count, private: privateEntries.count))
