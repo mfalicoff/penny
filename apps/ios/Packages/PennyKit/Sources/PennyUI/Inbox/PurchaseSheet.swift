@@ -33,6 +33,9 @@ struct PurchaseSheet: View {
     @State private var note = ""
     @State private var householdId: String?
     @State private var split: SharedExpenseFormModel?
+    /// The purchase in each household's own currency, at the purchase day's rate, for a household in
+    /// neither the purchase's currency nor the ledger's.
+    @State private var converted: [String: Int64] = [:]
     @State private var overlay: Overlay?
     @State private var rateText = ""
     @State private var working = false
@@ -396,7 +399,8 @@ struct PurchaseSheet: View {
     /// "Jo owes you $27.09. The expense is added to Apartment for both of you."
     private func splitNote(_ split: SharedExpenseFormModel, household: WireHousehold) -> String? {
         guard shareAmount(for: household) != nil else {
-            return "This purchase is in \(item.currency) and \(household.name) uses \(household.currency)."
+            return
+                "Penny has no \(item.currency) to \(household.currency) rate for this day yet, so it can't be added to \(household.name). Try again when you're online, or add it just for you."
         }
         let people = split.household.people
         let others = people.current.filter { $0.userId != people.meId }
@@ -412,8 +416,8 @@ struct PurchaseSheet: View {
     /// The amount in the household's currency: as paid, or at home after conversion.
     private func shareAmount(for household: WireHousehold) -> Int64? {
         if household.currency == item.currency { return item.amount }
-        if household.currency == home { return homeAmount }
-        return nil
+        if household.currency == home, let homeAmount { return homeAmount }
+        return converted[household.id]
     }
 
     private func chooseHousehold(_ id: String?) {
@@ -424,6 +428,7 @@ struct PurchaseSheet: View {
         split = nil
         Task {
             if model.detail == nil { await model.refresh() }
+            await convert(for: model.household)
             guard householdId == id, let household = model.household, let me = model.people.meId else { return }
             var draft = SharedExpenseDraft(
                 householdId: id, payerId: me, today: date,
@@ -434,6 +439,19 @@ struct PurchaseSheet: View {
             draft.focus = nil
             split = SharedExpenseFormModel(draft: draft, household: model)
         }
+    }
+
+    /// Looks up the purchase day's rate into the household's currency when the sheet has none (rates
+    /// are asked against a base, here the household's currency).
+    private func convert(for household: WireHousehold?) async {
+        guard let household, household.currency != item.currency, converted[household.id] == nil,
+            !(household.currency == home && homeAmount != nil), let base = Currency(rawValue: household.currency),
+            case .found(let choice, _) = await shell.rates.lookup(
+                item.currency, home: base, date: PurchaseInboxRules.day(item.capturedAt)),
+            let amount = try? Currencies.convertAmount(
+                item.amount, from: item.currency, rate: choice.rate, home: household.currency)
+        else { return }
+        converted[household.id] = amount
     }
 
     private func addShared(_ split: SharedExpenseFormModel, household: WireHousehold) async {

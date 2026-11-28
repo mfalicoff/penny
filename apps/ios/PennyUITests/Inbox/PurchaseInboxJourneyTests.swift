@@ -124,6 +124,56 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         XCTAssertEqual(reopened.compactMap { $0["id"] as? String }, [stationID])
     }
 
+    /// Split offers every household and shared trip the person belongs to, and saves the purchase
+    /// there as a shared expense on the purchase's day; the purchase leaves To review as added, with
+    /// the household's id.
+    @MainActor
+    func test_whenPurchasesAreSplit_Inbox_ShouldAddThemToASharedTripAndAHousehold() async throws {
+        let stack = try await stack()
+        let account = try await makeAccount("purchase-split")
+        let bakeryID = try await seedPurchases(account)
+        let household = try await stack.createHousehold(token: account.token, name: "Maison \(Device.name)")
+        let trip = try await stack.api(
+            "POST", "/api/households/trips",
+            body: [
+                "name": "Lisbon \(Device.name)", "currency": "CAD", "startDate": "2026-10-10", "endDate": "2026-10-20",
+            ],
+            token: account.token)
+        let tripID = try XCTUnwrap(
+            (trip["household"] as? [String: Any])?["id"] as? String ?? trip["id"] as? String)
+        let stationItem = try await stack.api(
+            "POST", "/api/purchase-inbox",
+            body: [
+                "idempotencyKey": "ui:\(UUID().uuidString)", "merchant": station, "amount": 6230, "currency": "CAD",
+                "card": "Visa ··4412", "capturedAt": Self.millis(Stack.defaultNow),
+            ], token: account.token)
+        let stationID = try XCTUnwrap(stationItem["id"] as? String)
+        let penny = try await launch()
+        try penny.signIn(email: account.email, password: account.password)
+        try openInbox(penny)
+
+        for (purchase, target, total) in [(bakeryID, tripID, 1250), (stationID, household, 6230)] {
+            try penny.tap(Purchases.row(purchase), timeout: 30)
+            try penny.tap(Purchases.split)
+            // Both the shared trip and the household are offered.
+            try penny.wait(for: Purchases.splitHousehold(tripID), timeout: 20)
+            try penny.wait(for: Purchases.splitHousehold(household))
+            try penny.tap(Purchases.splitHousehold(target))
+            try penny.wait(for: Purchases.splitShare, timeout: 20)
+            if purchase == bakeryID { screenshot("purchase-split-trip") }
+            try penny.tap(Purchases.splitAdd)
+            try penny.waitForAbsence(of: Purchases.row(purchase), timeout: 20)
+            let expenses = try await stack.expenses(token: account.token, household: target)
+            XCTAssertEqual(expenses.count, 1)
+            XCTAssertEqual(expenses.first?["totalCents"] as? Int, total)
+            XCTAssertEqual(expenses.first?["date"] as? String, Stack.defaultToday)
+            let done = try await purchases(account, status: "done").first { $0["id"] as? String == purchase }
+            XCTAssertEqual(done?["outcome"] as? String, "added")
+            XCTAssertEqual(done?["householdId"] as? String, target)
+            XCTAssertEqual(done?["entryId"] as? String, expenses.first?["id"] as? String)
+        }
+    }
+
     /// Settings › Shortcuts: Set up a card seen in a purchase, pick its account and save; the server
     /// holds the mapping. Removing it empties the mapping again.
     @MainActor
