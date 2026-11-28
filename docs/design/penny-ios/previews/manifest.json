@@ -585,6 +585,27 @@
       ]
     },
     {
+      "id": "iphone-capture-split-personal",
+      "source": "docs/design/penny-ios/iphone/capture-split-personal.html",
+      "sourceSha256": "be6176791a363f9d47193d468d615b776a2c2b840def45d62b28070aac70d06b",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-capture-split-personal.light.png",
+          "sha256": "02116cdc3e70f35b0e2946922e131aa4e44f29a7864e7b690ea8f2864c55d320"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-capture-split-personal.dark.png",
+          "sha256": "8e7011c25484458300afa5f95e20f90a1235d00e7bac634d594893103657ee6f"
+        }
+      ]
+    },
+    {
       "id": "iphone-capture-split-shares",
       "source": "docs/design/penny-ios/iphone/capture-split-shares.html",
       "sourceSha256": "beeaebf08aed6ada2898d6ffdb57ea8fe335ef934f123b767c3770777d365e86",
@@ -692,7 +713,7 @@
     {
       "id": "iphone-control-action-button",
       "source": "docs/design/penny-ios/iphone/control-action-button.html",
-      "sourceSha256": "faedaba25d826f3732ba410a04b587bd8fd2151dbb546fd48fbd2ed70032b757",
+      "sourceSha256": "1c5e2da6efb5e2913763b34ea4f5c94f49f2b276cbfdc6c7538abf2baa390abd",
       "viewport": {
         "w": 482,
         "h": 954
@@ -701,19 +722,19 @@
         {
           "appearance": "light",
           "file": "previews/iphone-control-action-button.light.png",
-          "sha256": "855c19c0c5a6057b85abc0c8d61f08c20e303aa36570c5b8461043789f8d0524"
+          "sha256": "eb87ddc9248f5727cd81dc7b1f7995fb68eb54d121bc1613cbb902a811e00803"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-control-action-button.dark.png",
-          "sha256": "b362ce7391e966001cc0ee0f8f07aa95fd8017c91ab01a259d26f104f0f1077f"
+          "sha256": "c0800d1fd03035f7e01983880511b0425853238088ac0b1939dbe559d4584c0f"
         }
       ]
     },
     {
       "id": "iphone-control-center",
       "source": "docs/design/penny-ios/iphone/control-center.html",
-      "sourceSha256": "d607e3ffb070a6da71f4885ddc8e933c532097db46c9afcd8f452af8e3a39379",
+      "sourceSha256": "09a9d19c44bb0a64a393c80af0e6c23515e26195425c9ad55f21c892087d9c16",
       "viewport": {
         "w": 482,
         "h": 954
@@ -722,19 +743,19 @@
         {
           "appearance": "light",
           "file": "previews/iphone-control-center.light.png",
-          "sha256": "8a619536abd48d658c6ed25049f33ebe61696582e567b478698e0a64789f809f"
+          "sha256": "e90a1aff3bab450ff688c55168824d2d85eb12cce5dd0081a624c7c0c70df9d7"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-control-center.dark.png",
-          "sha256": "5448fe17e78e1aa0b13e81f888b7b8ce0f0acdaa4ce0c541f94ca082b6affdf5"
+          "sha256": "cdbdc7e401b63d3f67809228e5a52466831d119c687300ad40edf6f21cca8f18"
         }
       ]
     },
     {
       "id": "iphone-control-lock-screen",
       "source": "docs/design/penny-ios/iphone/control-lock-screen.html",
-      "sourceSha256": "9977429b08314f18953ffac2852e58fe8edb6cab397868c160ba9f7e0b9c6ff1",
+      "sourceSha256": "0f985001e3e4d9897b9553946d41eb2c98fd005af55e7b2d58f21174d8b4ee21",
       "viewport": {
         "w": 482,
         "h": 954
@@ -743,12 +764,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-control-lock-screen.light.png",
-          "sha256": "ecaba8692b3bbc41484857b74b0b8eea4f7e1abb7419c332387f4c39c24aead5"
+          "sha256": "e3ead13cb23ff922dc3d22bb14697b82b60271346f36ed8cb09e282c61c50a97"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-control-lock-screen.dark.png",
-          "sha256": "45cf08f9347c06f3978da0071a48550fead5587052c7901a3f777f6f272568c3"
+          "sha256": "2301934025e181530c5a53436525d931aca75545ef8cbebcdea03dd7b7e14b58"
         }
       ]
     },
@@ -770,6 +791,27 @@
           "appearance": "dark",
           "file": "previews/iphone-control-quick-add.dark.png",
           "sha256": "08db73011b44de5665e7c4541e62f9c8143e245d84b13017d4d810727d42869c"
+        }
+      ]
+    },
+    {
+      "id": "iphone-control-symbol",
+      "source": "docs/design/penny-ios/iphone/control-symbol.html",
+      "sourceSha256": "e5ac94f6c4bfdf77e2ba6e82363544cf2a26afa1a5cdde935a83caf0210be195",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-control-symbol.light.png",
+          "sha256": "2a2fc70c60e60a33a028b4ee7173a801dc04b0fa229c788e5d2f2444c782f697"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-control-symbol.dark.png",
+          "sha256": "648dab740c77491c57d440ee7acbc28c08bc7c6e2038ea4dc9b2dbd90c15e42e"
         }
       ]
     },
@@ -3284,6 +3326,27 @@
       ]
     },
     {
+      "id": "ipad-capture-split-personal",
+      "source": "docs/design/penny-ios/ipad/capture-split-personal.html",
+      "sourceSha256": "e78a91c85bf22c73c2267184ee91ebb0ee3cce68e8830e7f5a540253bb8629e6",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-capture-split-personal.light.png",
+          "sha256": "c9e430d21ce4c5ac10f17791b7e856e28166689c5be68049bda704d246a9d3c5"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-capture-split-personal.dark.png",
+          "sha256": "f41d0317eead8ebcdffb547a13d54bbe20f0146d1e86b890aacb0db0a2f87faa"
+        }
+      ]
+    },
+    {
       "id": "ipad-capture-split-shares",
       "source": "docs/design/penny-ios/ipad/capture-split-shares.html",
       "sourceSha256": "8f65f03a7554be88c2ba65575f6477954b2e9cccad49db1268e10e9a13b8dbc9",
@@ -4036,6 +4099,27 @@
           "appearance": "dark",
           "file": "previews/web-capture-match.dark.png",
           "sha256": "2d74c1eb1d735c535c980ac0e89a75252935f5b269aa7c7ef1a4414932a634ae"
+        }
+      ]
+    },
+    {
+      "id": "web-capture-split-personal",
+      "source": "docs/design/penny-ios/web/capture-split-personal.html",
+      "sourceSha256": "20aa06f675b3b11a8f9ef02d17263336e1b5d6dd837a9f86fd784248c392445b",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-capture-split-personal.light.png",
+          "sha256": "3528df52cba384cb9f17783b17ced0431b1067de4091c96fcf9f6f058cfa5b8d"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-capture-split-personal.dark.png",
+          "sha256": "a9bc23a030bfdf7328370e04ef8e483da34cfba37c2338bc4747446f2ec2fe25"
         }
       ]
     },

@@ -3,7 +3,7 @@
 <html><head><meta charset="utf-8"><title>Penny · iPhone · Settings, Action Button set to the Add expense control</title>
 <link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
 <script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
-Object.assign(ICONS, {"add-circle":"<path d=\"M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M256 176v160M336 256H176\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>"});</script>
+Object.assign(ICONS, {"penny-add":"<defs><mask id=\"penny-add-gap\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"512\" height=\"512\"><rect width=\"512\" height=\"512\" fill=\"#fff\"/><circle cx=\"384\" cy=\"384\" r=\"128\" fill=\"#000\"/></mask><mask id=\"penny-add-plus\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"512\" height=\"512\"><rect width=\"512\" height=\"512\" fill=\"#fff\"/><path d=\"M384 332v104M332 384h104\" fill=\"none\" stroke=\"#000\" stroke-width=\"34\" stroke-linecap=\"round\"/></mask></defs><g mask=\"url(#penny-add-gap)\"><g transform=\"translate(6 2) scale(.78)\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"50\"><path d=\"M321.89,171.42C233,114,141,155.22,56,65.22c-19.8-21-8.3,235.5,98.1,332.7C231.89,468.92,352,461,392.5,392S410.78,228.83,321.89,171.42Z\"/><path d=\"M173,253c86,81,175,129,292,147\"/></g></g><circle cx=\"384\" cy=\"384\" r=\"100\" fill=\"currentColor\" mask=\"url(#penny-add-plus)\"/>"});</script>
 <style>
   .scr { position: absolute; inset: 0; background: #000; color: #fff; }
   .nav { position: absolute; top: 62px; left: 0; right: 0; display: flex; align-items: center; padding: 0 16px; z-index: 5; color: #fff; }
@@ -27,10 +27,10 @@ Object.assign(ICONS, {"add-circle":"<path d=\"M448 256c0-106-86-192-192-192S64 1
 <div class="iphone">
   <div class="scr">
     <div class="edge"></div><div class="btnhw"></div>
-    <div class="glyph"><div><i data-i="add-circle"></i></div></div>
+    <div class="glyph"><div><i data-i="penny-add"></i></div></div>
     <div class="h">Controls</div>
     <div class="p">Press and hold the Action button to run a control.</div>
-    <div class="chip"><i data-i="add-circle"></i>Add expense <small>· Penny</small><i data-i="chevron-down" style="width:14px;height:14px;opacity:.6"></i></div>
+    <div class="chip"><i data-i="penny-add"></i>Add expense <small>· Penny</small><i data-i="chevron-down" style="width:14px;height:14px;opacity:.6"></i></div>
     <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
   </div>
   <div class="nav"><div class="gbtn"><i data-i="chevron-back"></i></div><h2>Action Button</h2></div>

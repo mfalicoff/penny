@@ -1491,6 +1491,10 @@ const cards: Record<string, Card> = {
   "ipad-capture-details": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
   "web-capture-split-shares": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
   "web-capture-added": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-capture-split-personal": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "iphone-control-symbol": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
+  "ipad-capture-split-personal": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "web-capture-split-personal": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
 };
 
 /**

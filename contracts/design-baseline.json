@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "69eb4259a61a0591073ebb97fd8387550e56a99400d5cd5697d9017824cc5a04"
+      "sha256": "b5b6d84659da73e1852b67d5a1217880ece5dae16ebc12b07a5896de50908deb"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -131,7 +131,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "dbff9ee6978255d3d3a1a7e99056c580f395177657310fa190e4fd53708a235c"
+      "sha256": "1e228dbe85baaf4655fc7ef19b6bb48ad680c918afa9fd58792655e2936bf8fb"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "f3a3e36bf4044f54f6251ee0dd82944202b11e8f9d6210b688eb7d1b95b260a9"
+      "sha256": "11bd2b3eabeb13cbcfc2726bf91c2131ccd252ab34f57dc853490ae63ed6a0d0"
     }
   ],
   "tokens": {
@@ -6084,7 +6084,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/control-center.html",
-      "sha256": "d607e3ffb070a6da71f4885ddc8e933c532097db46c9afcd8f452af8e3a39379",
+      "sha256": "09a9d19c44bb0a64a393c80af0e6c23515e26195425c9ad55f21c892087d9c16",
       "nativeIssue": "MAZ-291",
       "webIssue": null,
       "route": "/entries/new",
@@ -6107,7 +6107,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/control-lock-screen.html",
-      "sha256": "9977429b08314f18953ffac2852e58fe8edb6cab397868c160ba9f7e0b9c6ff1",
+      "sha256": "0f985001e3e4d9897b9553946d41eb2c98fd005af55e7b2d58f21174d8b4ee21",
       "nativeIssue": "MAZ-291",
       "webIssue": null,
       "route": "/entries/new",
@@ -6130,7 +6130,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/control-action-button.html",
-      "sha256": "faedaba25d826f3732ba410a04b587bd8fd2151dbb546fd48fbd2ed70032b757",
+      "sha256": "1c5e2da6efb5e2913763b34ea4f5c94f49f2b276cbfdc6c7538abf2baa390abd",
       "nativeIssue": "MAZ-291",
       "webIssue": null,
       "route": "/entries/new",
@@ -6292,6 +6292,98 @@
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/capture-added.html",
       "sha256": "ff69c5e4fafc1e0368ef37eae80b560f6623c07c686327ed1176773114b2c305",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-capture-split-personal",
+      "name": "Inbox · Split a purchase · just me, 3 ways",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/capture-split-personal.html",
+      "sha256": "be6176791a363f9d47193d468d615b776a2c2b840def45d62b28070aac70d06b",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-control-symbol",
+      "name": "The Add expense control's symbol",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/control-symbol.html",
+      "sha256": "e5ac94f6c4bfdf77e2ba6e82363544cf2a26afa1a5cdde935a83caf0210be195",
+      "nativeIssue": "MAZ-291",
+      "webIssue": null,
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-capture-split-personal",
+      "name": "Inbox · Split a purchase · just me, 3 ways",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/capture-split-personal.html",
+      "sha256": "e78a91c85bf22c73c2267184ee91ebb0ee3cce68e8830e7f5a540253bb8629e6",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-capture-split-personal",
+      "name": "Inbox · Split a purchase · just me, 3 ways",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/capture-split-personal.html",
+      "sha256": "20aa06f675b3b11a8f9ef02d17263336e1b5d6dd837a9f86fd784248c392445b",
       "nativeIssue": "MAZ-291",
       "webIssue": "MAZ-291",
       "route": "/receipts",

@@ -298,6 +298,10 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `ipad-capture-details` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
 | `web-capture-split-shares` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-split-amounts`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-added` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-added`; the browser journeys are MAZ-96 | Not applicable to native |
+| `iphone-capture-split-personal` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-control-symbol` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `ipad-capture-split-personal` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `web-capture-split-personal` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-split-personal`; the browser journeys are MAZ-96 | Not applicable to native |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 

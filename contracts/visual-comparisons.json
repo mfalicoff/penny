@@ -5749,7 +5749,7 @@
     },
     {
       "id": "iphone-control-center",
-      "view": "Control Center with the Add expense control (plus.circle, Add expense, Penny) among the system controls",
+      "view": "Control Center with the Add expense control (the Penny symbol, Add expense, Penny) among the system controls",
       "native": {
         "status": "not-built",
         "owner": "MAZ-291",
@@ -5887,6 +5887,68 @@
     {
       "id": "web-capture-added",
       "view": "web Inbox Done: where each purchase went (Apartment, your spending, with its receipt, Lisbon, discarded)",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-291",
+        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291) for the owner's review. The purchase sheet's Split and \"Receipt, repeat, trip\" pages aren't built yet.",
+        "followUp": "MAZ-291"
+      }
+    },
+    {
+      "id": "iphone-capture-split-personal",
+      "view": "split page for Metro kept personal: Just me, Equally, 3 people including you, your share $18.06",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291) for the owner's review. The purchase sheet's Split and \"Receipt, repeat, trip\" pages aren't built yet.",
+        "followUp": "MAZ-291"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291) for the owner's review. The purchase sheet's Split and \"Receipt, repeat, trip\" pages aren't built yet.",
+        "followUp": "MAZ-291"
+      }
+    },
+    {
+      "id": "iphone-control-symbol",
+      "view": "the control's Penny symbol (leaf with a plus badge) at 17 to 66 pt, light, dark, tinted and monochrome",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291) for the owner's review. The Add expense control and its Spotlight entry aren't built yet; the owner approves the new control kind identifier when it's built.",
+        "followUp": "MAZ-291"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "The control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only."
+      }
+    },
+    {
+      "id": "ipad-capture-split-personal",
+      "view": "iPad split form sheet for Metro kept personal: Just me, Equally, 3 people, your share $18.06",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291) for the owner's review. The purchase sheet's Split and \"Receipt, repeat, trip\" pages aren't built yet.",
+        "followUp": "MAZ-291"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291) for the owner's review. The purchase sheet's Split and \"Receipt, repeat, trip\" pages aren't built yet.",
+        "followUp": "MAZ-291"
+      }
+    },
+    {
+      "id": "web-capture-split-personal",
+      "view": "web triage dialog for Metro kept personal: Just me, Equally, 3 people including you, your share $18.06",
       "native": {
         "status": "not-applicable",
         "owner": "MAZ-291",
