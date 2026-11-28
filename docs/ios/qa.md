@@ -280,6 +280,23 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `web-capture-match` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-match`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-add-all` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-add-all`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-discard` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-discard`; the browser journeys are MAZ-96 | Not applicable to native |
+| `iphone-capture-split-shares` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-capture-split-amounts` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-capture-split-percent` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-capture-added` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-capture-details` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-capture-receipt-inbox` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-capture-repeat` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-control-center` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-control-lock-screen` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-control-action-button` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-control-quick-add` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-spotlight-add-expense` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `iphone-shortcuts-app-tile` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `ipad-capture-split-shares` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `ipad-capture-details` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
+| `web-capture-split-shares` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-split-amounts`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-capture-added` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-added`; the browser journeys are MAZ-96 | Not applicable to native |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 
