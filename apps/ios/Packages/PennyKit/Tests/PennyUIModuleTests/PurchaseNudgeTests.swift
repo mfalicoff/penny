@@ -75,7 +75,7 @@ struct PurchaseNudgeTests {
         let nudge = PurchaseNudge(defaults: try Self.defaults(), center: center)
         #expect(!nudge.notifies)
         let (now, calendar) = try Self.instant(hour: 15)
-        await nudge.setNotifies(true, waiting: Self.waiting, home: "CAD", now: now)
+        await nudge.setNotifies(true, waiting: Self.waiting, home: "CAD", now: now, calendar: calendar)
         #expect(nudge.notifies)
         #expect(await center.prompts == 1)
         let scheduled = try #require(await center.pending[PurchaseNudge.identifier])

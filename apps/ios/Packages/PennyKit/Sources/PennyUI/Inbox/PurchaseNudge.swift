@@ -107,7 +107,9 @@ public final class PurchaseNudge {
     public var offersNotification: Bool { center != nil }
 
     /// The switch. On asks for permission when iOS hasn't asked yet; denied leaves it off.
-    public func setNotifies(_ on: Bool, waiting: [WirePurchaseInboxItem], home: String, now: Date) async {
+    public func setNotifies(
+        _ on: Bool, waiting: [WirePurchaseInboxItem], home: String, now: Date, calendar: Calendar = .current
+    ) async {
         guard let center else { return }
         guard on else {
             store(false, key: Self.notifiesKey)
@@ -129,7 +131,7 @@ public final class PurchaseNudge {
         permissionDenied = false
         store(true, key: Self.notifiesKey)
         notifies = true
-        await reschedule(waiting: waiting, home: home, now: now)
+        await reschedule(waiting: waiting, home: home, now: now, calendar: calendar)
     }
 
     public func setShowsDetails(_ on: Bool, waiting: [WirePurchaseInboxItem], home: String, now: Date) async {
