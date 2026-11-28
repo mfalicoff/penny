@@ -3,7 +3,8 @@
  * mocked two-browser Playwright journeys. It follows the documented server rules that the web
  * screens depend on — membership and creator checks, 10-minute invite codes, currency matching,
  * date-based participants, equal/exact/percent splits, revisions (409), paid-expense
- * restrictions, individual and monthly payments with the UTC month-end cutoff, settlement checks
+ * restrictions, individual and monthly payments with the UTC month-end cutoff, whole-trip
+ * settlement for shared trips (no cutoff), settlement checks
  * for leave/remove/archive, audit events without the payer's account, and payer-only accounts —
  * with the server's messages. It is not the server: the real-stack journeys run against .NET.
  * All data is synthetic.
@@ -253,7 +254,8 @@ export function createHouseholdServer(options: { now?: () => number } = {}) {
       // The payer's private account reaches only the payer.
       ...(accountId && viewerId === expense.payerUserId ? { accountId } : {}),
       payments,
-      paymentsClosed: state.reimbursements.some((item) => item.householdId === expense.householdId && item.month === month && !item.expenseId),
+      // A shared trip settles as a whole: one whole-trip reimbursement, in any month, closes them all.
+      paymentsClosed: state.reimbursements.some((item) => item.householdId === expense.householdId && (isTrip(expense.householdId) || item.month === month) && !item.expenseId),
     };
   }
 
@@ -284,14 +286,17 @@ export function createHouseholdServer(options: { now?: () => number } = {}) {
     return percentSplit(totalCents, points);
   }
 
-  function balances(householdId: string, month: string) {
+  const isTrip = (householdId: string) => Boolean(state.households.find((item) => item.id === householdId)?.trip);
+
+  /** One month's balances, or with `month` null the whole trip's (a shared trip settles as a whole). */
+  function balances(householdId: string, month: string | null) {
     const totals = new Map<string, number>();
     const add = (userId: string, cents: number) => totals.set(userId, (totals.get(userId) ?? 0) + cents);
-    for (const expense of state.expenses.filter((item) => item.householdId === householdId && !item.deleted && item.date.startsWith(month))) {
+    for (const expense of state.expenses.filter((item) => item.householdId === householdId && !item.deleted && (month === null || item.date.startsWith(month)))) {
       add(expense.payerUserId, expense.totalCents);
       for (const split of expense.splits) add(split.userId, -split.amountCents);
     }
-    for (const item of state.reimbursements.filter((row) => row.householdId === householdId && row.month === month)) {
+    for (const item of state.reimbursements.filter((row) => row.householdId === householdId && (month === null || row.month === month))) {
       add(item.fromUserId, item.amountCents);
       add(item.toUserId, -item.amountCents);
     }
@@ -322,11 +327,26 @@ export function createHouseholdServer(options: { now?: () => number } = {}) {
   const monthsOf = (householdId: string) =>
     [...new Set([...state.expenses.filter((item) => item.householdId === householdId && !item.deleted).map((item) => item.date.slice(0, 7)), ...state.reimbursements.filter((item) => item.householdId === householdId).map((item) => item.month)])].sort();
   const settled = (householdId: string, userId?: string) =>
-    monthsOf(householdId).every((month) => balances(householdId, month).every((row) => (userId === undefined || row.userId === userId ? row.balanceCents === 0 : true)));
+    (isTrip(householdId) ? [null] : monthsOf(householdId)).every((month) => balances(householdId, month).every((row) => (userId === undefined || row.userId === userId ? row.balanceCents === 0 : true)));
+
+  /** GET .../trip-settlement: the whole trip's reimbursements, balances and suggestions. */
+  function tripSettlement(householdId: string) {
+    const rows = balances(householdId, null);
+    const trip = state.households.find((item) => item.id === householdId)?.trip;
+    const owed = suggestions(rows);
+    return {
+      reimbursements: state.reimbursements.filter((item) => item.householdId === householdId),
+      balances: rows,
+      suggestions: owed,
+      overdue: Boolean(trip && trip.endDate < today() && owed.length),
+    };
+  }
 
   function recap(householdId: string, month: string, viewerId: string) {
     const rows = balances(householdId, month);
     const overdueOf = (value: string) => value < currentMonth() && suggestions(balances(householdId, value)).length > 0;
+    // On a trip (older apps), a month's expenses and reimbursements with the whole trip's balances.
+    const trip = isTrip(householdId) ? tripSettlement(householdId) : null;
     return {
       month,
       expenses: state.expenses
@@ -334,10 +354,10 @@ export function createHouseholdServer(options: { now?: () => number } = {}) {
         .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt))
         .map((item) => expenseView(item, viewerId)),
       reimbursements: state.reimbursements.filter((item) => item.householdId === householdId && item.month === month),
-      balances: rows,
-      suggestions: suggestions(rows),
-      overdue: overdueOf(month),
-      overdueMonths: monthsOf(householdId).filter(overdueOf),
+      balances: trip ? trip.balances : rows,
+      suggestions: trip ? trip.suggestions : suggestions(rows),
+      overdue: trip ? trip.overdue : overdueOf(month),
+      overdueMonths: trip ? [] : monthsOf(householdId).filter(overdueOf),
     };
   }
 
@@ -573,7 +593,7 @@ export function createHouseholdServer(options: { now?: () => number } = {}) {
         if (body.fromUserId === expense.payerUserId) return err(400, "The payer cannot pay their own share.");
         if (expense.revision !== body.revision) return err(409, "Expense changed. Refresh and try again.");
         const month = expense.date.slice(0, 7);
-        if (state.reimbursements.some((item) => item.householdId === found.id && item.month === month && !item.expenseId)) {
+        if (state.reimbursements.some((item) => item.householdId === found.id && (isTrip(found.id) || item.month === month) && !item.expenseId)) {
           return err(409, "This month already has monthly reimbursements. Settle the remaining monthly balance instead.");
         }
         if (state.reimbursements.some((item) => item.expenseId === expense.id && item.fromUserId === body.fromUserId)) return err(409, "This share is already paid.");
@@ -638,8 +658,9 @@ export function createHouseholdServer(options: { now?: () => number } = {}) {
         if (me.id !== fromUserId && me.id !== toUserId) return err(403, "Only people involved can record a reimbursement.");
         const [year = 2000, number = 1] = month.split("-").map(Number);
         const last = `${month}-${String(new Date(Date.UTC(year, number, 0)).getUTCDate()).padStart(2, "0")}`;
-        if (today() < last) return err(409, "Record reimbursements on the last day of the month or later.");
-        const match = suggestions(balances(found.id, month)).some((item) => item.fromUserId === fromUserId && item.toUserId === toUserId && item.amountCents === amountCents);
+        const trip = isTrip(found.id);
+        if (!trip && today() < last) return err(409, "Record reimbursements on the last day of the month or later.");
+        const match = suggestions(balances(found.id, trip ? null : month)).some((item) => item.fromUserId === fromUserId && item.toUserId === toUserId && item.amountCents === amountCents);
         if (!match) return err(409, "This is no longer the full suggested reimbursement.");
         const reimbursement = { id: nextId("r"), householdId: found.id, month, fromUserId, toUserId, amountCents, createdBy: me.id, createdAt: state.now() };
         state.reimbursements.push(reimbursement);
@@ -647,6 +668,23 @@ export function createHouseholdServer(options: { now?: () => number } = {}) {
         return ok({ reimbursement }, 201);
       }
       if (method === "GET") return ok(recap(found.id, month, me.id));
+    }
+
+    if (parts[2] === "trip-settlement") {
+      if (parts[3] === "reimbursements" && method === "POST") {
+        if (!writable) return err(404, "Household not found.");
+        if (!isTrip(found.id)) return err(404, "Trip not found.");
+        const { fromUserId, toUserId, amountCents } = body as { fromUserId: string; toUserId: string; amountCents: number };
+        if (fromUserId === toUserId) return err(400, "Choose two different members.");
+        if (me.id !== fromUserId && me.id !== toUserId) return err(403, "Only people involved can record a reimbursement.");
+        const match = suggestions(balances(found.id, null)).some((item) => item.fromUserId === fromUserId && item.toUserId === toUserId && item.amountCents === amountCents);
+        if (!match) return err(409, "This is no longer the full suggested reimbursement.");
+        const reimbursement = { id: nextId("r"), householdId: found.id, month: today().slice(0, 7), fromUserId, toUserId, amountCents, createdBy: me.id, createdAt: state.now() };
+        state.reimbursements.push(reimbursement);
+        audit(found.id, me.id, "reimbursement.created", null, reimbursement);
+        return ok({ reimbursement }, 201);
+      }
+      if (!parts[3] && method === "GET") return isTrip(found.id) ? ok(tripSettlement(found.id)) : err(404, "Trip not found.");
     }
 
     if (parts[2] === "audit" && method === "GET") {

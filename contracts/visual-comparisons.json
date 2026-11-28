@@ -752,6 +752,11 @@
             "summary": "Expenses, Balances and People are links styled as the segmented control, each with its own URL (decided in MAZ-229)",
             "kind": "approved",
             "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
+          },
+          {
+            "summary": "Design decision: the expenses are listed newest first; the card lists them oldest first; the owner decided on 2026-11-28 that trips settle as a whole and list expenses newest first, as the trip-currency cards draw, so this older card needs redrawing",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       }
@@ -3139,19 +3144,12 @@
         ]
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "402x874",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Design decision: the expenses are listed oldest first, as on web-trip and iphone-trip-detail; this card lists them newest first",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       }
     },
@@ -3184,7 +3182,7 @@
         ],
         "deviations": [
           {
-            "summary": "Design decision: balances are the trip's month's (Penny settles a trip month by month), so the bar keeps the month and Balances says each month settles on its own and when payments open; the card shows the whole trip's balances with Record paid on every payment",
+            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card shows it on every payment (design decision)",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }
@@ -3411,6 +3409,11 @@
             "summary": "Expenses, Balances and People are links styled as the segmented control, each with its own URL (decided in MAZ-229)",
             "kind": "approved",
             "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
+          },
+          {
+            "summary": "Design decision: the expenses are listed newest first, People shows the Trip balance, and Your share by category no longer ends with \"Balances settle per month…\"; the card lists them oldest first under \"November balance\"; the owner decided on 2026-11-28 that trips settle as a whole and list expenses newest first, as the trip-currency cards draw, so this older card needs redrawing",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       }
@@ -3820,12 +3823,19 @@
         "note": "Desktop browser card; the native counterpart is the matching ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-93",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Design decision: the featured trip's expenses are listed newest first and You owe is the whole trip's; the card lists them oldest first; the owner decided on 2026-11-28 that trips settle as a whole and list expenses newest first, as the trip-currency cards draw, so this older card needs redrawing",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       }
     },
@@ -3947,12 +3957,19 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-93",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Design decision: the expenses are listed newest first and People shows each person's Trip balance and what they paid on the whole trip; the card lists them oldest first under \"November balance\"; the owner decided on 2026-11-28 that trips settle as a whole and list expenses newest first, as the trip-currency cards draw, so this older card needs redrawing",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       }
     },
@@ -5031,12 +5048,7 @@
         ],
         "deviations": [
           {
-            "summary": "Design decision: balances, what each person paid and the suggested payments are the trip's month's (Penny settles a trip month by month), not the whole trip's as on the card; Record paid opens on the month's last day and shows only on payments you're part of",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          },
-          {
-            "summary": "Design decision: the expenses are listed oldest first, as on web-trip and iphone-trip-detail; this card lists them newest first",
+            "summary": "Record paid shows only on suggested payments you're part of, as the server records a payment only from its debtor or creditor; the card shows it on every payment (design decision)",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }

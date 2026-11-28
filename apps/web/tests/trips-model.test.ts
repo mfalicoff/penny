@@ -8,6 +8,8 @@ import {
   paidByCell,
   paidWords,
   tripSettled,
+  newestFirst,
+  tripRecap,
   featuredTrip,
   outsideRange,
   phaseLabel,
@@ -267,13 +269,28 @@ describe("shared trip expense rows (MAZ-263)", () => {
     expect(expenseCount(4)).toBe("4 expenses");
   });
 
-  it("calls a trip settled only when no month owes anything and it has expenses", () => {
-    const august = [shared("a", "2026-08-22", 10000, [["u1", 5000], ["u2", 5000]])];
-    const clear = { month: "2026-10", suggestions: [], overdueMonths: [] };
-    expect(tripSettled(august, clear)).toBe(true);
+  it("calls a trip settled only when the whole trip owes nothing and it has expenses", () => {
+    const trip = [shared("a", "2026-08-22", 10000, [["u1", 5000], ["u2", 5000]]), shared("b", "2026-11-02", 100, [["u1", 100]])];
+    const clear = { suggestions: [] };
+    expect(tripSettled(trip, clear)).toBe(true);
     expect(tripSettled([], clear)).toBe(false);
-    expect(tripSettled(august, { ...clear, overdueMonths: ["2026-08"] })).toBe(false);
-    expect(tripSettled(august, { ...clear, suggestions: [{}] })).toBe(false);
-    expect(tripSettled([...august, shared("b", "2026-11-02", 100, [["u1", 100]])], clear)).toBe(false);
+    expect(tripSettled(trip, { suggestions: [{}] })).toBe(false);
+  });
+
+  it("lists trip expenses newest first, then the newest created, then by id", () => {
+    const at = (expense: SharedExpense, createdAt: number) => ({ ...expense, createdAt });
+    const rows = [
+      at(shared("flights", "2026-10-02", 100, [["u1", 100]]), 1),
+      at(shared("b", "2026-11-09", 100, [["u1", 100]]), 2),
+      at(shared("a", "2026-11-09", 100, [["u1", 100]]), 2),
+      at(shared("fado", "2026-11-09", 100, [["u1", 100]]), 3),
+    ];
+    expect(newestFirst(rows).map((row) => row.id)).toEqual(["fado", "a", "b", "flights"]);
+  });
+
+  it("puts a trip's whole settlement in the month recap's shape, with no overdue months", () => {
+    const expenses = [shared("a", "2026-10-02", 100, [["u1", 100]]), shared("b", "2026-11-02", 100, [["u1", 100]])];
+    const settlement = { reimbursements: [], balances: [{ userId: "u1", balanceCents: 0 }], suggestions: [], overdue: true };
+    expect(tripRecap(settlement, expenses, "2026-11")).toEqual({ month: "2026-11", expenses, reimbursements: [], balances: settlement.balances, suggestions: [], overdue: true, overdueMonths: [] });
   });
 });

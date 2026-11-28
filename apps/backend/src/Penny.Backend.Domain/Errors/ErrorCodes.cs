@@ -168,6 +168,7 @@ public static class ErrorCodes
     public const string SettlementNotInvolved = "settlement.not_involved";
     public const string SettlementNotSuggested = "settlement.not_suggested";
     public const string SettlementSameMember = "settlement.same_member";
+    public const string SettlementTripNotFound = "settlement.trip_not_found";
 
     public const string SplitDistinctMembers = "split.distinct_members";
     public const string SplitEveryMember = "split.every_member";

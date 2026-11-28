@@ -27,6 +27,77 @@ public sealed class MonthlySettlementTests
             .AsArray()
             .Single(node => node!["name"]!.GetValue<string>() == name)!;
         var month = item["month"]!.GetValue<string>();
+        var contributions = Contributions(item);
+
+        var balances = MonthlySettlement.Balances(month, contributions);
+        var suggestions = MonthlySettlement.Suggest(balances);
+
+        balances.ShouldBe(ExpectedBalances(item));
+        suggestions.ShouldBe(ExpectedSuggestions(item));
+        // Every month's balances net to zero, and the suggestions settle them exactly.
+        balances.Sum(balance => balance.BalanceCents).ShouldBe(0);
+        MonthlySettlement
+            .Balances(
+                month,
+                contributions.Concat(
+                    suggestions.SelectMany(suggestion =>
+                        MonthlySettlement.Reimbursement(
+                            month,
+                            suggestion.FromUserId,
+                            suggestion.ToUserId,
+                            suggestion.AmountCents
+                        )
+                    )
+                )
+            )
+            .ShouldAllBe(balance => balance.BalanceCents == 0);
+    }
+
+    public static TheoryData<string> GoldenTripCases()
+    {
+        var data = new TheoryData<string>();
+        foreach (var item in Fixture()["tripCases"]!.AsArray())
+            data.Add(item!["name"]!.GetValue<string>());
+        return data;
+    }
+
+    // A shared trip settles as a whole (`calculateTripBalances`): every month counts.
+    [Theory]
+    [MemberData(nameof(GoldenTripCases))]
+    public void whenGoldenTripCaseSettled_TripBalancesAndSuggest_ShouldMatchTypeScriptResult(
+        string name
+    )
+    {
+        var item = Fixture()["tripCases"]!
+            .AsArray()
+            .Single(node => node!["name"]!.GetValue<string>() == name)!;
+        var contributions = Contributions(item);
+
+        var balances = TripSettlement.Balances(contributions);
+        var suggestions = MonthlySettlement.Suggest(balances);
+
+        balances.ShouldBe(ExpectedBalances(item));
+        suggestions.ShouldBe(ExpectedSuggestions(item));
+        TripSettlement.IsSettled(contributions).ShouldBe(suggestions.Count == 0);
+        // Recording the suggestions in any month settles the whole trip.
+        TripSettlement
+            .IsSettled(
+                contributions.Concat(
+                    suggestions.SelectMany(suggestion =>
+                        MonthlySettlement.Reimbursement(
+                            "2030-01",
+                            suggestion.FromUserId,
+                            suggestion.ToUserId,
+                            suggestion.AmountCents
+                        )
+                    )
+                )
+            )
+            .ShouldBeTrue();
+    }
+
+    private static List<BalanceContribution> Contributions(JsonNode item)
+    {
         var contributions = new List<BalanceContribution>();
         foreach (var expense in item["expenses"]!.AsArray())
         {
@@ -56,19 +127,21 @@ public sealed class MonthlySettlementTests
                     reimbursement["amountCents"]!.GetValue<long>()
                 )
             );
+        return contributions;
+    }
 
-        var balances = MonthlySettlement.Balances(month, contributions);
-        var suggestions = MonthlySettlement.Suggest(balances);
-
-        balances.ShouldBe([
+    private static List<MemberBalance> ExpectedBalances(JsonNode item) =>
+        [
             .. item["expected"]!["balances"]!
                 .AsArray()
                 .Select(balance => new MemberBalance(
                     balance!["userId"]!.GetValue<string>(),
                     balance["balanceCents"]!.GetValue<long>()
                 )),
-        ]);
-        suggestions.ShouldBe([
+        ];
+
+    private static List<SuggestedReimbursement> ExpectedSuggestions(JsonNode item) =>
+        [
             .. item["expected"]!["suggestions"]!
                 .AsArray()
                 .Select(suggestion => new SuggestedReimbursement(
@@ -76,25 +149,7 @@ public sealed class MonthlySettlementTests
                     suggestion["toUserId"]!.GetValue<string>(),
                     suggestion["amountCents"]!.GetValue<long>()
                 )),
-        ]);
-        // Every month's balances net to zero, and the suggestions settle them exactly.
-        balances.Sum(balance => balance.BalanceCents).ShouldBe(0);
-        MonthlySettlement
-            .Balances(
-                month,
-                contributions.Concat(
-                    suggestions.SelectMany(suggestion =>
-                        MonthlySettlement.Reimbursement(
-                            month,
-                            suggestion.FromUserId,
-                            suggestion.ToUserId,
-                            suggestion.AmountCents
-                        )
-                    )
-                )
-            )
-            .ShouldAllBe(balance => balance.BalanceCents == 0);
-    }
+        ];
 
     [Fact]
     public void whenBalancesAreInvalid_Suggest_ShouldRejectLikeTypeScript()

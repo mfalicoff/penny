@@ -101,7 +101,13 @@ public sealed class AccountDeletionService(
                         ErrorCodes.AccountCreatorWithMembers,
                         CreatorWithMembers(current.Name)
                     );
-                if (!HouseholdSettlement.IsSettled(await store.BalancesAsync(current.Id), userId))
+                if (
+                    !HouseholdSettlement.IsSettled(
+                        await store.BalancesAsync(current.Id),
+                        userId,
+                        current.Trip
+                    )
+                )
                     throw new BackendFailure(
                         FailureKind.Conflict,
                         ErrorCodes.AccountUnsettled,

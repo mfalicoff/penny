@@ -17,7 +17,7 @@ import { GroupToolbar, ToolButton } from "../households/GroupTools";
 import { memberName } from "../households/model";
 import { JoinTripDialog } from "../households/StartDialogs";
 import { useLedgerWorkspace } from "../organize/workspace";
-import { featuredTrip, paidByCell, peopleCount, phaseLabel, tileStatus, tripPhase, tripCards, tripOverview, tripRange, tripSections, type TripCard } from "./model";
+import { featuredTrip, newestFirst, paidByCell, peopleCount, phaseLabel, tileStatus, tripPhase, tripCards, tripOverview, tripRange, tripSections, type TripCard } from "./model";
 import { TripFormDialog } from "./TripForm";
 import { useSharedTripNumbers } from "./useSharedTrip";
 
@@ -259,7 +259,7 @@ function SharedAvatars({ card }: { card: SharedCard }) {
 
 /**
  * The featured trip from 1100px (card `web-trips`): one pill with the countdown and kind, the
- * name, the dates and people, the trip total, your share and what you owe this month, Trip
+ * name, the dates and people, the trip total, your share and what you owe across the trip, Trip
  * expense and Open trip, and its expenses on the right.
  */
 function FeaturedTrip({ card, currency, onTripExpense }: { card: TripCard; currency: string | undefined; onTripExpense: () => void }) {
@@ -422,15 +422,15 @@ function SharedTripExpenses({ card }: { card: SharedCard }) {
     return member ? memberName(member) : "Former member";
   };
   const all: PreviewRow[] = [
-    // Oldest first, as the card lists the trip's expenses; your private ones follow.
-    ...[...expenses].sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id)).map((expense) => ({
+    // Newest first, as the trip itself lists them; your private ones follow.
+    ...newestFirst(expenses).map((expense) => ({
       id: expense.id,
       title: expense.title,
       category: expense.category,
       paidBy: paidByCell(expense, me, name(expense.payerUserId)),
       yours: me ? (expense.splits.find((split) => split.userId === me)?.amountCents ?? 0) : 0,
     })),
-    ...[...numbers.mine].sort((x, y) => x.date.localeCompare(y.date) || x.id.localeCompare(y.id)).map((entry) => ({
+    ...[...numbers.mine].sort((x, y) => y.date.localeCompare(x.date) || x.id.localeCompare(y.id)).map((entry) => ({
       id: entry.id,
       title: entry.title,
       category: workspace.ledger?.categories.find((category) => category.id === entry.categoryId),

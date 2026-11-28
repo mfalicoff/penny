@@ -10,6 +10,7 @@ import {
   householdSchema,
   inviteSchema,
   monthRecapSchema,
+  tripSettlementSchema,
   okSchema,
   reimbursementSchema,
   sharedExpenseSchema,
@@ -60,6 +61,16 @@ export const monthRecapQuery = (email: string, householdId: string, month: strin
   queryOptions({
     queryKey: [...householdKey(email, householdId), "month", month],
     queryFn: ({ signal }) => apiFetch(`${base(householdId)}/months/${segment(month)}`, monthRecapSchema, { signal }),
+  });
+
+/**
+ * A shared trip settles as a whole (contract 2.7.0): balances, suggestions and reimbursements
+ * across the whole trip. A household without a trip answers 404.
+ */
+export const tripSettlementQuery = (email: string, householdId: string) =>
+  queryOptions({
+    queryKey: [...householdKey(email, householdId), "trip-settlement"],
+    queryFn: ({ signal }) => apiFetch(`${base(householdId)}/trip-settlement`, tripSettlementSchema, { signal }),
   });
 
 /** Every live expense the caller can see (shared trips list the whole trip, not one month). */
@@ -156,6 +167,12 @@ export const recordSharePayment = (householdId: string, expenseId: string, fromU
 /** Records a full suggested monthly transfer that already happened outside Penny. */
 export const recordMonthlyPayment = (householdId: string, month: string, transfer: Transfer) =>
   apiFetch(`${base(householdId)}/months/${segment(month)}/reimbursements`, z.object({ reimbursement: reimbursementSchema }), {
+    method: "POST",
+    body: { fromUserId: transfer.fromUserId, toUserId: transfer.toUserId, amountCents: transfer.amountCents },
+  });
+/** Records a full suggested whole-trip transfer that already happened outside Penny, at any time. */
+export const recordTripPayment = (householdId: string, transfer: Transfer) =>
+  apiFetch(`${base(householdId)}/trip-settlement/reimbursements`, z.object({ reimbursement: reimbursementSchema }), {
     method: "POST",
     body: { fromUserId: transfer.fromUserId, toUserId: transfer.toUserId, amountCents: transfer.amountCents },
   });
