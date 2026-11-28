@@ -135,7 +135,8 @@ class CardTestCase: PennyUITestCase {
     func card(
         _ id: String, freshSeedPerAppearance: Bool = false, followsSystem: Bool = false,
         standInFaceID: Bool = false, portrait: Bool = false, note: String? = nil, defaults: [String: Any] = [:],
-        today: String? = nil, notification: String? = nil,
+        today: String? = nil, notification: String? = nil, now: String? = nil, captures: String? = nil,
+        prepare: ((Stack, SeedContext?) async throws -> Void)? = nil,
         open: (CardContext) async throws -> Void
     ) async throws {
         let state = try CardState.load(id)
@@ -151,6 +152,9 @@ class CardTestCase: PennyUITestCase {
                 try await stack.clearFaults()
                 seed = try await stack.seed(scenario)
             }
+            // MAZ-291: data the scenario doesn't hold (purchases, the card mapping), and faults in place
+            // before the app starts.
+            if let prepare, index == 0 || freshSeedPerAppearance { try await prepare(stack, seed) }
             let signsIn = !state.signedOut && (index == 0 || freshSeedPerAppearance)
             XCUIDevice.shared.appearance = appearance == "dark" ? .dark : .light
             // The iPad cards are drawn in landscape (1290×914 in contracts/design-baseline.json),
@@ -162,6 +166,8 @@ class CardTestCase: PennyUITestCase {
                 standardDefaults: defaults.merging(["penny.appearance": followsSystem ? "system" : appearance]) { $1 })
             options.standInFaceID = standInFaceID
             if let today { options.today = today }
+            if let now { options.now = now }
+            options.captures = signsIn ? captures : nil
             options.notificationOnResume = notification
             // A card that shows System selected is drawn in each appearance: System shows it.
             if followsSystem { options.systemAppearance = appearance }

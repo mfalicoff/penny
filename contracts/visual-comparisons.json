@@ -5102,10 +5102,25 @@
       "id": "iphone-inbox-captured",
       "view": "inbox: purchases (Mill St. Coffee matching a receipt, Esso not synced yet with an unmapped card, Metro, Steam in US dollars) above emailed receipts, Add all",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The test stack has no emailed receipts (the receipt Inbox has no seeds), so the Emailed receipts section and receipt matches can't be drawn; receipt matching is unit-tested (PurchaseInboxTests)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          },
+          {
+            "summary": "The test stack doesn't fetch exchange rates, so Steam (US$34.99) shows no home amount and the Rate row says Enter a rate instead of the European Central Bank rate; conversion is unit-tested",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5118,10 +5133,20 @@
       "id": "iphone-inbox-captured-empty",
       "view": "inbox with nothing to review: set up Apple Pay capture, receipt email address",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Emailed receipts are off on the test stack, so Your receipt email address isn't offered (it shows when the server takes emailed receipts)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5134,10 +5159,20 @@
       "id": "iphone-capture-add",
       "view": "triage sheet for Steam: US$34.99 ≈ $48.08 CAD, Fun suggested, Amex from the card, the ECB rate, Add expense and Discard",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The test stack doesn't fetch exchange rates, so Steam (US$34.99) shows no home amount and the Rate row says Enter a rate instead of the European Central Bank rate; conversion is unit-tested",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5150,10 +5185,20 @@
       "id": "iphone-capture-split",
       "view": "triage sheet for Metro split with Apartment: paid by you, equally, your share $27.09",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Split shows Equally without a chevron: iOS splits a purchase equally only; what Split opens isn't drawn (Design decision follow-up on MAZ-291)",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5166,10 +5211,20 @@
       "id": "iphone-capture-match",
       "view": "triage sheet for Mill St. Coffee: attach to the emailed receipt or to the Coffee entry, add as new, discard",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The test stack has no emailed receipts (the receipt Inbox has no seeds), so the Emailed receipts section and receipt matches can't be drawn; receipt matching is unit-tested (PurchaseInboxTests)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5182,10 +5237,25 @@
       "id": "iphone-capture-add-all",
       "view": "add all: Esso, Metro and Steam with their suggested categories, $164.56; Mill St. Coffee stays because it matches a receipt",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The test stack has no emailed receipts (the receipt Inbox has no seeds), so the Emailed receipts section and receipt matches can't be drawn; receipt matching is unit-tested (PurchaseInboxTests)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          },
+          {
+            "summary": "The test stack doesn't fetch exchange rates, so Steam (US$34.99) shows no home amount and the Rate row says Enter a rate instead of the European Central Bank rate; conversion is unit-tested",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5198,10 +5268,20 @@
       "id": "iphone-capture-discard",
       "view": "inbox after discarding Metro, with the Undo toast",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The test stack has no emailed receipts (the receipt Inbox has no seeds), so the Emailed receipts section and receipt matches can't be drawn; receipt matching is unit-tested (PurchaseInboxTests)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5214,10 +5294,13 @@
       "id": "iphone-home-inbox-badge",
       "view": "home with the Inbox row: 4 purchases and 2 receipts to review, count 6",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       },
       "web": {
         "status": "not-applicable",
@@ -5229,10 +5312,13 @@
       "id": "iphone-capture-nudge-setting",
       "view": "settings sheet: Shortcuts under Manage, the Purchases to review reminder on and Show merchants and amounts off",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       },
       "web": {
         "status": "not-applicable",
@@ -5244,10 +5330,9 @@
       "id": "iphone-capture-nudge-notification",
       "view": "lock screen on Sunday, November 8 at 8 PM: 3 purchases to review",
       "native": {
-        "status": "not-built",
+        "status": "blocked",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "note": "The Lock Screen is system chrome XCUITest can't show; the reminder's text, its 8 PM trigger and that it's scheduled only while purchases wait are unit-tested (PurchaseNudgeTests). Device check in docs/ios/qa.md."
       },
       "web": {
         "status": "not-applicable",
@@ -5259,10 +5344,13 @@
       "id": "iphone-shortcuts-settings",
       "view": "settings › shortcuts: Wallet Transaction automation steps, cards (Visa, Amex, Mastercard to set up), default category",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       },
       "web": {
         "status": "not-applicable",
@@ -5274,10 +5362,13 @@
       "id": "iphone-shortcuts-card-add",
       "view": "add card: Mastercard ··7781 seen in a purchase, mapped to Mastercard",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       },
       "web": {
         "status": "not-applicable",
@@ -5289,10 +5380,13 @@
       "id": "iphone-shortcuts-card-edit",
       "view": "edit card Visa ··4412 mapped to Visa, Remove card",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       },
       "web": {
         "status": "not-applicable",
@@ -5304,10 +5398,9 @@
       "id": "iphone-siri-added",
       "view": "siri adds Coffee, $6.75, Food & drinks, Visa, with Undo and Open in Penny",
       "native": {
-        "status": "not-built",
+        "status": "blocked",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "note": "Siri and the Shortcuts result card are system UI XCUITest can't drive; the Add expense action and its words are unit-tested (PurchaseInboxTests, PurchaseNudgeTests). Device check in docs/ios/qa.md."
       },
       "web": {
         "status": "not-applicable",
@@ -5319,10 +5412,9 @@
       "id": "iphone-siri-refusals",
       "view": "siri refusals: signed out, demo, locked storage, duplicate and zero or negative amount",
       "native": {
-        "status": "not-built",
+        "status": "blocked",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "note": "Siri is system UI XCUITest can't drive; each refusal and its two lines are unit-tested (PurchaseInboxTests). Device check in docs/ios/qa.md."
       },
       "web": {
         "status": "not-applicable",
@@ -5334,10 +5426,30 @@
       "id": "ipad-inbox-captured",
       "view": "iPad inbox with the sidebar count, Steam selected and its triage in the detail pane",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The sidebar button sits above the penny. mark in the sidebar's toolbar; the card has no such button",
+            "kind": "follow-up",
+            "ref": "MAZ-182"
+          },
+          {
+            "summary": "The test stack has no emailed receipts (the receipt Inbox has no seeds), so the Emailed receipts section and receipt matches can't be drawn; receipt matching is unit-tested (PurchaseInboxTests)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          },
+          {
+            "summary": "The test stack doesn't fetch exchange rates, so Steam (US$34.99) shows no home amount and the Rate row says Enter a rate instead of the European Central Bank rate; conversion is unit-tested",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5350,10 +5462,20 @@
       "id": "ipad-inbox-captured-empty",
       "view": "iPad inbox with nothing to review",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The sidebar button sits above the penny. mark in the sidebar's toolbar; the card has no such button",
+            "kind": "follow-up",
+            "ref": "MAZ-182"
+          }
+        ]
       },
       "web": {
         "status": "not-built",
@@ -5366,10 +5488,20 @@
       "id": "ipad-shortcuts-settings",
       "view": "iPad settings with Shortcuts open: automation steps, cards, default category",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291) for the owner's review. Apple Pay capture and the Inbox triage aren't built yet; they follow per-entry currency (MAZ-151).",
-        "followUp": "MAZ-291"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The sidebar button sits above the penny. mark in the sidebar's toolbar; the card has no such button",
+            "kind": "follow-up",
+            "ref": "MAZ-182"
+          }
+        ]
       },
       "web": {
         "status": "not-applicable",
@@ -5458,19 +5590,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "1520x980",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "An emailed receipt reads \"same merchant\" instead of \"same amount\": emailed receipts carry no amount, so they match by the merchant's name and time (design decision posted on MAZ-291)",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },

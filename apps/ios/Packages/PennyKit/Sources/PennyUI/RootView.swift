@@ -15,14 +15,17 @@ public struct RootView: View {
     @State private var invites: InviteHandoff
     /// Household notifications (MAZ-79): permission, APNs registration and opened notifications.
     private let notifications: PushNotifications?
+    /// The process's ledger store, sign-in and Shortcuts store, shared with the App Intents (MAZ-291).
+    private let runtime: PennyRuntime?
     @Environment(\.scenePhase) private var scenePhase
 
     public init(
         configuration: Result<AppConfiguration, AppConfiguration.Invalid>, services: AppServices = .live(),
-        notifications: PushNotifications? = nil
+        notifications: PushNotifications? = nil, runtime: PennyRuntime? = nil
     ) {
         self.configuration = configuration
         self.notifications = notifications
+        self.runtime = runtime
         _services = State(initialValue: services)
         _appearance = State(
             initialValue: AppearanceModel(preferences: services.preferences, system: services.systemColorScheme))
@@ -35,7 +38,8 @@ public struct RootView: View {
             switch configuration {
             case .success(let configuration):
                 LaunchView(
-                    configuration: configuration, inbox: $inbox, services: services, notifications: notifications)
+                    configuration: configuration, inbox: $inbox, services: services, notifications: notifications,
+                    runtime: runtime)
             case .failure(let error): ConfigurationErrorView(error: error)
             }
         }
@@ -104,22 +108,19 @@ struct LaunchView: View {
     @Binding var inbox: DeepLinkInbox
     let services: AppServices
     let notifications: PushNotifications?
+    /// The process's store, sign-in and Shortcuts store (MAZ-291), shared with the App Intents.
+    @State private var runtime: PennyRuntime
 
     init(
         configuration: AppConfiguration, inbox: Binding<DeepLinkInbox>, services: AppServices,
-        notifications: PushNotifications? = nil, auth: AuthController? = nil
+        notifications: PushNotifications? = nil, auth: AuthController? = nil, runtime: PennyRuntime? = nil
     ) {
-        // The store records due recurrence with the same day the screens use (a pinned day in UI tests).
-        let store = OfflineLedgerStore.standard(today: services.today)
-        let auth =
-            auth
-            ?? AuthController(
-                defaultServer: configuration.defaultServerURL,
-                // MAZ-129: spans, `traceparent` and server errors, only for what the person shares.
-                transport: TracingTransport(recorder: services.telemetry.recorder), localData: store,
-                devices: notifications?.devices ?? NoDeviceRegistration())
-        _auth = State(initialValue: auth)
-        _sync = State(initialValue: LedgerSyncModel(auth: auth, store: store))
+        let runtime =
+            runtime
+            ?? PennyRuntime(configuration: configuration, services: services, notifications: notifications, auth: auth)
+        _runtime = State(initialValue: runtime)
+        _auth = State(initialValue: runtime.auth)
+        _sync = State(initialValue: runtime.sync)
         _demo = State(initialValue: services.startsInDemo ? DemoWorkspace(today: services.today()) : nil)
         _inbox = inbox
         self.services = services
@@ -129,6 +130,9 @@ struct LaunchView: View {
     var body: some View {
         AuthGate(auth: auth, sync: sync, inbox: $inbox, services: services, demo: $demo)
             .ledgerSync(sync)
+            .environment(\.pennyRuntime, runtime)
+            // Siri and the Apple Pay automation refuse while the demo shows (MAZ-291).
+            .onChange(of: demo != nil, initial: true) { _, showing in runtime.isShowingDemo = showing }
             .accessibilityIdentifier("root.launch")
     }
 }
