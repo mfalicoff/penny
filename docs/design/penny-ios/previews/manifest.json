@@ -398,7 +398,7 @@
     {
       "id": "iphone-capture-match",
       "source": "docs/design/penny-ios/iphone/capture-match.html",
-      "sourceSha256": "b7bb4dfe3b99072b0308c60ed465c2591bf3f02aa0d4ff24c22195c54a6dbda0",
+      "sourceSha256": "bbe9752ecb4845b70f6b2fe59a3df687d6f8a6cad42cfc2bec20861ad9594a77",
       "viewport": {
         "w": 482,
         "h": 954
@@ -407,12 +407,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-capture-match.light.png",
-          "sha256": "e1a1764bf32d7d0cad69f8c70ce842cfdbd722f6755ac588f952a94e0fa0a37a"
+          "sha256": "abe7624ed720e4621f28bf5b050e2b043246af1dbdde1d092ece982b19837283"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-capture-match.dark.png",
-          "sha256": "451930a1aafaa30004d48a7cfccacbc4e9865a9d0199bc9edc9d9eb60bd5e90f"
+          "sha256": "fe9c7f3356c9ea7c6df8e3651f8dcca12328f6c16868fa5f8718de6808c25d8a"
         }
       ]
     },
@@ -1044,7 +1044,7 @@
     {
       "id": "iphone-home-inbox-badge",
       "source": "docs/design/penny-ios/iphone/home-inbox-badge.html",
-      "sourceSha256": "f7d4e9027ba09370c4e3bf907973048b9bc5f0effe9c2886ac9057c3b53c0911",
+      "sourceSha256": "69077d7a4c03dba8d10f0f43a70dc365eba39699234955a362d9c14b9730e227",
       "viewport": {
         "w": 482,
         "h": 954
@@ -1170,7 +1170,7 @@
     {
       "id": "iphone-inbox-captured-empty",
       "source": "docs/design/penny-ios/iphone/inbox-captured-empty.html",
-      "sourceSha256": "2540fdca3fd5c81b9d86e0440e82b4503b5f8ca77bad68f3bb63405235e70f79",
+      "sourceSha256": "54f19a5e90faaf63aec60b7bd682ed8e2dc92bdc06a3b9ffccf0d807b250ec73",
       "viewport": {
         "w": 482,
         "h": 954
@@ -3727,7 +3727,7 @@
     {
       "id": "web-capture-match",
       "source": "docs/design/penny-ios/web/capture-match.html",
-      "sourceSha256": "3172336637ad1efd3734ff402ad435d67d4aeceff3adf9276d49d78681b84195",
+      "sourceSha256": "718256ea8a2ad19e2c86a828ce0b02f65d663d8a79c4bbb830e36454cb2d3e39",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -3736,12 +3736,12 @@
         {
           "appearance": "light",
           "file": "previews/web-capture-match.light.png",
-          "sha256": "561abc37780cd86b49cd1ad1b6e81ea35c837a5cd188d25b957614c4e1c0f293"
+          "sha256": "754d2b17a3e4799be5c43e3b739f2fce06f1e612f384c2578b81ee0c045e60a3"
         },
         {
           "appearance": "dark",
           "file": "previews/web-capture-match.dark.png",
-          "sha256": "ed6e370d0d9192b31f19f20ac3f48c12472f33a8c8e02cf6a85ee46d652145ee"
+          "sha256": "2d74c1eb1d735c535c980ac0e89a75252935f5b269aa7c7ef1a4414932a634ae"
         }
       ]
     },
