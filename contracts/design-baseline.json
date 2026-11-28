@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "565cfcfb0126f4882b634995e465cc9c78f34c7c3b7910b483302ed3d0e75230"
+      "sha256": "d82804c3ccf564c2510961048e3150b6cf26ecc55ceb3117e35f0014a34e1e9b"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -131,7 +131,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "ddebdae0f2128ba7fc7457c0d19b16979f07fe698147de611a73bb71fa27c85a"
+      "sha256": "bda4da156c8222a9bbd6fbd8593cff3ceab48bfa8e5be686c40542ee8b1d857c"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "68ab7501fadd8d4d86d111b7c0fa5bb3fc7151bbc66c2c07cf04cd699bf6ff9a"
+      "sha256": "6a2d16f8fcca779ee28a2f2278bc8038046bb188110f11f460fcd55fedaf9352"
     }
   ],
   "tokens": {
@@ -1061,7 +1061,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/trip-detail.html",
-      "sha256": "cb48f21004224045d973583c6d9b2456ae185c19585d5c85beaccbb850702002",
+      "sha256": "4422568281309e0fe9f1770febe6287756dbd060855f98f8e3267f2748402ef2",
       "nativeIssue": "MAZ-76",
       "webIssue": "MAZ-93",
       "route": "/trips",
@@ -1731,7 +1731,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/join-code.html",
-      "sha256": "fd39e602b03452e955a291d4d86481ea6941879f81c78c6c6d20786bf42cdf69",
+      "sha256": "b5e07aad2d18862ff6aa88a9653161cd76b1ef3a845a01461d981b1ab68d119a",
       "nativeIssue": "MAZ-75",
       "webIssue": "MAZ-91",
       "route": "/households",
@@ -1846,7 +1846,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/trip-share.html",
-      "sha256": "31870f23a09384b0fb114fe3faff9a951cf50d93f7730b8c9f3bef4053e09032",
+      "sha256": "f2e239c39e1b17b31603d75c71e87bad91201c036640534f9644c7a9bc3d1676",
       "nativeIssue": "MAZ-76",
       "webIssue": "MAZ-93",
       "route": "/trips",
@@ -3238,6 +3238,52 @@
       "status": "planned"
     },
     {
+      "id": "iphone-schedule-form-currency",
+      "name": "New schedule in another currency",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/schedule-form-currency.html",
+      "sha256": "a7b23a548c701bb7601f58608a5e51e2f0c9fc832800aa5e8b755dbbe4b0cc8d",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-recurring-currencies",
+      "name": "Recurring in another currency",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/recurring-currencies.html",
+      "sha256": "df6dc6d8eef6712b2789f2a228e2141899d33661dfa38ce9e14dc85b313201bc",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
+      },
+      "status": "planned"
+    },
+    {
       "id": "ipad-home",
       "name": "Home",
       "group": "iPad",
@@ -3344,7 +3390,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/ipad/trip.html",
-      "sha256": "2fff4fa916cf6a8c47dbb12f50617ae045563b97d9be11e7517354411daad01f",
+      "sha256": "624e6d4ed8662612bab5f51204ea80d72ac77ed970dc8473ad0b7ac116576609",
       "nativeIssue": "MAZ-76",
       "webIssue": "MAZ-93",
       "route": "/trips",
@@ -3804,7 +3850,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/trips.html",
-      "sha256": "86cff9c7c1fcab6be1e7392bf58bc79c13a95fc05b833344f49de39a66813819",
+      "sha256": "10d42ed8376ec05191a0e51710e689600620262fe2ba01504c32c9838c161953",
       "nativeIssue": "MAZ-76",
       "webIssue": "MAZ-93",
       "route": "/trips",
@@ -3945,7 +3991,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/trip.html",
-      "sha256": "df3ae8f6b22bb2ebcc876a4d0a097154f68c1e5e4ed8d9523b028778e09dac08",
+      "sha256": "d88970cfd2d063f3549ef41438c6f5926ecd2d4551c743e8b8b7a74951e8fd68",
       "nativeIssue": "MAZ-76",
       "webIssue": "MAZ-93",
       "route": "/trips",
@@ -4221,7 +4267,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/join-code.html",
-      "sha256": "27ad2d70ccf407be4d384c49defd621c51500102c222e0a30e4edc5bc9e65b9b",
+      "sha256": "1a7cd5fc99fad2cff462a453326aaff8f56ef785dd6259af636e49684c50cfd7",
       "nativeIssue": "MAZ-75",
       "webIssue": "MAZ-91",
       "route": "/households",
@@ -5333,6 +5379,52 @@
         "native": "MAZ-82",
         "web": "MAZ-96",
         "scenario": "entries in any ISO currency at the rate for their date, provisional and edited rates, both amounts in lists, trips converted per member and settled in one currency, rate fetching off"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-schedule-form-currency",
+      "name": "New schedule in another currency",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/schedule-form-currency.html",
+      "sha256": "de5e1bab97235e8e2498e6a05e273e2a3842528201bca011d760a00db7dca593",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-recurring-currencies",
+      "name": "Recurring in another currency",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/recurring-currencies.html",
+      "sha256": "344cd0be18b66c48dc741a3cd0994130ef135cf5490f03cd894c821ac828538c",
+      "nativeIssue": "MAZ-151",
+      "webIssue": "MAZ-151",
+      "route": "/recurring",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "recurring rules in another currency: the schedule's own amount and currency, each generated entry converted at the rate for its own date, both amounts in Recurring"
       },
       "status": "planned"
     },

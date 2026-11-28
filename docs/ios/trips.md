@@ -52,7 +52,7 @@ No endpoint was added: the app uses the routes MAZ-56–59 already serve (`contr
 ## People and historical splits
 
 - A shared trip's expense is split among the people on the trip when it is added: every current member, whatever the date (bookings often predate the group). Someone who joins later isn't in earlier expenses ("no share") and earlier expenses don't change; people who leave keep their past shares. The server computes and stores the shares; the form previews them with the server's rounding.
-- **Join a trip** uses the same 10-minute codes, QR scanner, `penny://join` links and currency check as households (`HouseholdStartSheet` in trip words) and opens the trip it joined.
+- **Join a trip** uses the same 10-minute codes, QR scanner, `penny://join` links as households (any ledger currency can join since contract 2.6.0) (`HouseholdStartSheet` in trip words) and opens the trip it joined.
 - **Organizer controls.** Only the organizer (the creator) invites, removes people, archives and edits the name and dates. Leaving, removal and archiving need every month settled.
 
 ## Totals, never twice

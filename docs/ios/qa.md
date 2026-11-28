@@ -242,6 +242,8 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `iphone-trip-form-currency` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `iphone-currency-rates` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `iphone-currency-rates-off` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
+| `iphone-schedule-form-currency` | — | Draft card (MAZ-151, 2026-11-28), waiting for the owner's review; recurring rules in another currency aren't built yet | Gap: draft card, not built yet |
+| `iphone-recurring-currencies` | — | Draft card (MAZ-151, 2026-11-28), waiting for the owner's review; recurring rules in another currency aren't built yet | Gap: draft card, not built yet |
 | `ipad-add-entry-currency` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `ipad-activity-currencies` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
 | `ipad-trip-currencies` | — | Card approved by the owner (MAZ-270, 2026-11-26); the feature isn't built yet (MAZ-151) | Gap: approved card, not built yet |
@@ -255,6 +257,8 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `web-trip-form-currency` | — | Web-only reference (MAZ-270): native behavior is traced through `iphone-trip-form-currency`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-currency-rates` | — | Web-only reference (MAZ-270): native behavior is traced through `iphone-currency-rates`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-currency-rates-off` | — | Web-only reference (MAZ-270): native behavior is traced through `iphone-currency-rates-off`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-schedule-form-currency` | — | Web-only draft reference (MAZ-151): native behavior is traced through `iphone-schedule-form-currency`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-recurring-currencies` | — | Web-only draft reference (MAZ-151): native behavior is traced through `iphone-recurring-currencies`; the browser journeys are MAZ-96 | Not applicable to native |
 | `iphone-inbox-captured` | — | Draft card (MAZ-291), waiting for the owner's review; the feature isn't built yet (it follows MAZ-151) | Gap: draft card, not built yet |
 | `iphone-inbox-captured-empty` | — | Draft card (MAZ-291), waiting for the owner's review; the feature isn't built yet (it follows MAZ-151) | Gap: draft card, not built yet |
 | `iphone-capture-add` | — | Draft card (MAZ-291), waiting for the owner's review; the feature isn't built yet (it follows MAZ-151) | Gap: draft card, not built yet |

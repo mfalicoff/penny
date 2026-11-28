@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Visual comparison of the iOS and web apps with each redesign card (MAZ-122). Method, statuses and re-sync steps: docs/design/visual-acceptance.md. Approved deviations are in docs/reference/redesign.md; follow-ups name their issue.",
-  "reviewedAt": "2026-11-27",
+  "reviewedAt": "2026-11-28",
   "cards": [
     {
       "id": "system-foundations",
@@ -731,12 +731,19 @@
       "id": "iphone-trip-detail",
       "view": "shared trip Lisbon",
       "native": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-76",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Expenses are listed oldest first; the card lists them newest first since the owner decided on 2026-11-28 (the app changes in a later part of this issue)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       },
       "web": {
@@ -752,6 +759,11 @@
             "summary": "Expenses, Balances and People are links styled as the segmented control, each with its own URL (decided in MAZ-229)",
             "kind": "approved",
             "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
+          },
+          {
+            "summary": "Expenses are listed oldest first; the card lists them newest first since the owner decided on 2026-11-28 (the app changes in a later part of this issue)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       }
@@ -1662,12 +1674,19 @@
       "id": "iphone-join-code",
       "view": "join a household with an invite code",
       "native": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-75",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The help still says \"Your ledger currency must match the household's.\"; the card drops it, since any currency can join (owner decision, 2026-11-28)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       },
       "web": {
@@ -1693,6 +1712,11 @@
             "summary": "The help asks to open the household's People section, and omits “You only share expenses dated from the day you join.”",
             "kind": "follow-up",
             "ref": "MAZ-238"
+          },
+          {
+            "summary": "The help still says your ledger currency must match the household's; the card drops it (owner decision, 2026-11-28)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       }
@@ -1816,12 +1840,19 @@
       "id": "iphone-trip-share",
       "view": "share confirmation for the personal trip Québec weekend",
       "native": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-76",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Says \"Balances settle by month\"; the card says balances add up across the whole trip (owner decision, 2026-11-28)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       },
       "web": {
@@ -1847,6 +1878,11 @@
             "summary": "No “Sharing needs a connection. Nothing is sent until you choose Share trip.”",
             "kind": "follow-up",
             "ref": "MAZ-238"
+          },
+          {
+            "summary": "Says balances settle by month; the card says balances add up across the whole trip (owner decision, 2026-11-28)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       }
@@ -3257,6 +3293,38 @@
       }
     },
     {
+      "id": "iphone-schedule-form-currency",
+      "view": "new schedule form in US dollars: monthly Music, US$10.99 ≈ $15.10 CAD, rate on each entry's date",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      }
+    },
+    {
+      "id": "iphone-recurring-currencies",
+      "view": "recurring with a monthly Music schedule in US dollars, −US$10.99 ≈ $15.10 today",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      }
+    },
+    {
       "id": "ipad-home",
       "view": "iPad home dashboard, October 2026",
       "native": {
@@ -3395,6 +3463,16 @@
             "summary": "The sidebar's toolbar keeps the + (Add entry) and the sidebar button above the penny. mark (follow-up recorded on MAZ-182: Add entry moves to the toolbar capsule)",
             "kind": "follow-up",
             "ref": "MAZ-182"
+          },
+          {
+            "summary": "Expenses are listed oldest first; the card lists them newest first since the owner decided on 2026-11-28 (the app changes in a later part of this issue)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          },
+          {
+            "summary": "Balances are the month's (\"November balance\"); the card shows the whole trip's (\"Trip balance\") since the owner decided on 2026-11-28 that trips settle as a whole, and its note says October and November settle together",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       },
@@ -3411,6 +3489,16 @@
             "summary": "Expenses, Balances and People are links styled as the segmented control, each with its own URL (decided in MAZ-229)",
             "kind": "approved",
             "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
+          },
+          {
+            "summary": "Expenses are listed oldest first; the card lists them newest first since the owner decided on 2026-11-28 (the app changes in a later part of this issue)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          },
+          {
+            "summary": "Balances are the month's (\"November balance\"); the card shows the whole trip's (\"Trip balance\") since the owner decided on 2026-11-28 that trips settle as a whole",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
           }
         ]
       }
@@ -3820,12 +3908,19 @@
         "note": "Desktop browser card; the native counterpart is the matching ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-93",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The Lisbon feature card lists expenses oldest first and shows the month's balance (You owe $38.20); the card lists them newest first and shows the whole trip's (You're owed $58.85), owner decisions of 2026-11-28",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       }
     },
@@ -3947,12 +4042,24 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-93",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Expenses are listed oldest first; the card lists them newest first since the owner decided on 2026-11-28 (the app changes in a later part of this issue)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          },
+          {
+            "summary": "Balances are the month's (\"November balance\"); the card shows the whole trip's (\"Trip balance\") since the owner decided on 2026-11-28 that trips settle as a whole",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       }
     },
@@ -4170,12 +4277,19 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-91",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The help still says your ledger currency must match the household's; the card drops it, since any currency can join (owner decision, 2026-11-28)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       }
     },
@@ -5096,6 +5210,36 @@
           "light",
           "dark"
         ]
+      }
+    },
+    {
+      "id": "web-schedule-form-currency",
+      "view": "web new schedule dialog in US dollars with the currency menu open",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-151",
+        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
+      }
+    },
+    {
+      "id": "web-recurring-currencies",
+      "view": "web recurring with a monthly Music schedule in US dollars, −US$10.99 ≈ $15.10 today",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-151",
+        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-151",
+        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
+        "followUp": "MAZ-151"
       }
     },
     {
