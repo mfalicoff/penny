@@ -1564,19 +1564,12 @@
       "id": "iphone-edit-entry",
       "view": "edit entry: 🎉 Party supplies, September 2026",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-73",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       },
       "web": {
@@ -2967,7 +2960,7 @@
         ],
         "deviations": [
           {
-            "summary": "The form keeps its Split row (All mine) between Rate and Receipt, repeat, trip; the card has none",
+            "summary": "The form keeps its Split row (Just me) between Rate and Receipt, repeat, trip; the card has none",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }
@@ -3056,7 +3049,7 @@
         ],
         "deviations": [
           {
-            "summary": "The form keeps its Split row (All mine) between Rate and Receipt, repeat, trip; the card has none",
+            "summary": "The form keeps its Split row (Just me) between Rate and Receipt, repeat, trip; the card has none",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }
@@ -3719,19 +3712,12 @@
       "id": "ipad-add-entry-currency",
       "view": "iPad add entry in euros with the converted amount and the rate",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       },
       "web": {
@@ -5904,19 +5890,12 @@
       "id": "iphone-control-quick-add",
       "view": "quick add from the control: the expense form empty at $0 with the keypad, Today, Visa, Just me",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "The Split row says “All mine”, as the entry form does; the owner chose “Just me” everywhere (2026-11-29), so the entry form changes to match when it's built",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       },
       "web": {
