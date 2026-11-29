@@ -338,6 +338,41 @@ public static class Currencies
         return null;
     }
 
+    // Why the foreign-amount fields of a personal recurring rule are invalid, or null
+    // (`foreignRuleProblem`, contract 2.8.0). A rule carries the amount, currency and rate
+    // together or none of them, and its total is the conversion at that rate. It never has
+    // a rate status or publication date (`hasRateStatusOrDate`): those belong to the
+    // entries it records.
+    public static string? ForeignRuleProblem(
+        long total,
+        long? originalAmount,
+        string? originalCurrency,
+        string? rate,
+        bool hasRateStatusOrDate,
+        string home
+    )
+    {
+        if (hasRateStatusOrDate)
+            return "Invalid exchange rate";
+        var present =
+            (originalAmount is null ? 0 : 1)
+            + (originalCurrency is null ? 0 : 1)
+            + (rate is null ? 0 : 1);
+        if (present == 0)
+            return null;
+        if (present != 3)
+            return "Invalid original amount";
+        return ForeignAmountProblem(
+            total,
+            originalAmount,
+            originalCurrency,
+            rate,
+            Edited,
+            null,
+            home
+        );
+    }
+
     // A decimal string with a dot and up to 8 fraction digits (a source's quote, such as
     // the ECB's "1.0812" or "158.4500"), in canonical form; null when it isn't one or
     // isn't a valid stored rate.

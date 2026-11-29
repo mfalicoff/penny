@@ -89,13 +89,7 @@ public sealed class CurrencyFixtureTests
         Golden.Ledgers.ShouldContain(item => !item.Valid);
         foreach (var item in Golden.Ledgers)
         {
-            var body = new JsonObject
-            {
-                ["revision"] = 0,
-                ["ledger"] = JsonNode.Parse(item.Ledger.GetRawText()),
-            };
-            using var document = JsonDocument.Parse(body.ToJsonString());
-            var write = LedgerReader.Read(document.RootElement);
+            var write = Read(item.Ledger);
             (write is not null).ShouldBe(item.Valid, item.Name);
             if (write is null)
                 continue;
@@ -119,6 +113,64 @@ public sealed class CurrencyFixtureTests
                     entry.TryGetProperty("rateDate", out var rateDate) ? rateDate.GetString() : null
                 );
             }
+            RulesShouldBeKept(item.Ledger, write, item.Name);
+        }
+    }
+
+    // Contract 2.8.0. The clients materialize rules; the server accepts the ledger before
+    // and after, keeping each rule's foreign fields exactly.
+    [Fact]
+    public void whenRecurringRuleCasesRead_LedgerReader_ShouldAcceptBothLedgers()
+    {
+        Golden.RecurringRules.ShouldNotBeEmpty();
+        Golden
+            .RecurringRules.Any(item =>
+                item.Ledger.GetProperty("recurring")
+                    .EnumerateArray()
+                    .Any(rule => rule.TryGetProperty("originalCurrency", out _))
+            )
+            .ShouldBeTrue();
+        foreach (var item in Golden.RecurringRules)
+        foreach (var ledger in new[] { item.Ledger, item.Expected })
+        {
+            var write = Read(ledger);
+            write.ShouldNotBeNull(item.Name);
+            RulesShouldBeKept(ledger, write, item.Name);
+        }
+    }
+
+    private static LedgerWrite? Read(JsonElement ledger)
+    {
+        var body = new JsonObject
+        {
+            ["revision"] = 0,
+            ["ledger"] = JsonNode.Parse(ledger.GetRawText()),
+        };
+        using var document = JsonDocument.Parse(body.ToJsonString());
+        return LedgerReader.Read(document.RootElement);
+    }
+
+    private static void RulesShouldBeKept(JsonElement ledger, LedgerWrite write, string name)
+    {
+        var sent = ledger.GetProperty("recurring");
+        write.Ledger.Recurring.Count.ShouldBe(sent.GetArrayLength(), name);
+        for (var index = 0; index < write.Ledger.Recurring.Count; index++)
+        {
+            var rule = sent[index];
+            var foreign = write.Ledger.Recurring[index].Foreign;
+            if (!rule.TryGetProperty("originalCurrency", out var currency))
+            {
+                foreign.ShouldBeNull(name);
+                continue;
+            }
+            foreign.ShouldBe(
+                new RuleForeignAmount(
+                    rule.GetProperty("originalAmount").GetInt64(),
+                    currency.GetString()!,
+                    rule.GetProperty("rate").GetString()!
+                ),
+                name
+            );
         }
     }
 

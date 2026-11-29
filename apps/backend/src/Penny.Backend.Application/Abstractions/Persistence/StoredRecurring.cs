@@ -14,5 +14,9 @@ public sealed record StoredRecurring(
     string Frequency,
     DateOnly NextDate,
     short AnchorDay,
-    bool Active
+    bool Active,
+    // Contract 2.8.0 (MAZ-151): all three, or none.
+    long? OriginalAmount,
+    string? OriginalCurrency,
+    string? Rate
 );
