@@ -255,8 +255,8 @@ public struct CurrencyUsage: Equatable, Sendable {
 /// Replacing provisional rates once the server has the day's publication (MAZ-151): an entry
 /// recorded before its date's rate was published, or offline, carries the latest known rate as
 /// provisional; after a sync, each one whose date the server now has a better rate for (the date's
-/// publication, or a newer provisional one) is converted again (`Currencies.reconvert`) and saved like any edit, so it is pending and merged as usual.
-/// A rate the person edited is never replaced.
+/// publication, or a newer provisional one) is converted again (`Currencies.reconvert`) and saved
+/// like any edit, so it is pending and merged as usual. A rate the person edited is never replaced.
 public enum ProvisionalRates {
     /// The dates that have entries with a provisional rate, oldest first.
     public static func dates(in ledger: Ledger) -> [PennyDomain.CalendarDate] {
