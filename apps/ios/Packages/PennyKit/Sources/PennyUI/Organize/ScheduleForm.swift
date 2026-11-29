@@ -15,6 +15,12 @@ struct ScheduleFormSheet: View {
     @State private var model: ScheduleFormModel
     @State private var addingAccount = false
     @State private var pickingCategory = false
+    @State private var pickingCurrency = false
+    /// Where a schedule in another currency gets its rate (contract 2.8.0); the rate is the draft's.
+    @State private var rateSource = ScheduleRateSource.loading
+    @State private var rateLookup = 0
+    /// A rate typed when none is known (rates off and none used before for that currency).
+    @State private var typedRate = ""
 
     init(rule: RecurringRule, home: Currency) {
         _model = State(initialValue: ScheduleFormModel(rule: rule, home: home))
@@ -95,6 +101,17 @@ struct ScheduleFormSheet: View {
             .sheet(isPresented: $addingAccount) {
                 AccountFormSheet { model.accountCreated($0) }.environment(shell)
             }
+            .sheet(isPresented: $pickingCurrency) {
+                CurrencyPickerSheet(
+                    selection: code, home: model.home.rawValue, recent: CurrencyUsage(ledger).uses.map(\.code)
+                ) { picked in
+                    model.draft.setCurrency(picked, home: model.home)
+                    typedRate = ""
+                }
+            }
+            .onAppear { lookUpRate(ledger) }
+            .onChange(of: model.draft.currency) { lookUpRate(ledger) }
+            .onChange(of: model.draft.date) { if model.isNew { lookUpRate(ledger) } }
             .sheet(isPresented: $pickingCategory) {
                 EntryCategoryPickerSheet(
                     kind: model.draft.kind, selection: $model.draft.categoryId, ledger: ledger,
@@ -108,11 +125,12 @@ struct ScheduleFormSheet: View {
         .accessibilityIdentifier("screen.scheduleForm")
     }
 
-    /// The ledger's currency code, for the Amount row's symbol.
-    private var currency: String { model.home.rawValue }
+    /// The currency the schedule repeats in: the ledger's, or another (contract 2.8.0).
+    private var code: String { model.draft.currency ?? model.home.rawValue }
+    private var foreign: Bool { model.draft.foreignCurrency(home: model.home) != nil }
 
-    /// "0.00", or "0" for a yen ledger and "0.000" for a dinar one.
-    private var placeholder: String { AmountInput.placeholder(minorUnits: model.home.minorUnits) }
+    /// "0.00", or "0" for yen and "0.000" for dinars.
+    private var placeholder: String { AmountInput.placeholder(minorUnits: model.draft.minorUnits(home: model.home)) }
 
     /// The card's first group: Name and Amount as labelled rows with the value on the right, then
     /// Your share for an expense.
@@ -135,7 +153,9 @@ struct ScheduleFormSheet: View {
                     .frame(maxWidth: .infinity)
                     .overlay(alignment: .trailing) {
                         HStack(spacing: 0) {
-                            Text(AmountDisplay.symbol(currency))
+                            Text(
+                                foreign
+                                    ? CurrencyText.symbol(code, home: model.home.rawValue) : AmountDisplay.symbol(code))
                             Text(model.draft.amount.isEmpty ? placeholder : model.draft.amount).hidden()
                         }
                         .monospacedDigit()
@@ -148,6 +168,23 @@ struct ScheduleFormSheet: View {
                     .accessibilityLabel("Amount")
                     .accessibilityIdentifier("scheduleForm.amount")
             }
+            // The card's Currency row (`iphone-schedule-form-currency`): it opens the currency picker.
+            Button {
+                pickingCurrency = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text("Currency").foregroundStyle(PennyColor.label)
+                    Spacer()
+                    Text(code).foregroundStyle(PennyColor.secondaryLabel)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
+                        .foregroundStyle(PennyColor.tertiaryLabel)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Currency, \(Currencies.info(code)?.name ?? code)")
+            .accessibilityIdentifier("scheduleForm.currency")
             if model.draft.kind == .expense {
                 Picker("Your share", selection: $model.draft.split) {
                     Text("All of it").tag(Money.SplitMode.full)
@@ -166,7 +203,14 @@ struct ScheduleFormSheet: View {
             }
         } footer: {
             // The filled-in form (`iphone-schedule-suggested`) goes straight on to Schedule.
-            if model.draft.kind == .expense, model.suggestion == nil { Text("Reports count only your share.") }
+            let share = model.draft.kind == .expense && model.suggestion == nil ? "Reports count only your share." : ""
+            if foreign {
+                Text([convertedLine, share].filter { !$0.isEmpty }.joined(separator: " "))
+                    .monospacedDigit()
+                    .accessibilityIdentifier("scheduleForm.converted")
+            } else if !share.isEmpty {
+                Text(share)
+            }
         }
     }
 
@@ -232,6 +276,7 @@ struct ScheduleFormSheet: View {
             }
             .tint(PennyColor.secondaryLabel)
             .accessibilityIdentifier("scheduleForm.frequency")
+            if foreign { rateRow }
         } header: {
             Text("Schedule").cardSectionHeader()
         } footer: {
@@ -247,10 +292,13 @@ struct ScheduleFormSheet: View {
 
     private var scheduleFooter: some View {
         Text(
-            model.isNew
-                ? "Penny records the first date now, then on each date as it comes. On the 29th to 31st, "
-                    + "shorter months use their last day."
-                : "Changes apply to future occurrences. Recorded entries keep their original details.")
+            foreign
+                ? (model.isNew ? "Penny records the first date now, then on each date as it comes. " : "")
+                    + ScheduleRateText.rule(rateSource, code: code, home: model.home.rawValue)
+                : model.isNew
+                    ? "Penny records the first date now, then on each date as it comes. On the 29th to 31st, "
+                        + "shorter months use their last day."
+                    : "Changes apply to future occurrences. Recorded entries keep their original details.")
     }
 
     /// The card's `.from` note under the kind: where the form's values came from.
@@ -282,6 +330,106 @@ struct ScheduleFormSheet: View {
             .accessibilityIdentifier("scheduleForm.matched")
         } footer: {
             Text("These entries stay as they are.")
+        }
+    }
+
+    /// "≈ $15.10 CAD at today's rate.", or the last rate's, or what's missing.
+    private var convertedLine: String {
+        guard let total = model.draft.convertedTotal(home: model.home) else {
+            return rateSource == .loading ? "Looking up the rate…" : "Enter a rate to convert."
+        }
+        let amount = "≈ \(MoneyFormat.amount(total, currency: model.home.rawValue)) \(model.home.rawValue)"
+        switch rateSource {
+        case .last: return "\(amount) at your last rate."
+        case .typed: return "\(amount)."
+        case .latest, .loading: return "\(amount) at today's rate."
+        }
+    }
+
+    /// The card's Rate row: "On each entry's date", since each entry converts at the rate for its own
+    /// date. With no rate to look up, "Your last rate" (what its entries use, provisionally; owner
+    /// decision 2026-11-28), or a field for one when none was ever used.
+    @ViewBuilder private var rateRow: some View {
+        switch rateSource {
+        case .typed:
+            LabeledContent("Rate") {
+                HStack(spacing: 4) {
+                    Text("1 \(code) =").foregroundStyle(PennyColor.secondaryLabel)
+                    TextField("Rate", text: $typedRate)
+                        .scheduleMoneyEntry()
+                        .monospacedDigit()
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize()
+                        .accessibilityLabel("Exchange rate: \(model.home.rawValue) for 1 \(code)")
+                        .accessibilityIdentifier("scheduleForm.rateField")
+                    Text(model.home.rawValue).foregroundStyle(PennyColor.secondaryLabel)
+                }
+            }
+            .onChange(of: typedRate) { applyTyped() }
+        case .last:
+            LabeledContent("Rate") {
+                VStack(alignment: .trailing, spacing: 1) {
+                    Text("Your last rate").foregroundStyle(PennyColor.secondaryLabel)
+                    if let rate = model.draft.rate {
+                        Text("\(CurrencyText.rateLine(code, rate: rate, home: model.home.rawValue)) · provisional")
+                            .font(.caption).foregroundStyle(PennyColor.secondaryLabel).monospacedDigit()
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("scheduleForm.rate")
+        case .latest, .loading:
+            LabeledContent("Rate") {
+                Text("On each entry's date").foregroundStyle(PennyColor.secondaryLabel)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("scheduleForm.rate")
+        }
+    }
+
+    /// The rate a schedule in another currency is saved with: the latest (for a new schedule, the
+    /// one for its first date, which its first entry records), else the last used for that
+    /// currency, else one to type. The rule only keeps it as a stand-in: each entry it records
+    /// gets the rate for its own date.
+    private func lookUpRate(_ ledger: Ledger) {
+        guard let foreignCode = model.draft.foreignCurrency(home: model.home) else { return }
+        let today = shell.today
+        let date = model.isNew ? (model.date ?? today) : today
+        let home = model.home
+        rateLookup += 1
+        let lookup = rateLookup
+        if case .typed = rateSource {} else { rateSource = .loading }
+        Task {
+            let result = await shell.rates.lookup(foreignCode, home: home, date: date)
+            guard lookup == rateLookup, model.draft.currency == foreignCode else { return }
+            let off: Bool
+            switch result {
+            case .found(let choice, _):
+                model.draft.rateStatus = nil
+                model.draft.applyRate(choice)
+                rateSource = .latest
+                return
+            case .off: off = true
+            case .unavailable: off = false
+            }
+            if let last = Currencies.lastRateUsed(ledger.transactions, currency: foreignCode) {
+                model.draft.rateStatus = nil
+                model.draft.applyRate(RateChoice(rate: last.rate, status: .provisional, date: last.rateDate))
+                rateSource = .last(off: off)
+            } else {
+                rateSource = .typed(off: off)
+                applyTyped()
+            }
+        }
+    }
+
+    private func applyTyped() {
+        if let rate = try? Currencies.normalizeRate(typedRate) {
+            model.draft.applyRate(RateChoice(rate: rate, status: .edited))
+        } else {
+            model.draft.rate = nil
+            model.draft.rateStatus = nil
+            model.draft.rateDate = nil
         }
     }
 
@@ -335,5 +483,34 @@ extension View {
         #else
             self
         #endif
+    }
+}
+
+/// Where a schedule in another currency gets its rate (contract 2.8.0).
+enum ScheduleRateSource: Equatable {
+    case loading
+    /// The latest rate the server has.
+    case latest
+    /// Rates aren't fetched (`off`) or the currency isn't quoted: the last rate used for it.
+    case last(off: Bool)
+    /// Nothing to look up and no rate used before: one the person types.
+    case typed(off: Bool)
+}
+
+enum ScheduleRateText {
+    /// How each entry of a schedule in another currency gets its rate (the card's footer).
+    static func rule(_ source: ScheduleRateSource, code: String, home: String) -> String {
+        switch source {
+        case .last(let off), .typed(let off):
+            let lead =
+                off
+                ? "Your server doesn't fetch exchange rates, so each"
+                : "There's no European Central Bank rate for \(code) right now, so each"
+            return "\(lead) entry uses the last rate you used for \(code), marked provisional. "
+                + "You can change it on the entry."
+        case .latest, .loading:
+            return "Each entry converts to \(home) at the European Central Bank rate for its own date, so "
+                + "its \(home) amount can change from month to month."
+        }
     }
 }

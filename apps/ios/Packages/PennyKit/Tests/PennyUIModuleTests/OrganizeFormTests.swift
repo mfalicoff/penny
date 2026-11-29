@@ -555,4 +555,57 @@ struct OrganizeFormTests {
         #expect(AccountType.allCases.map(OrganizeText.accountType) == ["Bank account", "Credit card", "Cash", "Other"])
         #expect(OrganizeText.categoryDetail(RecordUsage(entries: 1)) == "1 entry")
     }
+
+    // MARK: Schedules in another currency (contract 2.8.0, `iphone-schedule-form-currency`)
+
+    @Test("whenANewScheduleIsInUSDollars_ScheduleForm_ShouldKeepTheAmountCurrencyAndRate")
+    func foreignSchedule() async throws {
+        let workspace = Self.workspace()
+        var ids = ["entry-1", "rule-1"].makeIterator()
+        let categories = Ledger.defaultCategories
+        let model = ScheduleFormModel(
+            today: Self.day("2026-11-24"), categories: categories, home: .cad, makeID: { ids.next() ?? "" })
+        model.draft.title = "Music"
+        model.draft.setCurrency("USD", home: .cad)
+        model.draft.amount = "10.99"
+        model.draft.categoryId = "home"
+        model.draft.applyRate(RateChoice(rate: "1.3742", status: .provisional, date: Self.day("2026-11-06")))
+        let rule = try #require(await model.save(categories: categories, with: Self.commit(workspace)))
+        #expect(rule.originalAmount == 1_099 && rule.originalCurrency == "USD" && rule.rate == "1.3742")
+        #expect(rule.total == 1_510 && rule.share == 1_510)
+        let first = try #require(workspace.load.ledger?.entry(id: "entry-1"))
+        #expect(first.originalCurrency == "USD" && first.rate == "1.3742" && first.rateStatus == .provisional)
+    }
+
+    @Test("whenAScheduleIsInAnotherCurrency_Recurring_ShouldLeadWithItsOwnAmountAndTodaysHomeAmount")
+    func foreignScheduleRow() {
+        let music = RecurringRule(
+            id: "music", title: "Music", kind: .expense, total: 1_510, share: 1_510, categoryId: "home",
+            date: Self.day("2026-10-24"), frequency: .monthly, nextDate: Self.day("2026-11-24"), anchorDay: 24,
+            originalAmount: 1_099, originalCurrency: "USD", rate: "1.3742")
+        #expect(
+            ScheduleForeign.share(music, home: "CAD", latest: nil).map { [$0.amount, $0.today] } == [1_099, 1_510])
+        #expect(ScheduleForeign.share(music, home: "CAD", latest: "1.4").map(\.today) == 1_539)
+        var half = music
+        half.share = 755
+        half.participants = 2
+        #expect(ScheduleForeign.share(half, home: "CAD", latest: nil).map { [$0.amount, $0.today] } == [550, 756])
+        #expect(ScheduleForeign.share(Self.rule(), home: "CAD", latest: "1.4") == nil)
+        #expect(
+            RecurringListView.footer(hasShared: true, hasForeign: true).hasSuffix(
+                "A schedule in another currency converts each entry at its date's rate."))
+        #expect(!RecurringListView.footer(hasShared: false).contains("another currency"))
+    }
+
+    @Test("whenRatesAreOffOrOn_ScheduleForm_ShouldSayHowEachEntryGetsItsRate")
+    func foreignScheduleRateText() {
+        #expect(
+            ScheduleRateText.rule(.latest, code: "USD", home: "CAD")
+                == "Each entry converts to CAD at the European Central Bank rate for its own date, so its CAD "
+                + "amount can change from month to month.")
+        #expect(
+            ScheduleRateText.rule(.last(off: true), code: "USD", home: "CAD")
+                == "Your server doesn't fetch exchange rates, so each entry uses the last rate you used for USD, "
+                + "marked provisional. You can change it on the entry.")
+    }
 }

@@ -614,8 +614,6 @@ private struct EntryForm: View {
         let draft = model.draft
         let currency = ledger.currency.rawValue
         let expense = draft.kind == .expense
-        // MAZ-151: schedules stay in the home currency.
-        let repeats = draft.currency == nil
         // The cards' rows are 46pt on the iPhone expense form and 48pt elsewhere.
         let height = isTwoColumn || !expense ? 48 : ControlSize.compactRow
         VStack(spacing: 0) {
@@ -658,7 +656,7 @@ private struct EntryForm: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("entryForm.split")
             }
-            if (isTwoColumn || !expense) && repeats {
+            if isTwoColumn || !expense {
                 EntryFieldRow.divider
                 repeatRow(model, height: height)
             }
@@ -886,7 +884,6 @@ private struct EntryForm: View {
     private func chooseCurrency(_ code: String, model: EntryFormModel) {
         withAnimation(.snappy) {
             model.editor.draft.setCurrency(code, home: ledger.currency)
-            if model.draft.currency != nil { model.editor.draft.frequency = nil }
         }
         if model.draft.currency == nil { rateState = EntryRateState() }
     }

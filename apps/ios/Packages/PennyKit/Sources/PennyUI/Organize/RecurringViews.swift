@@ -160,7 +160,11 @@ struct RecurringListView: View {
                     // The card's group heading (`.gh`): small, semibold, upper case.
                     Text(Self.sectionTitle(kind)).cardSectionHeader()
                 } footer: {
-                    if kind == kinds.last { Text(Self.footer(hasShared: !shared.isEmpty)) }
+                    if kind == kinds.last {
+                        Text(
+                            Self.footer(
+                                hasShared: !shared.isEmpty, hasForeign: ledger.recurring.contains(where: \.isForeign)))
+                    }
                 }
             }
         }
@@ -316,9 +320,12 @@ struct RecurringListView: View {
     /// The card's order: Income, then Expenses, then Investments.
     static let sectionOrder: [EntryKind] = [.income, .expense, .investment]
 
-    static func footer(hasShared: Bool) -> String {
-        let personal = "Swipe a schedule to pause or remove it. Removing keeps past entries."
-        return hasShared ? personal + " Shared schedules open their household and count only your share." : personal
+    static func footer(hasShared: Bool, hasForeign: Bool = false) -> String {
+        var text = "Swipe a schedule to pause or remove it. Removing keeps past entries."
+        if hasShared { text += " Shared schedules open their household and count only your share." }
+        // `iphone-recurring-currencies` (contract 2.8.0).
+        if hasForeign { text += " A schedule in another currency converts each entry at its date's rate." }
+        return text
     }
 
     static func sectionTitle(_ kind: EntryKind) -> String { OrganizeText.kindPlural(kind) }
@@ -401,7 +408,10 @@ enum ScheduleItem: Identifiable {
 }
 
 private struct ScheduleRow: View {
+    @Environment(ShellModel.self) private var shell
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Today's rate for a schedule in another currency, once looked up.
+    @State private var latest: String?
     let rule: RecurringRule
     let ledger: Ledger
     let today: CalendarDate
@@ -452,9 +462,13 @@ private struct ScheduleRow: View {
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             HStack(spacing: 8) {
-                ScheduleAmount(
-                    cents: rule.share, meaning: ScheduleText.sign(rule.kind), active: rule.active,
-                    currency: ledger.currency.rawValue)
+                if let foreign = ScheduleForeign.share(rule, home: ledger.currency.rawValue, latest: latest) {
+                    ForeignScheduleAmount(rule: rule, foreign: foreign, home: ledger.currency.rawValue)
+                } else {
+                    ScheduleAmount(
+                        cents: rule.share, meaning: ScheduleText.sign(rule.kind), active: rule.active,
+                        currency: ledger.currency.rawValue)
+                }
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
                     .foregroundStyle(PennyColor.tertiaryLabel)
                     .accessibilityHidden(true)
@@ -462,6 +476,9 @@ private struct ScheduleRow: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .task(id: rule.originalCurrency) {
+            latest = await ScheduleForeign.latestRate(rule, ledger: ledger, shell: shell)
+        }
     }
 
     private var title: some View {
@@ -594,6 +611,54 @@ private struct ScheduleTag: View {
     }
 }
 
+/// A schedule in another currency (contract 2.8.0, `iphone-recurring-currencies`): your share in its
+/// own currency ("−US$10.99"), leading because the home amount of entries not yet recorded isn't
+/// known, and under it that share at today's rate ("≈ $15.10 today").
+enum ScheduleForeign {
+    static func share(_ rule: RecurringRule, home: String, latest: String?) -> (
+        amount: Int64, code: String, today: Int64
+    )? {
+        guard rule.isForeign, let amount = rule.originalAmount, let code = rule.originalCurrency, let rate = rule.rate
+        else { return nil }
+        let mine =
+            rule.share == rule.total ? amount : Currencies.proportion(rule.share, of: rule.total, applied: amount)
+        let today = (try? Currencies.convertAmount(mine, from: code, rate: latest ?? rate, home: home)) ?? rule.share
+        return (mine, code, today)
+    }
+
+    /// The rate an entry recorded today would start with: the latest the server has, else the last
+    /// used for that currency, else (nil) the schedule's own.
+    static func latestRate(_ rule: RecurringRule, ledger: Ledger, shell: ShellModel) async -> String? {
+        guard rule.isForeign, let code = rule.originalCurrency else { return nil }
+        if case .found(let choice, _) = await shell.rates.lookup(code, home: ledger.currency, date: shell.today) {
+            return choice.rate
+        }
+        return Currencies.lastRateUsed(ledger.transactions, currency: code)?.rate
+    }
+}
+
+private struct ForeignScheduleAmount: View {
+    let rule: RecurringRule
+    let foreign: (amount: Int64, code: String, today: Int64)
+    let home: String
+
+    var body: some View {
+        let today = "≈ \(MoneyFormat.amount(foreign.today, currency: home)) today"
+        VStack(alignment: .trailing, spacing: 1) {
+            Text(CurrencyText.signed(foreign.amount, code: foreign.code, home: home, kind: rule.kind))
+                .font(.callout.weight(.semibold).monospacedDigit())
+                .foregroundStyle(rule.active ? ScheduleText.sign(rule.kind).color : PennyColor.secondaryLabel)
+            Text(today)
+                .font(.caption.weight(.medium).monospacedDigit())
+                .foregroundStyle(PennyColor.secondaryLabel)
+                .accessibilityIdentifier("scheduleToday.\(rule.id)")
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// A schedule's amount on Recurring, signed by its kind as the card shows it: a paused
 /// schedule keeps its sign and is muted.
 private struct ScheduleAmount: View {
@@ -623,6 +688,8 @@ struct ScheduleDetailView: View {
     @State private var editing = false
     @State private var confirmingRemoval = false
     @State private var failure: SaveFailure?
+    /// Today's rate for a schedule in another currency, once looked up.
+    @State private var latest: String?
 
     var body: some View {
         WorkspaceContent { ledger in
@@ -670,9 +737,17 @@ struct ScheduleDetailView: View {
                         symbol: CategoryStyle.symbol(forIonicon: category?.icon ?? "repeat"),
                         color: PennyColor.category(category?.paletteColor ?? .other), size: 64)
                     Text(rule.title).font(.title2.weight(.bold)).multilineTextAlignment(.center)
-                    MoneyText(
-                        rule.share, meaning: ScheduleText.meaning(rule), currency: currency,
-                        style: .largeTitle.weight(.bold))
+                    if let foreign = ScheduleForeign.share(rule, home: currency, latest: latest) {
+                        Text(CurrencyText.signed(foreign.amount, code: foreign.code, home: currency, kind: rule.kind))
+                            .font(.largeTitle.weight(.bold).monospacedDigit())
+                            .foregroundStyle(ScheduleText.meaning(rule).color)
+                        Text("≈ \(MoneyFormat.amount(foreign.today, currency: currency)) today")
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(PennyColor.secondaryLabel)
+                    } else {
+                        MoneyText(
+                            rule.share, meaning: ScheduleText.meaning(rule), currency: currency,
+                            style: .largeTitle.weight(.bold))
+                    }
                     Text(ScheduleText.cadence(rule)).font(.subheadline)
                         .foregroundStyle(PennyColor.secondaryLabel).multilineTextAlignment(.center)
                         .accessibilityIdentifier("schedule.cadence")
@@ -736,6 +811,9 @@ struct ScheduleDetailView: View {
                     }
                 }
                 LabeledContent("Account", value: account?.name ?? "None")
+                if rule.isForeign {
+                    LabeledContent("Rate", value: "On each entry's date")
+                }
                 if rule.share != rule.total {
                     LabeledContent("Receipt total") {
                         MoneyText(rule.total, meaning: .neutral, currency: currency, style: .body)
@@ -758,6 +836,9 @@ struct ScheduleDetailView: View {
             }
         }
         .insetGroupedList()
+        .task(id: rule.originalCurrency) {
+            latest = await ScheduleForeign.latestRate(rule, ledger: ledger, shell: shell)
+        }
     }
 
     private func moreMenu(_ rule: RecurringRule) -> some View {

@@ -384,9 +384,9 @@ Owner decisions (2026-11-26):
 3. **Rates off.** A rate is required: Penny suggests the last one used, and Save stays disabled until there's one.
 4. **The old Settings › Currency cards (2026-11-27).** Redrawn, not retired: `iphone-currency` and `web-currency` no longer draw the locked list of CAD, USD, EUR and GBP. They draw the screen the apps build, as `iphone-currency-rates` and `web-currency-rates` do: one locked home-currency row, then Exchange rates and Recent currencies, light and dark. Nothing on the page moves beyond what Settings already does, so [motion](motion.md) has no new entry for it.
 
-## Drafted cards: recurring rules in another currency (MAZ-151, 2026-11-28)
+## Cards: recurring rules in another currency (MAZ-151, 2026-11-28)
 
-Since MAZ-151, a personal entry can be in any currency, but a recurring rule is still in the home currency: a subscription billed in US dollars to a CAD ledger has to be converted by hand. These four cards draw a rule in another currency on iPhone and the web, light and dark. They follow the approved [currency cards](#drafted-cards-entries-and-shared-trips-in-several-currencies-maz-270-2026-11-26) (`iphone-entry-currency`, `web-add-entry-currency`, `iphone-currency-rates`) and the `iphone-schedule-form`, `web-schedule-form`, `iphone-recurring` and `web-recurring` cards. **Drafted for the owner's review**; nothing is built, so each card is `not-built`. [Motion](motion.md#recurring-rules-in-another-currency-maz-151) covers how the new moments animate.
+Since MAZ-151, a personal entry can be in any currency, but a recurring rule is still in the home currency: a subscription billed in US dollars to a CAD ledger has to be converted by hand. These four cards draw a rule in another currency on iPhone and the web, light and dark. They follow the approved [currency cards](#drafted-cards-entries-and-shared-trips-in-several-currencies-maz-270-2026-11-26) (`iphone-entry-currency`, `web-add-entry-currency`, `iphone-currency-rates`) and the `iphone-schedule-form`, `web-schedule-form`, `iphone-recurring` and `web-recurring` cards. Approved by the owner (#264, 2026-11-29) and built in contract 2.8.0 (the verdicts are in `contracts/visual-comparisons.json`). [Motion](motion.md#recurring-rules-in-another-currency-maz-151) covers how the new moments animate.
 
 The sample: Max's home currency is CAD. Music is a monthly expense of US$10.99 on Visa, first on Nov 24. Today's rate is illustrative: 1 USD = 1.3742 CAD (Friday Nov 6, the latest), so US$10.99 is about $15.10.
 
@@ -395,17 +395,17 @@ The sample: Max's home currency is CAD. Music is a monthly expense of US$10.99 o
 | **The schedule form in another currency.** The amount is typed in the rule's currency (US$10.99). On iPhone a **Currency** row (`USD ›`) under Amount opens the currency picker (`iphone-currency-picker`, with the home currency under Suggested, since a schedule has no trip); on the web the currency is a menu beside the amount, drawn open. The footer or the line under the amount gives the home amount at today's rate ("≈ $15.10 CAD at today's rate"). A read-only **Rate** row says "On each entry's date", and the footer states the rule: each entry converts to CAD at the European Central Bank rate for its own date, so its CAD amount can change from month to month | `iphone-schedule-form-currency`, `web-schedule-form-currency` (menu open) |
 | **Recurring.** A rule in another currency leads with its own amount ("−US$10.99"), because the home amount of entries not yet recorded isn't known; under it, the home amount at today's rate ("≈ $15.10 today"). The footer says each entry converts at its date's rate | `iphone-recurring-currencies`, `web-recurring-currencies` |
 
-Behavior the cards assume:
+Behavior, as built (contract 2.8.0, [ledger rules](../reference/ledger.md)):
 
-- **The rule stores** its original amount and currency, not a rate. Each entry it records is an ordinary entry in that currency: `materialize` converts it at the rate for the entry's own date, with the rules of the entry form (weekends use the last published rate; an entry recorded before the day's rate is published is provisional and updated on the next sync).
+- **The rule stores** its original amount, its currency and the rate its home amounts were converted at when it was saved (a stand-in, not the rate of its entries). Each entry it records is an ordinary entry in that currency: `materialize` records it at the last rate used for that currency (else the rule's rate), marked provisional, and the next sync gives it the rate published for the entry's own date, as for any provisional entry (weekends use the last published rate).
 - **A recorded entry's rate** can be edited on the entry, as any entry's (`iphone-entry-rate-edited`). Editing the rule changes only the entries it records from then on, as today.
 - **Totals** (Left to spend, Projected, Insights) count each recorded entry's home amount. A projected entry not yet recorded counts at today's rate.
 
-Open questions for the owner:
+The owner's answers (2026-11-28) to the cards' open questions:
 
-1. **Which amount leads on Recurring.** Drawn: the rule's own amount first, the home amount at today's rate under it. Recent and Activity lead with the home amount, but those entries have a fixed rate.
-2. **Rates off.** On a server that doesn't fetch rates, an entry the rule records has no published rate. Not drawn. A proposal: record it at the last rate used for that currency, marked provisional, so the person can correct it on the entry.
-3. **Shared schedules.** A household's recurring expense in another currency isn't drawn; it would follow the same rule, with each member's share converted into their own home currency as for shared expenses.
+1. **Recurring leads with the rule's own amount,** as drawn: "−US$10.99", with "≈ $15.10 today" under it.
+2. **With rate fetching off,** an entry the rule records uses the last rate used for that currency, marked provisional and editable on the entry. The schedule form then says so in its Rate row ("Your last rate") and footer, and asks for a rate only when none was ever used for that currency.
+3. **Personal schedules only.** Shared (household or trip) schedules stay in the household's currency.
 
 ## Drafted cards: Apple Pay purchases in the Inbox, and Siri (MAZ-291, 2026-11-27)
 
