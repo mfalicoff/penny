@@ -40,7 +40,15 @@ struct ShortcutsSettingsView: View {
                 }
                 .padding(.vertical, 8)
             } footer: {
-                Text("Each tap saves a purchase to your Inbox without asking anything. You review it later.")
+                // A stack, so the note stays its own element (a footer's texts read as one).
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Each tap saves a purchase to your Inbox without asking anything. You review it later.")
+                    if let captureProblem = inbox.captureProblem {
+                        Self.problemText(captureProblem)
+                            .accessibilityElement(children: .combine)
+                            .accessibilityIdentifier("shortcuts.captureProblem")
+                    }
+                }
             }
             CardSection("Cards") {
                 ForEach(inbox.cards, id: \.card) { card in
@@ -177,6 +185,12 @@ struct ShortcutsSettingsView: View {
                 .accessibilityHidden(true)
             Text(text).font(.body).foregroundStyle(PennyColor.label).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Capture purchase is silent while paying, so a capture that saved nothing is told here.
+    static func problemText(_ problem: CaptureProblem) -> Text {
+        let when = problem.at.formatted(date: .abbreviated, time: .shortened)
+        return Text("**The last capture saved nothing** (\(when)). \(problem.message)")
     }
 
     /// An identifier for a card name: its letters and digits, lower case.

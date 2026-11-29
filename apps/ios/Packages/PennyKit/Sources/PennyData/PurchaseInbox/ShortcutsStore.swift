@@ -245,11 +245,19 @@ public actor ShortcutsStore {
     public nonisolated let files: LedgerFileStore
     private let now: @Sendable () -> Date
     private var continuations: [UUID: AsyncStream<AccountScope>.Continuation] = [:]
+    /// The captures that saved nothing, for Settings › Shortcuts.
+    public nonisolated let problems: CaptureProblemLog
 
-    public init(files: LedgerFileStore, now: @escaping @Sendable () -> Date = { Date() }) {
+    public init(
+        files: LedgerFileStore, now: @escaping @Sendable () -> Date = { Date() }, problems: CaptureProblemLog = .none
+    ) {
         self.files = files
         self.now = now
+        self.problems = problems
     }
+
+    /// Wording for a capture the server refused on upload (it can never succeed).
+    public static let refusedOnUpload = "The server refused a captured purchase. Nothing was added."
 
     /// The store next to the ledgers (`LedgerFileStore.defaultDirectory`).
     public static func standard() -> ShortcutsStore {
@@ -333,6 +341,7 @@ public actor ShortcutsStore {
             {
                 result.dropped += 1
                 try? update(scope) { record in record.queue.removeAll { $0.idempotencyKey == purchase.idempotencyKey } }
+                problems.record(CaptureProblem(at: now(), message: Self.refusedOnUpload))
             } catch {
                 result.stopped = true
                 return result

@@ -1,4 +1,5 @@
-import Foundation
+public import Foundation
+import OSLog
 public import PennyData
 import PennyDomain
 import SwiftUI
@@ -21,6 +22,9 @@ public final class PennyRuntime {
     public let shortcuts: ShortcutsStore
     /// Penny is showing the temporary demo: the actions refuse (`ShortcutRefusal.demo`).
     public internal(set) var isShowingDemo = false
+    private let telemetry: TelemetryRecorder
+    private let now: @Sendable () -> Date
+    nonisolated private static let log = Logger(subsystem: "com.mfalicoff.penny", category: "shortcuts")
 
     public init(
         configuration: AppConfiguration, services: AppServices, notifications: PushNotifications? = nil,
@@ -38,7 +42,9 @@ public final class PennyRuntime {
                 devices: notifications?.devices ?? NoDeviceRegistration())
         self.auth = auth
         sync = LedgerSyncModel(auth: auth, store: ledgers)
-        shortcuts = ShortcutsStore(files: ledgers.files, now: services.now)
+        shortcuts = ShortcutsStore(files: ledgers.files, now: services.now, problems: CaptureProblemLog())
+        telemetry = services.telemetry.recorder
+        now = services.now
     }
 
     /// The App Intents' work, acting for whoever is signed in now.
@@ -46,7 +52,39 @@ public final class PennyRuntime {
         ShortcutActions(
             account: { [weak self] in await self?.currentAccount() ?? .signedOut }, ledgers: ledgers,
             shortcuts: shortcuts,
-            saved: { [weak self] scope in await self?.didSaveFromShortcut(scope) })
+            saved: { [weak self] scope in await self?.didSaveFromShortcut(scope) },
+            reported: { [shortcuts, telemetry, now] report in
+                Self.report(report, problems: shortcuts.problems, telemetry: telemetry, at: now())
+            })
+    }
+
+    /// Capture purchase as the intent runs it (and the UI tests' hook): the automation's text,
+    /// with the iPhone's region currency for a bare "$" when the ledger's isn't on this device yet.
+    public func capturePurchase(merchant: String?, amount: String?, card: String?, at date: Date? = nil)
+        async throws(ShortcutRefusal)
+    {
+        try await actions.capture(
+            merchant: merchant, amountText: amount, card: card, regionCurrency: Locale.current.currency?.identifier,
+            at: date)
+    }
+
+    /// Capture purchase says nothing while paying, so what it did goes to the unified log, to
+    /// Settings › Shortcuts when it saved nothing, and, when the person shares errors, to telemetry
+    /// (the refusal's code only: never the merchant, amount or card).
+    nonisolated static func report(
+        _ report: CaptureReport, problems: CaptureProblemLog, telemetry: TelemetryRecorder, at date: Date
+    ) {
+        problems.record(report, at: date)
+        switch report {
+        case .saved:
+            log.info("Capture purchase kept a purchase for the Inbox")
+        case .refused(let refusal):
+            log.error("Capture purchase saved nothing: \(refusal.code, privacy: .public)")
+            telemetry.record(
+                TelemetryLog(
+                    time: date, severity: .warn, body: "Capture purchase saved nothing",
+                    attributes: ["exception.type": "shortcuts.capture_refused", "penny.refusal": refusal.code]))
+        }
     }
 
     /// The account the actions act for. In a background launch nobody has restored the session
