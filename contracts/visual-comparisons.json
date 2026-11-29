@@ -1851,12 +1851,19 @@
       "id": "iphone-schedule-form",
       "view": "new schedule form: monthly Internet expense",
       "native": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-74",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "A Currency row (CAD ›) under Amount, which this card predates: a schedule can repeat in another currency since contract 2.8.0 (iphone-schedule-form-currency draws it)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
         ]
       },
       "web": {
