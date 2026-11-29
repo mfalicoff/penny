@@ -1,7 +1,7 @@
 import type { Ledger, Transaction } from "@domain/ledger.ts";
 import { describe, expect, it } from "vitest";
 import type { PurchaseInboxItem, ReceiptInboxItem } from "../src/api/schemas";
-import { accountForCard, addAllPlan, apartText, capturedText, homeAmount, purchaseCountLabel, purchaseMatches, shortWhen, suggestCategory, whenText } from "../src/features/purchaseInbox/model";
+import { accountForCard, addAllPlan, apartText, capturedText, homeAmount, orderText, purchaseCountLabel, purchaseMatches, shortWhen, suggestCategory, tripDetail, whenText } from "../src/features/purchaseInbox/model";
 
 /** Captured purchases (MAZ-291): the category and account rules, matching, Add all and the words. Synthetic data only. */
 
@@ -140,5 +140,20 @@ describe("words", () => {
   it("says how far apart, and how many wait", () => {
     expect([apartText(30_000), apartText(60_000), apartText(12 * 60_000), apartText(3 * 3_600_000), apartText(26 * 3_600_000)]).toEqual(["a minute apart", "a minute apart", "12 minutes apart", "3 hours apart", "a day apart"]);
     expect([purchaseCountLabel(0), purchaseCountLabel(1), purchaseCountLabel(3), purchaseCountLabel(50, true)]).toEqual(["No purchases to review", "1 purchase to review", "3 purchases to review", "More than 50 purchases to review"]);
+  });
+});
+
+describe("Receipt, repeat, trip words", () => {
+  it("reads an order number from an emailed receipt's subject", () => {
+    expect(orderText("Your Acme Store receipt for order 4412")).toBe("Order 4412");
+    expect(orderText("Order #A-10293 confirmed")).toBe("Order A-10293");
+    expect(orderText("Your receipt from Mill St. Coffee")).toBeNull();
+    expect(orderText("Thanks for your order today")).toBeNull();
+  });
+
+  it("dates a personal trip as iOS does", () => {
+    expect(tripDetail({ startDate: "2026-12-04", endDate: "2026-12-06" })).toBe("Dec 4–6 · just you");
+    expect(tripDetail({ startDate: "2026-12-04", endDate: "2026-12-04" })).toBe("Dec 4 · just you");
+    expect(tripDetail({ startDate: "2026-11-28", endDate: "2026-12-02" })).toBe("Nov 28 – Dec 2 · just you");
   });
 });

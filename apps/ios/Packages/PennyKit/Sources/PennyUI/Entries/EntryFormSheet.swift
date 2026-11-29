@@ -833,7 +833,7 @@ private struct EntryForm: View {
     }
 
     private func splitValue(_ draft: EntryDraft, currency: String) -> String {
-        guard draft.split != .full else { return "All mine" }
+        guard draft.split != .full else { return "Just me" }
         guard let share = draft.previewShare(home: ledger.currency) else { return "Check the split" }
         if draft.split == .equal {
             return "\(draft.shareInput) ways · \(MoneyFormat.amount(share, currency: currency)) yours"

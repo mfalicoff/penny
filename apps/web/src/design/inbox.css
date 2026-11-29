@@ -1162,7 +1162,7 @@ button.purchase-row__main {
   color: var(--pk-label-3);
 }
 
-/* The card draws it in --pk-label-3; --pk-label-2 keeps the text readable (4.5:1), and the strike says it. */
+/* --pk-label-2, as web-capture-added draws it (owner decision, 2026-11-29): readable (4.5:1), and the strike says it. */
 .purchase-amount--struck del {
   color: var(--pk-label-2);
   font-weight: 500;
@@ -1184,4 +1184,339 @@ button.purchase-row__main {
   margin: 10px 0 0;
   color: var(--pk-label-2);
   font-size: 0.8125rem;
+}
+
+/*
+ * Receipt, repeat, trip for a purchase (MAZ-291; cards web-capture-details,
+ * web-capture-details-phone). On the desktop the dialog's right column becomes the page and the
+ * row that opened it is filled in the left column; at phone width the page replaces the sheet's
+ * content, with back, the page's title and the copper check in the header.
+ */
+
+.purchase-sheet__open {
+  transition: background-color var(--pk-dur-quick) linear;
+  width: calc(100% + 24px);
+  margin-inline: -12px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  background: var(--pk-tint-soft);
+}
+
+.purchase-sheet__open::before,
+.purchase-sheet__open + .entry-row::before {
+  display: none;
+}
+
+.purchase-sheet__open > .icon,
+.purchase-sheet__open .entry-row__value {
+  color: var(--pk-tint-text);
+}
+
+.purchase-sheet--split .entry-dialog__main .purchase-sheet__open {
+  padding-inline: 12px;
+}
+
+.purchase-details .receipt-drop__browse {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.purchase-details .receipt-drop__browse:hover {
+  text-decoration: underline;
+}
+
+.purchase-details {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+}
+
+.purchase-details__section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.purchase-details .choices__legend,
+.purchase-details .entry-trips > legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--pk-label-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.purchase-details .note {
+  margin: 0;
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}
+
+.purchase-details__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin-top: 6px;
+}
+
+.purchase-details__head span {
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}
+
+.purchase-details__group {
+  display: grid;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--pk-surface);
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+  list-style: none;
+}
+
+.purchase-details__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 5px 0;
+}
+
+.purchase-details__row + .purchase-details__row {
+  border-top: 0.5px solid var(--pk-separator);
+}
+
+.purchase-details__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--pk-fill);
+  color: var(--pk-label-2);
+}
+
+.purchase-details__text {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  min-width: 0;
+}
+
+.purchase-details__text b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.purchase-details__text span {
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}
+
+.purchase-details__attached {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--pk-tint-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* The drop zone's second line, "A photo or PDF". */
+.receipt-drop__hint:has(.receipt-drop__detail) {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 2px;
+  font-size: 0.9375rem;
+}
+
+.receipt-drop__detail {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+}
+
+.purchase-details .receipt-field--drop .receipt-drop {
+  min-height: 72px;
+  margin-top: 0;
+  border-color: var(--pk-label-3);
+  background: var(--pk-surface-2);
+}
+
+.purchase-details .entry-trips__list {
+  background: var(--pk-surface);
+}
+
+.entry-dialog--desktop .purchase-details .entry-trips__list,
+.entry-dialog--tablet .purchase-details .entry-trips__list {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+}
+
+.entry-dialog--desktop .purchase-details .entry-note {
+  min-height: 64px;
+  background: var(--pk-surface);
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+}
+
+/* Phone width: Photo or file | From Inbox, the icon over the label (web-capture-details-phone). */
+.receipt-drop__buttons--stacked .wbtn {
+  flex-direction: column;
+  gap: 6px;
+  min-height: 76px !important;
+}
+
+.receipt-drop__buttons--stacked .wbtn .icon {
+  width: 22px !important;
+  height: 22px !important;
+}
+
+.purchase-sheet--page .entry-dialog__head--page {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: 14px 18px 10px;
+}
+
+.purchase-page__back {
+  width: 44px;
+  min-height: 44px;
+  border-radius: 22px;
+  background: var(--pk-fill);
+  box-shadow: none;
+}
+
+.purchase-page__done {
+  width: 44px;
+  min-height: 44px;
+  border-radius: 22px;
+  background: var(--pk-tint);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--pk-tint) 40%, transparent);
+  color: #fff;
+}
+
+.purchase-page__title {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  text-align: center;
+}
+
+.purchase-page__title b {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.purchase-page__title span {
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.purchase-sheet--page .entry-dialog__body {
+  padding-top: 8px;
+}
+
+/* The page is grouped: white groups on the sheet's background, as iphone-capture-details. */
+.purchase-sheet--page.dialog__panel,
+.purchase-sheet--page .entry-dialog__frame {
+  background: var(--pk-bg);
+}
+
+.purchase-sheet--page .entry-trips__list,
+.purchase-sheet--page .entry-note,
+.purchase-sheet--page .receipt-field--card .receipt-drop,
+.purchase-sheet--page .receipt-field--card .receipt-att {
+  background: var(--pk-surface);
+}
+
+.purchase-sheet--page .entry-note {
+  min-height: 64px;
+  resize: none;
+}
+
+.purchase-sheet--page .entry-trip {
+  height: 52px;
+}
+
+.purchase-sheet--page .entry-trip--shared {
+  height: 60px;
+}
+
+.purchase-page {
+  animation: purchase-page-in var(--pk-dur-emphasized, 0.35s) var(--pk-ease-standard, ease) both;
+}
+
+.purchase-page--back {
+  display: grid;
+  gap: 12px;
+  animation: purchase-page-back var(--pk-dur-quick) var(--pk-ease-exit) both;
+}
+
+@keyframes purchase-page-back {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--pk-shift) * -1));
+  }
+}
+
+@keyframes purchase-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--pk-shift, 24px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .purchase-page,
+  .purchase-page--back {
+    animation: pk-fade-in var(--pk-dur-quick) linear;
+  }
+}
+
+.purchase-sheet--page .entry-trip > input + .icon {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--pk-fill);
+  color: var(--pk-label);
+}
+
+/* The desktop page is denser than the phone's (web-capture-details): a 28px segmented control,
+   44px trip rows and a 50px note. */
+.entry-dialog--desktop .purchase-details {
+  gap: 14px;
+}
+
+.entry-dialog--desktop .purchase-details .choices--segmented .choice {
+  min-height: 28px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+
+.entry-dialog--desktop .purchase-details .choices--segmented .choices__options {
+  border-radius: 10px;
+}
+
+.entry-dialog--desktop .purchase-details .entry-trip {
+  height: 42px;
+  font-size: 0.9375rem;
+}
+
+.entry-dialog--desktop .purchase-details .entry-trip--shared {
+  height: 46px;
+}
+
+.entry-dialog--desktop .purchase-details .entry-note {
+  min-height: 50px;
+}
+
+.entry-dialog--desktop .purchase-details .wbtn {
+  min-height: 30px;
 }

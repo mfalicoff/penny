@@ -374,6 +374,6 @@ enum EntryText {
     }
 
     static func split(total: Int64, share: Int64, currency: String) -> String {
-        share == total ? "All mine" : "\(MoneyFormat.amount(share, currency: currency)) yours"
+        share == total ? "Just me" : "\(MoneyFormat.amount(share, currency: currency)) yours"
     }
 }

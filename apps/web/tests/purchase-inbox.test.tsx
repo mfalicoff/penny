@@ -235,3 +235,329 @@ describe("triage", () => {
     expect(await purchaseList()).toHaveTextContent("Mill St. Coffee");
   });
 });
+
+describe("Receipt, repeat, trip", () => {
+  const withTrip = {
+    ...ledger,
+    trips: [
+      {
+        id: "mtl",
+        name: "Montréal weekend",
+        startDate: "2026-12-04",
+        endDate: "2026-12-06",
+      },
+    ],
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("at phone width replaces the sheet, attaches an emailed receipt, repeats, picks your trip and keeps a note", async () => {
+    const server = inboxServer({
+      ledger: withTrip,
+      purchases: [purchase(1, { merchant: "Metro", amount: 5418 })],
+      items: [
+        inboxItem(7, { subject: "Your Acme Store receipt for order 4412" }),
+      ],
+    });
+    const user = userEvent.setup();
+    renderApp("/receipts");
+    await user.click(
+      await within(await purchaseList()).findByRole("button", {
+        name: /^Metro/,
+      }),
+    );
+    const sheet = await screen.findByRole("dialog", { name: "Purchase" });
+    expect(within(sheet).queryByLabelText("Trip")).not.toBeInTheDocument();
+    await user.click(
+      within(sheet).getByRole("button", { name: /^Receipt, repeat, trip/ }),
+    );
+
+    const page = await screen.findByRole("dialog", {
+      name: "Receipt, repeat, trip",
+    });
+    expect(within(page).getByText("Metro · $54.18")).toBeInTheDocument();
+    expect(
+      within(page).getByRole("button", { name: "Back to the purchase" }),
+    ).toHaveFocus();
+    expect(
+      within(page).queryByRole("button", { name: /Add expense/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      await within(page).findByText(
+        "From Inbox lists the receipts emailed to your Penny address.",
+      ),
+    ).toBeInTheDocument();
+    await user.click(
+      within(page).getByRole("button", {
+        name: "Attach a receipt from your inbox",
+      }),
+    );
+    const picker = await screen.findByRole("dialog", {
+      name: "Choose a receipt from your inbox",
+    });
+    await user.click(
+      within(picker).getByRole("button", {
+        name: "Use invoice-7.pdf from Acme Store",
+      }),
+    );
+    expect(await within(page).findByText("invoice-7.pdf")).toBeInTheDocument();
+    await user.click(within(page).getByRole("radio", { name: "Monthly" }));
+    expect(
+      within(page).getByText(/^Monthly on the 12th\./),
+    ).toBeInTheDocument();
+    expect(within(page).getByText("Dec 4–6 · just you")).toBeInTheDocument();
+    await user.click(
+      within(page).getByRole("radio", { name: /Montréal weekend/ }),
+    );
+    await user.type(within(page).getByLabelText("Note"), "Party supplies");
+    await user.click(within(page).getByRole("button", { name: "Done" }));
+
+    const back = await screen.findByRole("dialog", { name: "Purchase" });
+    expect(
+      within(back).getByRole("button", { name: /^Receipt, repeat, trip/ }),
+    ).toHaveTextContent("Receipt · Monthly · Montréal weekend · Note");
+    expect(
+      within(back).getByRole("button", { name: /^Receipt, repeat, trip/ }),
+    ).toHaveFocus();
+    await user.click(within(back).getByRole("button", { name: /Add expense/ }));
+    await waitFor(() => {
+      expect(server.inbox.resolutions).toHaveLength(1);
+    });
+    const added = server.inbox.resolutions[0]?.body as { entryId: string };
+    await waitFor(() => {
+      expect(
+        server.state.ledger.transactions.find(
+          (item) => item.id === added.entryId,
+        ),
+      ).toMatchObject({
+        title: "Metro",
+        tripId: "mtl",
+        note: "Party supplies",
+        receipt: { name: "invoice-7.pdf" },
+      });
+    });
+    expect((server.state.ledger.transactions.find((item) => item.id === added.entryId) as { receipt?: { id: string } } | undefined)?.receipt?.id).toContain("inv7");
+    expect(server.state.ledger.recurring).toEqual([
+      expect.objectContaining({ title: "Metro", frequency: "monthly" }),
+    ]);
+  });
+
+  it("on the desktop lists the emailed receipts in place, and a purchase in another currency can't repeat", async () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => {
+        const min = /min-width:\s*(\d+)px/.exec(query);
+        return {
+          matches: query.includes("pointer: coarse")
+            ? false
+            : min
+              ? 1440 >= Number(min[1])
+              : false,
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        };
+      }),
+    );
+    inboxServer({
+      ledger: withTrip,
+      purchases: [
+        purchase(2, { merchant: "Steam", amount: 3499, currency: "USD" }),
+      ],
+      items: [
+        inboxItem(7, { subject: "Your Acme Store receipt for order 4412" }),
+      ],
+      rates: rates(),
+    });
+    const user = userEvent.setup();
+    renderApp("/receipts");
+    await user.click(
+      await within(await purchaseList()).findByRole("button", {
+        name: /^Steam/,
+      }),
+    );
+    const sheet = await screen.findByRole("dialog", { name: "Purchase" });
+    await user.click(
+      within(sheet).getByRole("button", { name: /^Receipt, repeat, trip/ }),
+    );
+    // The row moves to the left column, filled; the page fills the right one.
+    expect(
+      within(sheet).getByRole("button", { name: /^Receipt, repeat, trip/ }),
+    ).toHaveAttribute("aria-current", "page");
+    expect(
+      within(sheet).getByRole("button", { name: /^Split/ }),
+    ).toBeInTheDocument();
+    expect(within(sheet).getByText("A photo or PDF")).toBeInTheDocument();
+    const inbox = await within(sheet).findByRole("list", {
+      name: "From Inbox",
+    });
+    expect(
+      within(inbox).getByText(/· Order 4412 · 2 files$/),
+    ).toBeInTheDocument();
+    await user.click(
+      within(inbox).getByRole("button", {
+        name: "Attach the Acme Store receipt",
+      }),
+    );
+    expect(within(inbox).getByText("Attached")).toBeInTheDocument();
+    expect(within(sheet).getByText("invoice-7.pdf")).toBeInTheDocument();
+    expect(
+      within(sheet).getByText(
+        "Paid in USD, it can't repeat: repeating expenses stay in CAD.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(sheet).getByRole("radio", { name: "Monthly" }),
+    ).toBeDisabled();
+    expect(
+      within(sheet).getByRole("button", { name: /Add expense/ }),
+    ).toBeInTheDocument();
+  });
+
+  it("sends the receipt and note with a household's expense, and makes its schedule from the next date", async () => {
+    const server = inboxServer({
+      ledger: withTrip,
+      purchases: [purchase(1, { merchant: "Metro", amount: 5418 })],
+      items: [inboxItem(7)],
+      shared: {
+        id: "s1",
+        householdId: "h1",
+        title: "x",
+        totalCents: 100,
+        date: "2026-11-01",
+        revision: 1,
+      },
+    });
+    const created: Record<string, unknown>[] = [];
+    const rules: Record<string, unknown>[] = [];
+    const base = server.fetchMock.getMockImplementation();
+    server.fetchMock.mockImplementation((input, init) => {
+      if (input === "/api/auth/me")
+        return Promise.resolve(json({ email: ALEX, userId: "u1" }));
+      if (input === "/api/households/h1/recurring" && init?.method === "POST") {
+        const body = JSON.parse(init.body as string) as Record<string, unknown>;
+        rules.push(body);
+        return Promise.resolve(
+          json(
+            {
+              rule: {
+                ...body,
+                id: "rule-1",
+                householdId: "h1",
+                active: true,
+                revision: 1,
+              },
+            },
+            201,
+          ),
+        );
+      }
+      if (input === "/api/households/h1/expenses" && init?.method === "POST") {
+        const body = JSON.parse(init.body as string) as Record<string, unknown>;
+        created.push(body);
+        const total = Number(body["totalCents"]);
+        return Promise.resolve(
+          json(
+            {
+              expense: {
+                id: "new-expense",
+                householdId: "h1",
+                title: body["title"],
+                totalCents: total,
+                payerUserId: "u1",
+                splitMode: "equal",
+                category: body["category"],
+                note: body["note"],
+                date: body["date"],
+                splits: [
+                  { userId: "u1", amountCents: Math.ceil(total / 2) },
+                  { userId: "u2", amountCents: Math.floor(total / 2) },
+                ],
+                revision: 1,
+                createdBy: "u1",
+                createdAt: 1,
+                updatedBy: "u1",
+                updatedAt: 1,
+                payments: [],
+                paymentsClosed: false,
+              },
+            },
+            201,
+          ),
+        );
+      }
+      return base ? base(input, init) : Promise.resolve(json({}, 404));
+    });
+    const user = userEvent.setup();
+    renderApp("/receipts");
+    await user.click(
+      await within(await purchaseList()).findByRole("button", {
+        name: /^Metro/,
+      }),
+    );
+    const sheet = await screen.findByRole("dialog", { name: "Purchase" });
+    await user.click(
+      within(sheet).getByRole("button", { name: /^Split\s*Just me$/ }),
+    );
+    await waitFor(() => {
+      expect(
+        within(sheet).getByRole("option", { name: "Maison · 2 people · CAD" }),
+      ).toBeInTheDocument();
+    });
+    await user.selectOptions(within(sheet).getByLabelText("Add to"), "h1");
+    await screen.findByText(
+      "Sam owes you $27.09. The expense is added to Maison for both of you.",
+    );
+    await user.click(
+      within(sheet).getByRole("button", { name: /^Receipt, repeat, trip/ }),
+    );
+    const page = await screen.findByRole("dialog", {
+      name: "Receipt, repeat, trip",
+    });
+    // A household's trip is the Split page's: no trip list here.
+    expect(
+      within(page).queryByRole("group", { name: "Trip" }),
+    ).not.toBeInTheDocument();
+    await user.click(
+      await within(page).findByRole("button", {
+        name: "Attach a receipt from your inbox",
+      }),
+    );
+    await user.click(
+      within(
+        await screen.findByRole("dialog", {
+          name: "Choose a receipt from your inbox",
+        }),
+      ).getByRole("button", { name: "Use invoice-7.pdf from Acme Store" }),
+    );
+    await user.click(within(page).getByRole("radio", { name: "Weekly" }));
+    await user.type(within(page).getByLabelText("Note"), "Snacks");
+    await user.click(within(page).getByRole("button", { name: "Done" }));
+    await user.click(
+      within(await screen.findByRole("dialog", { name: "Purchase" })).getByRole(
+        "button",
+        { name: /Add to Maison/ },
+      ),
+    );
+    await waitFor(() => {
+      expect(rules).toHaveLength(1);
+    });
+    expect(created[0]).toMatchObject({
+      title: "Metro",
+      totalCents: 5418,
+      note: "Snacks",
+      date: "2026-11-12",
+    });
+    expect(String(created[0]?.["receiptId"])).toContain("inv7");
+    expect(rules[0]).toMatchObject({
+      title: "Metro",
+      totalCents: 5418,
+      note: "Snacks",
+      frequency: "weekly",
+      nextDate: "2026-11-19",
+    });
+    expect(rules[0]).not.toHaveProperty("receiptId");
+  });
+});

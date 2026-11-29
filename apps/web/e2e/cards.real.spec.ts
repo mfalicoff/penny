@@ -1473,7 +1473,7 @@ const cards: Record<string, Card> = {
   "ipad-shortcuts-settings": { skip: { status: "not-applicable", note: "Apple Pay capture, Siri and Shortcuts are iOS only. The web triages what the iPhone captured. The card has no web owner." } },
   "web-inbox-captured": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
   "web-inbox-captured-empty": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
-  "web-capture-add": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
+  "web-capture-add": { skip: { status: "blocked", note: "Built (MAZ-291). The seeded scenarios have no captured purchases or emailed receipts beside them yet, so the card is captured against the cards' sample by e2e/purchase-split.spec.ts (PENNY_MAZ291_CAPTURES=<dir>)." } },
   "web-capture-match": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
   "web-capture-add-all": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
   "web-capture-discard": { skip: { status: "not-built", note: "Draft card (MAZ-291): Apple Pay capture and the Inbox triage aren't built yet." } },
@@ -1498,8 +1498,8 @@ const cards: Record<string, Card> = {
   "iphone-control-symbol": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
   "ipad-capture-split-personal": { skip: { status: "not-applicable", note: "Native card (MAZ-291 phase 3), captured by the iOS Cards plan; the web's split and Done are web-capture-split-shares, web-capture-split-personal and web-capture-added." } },
   "web-capture-split-personal": { skip: { status: "blocked", note: "Built (MAZ-291 phase 3). The seeded scenarios have no captured purchases, households in another currency or handled purchases yet, so the card is captured against the cards' sample by e2e/purchase-split.spec.ts (PENNY_MAZ291_CAPTURES=<dir>)." } },
-  "web-capture-details": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-291, 2026-11-29): the web purchase dialog has no Receipt, repeat, trip page yet." } },
-  "web-capture-details-phone": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-291, 2026-11-29): the web purchase dialog has no Receipt, repeat, trip page yet." } },
+  "web-capture-details": { skip: { status: "blocked", note: "Built (MAZ-291). The seeded scenarios have no captured purchases or emailed receipts beside them yet, so the card is captured against the cards' sample by e2e/purchase-split.spec.ts (PENNY_MAZ291_CAPTURES=<dir>)." } },
+  "web-capture-details-phone": { skip: { status: "blocked", note: "Built (MAZ-291). The seeded scenarios have no captured purchases or emailed receipts beside them yet, so the card is captured against the cards' sample by e2e/purchase-split.spec.ts (PENNY_MAZ291_CAPTURES=<dir>)." } },
 };
 
 /**

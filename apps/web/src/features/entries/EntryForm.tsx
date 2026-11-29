@@ -973,9 +973,9 @@ function moreSummary(draft: EntryDraft, ledger: Ledger, isNew: boolean): string 
   return parts.join(" · ");
 }
 
-/** The Split row: "All mine", "3 ways · $24.80 yours" (the web card: "3 people"), "$30.00 yours". */
+/** The Split row: "Just me", "3 ways · $24.80 yours" (the web card: "3 people"), "$30.00 yours". */
 function splitValue(draft: EntryDraft, share: number | undefined, money: (cents: number) => string, unit: "ways" | "people"): ReactNode {
-  if (draft.split === "full") return "All mine";
+  if (draft.split === "full") return "Just me";
   if (share === undefined) return "Check the split";
   const yours = (
     <>

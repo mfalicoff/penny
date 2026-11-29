@@ -68,6 +68,8 @@ describe("adding entries", () => {
     await user.click(within(form).getByRole("radio", { name: "Food & drinks" }));
     await user.selectOptions(within(form).getByLabelText("Account"), "Chequing");
 
+    // Unsplit, the row reads Just me, as in the Inbox and quick add (owner decision, 2026-11-29).
+    expect(within(form).getByRole("button", { name: /^Split/ })).toHaveTextContent("Just me");
     // Split opens in the form (iphone-split); the row then shows the share (iphone-add-expense).
     await user.click(within(form).getByRole("button", { name: /^Split/ }));
     await user.click(within(form).getByRole("radio", { name: "Percent" }));

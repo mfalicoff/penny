@@ -131,11 +131,9 @@ struct YearShareImage: View {
         }
     }
 
-    /// Renders the image at `scale`, as shared; nil if it can't be drawn. The glow's blur is a GPU
-    /// filter, and when the GPU can't compile it (a loaded device, or a simulator on CI: "Unable to
-    /// compile network") `ImageRenderer` hands back a fully transparent image instead of failing.
-    /// A blank image is never shared: it's drawn again without the glow, and nil if that is blank
-    /// too. `draw` is the renderer, replaced in tests.
+    /// Renders the image at `scale`, as shared; nil if it can't be drawn. A blank image is never
+    /// shared: if the drawing comes back without its paper, it's drawn again without the glow, and
+    /// nil if that is blank too. `draw` is the renderer, replaced in tests.
     @MainActor
     static func render(
         _ content: YearShareContent, scale: CGFloat = scale,
@@ -149,12 +147,32 @@ struct YearShareImage: View {
         return nil
     }
 
+    /// Draws the view on the CPU, into a bitmap of `size` × `scale`. `ImageRenderer.cgImage` draws
+    /// on the GPU through an IOSurface, and on a busy device (or a loaded CI simulator) that can
+    /// time out ("image provider timed out while waiting for phase 6", "Unable to compile
+    /// network") and hand back a transparent image, with or without the glow. Rendering the view's
+    /// drawing commands into a `CGContext` needs no GPU, so the same image comes back every time.
     @MainActor
     static func draw(_ view: YearShareImage, scale: CGFloat) -> CGImage? {
+        let width = Int((size.width * scale).rounded())
+        let height = Int((size.height * scale).rounded())
+        guard
+            let space = CGColorSpace(name: CGColorSpace.sRGB),
+            let context = CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return nil }
         let renderer = ImageRenderer(content: view)
-        renderer.scale = scale
-        renderer.isOpaque = false
-        return renderer.cgImage
+        renderer.proposedSize = ProposedViewSize(size)
+        var drawn = false
+        renderer.render(rasterizationScale: scale) { rendered, render in
+            guard rendered.width > 0, rendered.height > 0 else { return }
+            // The bitmap's origin is bottom-left, as a PDF page's: SwiftUI draws upright into it.
+            context.scaleBy(x: CGFloat(width) / rendered.width, y: CGFloat(height) / rendered.height)
+            render(context)
+            drawn = true
+        }
+        return drawn ? context.makeImage() : nil
     }
 
     /// Whether the paper was drawn, read on the CPU: the pixel near the bottom-right corner,
