@@ -100,70 +100,110 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: node apps/backend/development/download-model.mjs
 
+  # The simulator jobs run one device per runner: the xcode-27 VM has 7 GB, and an iPhone and an
+  # iPad simulator on one runner (plus the API and PostgreSQL in ui-smoke) used about 9 GB, so
+  # jobs failed on the runner rather than in a test ("Test crashed with signal term", "unknown to
+  # FrontBoard", 30-80 s UI queries, hung launches). `PENNY_DEVICES` tells ios.sh which simulator
+  # to create, so each leg boots only its own. Steps that need no simulator run on one leg only.
   ios:
-    name: Swift format, build and iPhone/iPad tests
+    name: Swift tests on ${{ matrix.label }}
     needs: changes
     if: needs.changes.outputs.app == 'true'
+    strategy:
+      # One device failing doesn't cancel the other: both results are worth keeping.
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            label: iPhone
+          - device: ipad
+            label: iPad
     # Apple Silicon image with Xcode 27; scripts/ios.sh selects the exact version pinned in
-    # apps/ios/.xcode-version and fails if the image does not have it. Passing runs took up to
-    # 41 minutes on 2026-11-21 and 22.
+    # apps/ios/.xcode-version and fails if the image does not have it. Passing runs with both
+    # devices on one runner took up to 41 minutes on 2026-11-21 and 22.
     runs-on: xcode-27
     timeout-minutes: 60
+    env:
+      PENNY_DEVICES: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Lint (swift-format, module boundaries, property lists)
+        if: matrix.device == 'iphone'
         run: apps/ios/scripts/ios.sh lint
       - name: PennyKit tests on the macOS host
+        if: matrix.device == 'iphone'
         run: apps/ios/scripts/ios.sh package-test
-      - name: App and PennyKit tests on clean iPhone and iPad simulators
+      - name: App and PennyKit tests on a clean ${{ matrix.label }} simulator
         run: apps/ios/scripts/ios.sh test
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ios-test-results
+          name: ios-test-results-${{ matrix.device }}
           path: test-results/ios/
           if-no-files-found: warn
 
   release:
     # Split from the job above (MAZ-163), which ran into its 60-minute limit with these steps:
-    # each builds on its own, and launching boots two more clean simulators.
-    name: Release check, TestFlight archive checks and launch
+    # each builds on its own. The Release and TestFlight archive checks use no simulator, so
+    # they run once, on the iPad leg, which otherwise only launches.
+    name: Launch on ${{ matrix.label }}${{ matrix.device == 'ipad' && ', Release check and TestFlight archive checks' || '' }}
     needs: changes
     if: needs.changes.outputs.app == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            label: iPhone
+          - device: ipad
+            label: iPad
     runs-on: xcode-27
     timeout-minutes: 45
+    env:
+      PENNY_DEVICES: ${{ matrix.device }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Release configuration excludes test controls
+        if: matrix.device == 'ipad'
         run: apps/ios/scripts/ios.sh release-check
       - name: TestFlight archive and IPA checks refuse bad builds
+        if: matrix.device == 'ipad'
         run: apps/ios/scripts/ios.sh distribution-test
-      - name: Launch on clean iPhone and iPad simulators
+      - name: Launch on a clean ${{ matrix.label }} simulator
         run: apps/ios/scripts/ios.sh launch
       - name: Upload launch screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ios-launch-screenshots
+          name: ios-launch-screenshots-${{ matrix.device }}
           path: test-results/ios/
           if-no-files-found: warn
 
   ui-smoke:
-    # PR check (MAZ-81): the Smoke XCUITest plan on clean iPhone and iPad simulators against the
-    # real .NET API on PostgreSQL with the local OIDC provider (MAZ-62's environment, started and
-    # torn down by `ios.sh ui-test`). docs/ios/ui-tests.md.
-    name: XCUITest smoke on iPhone and iPad against the full stack
+    # PR check (MAZ-81): the Smoke XCUITest plan on a clean simulator, one device per runner,
+    # against the real .NET API on PostgreSQL with the local OIDC provider (MAZ-62's environment,
+    # started and torn down by `ios.sh ui-test`). docs/ios/ui-tests.md.
+    name: XCUITest smoke on ${{ matrix.label }} against the full stack
     needs: changes
     if: needs.changes.outputs.stack == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: iphone
+            label: iPhone
+          - device: ipad
+            label: iPad
     runs-on: xcode-27
-    # Passing runs took up to 50 minutes on 2026-11-21 and 22, close to the old 60-minute limit.
+    # Passing runs with both devices on one runner took up to 50 minutes on 2026-11-21 and 22.
     timeout-minutes: 75
     env:
+      PENNY_DEVICES: ${{ matrix.device }}
       NUGET_PACKAGES: ${{ github.workspace }}/.cache/backend/nuget
       # GitHub-hosted macOS runners cannot run Linux containers, so the stack runs its own
       # PostgreSQL 18 + pgvector cluster from the flake (scripts/test-env, docs/ios/ui-tests.md#ci).
@@ -197,7 +237,7 @@ jobs:
         run: node apps/backend/development/download-model.mjs
       - name: Restore locked packages
         run: bash apps/backend/dotnet.sh restore Penny.Backend.slnx --locked-mode
-      - name: Smoke plan on clean iPhone and iPad simulators
+      - name: Smoke plan on a clean ${{ matrix.label }} simulator
         run: apps/ios/scripts/ios.sh ui-test smoke
       - name: Remove leftover environments
         if: always()
@@ -206,6 +246,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ios-ui-smoke
+          name: ios-ui-smoke-${{ matrix.device }}
           path: test-results/ios/ui/
           if-no-files-found: warn

@@ -15,7 +15,7 @@ Everything here runs against the real .NET API on PostgreSQL from the [full-stac
 | Screenshots | `apps/ios/scripts/ios.sh ui-test screenshots` | `ScreenshotTests` and `AccessibilityAuditTests` | Nightly, releases, on demand |
 | Performance | `apps/ios/scripts/ios.sh ui-test performance` | `PerformanceTests` (budgets below) | Nightly, releases, on demand |
 
-All four run on clean iPhone and iPad simulators (`PENNY_UI_DEVICES`), on the minimum OS (iOS 26.0) and the newest runtime in `ios-ui-matrix.yml`. `PENNY_UI_ONLY` takes several space-separated classes or tests.
+All four run on clean iPhone and iPad simulators (`PENNY_DEVICES`), on the minimum OS (iOS 26.0) and the newest runtime in `ios-ui-matrix.yml`. `PENNY_UI_ONLY` takes several space-separated classes or tests.
 
 ## Journey matrix
 
@@ -99,7 +99,7 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `iphone-receipt-attach-confirm` | — | Personal and shared attach writes and the changed-expense reload are unit-tested (ReceiptInboxTests); the notes are not | Gap: no UI journey; the full-stack seed has no receipt inbox yet |
 | `iphone-receipt-attached-toast` | — | No test covers the confirmation or its Undo yet | Gap: no UI journey; the full-stack seed has no receipt inbox yet |
 | `iphone-receipt-email-settings` | — | Address decoding, address changes, the new-address limit and sender rules are unit-tested (ReceiptInboxTests) | Gap: no UI journey; the full-stack seed has no receipt inbox yet |
-| `ipad-home` | `OverviewJourneyTests`, `ScreenshotTests` | Run with PENNY_UI_DEVICES=ipad | Covered on iPad runs |
+| `ipad-home` | `OverviewJourneyTests`, `ScreenshotTests` | Run with PENNY_DEVICES=ipad | Covered on iPad runs |
 | `ipad-activity` | `EntryJourneyTests`, `SearchJourneyTests` | List with detail beside it | Covered on iPad runs |
 | `ipad-add-entry` | `AddEntryOverSettingsTests`, `EntryJourneyTests` | Text-field amount at regular width | Covered on iPad runs |
 | `ipad-shared` | `HouseholdJourneyTests` | — | Covered on iPad runs |
@@ -319,7 +319,7 @@ Justified native adaptations are recorded in [redesign](../reference/redesign.md
 | Dynamic Type | AX-XL captures and AX-XXXL layouts (charts give way to lists), audits at AX-XXXL | `ScreenshotTests`, `OverviewJourneyTests`, `AccessibilityAuditTests` |
 | Keyboard-safe forms | At AX-XXXL with the keyboard up, the focused field stays above the keyboard and Save is hittable | `test_whenTheKeyboardIsUpAtTheLargestText_AddEntry_ShouldKeepTheFieldAndSaveReachable` |
 | Dark mode, Reduce Motion, Reduce Transparency | Captures and audits under each (`PENNY_TEST_REDUCE_*` for Penny's own views) | `ScreenshotTests`, `AccessibilityAuditTests` |
-| iPad | Every plan runs on iPad Pro 11-inch as well | `PENNY_UI_DEVICES=ipad` |
+| iPad | Every plan runs on iPad Pro 11-inch as well | `PENNY_DEVICES=ipad` |
 
 ### Audit findings: accepted and recorded debt
 
@@ -416,7 +416,7 @@ Simulators cannot check these; run them on a physical iPhone and iPad with the r
    - Test bug (a changed identifier, a new system presentation such as a popover instead of an action sheet): fix the driver (`PennyUITests/Support`) in the same day.
    - Flaky (passes on the Full plan's retry): follow the [flaky-test policy](ui-tests.md#flaky-test-policy): issue with the xcresult, fix or `XCTSkip("Flaky: MAZ-…")` within a week.
    - Environment (simulator runtime missing, stack did not start): re-run; if it persists, fix the runner, not the test.
-4. **Reproduce one test**: `PENNY_UI_DEVICES=iphone PENNY_UI_ONLY=PennyUITests/<Class>/<test> apps/ios/scripts/ios.sh ui-test full`, or keep a stack up (`node scripts/test-env/penny-env.mjs up --oidc`) and run it from Xcode.
+4. **Reproduce one test**: `PENNY_DEVICES=iphone PENNY_UI_ONLY=PennyUITests/<Class>/<test> apps/ios/scripts/ios.sh ui-test full`, or keep a stack up (`node scripts/test-env/penny-env.mjs up --oidc`) and run it from Xcode.
 5. **Accessibility findings**: read the `audit-*.txt` attachment. Fix in the view (labels, `accessibilityElement`, Dynamic Type styles, contrast tokens) or, for a system control Penny does not draw, add a reviewed entry to `AccessibilityAuditTests.accepted` and to the table above.
 6. **Performance budget exceeded**: re-run the Performance plan once; if it is still over, compare the `perf-*.json` attachments with the last green nightly and bisect.
 

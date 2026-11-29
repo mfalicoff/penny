@@ -29,7 +29,7 @@ apps/ios/scripts/ios.sh ui-build             # compile the app and the UI tests 
 
 | Variable | Effect |
 | --- | --- |
-| `PENNY_UI_DEVICES` | `iphone`, `ipad` or `iphone ipad` (default) |
+| `PENNY_DEVICES` | `iphone`, `ipad` or `iphone ipad` (default): the simulators to create and run on, for `test` and `launch` too. `PENNY_UI_DEVICES`, its older name, still works |
 | `PENNY_UI_ONLY` | Classes or tests, space-separated, e.g. `PennyUITests/AuthJourneyTests/test_whenPasswordIsWrong_SignIn_ShouldShowTheErrorAndKeepTheEmail` |
 | `PENNY_UI_SKIP` | Classes or tests to leave out, space-separated. The nightly matrix runs Full in two shards: one with a class list in `PENNY_UI_ONLY`, the other with the same list in `PENNY_UI_SKIP`, so a new class lands in the second |
 | `PENNY_RUNTIME` | A simulator runtime identifier (the OS matrix). A runtime that doesn't support the newest device type gets the newest one it does (iOS 26.0: iPhone 17 Pro) |
@@ -61,7 +61,7 @@ Named screenshots (`<device>-<appearance>-<step>`) are kept on success; XCTest's
 
 | Plan | Contents | When | Retries |
 | --- | --- | --- | --- |
-| **Smoke** | `SmokeJourneyTests`: clean install opens sign-in; sign in → create → relaunch → read; Home → Add expense → Saved → Activity | Every PR that touches the app, the contracts, the backend or the test environment (`ios.yml`, job `ui-smoke`) | None |
+| **Smoke** | `SmokeJourneyTests`: clean install opens sign-in; sign in → create → relaunch → read; Home → Add expense → Saved → Activity | Every PR that touches the app, the contracts, the backend or the test environment (`ios.yml`, job `ui-smoke`, one iPhone and one iPad runner) | None |
 | **Full** | Everything except screenshots, accessibility audits and performance: smoke, lifecycle and upgrade, network failures, auth journeys, the overview journeys (`OverviewJourneyTests`, demo data, MAZ-77), notification navigation (`NotificationJourneyTests`, MAZ-79), and MAZ-82's full journeys (entries, search, organize and recurrence, sync conflicts, settings) | Nightly, on releases and on demand (`ios-ui-matrix.yml`) | One retry on failure, reported |
 | **Screenshots** | `ScreenshotTests`: light and dark × default, accessibility XL text, Reduce Transparency, Reduce Motion; sign-in with keyboard and error. `AccessibilityAuditTests` (MAZ-82): Xcode accessibility audits, VoiceOver labels, keyboard-safe Add entry | Nightly, on releases and on demand | None |
 | **Performance** | `PerformanceTests` (MAZ-82): cold launch, first sync, Activity, scroll and search of a 5,001-entry ledger against the budgets in [native QA](qa.md#performance-budgets) | Nightly, on releases and on demand | None |
@@ -187,7 +187,7 @@ Tests find elements only by identifier, never by visible text (except system-pro
 
 1. Open `test-results/ios/ui/<plan>/<device>.xcresult` in Xcode: the failing step, its UI snapshot and the "App UI hierarchy" attachment (search it for the identifier that was not found).
 2. Check `server/api.log` for the requests around the failure (status codes, faults applied).
-3. Re-run one test: `PENNY_UI_DEVICES=iphone PENNY_UI_ONLY=PennyUITests/<Class>/<test> apps/ios/scripts/ios.sh ui-test full`.
+3. Re-run one test: `PENNY_DEVICES=iphone PENNY_UI_ONLY=PennyUITests/<Class>/<test> apps/ios/scripts/ios.sh ui-test full`.
 4. Or keep an environment up (`node scripts/test-env/penny-env.mjs up --oidc`) and run the test from Xcode with breakpoints; `node scripts/test-env/penny-env.mjs status` shows the clock and active faults.
 
 ## CI

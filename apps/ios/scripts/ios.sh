@@ -25,7 +25,10 @@
 # Xcode is pinned by apps/ios/.xcode-version. Outputs go to .cache/ios (git-ignored).
 # PENNY_IPHONE / PENNY_IPAD choose simulator device types (default: the newest iPhone
 # Pro and iPad Pro 11-inch the selected Xcode offers). PENNY_RUNTIME pins a runtime identifier.
-# ui-test: PENNY_UI_DEVICES (iphone, ipad or both), PENNY_UI_ONLY / PENNY_UI_SKIP (tests or
+# PENNY_DEVICES: the simulators test, launch, ci and ui-test use (iphone, ipad or "iphone ipad",
+# the default); only those are created. CI gives each device its own runner. PENNY_UI_DEVICES,
+# its older name, is still read.
+# ui-test: PENNY_UI_ONLY / PENNY_UI_SKIP (tests or
 # classes to run or leave out), PENNY_STACK_BUILD=0 (reuse the API build),
 # PENNY_STACK_SMTP=1 (the server sends email to an SMTP sink: the iphone-forgot-password and
 # iphone-invite-email cards), PENNY_STACK_OIDC_PROVIDERS=1 (Apple and Google listed before the SSO:
@@ -222,21 +225,47 @@ clean_device() {
   exit 1
 }
 
+# Device names to run on, in order: PENNY_DEVICES, else PENNY_UI_DEVICES (its older name, which
+# only ui-test read), else both. Anything but iphone and ipad is refused.
+selected_devices() {
+  local names="${PENNY_DEVICES:-${PENNY_UI_DEVICES:-iphone ipad}}" name
+  [[ -n "${names// /}" ]] || { echo "error: PENNY_DEVICES names no device." >&2; return 2; }
+  for name in $names; do
+    [[ $name == iphone || $name == ipad ]] \
+      || { echo "error: PENNY_DEVICES must be iphone, ipad or \"iphone ipad\", not \"$names\"." >&2; return 2; }
+  done
+  # shellcheck disable=SC2086
+  echo $names
+}
+
+# The simulator id of a device name (iphone or ipad), once devices has run.
+device_id() { if [[ $1 == iphone ]]; then echo "$IPHONE_ID"; else echo "$IPAD_ID"; fi; }
+
+# Creates a clean simulator for each selected device and sets DEVICE_NAMES, IPHONE_ID and IPAD_ID
+# (empty when not selected), and BUILD_ID: the first selected device, which builds target. Only
+# the selected simulators are created, so a one-device CI runner never boots the other.
 devices() {
-  local iphone_types ipad_types
-  # Identifiers have no spaces: word-split into clean_device's arguments below.
-  iphone_types="$(device_types "${PENNY_IPHONE:-}" '^iPhone [0-9]+ Pro \(com')"
-  ipad_types="$(device_types "${PENNY_IPAD:-}" '^iPad Pro 11-inch \(M[0-9]+\) \(com')"
+  local name types
+  DEVICE_NAMES="$(selected_devices)" || exit 2
+  IPHONE_ID="" IPAD_ID=""
   # A signal ends the run through exit, so the EXIT trap deletes the devices then too.
   trap cleanup_devices EXIT
   trap 'exit 129' HUP
   trap 'exit 130' INT
   trap 'exit 143' TERM
   sweep_stale_devices
-  # shellcheck disable=SC2086
-  clean_device $iphone_types; IPHONE_ID="$CREATED_ID"
-  # shellcheck disable=SC2086
-  clean_device $ipad_types; IPAD_ID="$CREATED_ID"
+  for name in $DEVICE_NAMES; do
+    # Identifiers have no spaces: word-split into clean_device's arguments below.
+    if [[ $name == iphone ]]; then
+      types="$(device_types "${PENNY_IPHONE:-}" '^iPhone [0-9]+ Pro \(com')"
+    else
+      types="$(device_types "${PENNY_IPAD:-}" '^iPad Pro 11-inch \(M[0-9]+\) \(com')"
+    fi
+    # shellcheck disable=SC2086
+    clean_device $types
+    if [[ $name == iphone ]]; then IPHONE_ID="$CREATED_ID"; else IPAD_ID="$CREATED_ID"; fi
+  done
+  BUILD_ID="$(device_id "${DEVICE_NAMES%% *}")"
 }
 
 # PennyKit's generated scheme runs every package test target. Package test targets listed
@@ -251,10 +280,10 @@ cmd_test() {
   mkdir -p "$RESULTS"
   rm -rf "$RESULTS"/*.xcresult
   local id name
-  xcb -configuration Debug -destination "id=$IPHONE_ID" build-for-testing
-  xcb_package -configuration Debug -destination "id=$IPHONE_ID" build-for-testing
-  for name in iphone ipad; do
-    if [[ $name == iphone ]]; then id="$IPHONE_ID"; else id="$IPAD_ID"; fi
+  xcb -configuration Debug -destination "id=$BUILD_ID" build-for-testing
+  xcb_package -configuration Debug -destination "id=$BUILD_ID" build-for-testing
+  for name in $DEVICE_NAMES; do
+    id="$(device_id "$name")"
     xcb -configuration Debug -destination "id=$id" test-without-building -resultBundlePath "$RESULTS/app-$name.xcresult"
     xcb_package -configuration Debug -destination "id=$id" test-without-building \
       -resultBundlePath "$RESULTS/pennykit-$name.xcresult"
@@ -582,9 +611,9 @@ launch_on() {
 cmd_launch() {
   devices
   mkdir -p "$RESULTS"
-  xcb -configuration Debug -destination "id=$IPHONE_ID" build
-  launch_on "$IPHONE_ID" iphone
-  launch_on "$IPAD_ID" ipad
+  xcb -configuration Debug -destination "id=$BUILD_ID" build
+  local name
+  for name in $DEVICE_NAMES; do launch_on "$(device_id "$name")" "$name"; done
 }
 
 # --- XCUITest (MAZ-81, docs/ios/ui-tests.md) ---------------------------------------------
@@ -628,9 +657,6 @@ cmd_ui_test() {
   fi
   return "$status"
 }
-
-# Device names to run on: PENNY_UI_DEVICES ("iphone ipad" by default; either alone is fine).
-ui_devices() { echo "${PENNY_UI_DEVICES:-iphone ipad}"; }
 
 # Prepares a fresh simulator for UI tests: boots it and trusts the run's throwaway certificate,
 # which the HTTPS test API and the local OIDC provider share (PENNY_API_CERTIFICATE; an older
@@ -762,9 +788,9 @@ ui_test_run() {
   devices
   rm -rf "$out"/*.xcresult "$out"/*-attachments "$out/device-seconds.tsv" "$out/timings.json"
   mkdir -p "$out"
-  XCB_SCHEME=PennyUITests xcb -configuration Debug -destination "id=$IPHONE_ID" build-for-testing
-  for name in $(ui_devices); do
-    if [[ $name == iphone ]]; then id="$IPHONE_ID"; else id="$IPAD_ID"; fi
+  XCB_SCHEME=PennyUITests xcb -configuration Debug -destination "id=$BUILD_ID" build-for-testing
+  for name in $DEVICE_NAMES; do
+    id="$(device_id "$name")"
     prepare_ui_device "$id"
     echo "==> UI tests ($testplan) on $name"
     started=$SECONDS
@@ -828,7 +854,7 @@ main() {
     distribution-test) cmd_distribution_test ;;
     ci) cmd_lint; cmd_package_test; cmd_test; cmd_release_check; cmd_distribution_test ;;
     push) cmd_push "${2:-}" "${3:-booted}" ;;
-    *) sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    *) sed -n '2,35p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
 }
 

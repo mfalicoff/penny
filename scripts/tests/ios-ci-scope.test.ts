@@ -122,3 +122,44 @@ test("the workflow's pull request paths start a run for every change the jobs ne
     assert.ok(!starts(file), `${file} doesn't start ios.yml`);
   }
 });
+
+// The simulator jobs give each device its own runner (a 7 GB VM can't hold an iPhone and an
+// iPad simulator, plus the API in ui-smoke), and the steps that need no simulator run once.
+function workflowJobs() {
+  const workflow = readFileSync(new URL("../../.github/workflows/ios.yml", import.meta.url), "utf8");
+  const jobsText = workflow.slice(workflow.indexOf("\njobs:\n"));
+  const jobs = new Map<string, string>();
+  for (const part of jobsText.split(/\n(?= {2}[a-z-]+:\n)/).slice(1)) {
+    const [, name, body] = /^ {2}([a-z-]+):\n([\s\S]*)$/.exec(part) ?? [];
+    if (name) jobs.set(name, body);
+  }
+  return jobs;
+}
+
+test("each simulator job runs one device per runner, keeping its scope", () => {
+  const jobs = workflowJobs();
+  for (const [name, output] of [
+    ["ios", "app"],
+    ["release", "app"],
+    ["ui-smoke", "stack"],
+  ]) {
+    const job = jobs.get(name) ?? "";
+    assert.ok(job, `ios.yml has the ${name} job`);
+    assert.match(job, new RegExp(`if: needs\\.changes\\.outputs\\.${output} == 'true'`), `${name} runs when ${output} is true`);
+    assert.match(job, /- device: iphone\n/, `${name} has an iPhone leg`);
+    assert.match(job, /- device: ipad\n/, `${name} has an iPad leg`);
+    assert.match(job, /fail-fast: false/, `${name}'s legs don't cancel each other`);
+    assert.match(job, /PENNY_DEVICES: \$\{\{ matrix\.device \}\}/, `${name} passes its device to ios.sh`);
+    assert.match(job, /name: ios-[a-z-]+-\$\{\{ matrix\.device \}\}\n/, `${name}'s artifact is named per device`);
+  }
+});
+
+test("lint, host tests and the Release and TestFlight checks run on one leg only", () => {
+  const jobs = workflowJobs();
+  const all = [...jobs.values()].join("\n");
+  for (const command of ["lint", "package-test", "release-check", "distribution-test"]) {
+    const steps = [...all.matchAll(new RegExp(`\\n(.*\\n.*)\\n\\s+run: apps/ios/scripts/ios\\.sh ${command}\\n`, "g"))];
+    assert.equal(steps.length, 1, `ios.sh ${command} runs in one job`);
+    assert.match(steps[0][1], /if: matrix\.device == '(iphone|ipad)'/, `ios.sh ${command} runs on one leg`);
+  }
+});

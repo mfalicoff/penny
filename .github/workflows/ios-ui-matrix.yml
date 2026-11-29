@@ -107,7 +107,7 @@ jobs:
         shell: bash
         env:
           PENNY_RUNTIME: ${{ matrix.os.runtime }}
-          PENNY_UI_DEVICES: ${{ matrix.device }}
+          PENNY_DEVICES: ${{ matrix.device }}
           PLAN: ${{ matrix.job.plan }}
           SHARD: ${{ matrix.job.shard }}
         run: |
