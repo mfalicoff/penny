@@ -2341,7 +2341,7 @@
     {
       "id": "iphone-schedule-form",
       "source": "docs/design/penny-ios/iphone/schedule-form.html",
-      "sourceSha256": "963c99ebb029ed9104eecfc1c6473ad090f48af56dfa70c0db664551d75bea7b",
+      "sourceSha256": "140ea6c7d26e5916601fbce728cda2c923fbeb449e8f2357d1c50e1b9a80afb4",
       "viewport": {
         "w": 482,
         "h": 954
@@ -2350,12 +2350,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-schedule-form.light.png",
-          "sha256": "bfdbfc8ad74089f0e97a9bdf4d7692392a12a12874fbe35e42bc6e4eeaedfcfa"
+          "sha256": "67012e04740c4d05a9c72b86146d14b8ac149268c8c4d539fdefa3af8661d1b4"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-schedule-form.dark.png",
-          "sha256": "cc6a0206631f1bb5292ba51065d0f4727507189c7a8228dc1566b3531d74c27f"
+          "sha256": "c9e06663444b3d8cf3dea1c37ad47843666131fe7d338601f83c000b87334fbd"
         }
       ]
     },
@@ -5197,7 +5197,7 @@
     {
       "id": "web-schedule-form",
       "source": "docs/design/penny-ios/web/schedule-form.html",
-      "sourceSha256": "145d6e4a3de54007efe7614e6bba3e8091274be1f056ed53148f28c46d0ec247",
+      "sourceSha256": "bb6d2ad2598547f65d3ec4a07c78977b3712ea8a5e40b0a628d2ca3ae2aa96af",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -5206,12 +5206,12 @@
         {
           "appearance": "light",
           "file": "previews/web-schedule-form.light.png",
-          "sha256": "de9c8581b59dbdcad335aa475a1318fd5b218ca21e7982f05391e43d6ab7531f"
+          "sha256": "21960ea4a25801223e3ce520faf98312e09922d90da5c33775fd252641c29214"
         },
         {
           "appearance": "dark",
           "file": "previews/web-schedule-form.dark.png",
-          "sha256": "95638261068aaa9c07f692bb13b6125e5a87f2813e381a7a5673be7e44537895"
+          "sha256": "f2b44de666fa0a53b7f470f2766686c9bab3df01f9bbe83073f266e25d4886a2"
         }
       ]
     },

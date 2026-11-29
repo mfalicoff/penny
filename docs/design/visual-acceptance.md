@@ -401,6 +401,8 @@ Behavior, as built (contract 2.8.0, [ledger rules](../reference/ledger.md)):
 - **A recorded entry's rate** can be edited on the entry, as any entry's (`iphone-entry-rate-edited`). Editing the rule changes only the entries it records from then on, as today.
 - **Totals** (Left to spend, Projected, Insights) count each recorded entry's home amount. A projected entry not yet recorded counts at today's rate.
 
+**Redrawn with the currency control (owner decision, 2026-11-29).** Since a schedule can repeat in another currency, the form always shows its currency, so `iphone-schedule-form` adds a Currency row (`CAD ›`) under Amount and `web-schedule-form` the currency menu (`CAD ⌄`) beside the amount, as the currency cards draw them in US dollars. Nothing else on the two cards changes.
+
 The owner's answers (2026-11-28) to the cards' open questions:
 
 1. **Recurring leads with the rule's own amount,** as drawn: "−US$10.99", with "≈ $15.10 today" under it.
