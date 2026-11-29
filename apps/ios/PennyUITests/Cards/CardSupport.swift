@@ -312,6 +312,28 @@ extension Penny {
         try tap(AccessibilityID.Households.row(id), opening: AccessibilityID.Screen.household)
     }
 
+    /// Scrolls the screen's list until `id` is clear of the iPhone's floating tab bar (`PennyTabBar`,
+    /// MAZ-254), then returns it. A row that sits partly under the bar still counts as hittable, and
+    /// XCTest taps its activation point, which then lands on a tab instead: on Béa's Shared list the
+    /// notification prompt pushes Join with a code under the bar, and the tap chose Home. A person
+    /// scrolls it up first. Does nothing on iPad, which has no tab bar.
+    @discardableResult
+    func revealAboveTabBar(_ id: String) throws -> XCUIElement {
+        let target = try wait(for: id)
+        let home = app.buttons.matching(identifier: AccessibilityID.Tab.tab("home")).firstMatch
+        guard !Device.isPad, home.exists else { return target }
+        // The capsule's top: its items are inset 4 points.
+        let barTop = home.frame.minY - 4
+        for _ in 0..<4 where target.frame.maxY > barTop - 8 {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        }
+        guard target.frame.maxY <= barTop else {
+            throw UIExpectationFailed(description: "\(id) stayed under the tab bar")
+        }
+        return target
+    }
+
     /// Dismisses the keyboard by tapping a neutral spot near the top of the screen.
     func hideKeyboard() {
         guard app.keyboards.firstMatch.exists else { return }

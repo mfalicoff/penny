@@ -30,16 +30,21 @@ extension CardCaptureTests {
             "iphone-recurring-currencies",
             note: "Music is added through the form on the seed's today, so its next date is a month later"
         ) { card in
-            try card.fillMusicSchedule()
-            try card.penny.tap(AccessibilityID.Organize.scheduleSave)
-            try card.penny.waitForAbsence(of: AccessibilityID.Screen.scheduleForm)
-            // The row reads as one element: "Music … −US$10.99 ≈ $15.10 today".
-            let today = card.app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Music")).matching(
+            // Both appearances share the seed: the light pass adds Music, the dark one finds it.
+            try card.penny.openSettingsPage("recurring", screen: AccessibilityID.Screen.recurring)
+            let music = card.app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Music")).matching(
                 NSPredicate(format: "label CONTAINS %@", "today")
             ).firstMatch
-            guard today.waitForExistence(timeout: 30) else {
-                throw UIExpectationFailed(description: "Music's amount at today's rate did not appear")
+            if !music.waitForExistence(timeout: 5) {
+                try card.fillMusicSchedule(fromRecurring: true)
+                try card.penny.tap(AccessibilityID.Organize.scheduleSave)
+                try card.penny.waitForAbsence(of: AccessibilityID.Screen.scheduleForm)
+                guard music.waitForExistence(timeout: 30) else {
+                    throw UIExpectationFailed(description: "Music's amount at today's rate did not appear")
+                }
             }
+            // The saved toast covers the list's end; the card has none.
+            try card.penny.waitForAbsence(of: AccessibilityID.Feedback.savedToast, timeout: 10)
         }
     }
 }
@@ -48,8 +53,8 @@ extension CardCaptureTests {
 extension CardContext {
     /// The cards' draft: Recurring › New schedule, US dollars from the currency picker, US$10.99,
     /// named Music, with the keyboard away.
-    func fillMusicSchedule() throws {
-        try penny.openSettingsPage("recurring", screen: AccessibilityID.Screen.recurring)
+    func fillMusicSchedule(fromRecurring: Bool = false) throws {
+        if !fromRecurring { try penny.openSettingsPage("recurring", screen: AccessibilityID.Screen.recurring) }
         try penny.tap(AccessibilityID.Organize.addSchedule, opening: AccessibilityID.Screen.scheduleForm)
         try penny.tap(AccessibilityID.Currencies.scheduleCurrency)
         try penny.wait(for: AccessibilityID.Currencies.Screen.picker)
