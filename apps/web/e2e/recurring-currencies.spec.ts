@@ -195,6 +195,22 @@ for (const scheme of ["light", "dark"] as const) {
       await capture(page, "web-schedule-form-currency", scheme);
     });
 
+    test("web schedule form in the home currency (web-schedule-form)", async ({ context, page, isMobile }) => {
+      test.skip(isMobile, "The web cards are drawn at 1440px.");
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await mockApi(context, cardLedger(false));
+      await open(page, "/recurring");
+      await page.getByRole("button", { name: "New schedule" }).first().click();
+      const dialog = page.getByRole("dialog", { name: "New schedule" });
+      await dialog.getByLabel("Amount (CAD)").fill("75.00");
+      await dialog.getByLabel("Name").fill("Internet");
+      await dialog.getByLabel("First date").fill("2026-11-18");
+      await dialog.getByLabel("Category").selectOption("home");
+      await dialog.getByLabel("Account").selectOption("chq");
+      await dialog.getByLabel("Amount (CAD)").focus();
+      await capture(page, "web-schedule-form", scheme);
+    });
+
     test("iPhone cards at phone width", async ({ context, page, isMobile }) => {
       test.skip(isMobile, "Captured once, at 402px.");
       await page.setViewportSize({ width: 402, height: 874 });

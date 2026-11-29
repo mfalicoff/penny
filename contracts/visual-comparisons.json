@@ -1855,19 +1855,12 @@
       "id": "iphone-schedule-form",
       "view": "new schedule form: monthly Internet expense",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-74",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "A Currency row (CAD ›) under Amount, which this card predates: a schedule can repeat in another currency since contract 2.8.0 (iphone-schedule-form-currency draws it)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       },
       "web": {
@@ -3259,22 +3252,22 @@
           {
             "summary": "A centred dialog with a close button, not a sheet with the close button, centred title and copper check",
             "kind": "follow-up",
-            "ref": "MAZ-238"
+            "ref": "MAZ-151"
           },
           {
             "summary": "The web dialog's order (Type, Amount, Name, Repeats, then the First date, Category, Account and Your share rows and Note), not the card's Name, Amount and Your share group followed by the Schedule and Note sections",
             "kind": "follow-up",
-            "ref": "MAZ-238"
+            "ref": "MAZ-151"
           },
           {
             "summary": "Repeats is a segmented control, not a Repeats row with a Monthly menu",
             "kind": "follow-up",
-            "ref": "MAZ-238"
+            "ref": "MAZ-151"
           },
           {
             "summary": "The intro “Penny records each entry on its date…” replaces the card's two helps (“Reports count only your share.” and the first-date note)",
             "kind": "follow-up",
-            "ref": "MAZ-238"
+            "ref": "MAZ-151"
           },
           {
             "summary": "The currency is the menu under the amount, as on the web form, not a Currency row under Amount; the amount at today's rate is the line under it, not the group's footer",
@@ -4099,19 +4092,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-90",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "A currency menu (CAD) beside the amount, which this card predates: a schedule can repeat in another currency since contract 2.8.0 (web-schedule-form-currency draws it)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
-          }
         ]
       }
     },
