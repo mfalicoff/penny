@@ -5985,19 +5985,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Details also lists Split (filled while open) and Receipt, repeat, trip, as web-capture-details draws, so either page opens the other; the card lists only Date and Account (the cards' open question 1)",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },
@@ -6080,19 +6073,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Details also lists Split (filled while open) and Receipt, repeat, trip, as web-capture-details draws, so either page opens the other; the card lists only Date and Account (the cards' open question 1)",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },
@@ -6123,19 +6109,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "402x874",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "The page is in the web's phone dialog, rounded on every side over the dimmed Inbox and its tab bar, with no grabber; the card draws a bottom sheet with a grabber. The header (‹, the title over “Metro · $54.18”, the copper check) and the page match",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     }

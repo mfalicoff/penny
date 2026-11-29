@@ -95,6 +95,9 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
   .dark .stepper { background: var(--surface-2); }
   .stepper span { width: 34px; text-align: center; font-size: 17px; color: var(--label-2); } .stepper b { min-width: 26px; text-align: center; font-size: 15px; }
   .ysh { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; } .ysh b { font-size: 18px; }
+  .drow.open { margin: 0 -10px; padding: 0 10px; border-radius: 9px; background: var(--tint-soft); border-top-color: transparent; }
+  .drow.open > [data-i] { color: var(--tint-text); }
+  .drow.open + .drow { border-top-color: transparent; }
 </style></head>
 <body class="canvas">
 <div class="browser" data-active="inbox" data-url="penny.example.com/inbox">
@@ -130,6 +133,8 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
         <div class="lab">Details</div>
         <div class="drow"><i data-i="calendar"></i>Date<span class="v">Sun, Nov 8 <i data-i="chevron-down" style="width:13px;height:13px"></i></span></div>
         <div class="drow"><i data-i="card"></i>Account<span class="v">Visa <i data-i="chevron-down" style="width:13px;height:13px"></i></span></div>
+        <div class="drow open"><i data-i="people"></i>Split<span class="v on">Just me, split <i data-i="chevron-forward" style="width:13px;height:13px"></i></span></div>
+        <div class="drow"><i data-i="ellipsis-horizontal"></i>Receipt, repeat, trip<span class="v"><i data-i="chevron-forward" style="width:13px;height:13px"></i></span></div>
       </div>
       <div>
         <div class="drow"><i data-i="people"></i>Add to<span class="sel"><i data-i="person-add" style="color:var(--label)"></i>Just me <small>· only in your spending</small><i data-i="chevron-down"></i></span></div>

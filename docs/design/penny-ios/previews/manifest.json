@@ -4105,7 +4105,7 @@
     {
       "id": "web-capture-details-phone",
       "source": "docs/design/penny-ios/web/capture-details-phone.html",
-      "sourceSha256": "a9b046fece55cfb391c56feeae5a5634d49989ae0e0f70e5019d83a49826adbe",
+      "sourceSha256": "72e35aff5af1c2ddf066d44e1253c046037d1413e66a4778681abde921e3ad45",
       "viewport": {
         "w": 482,
         "h": 954
@@ -4114,12 +4114,12 @@
         {
           "appearance": "light",
           "file": "previews/web-capture-details-phone.light.png",
-          "sha256": "a944f7d0d62af3ad84ff85090fff1f23d18d9ad4b6df023c383c3aa11de35a6d"
+          "sha256": "dcfaea565dfefe5c495852e032d91a2e914fc0e7a8454b24b23c3217ef6b0e7e"
         },
         {
           "appearance": "dark",
           "file": "previews/web-capture-details-phone.dark.png",
-          "sha256": "e4649029c1bcc8635e1913ee80be48955dc3ca65ca2db7c87668b2316c9df96a"
+          "sha256": "688862a6d0e5bc6b5909f9979d67f1aa70f45267924e8aa07c5df85fac424e6c"
         }
       ]
     },
@@ -4189,7 +4189,7 @@
     {
       "id": "web-capture-split-personal",
       "source": "docs/design/penny-ios/web/capture-split-personal.html",
-      "sourceSha256": "20aa06f675b3b11a8f9ef02d17263336e1b5d6dd837a9f86fd784248c392445b",
+      "sourceSha256": "f06101689cacc7d4ae4f74e8148e49389b50bdfb57e05c40f43868d1b35fe72b",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4198,19 +4198,19 @@
         {
           "appearance": "light",
           "file": "previews/web-capture-split-personal.light.png",
-          "sha256": "3528df52cba384cb9f17783b17ced0431b1067de4091c96fcf9f6f058cfa5b8d"
+          "sha256": "c61b4b5eb6153003e33d824cf0ebcf2e8dd65ce650065ae5e2873651d7d03e52"
         },
         {
           "appearance": "dark",
           "file": "previews/web-capture-split-personal.dark.png",
-          "sha256": "a9bc23a030bfdf7328370e04ef8e483da34cfba37c2338bc4747446f2ec2fe25"
+          "sha256": "b8c67235dcdf1e6dc5711bdce2f337e0a17a63869d37d8a5247bb3bc1a21f2a1"
         }
       ]
     },
     {
       "id": "web-capture-split-shares",
       "source": "docs/design/penny-ios/web/capture-split-shares.html",
-      "sourceSha256": "b58dbd79f385f3b50a24402b690a02306c7d26639404a2e83a6ec5a40f5111cf",
+      "sourceSha256": "c55eeb766aa455c2d62f8c0e6fbcc4585ebde0b266e15122552216de4a7a7dfc",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4219,12 +4219,12 @@
         {
           "appearance": "light",
           "file": "previews/web-capture-split-shares.light.png",
-          "sha256": "e23ff0a588a6ad9751126c2161f7987755bd4a14a3b9b8f0c93fd606a1b668d3"
+          "sha256": "ac7c08bf07f4f3dd391fbaa979d797ed93b306bbea909fadc9a33195bb798664"
         },
         {
           "appearance": "dark",
           "file": "previews/web-capture-split-shares.dark.png",
-          "sha256": "0552145a67aaf2f61c3392a20e1a17990b2b361cedf51b74e4e69cc15c483192"
+          "sha256": "09919d6d8bb1ac79388c7029ec913ad957d5d7afb152026c63533a5ef4f9f9fa"
         }
       ]
     },

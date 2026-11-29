@@ -516,6 +516,13 @@ Open questions for the owner:
 - **Open question 2** was left open, so the personal split's **All mine** segment is kept.
 - The entry form's unsplit Split value reads **Just me** on iPhone, iPad and the web.
 
+**Owner decision (2026-11-29, on the MAZ-291 pull request).** Three web cards are redrawn to match the build:
+
+- **Open question 1 is decided:** `web-capture-split-shares` and `web-capture-split-personal` list **Split** (filled while the page is open, "Lisbon" or "Just me, split") and **Receipt, repeat, trip** under Details, as `web-capture-details` draws and the app shows, so either page opens the other.
+- **`web-capture-details-phone`** draws the web's phone dialog instead of a bottom sheet with a grabber: rounded on every side, over the dimmed Inbox and its tab bar, following the approved [web conventions](../reference/redesign.md#web-conventions-maz-227), light and dark.
+
+The three cards now match, recaptured at 1440×900 and 402×874, light and dark, and their follow-up deviations are dropped.
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:
