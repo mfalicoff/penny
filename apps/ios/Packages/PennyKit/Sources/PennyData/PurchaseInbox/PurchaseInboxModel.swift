@@ -52,6 +52,9 @@ public final class PurchaseInboxModel {
     /// The Inbox is full on the server: captures wait on this device.
     public private(set) var isFull = false
     public private(set) var isWorking = false
+    /// The newest capture that saved nothing since the last one Penny kept, for Settings › Shortcuts:
+    /// the Apple Pay automation says nothing while paying.
+    public private(set) var captureProblem: CaptureProblem?
     @ObservationIgnored private var cursors: [PurchaseInboxFilter: String] = [:]
     @ObservationIgnored private var watching: Task<Void, Never>?
 
@@ -142,6 +145,7 @@ public final class PurchaseInboxModel {
         local = (record?.queue ?? []).sorted { $0.capturedAt > $1.capturedAt }
         defaultCategoryId = record?.defaultCategoryId
         if !cardsLoaded, let kept = record?.cards { cards = kept }
+        captureProblem = store.problems.unresolved.first
     }
 
     /// Uploads this device's captures, then reads To review again.

@@ -272,5 +272,9 @@ struct CaptureAutomationTests {
         let result = await setup.store.upload(for: Offline.scope(), using: service)
         #expect(result.dropped == 1)
         #expect(problems.unresolved.map(\.message) == [ShortcutsStore.refusedOnUpload])
+        // Settings › Shortcuts reads it through the Inbox model.
+        let model = PurchaseInboxModel(service: service, store: setup.store, scope: Offline.scope())
+        await model.reloadLocal()
+        #expect(model.captureProblem?.message == ShortcutsStore.refusedOnUpload)
     }
 }
