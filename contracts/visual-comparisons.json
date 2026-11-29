@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Visual comparison of the iOS and web apps with each redesign card (MAZ-122). Method, statuses and re-sync steps: docs/design/visual-acceptance.md. Approved deviations are in docs/reference/redesign.md; follow-ups name their issue.",
-  "reviewedAt": "2026-11-28",
+  "reviewedAt": "2026-11-29",
   "cards": [
     {
       "id": "system-foundations",
@@ -3250,29 +3250,29 @@
         ],
         "deviations": [
           {
-            "summary": "A centred dialog with a close button, not a sheet with the close button, centred title and copper check",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "A centred dialog with a close button, not a sheet with the close button, centred title and copper check (the web schedule dialog, decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           },
           {
-            "summary": "The web dialog's order (Type, Amount, Name, Repeats, then the First date, Category, Account and Your share rows and Note), not the card's Name, Amount and Your share group followed by the Schedule and Note sections",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "The web dialog's order (Type, Amount, Name, Repeats, then the First date, Category, Account and Your share rows and Note), not the card's Name, Amount and Your share group followed by the Schedule and Note sections (the web schedule dialog, decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           },
           {
-            "summary": "Repeats is a segmented control, not a Repeats row with a Monthly menu",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "Repeats is a segmented control, not a Repeats row with a Monthly menu (the web schedule dialog, decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           },
           {
-            "summary": "The intro “Penny records each entry on its date…” replaces the card's two helps (“Reports count only your share.” and the first-date note)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "The intro “Penny records each entry on its date…” replaces the card's two helps (“Reports count only your share.” and the first-date note) (the web schedule dialog, decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           },
           {
-            "summary": "The currency is the menu under the amount, as on the web form, not a Currency row under Amount; the amount at today's rate is the line under it, not the group's footer",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "The currency is the menu under the amount, as on the web form, not a Currency row under Amount; the amount at today's rate is the line under it, not the group's footer (the web schedule dialog, decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           }
         ]
       }
@@ -3290,9 +3290,9 @@
         ],
         "deviations": [
           {
-            "summary": "The subtitle sits about 20 points further below the large title than on the card: iOS keeps the system large title (the adaptation approved for iphone-recurring, not yet for this card)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "The subtitle sits about 20 points further below the large title than on the card: iOS keeps the system large title, as on iphone-recurring (decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#native-adaptations-maz-122"
           }
         ]
       },
@@ -3306,14 +3306,14 @@
         ],
         "deviations": [
           {
-            "summary": "No swipe actions: a row opens the schedule dialog, and the footer says so (the web convention approved for iphone-recurring, not yet for this card)",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "No swipe actions: a row opens the schedule dialog, and the footer says so, as on iphone-recurring (decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           },
           {
-            "summary": "Recurring is the web page with the tab bar, not a sheet over Home",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "Recurring is the web page with the tab bar, not a sheet over Home, as on iphone-recurring (decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           }
         ]
       }

@@ -254,9 +254,9 @@ public struct CurrencyUsage: Equatable, Sendable {
 
 /// Replacing provisional rates once the server has the day's publication (MAZ-151): an entry
 /// recorded before its date's rate was published, or offline, carries the latest known rate as
-/// provisional; after a sync, each one whose date the server now has a final rate for is converted
-/// again (`Currencies.reconvert`) and saved like any edit, so it is pending and merged as usual.
-/// A rate the person edited is never replaced.
+/// provisional; after a sync, each one whose date the server now has a better rate for (the date's
+/// publication, or a newer provisional one) is converted again (`Currencies.reconvert`) and saved
+/// like any edit, so it is pending and merged as usual. A rate the person edited is never replaced.
 public enum ProvisionalRates {
     /// The dates that have entries with a provisional rate, oldest first.
     public static func dates(in ledger: Ledger) -> [PennyDomain.CalendarDate] {
@@ -264,14 +264,16 @@ public enum ProvisionalRates {
     }
 
     /// The entries dated `date` whose provisional rate `answer` (the server's rates for that date)
-    /// makes final, converted again at the published rate; nothing while it is still provisional.
+    /// now improves, converted again: the date's published rate, or a later provisional one (a
+    /// newer publication or a different rate), as the web's `settledEntries` does. Entries whose
+    /// rate the answer doesn't change are left out, so a sync with nothing new saves nothing.
     public static func finalized(_ ledger: Ledger, date: PennyDomain.CalendarDate, answer: WireExchangeRates)
         -> [(original: LedgerEntry, updated: LedgerEntry)]
     {
-        guard answer.enabled, !answer.provisional, answer.base == ledger.currency.rawValue else { return [] }
+        guard answer.enabled, answer.base == ledger.currency.rawValue else { return [] }
         return ledger.transactions.compactMap { entry in
             guard entry.date == date, entry.rateStatus == .provisional, let code = entry.originalCurrency,
-                let choice = answer.choice(for: code), choice.status == .published
+                let choice = answer.choice(for: code)
             else { return nil }
             let updated = Currencies.reconvert(entry, home: ledger.currency.rawValue, next: choice)
             return updated == entry ? nil : (entry, updated)
