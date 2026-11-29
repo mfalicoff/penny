@@ -295,7 +295,6 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         XCTAssertEqual(expenses.first?["splitMode"] as? String, "exact")
     }
 
-
     /// Settings › Shortcuts: Set up a card seen in a purchase, pick its account and save; the server
     /// holds the mapping. Removing it empties the mapping again.
     @MainActor

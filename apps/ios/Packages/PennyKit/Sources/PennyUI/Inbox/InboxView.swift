@@ -259,7 +259,9 @@ struct InboxView: View {
         let inbox = shell.purchaseInbox
         let calendar = Calendar.current
         let now = shell.now()
-        let today = facts.filter { calendar.isDate(PurchaseText.date($0.item.resolvedAt ?? $0.item.capturedAt), inSameDayAs: now) }
+        let today = facts.filter {
+            calendar.isDate(PurchaseText.date($0.item.resolvedAt ?? $0.item.capturedAt), inSameDayAs: now)
+        }
         let earlier = facts.filter { fact in !today.contains { $0.id == fact.id } }
         if case .failed(let message) = inbox.load(.done), facts.isEmpty {
             Section {

@@ -40,6 +40,17 @@ extension CardCaptureTests {
         button.tap()
     }
 
+    /// Closes the keyboard, as the person would before looking: a tap on `id`, outside any field (the
+    /// pages close it then), and the page back at its top with a tap on the status bar.
+    @MainActor
+    private func closeKeyboard(_ card: CardContext, tapping id: String) {
+        let keyboard = card.app.keyboards.firstMatch
+        guard keyboard.exists else { return }
+        card.penny.element(id).tap()
+        _ = keyboard.waitForNonExistence(timeout: 5)
+        card.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.01)).tap()
+    }
+
     @MainActor
     private func type(_ text: String, member alias: String, _ card: CardContext) throws {
         guard let id = card.seed?.userIDs[alias] else { throw UIExpectationFailed(description: "no \(alias)") }
@@ -75,8 +86,8 @@ extension CardCaptureTests {
             try segment(Purchases.splitMode, "Amounts", card)
             try type("30.00", member: "alex", card)
             try type("20.00", member: "bea", card)
-            try type("0", member: "cam", card)
             try card.penny.wait(for: Purchases.splitLeftToAssign)
+            closeKeyboard(card, tapping: Purchases.splitLeftToAssign)
             XCTAssertFalse(card.penny.element(Purchases.splitDone).isEnabled)
         }
     }
@@ -93,6 +104,7 @@ extension CardCaptureTests {
             try type("60", member: "alex", card)
             try type("40", member: "bea", card)
             try card.penny.wait(for: Purchases.splitYourShare)
+            closeKeyboard(card, tapping: Purchases.splitYourShare)
         }
     }
 
@@ -125,9 +137,8 @@ extension CardCaptureTests {
             try segment(Purchases.detailsRepeat, "Weekly", card)
             try card.penny.wait(for: Purchases.detailsNext)
             try card.penny.replaceText("Weekly groceries", in: Purchases.detailsNote)
-            // The keyboard closes with a drag on the page (`scrollDismissesKeyboard`), as on the card.
-            card.penny.element(Purchases.detailsNext).swipeDown()
-            _ = card.app.keyboards.firstMatch.waitForNonExistence(timeout: 5)
+            closeKeyboard(card, tapping: Purchases.detailsNext)
+            _ = card.penny.element(Purchases.detailsRepeat).waitForExistence(timeout: 3)
         }
     }
 
@@ -181,7 +192,8 @@ extension CardCaptureTests {
         let appStore = try await stack.api(
             "POST", "/api/purchase-inbox",
             body: [
-                "idempotencyKey": "card:\(UUID().uuidString)", "merchant": "App Store", "amount": 139, "currency": "CAD",
+                "idempotencyKey": "card:\(UUID().uuidString)", "merchant": "App Store", "amount": 139,
+                "currency": "CAD",
                 "card": "Amex ··1008", "capturedAt": 1_793_000_000_000,
             ], token: token)
         if let discarded = appStore["id"] as? String ?? (appStore["item"] as? [String: Any])?["id"] as? String {
@@ -197,7 +209,8 @@ extension CardCaptureTests {
             note:
                 "\(Self.samplePlaces). \(Self.noReceipts) and the stack has no trip in another currency, so the "
                 + "Mill St. Coffee and TAP rows aren't there; their lines are unit-tested (PurchasePagesTextTests)",
-            today: Self.purchaseToday, now: Self.purchaseNow, prepare: { stack, seed in try await Self.seedDone(stack, seed) }
+            today: Self.purchaseToday, now: Self.purchaseNow,
+            prepare: { stack, seed in try await Self.seedDone(stack, seed) }
         ) { card in
             try card.openPurchaseInbox()
             try segment(Inbox.filter, "Done", card)
@@ -236,7 +249,8 @@ extension CardCaptureTests {
             "iphone-spotlight-add-expense",
             note:
                 "Spotlight and Siri's questions are system UI. Add expense is an App Shortcut (plus.circle) that "
-                + "asks \"What did you buy?\" and \"How much was it?\" and saves without opening Penny; checked on a device")
+                + "asks \"What did you buy?\" and \"How much was it?\" and saves without opening Penny; checked on a device"
+        )
         try blocked(
             "iphone-shortcuts-app-tile",
             note: "The Shortcuts app is system UI; its tile and actions come from PennyShortcuts. Checked on a device")
@@ -253,6 +267,7 @@ extension CardCaptureTests {
             try type("30.00", member: "alex", card)
             try type("24.18", member: "bea", card)
             try card.penny.wait(for: Purchases.splitAddsUp)
+            closeKeyboard(card, tapping: Purchases.splitAddsUp)
         }
     }
 

@@ -638,7 +638,9 @@ public final class SharedExpenseFormModel {
         var input = draft.ruleInput(valid, viewerId: viewerId, timezoneOffset: timezoneOffset())
         input.frequency = frequency.rawValue
         let next = Recurrence.next(after: draft.date, frequency: frequency, anchorDay: draft.date.day)
-        guard next.isWithinLedgerRange else { return .failure(HouseholdFailure(.invalid, LedgerRuleError.scheduleAfterLedgerRange.message)) }
+        guard next.isWithinLedgerRange else {
+            return .failure(HouseholdFailure(.invalid, LedgerRuleError.scheduleAfterLedgerRange.message))
+        }
         input.nextDate = next.description
         do {
             let rule = try await household.service.createSharedRule(householdId: draft.householdId, input)
