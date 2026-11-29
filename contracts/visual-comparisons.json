@@ -3311,9 +3311,9 @@
             "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           },
           {
-            "summary": "Recurring is the web page with the tab bar, not a sheet over Home",
-            "kind": "follow-up",
-            "ref": "MAZ-151"
+            "summary": "Recurring is the web page with the tab bar, not a sheet over Home, as on iphone-recurring (decided by the owner 2026-11-29)",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-adaptations-maz-122"
           }
         ]
       }
