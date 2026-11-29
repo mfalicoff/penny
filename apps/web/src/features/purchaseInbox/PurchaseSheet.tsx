@@ -13,13 +13,14 @@ import { formatCents } from "../../design/Money";
 import { Banner, useToast } from "../../design/states";
 import { currencySymbolFor, displayRate, formatMinor } from "../entries/currency";
 import { ConversionLine } from "../entries/ConversionLine";
-import { AmountHero, CategoryChips, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, useEntryLayout } from "../entries/EntryParts";
-import { categoryIcon, minorToInput, mostUsedCategories, today, type EntryDraft, type ShareMode } from "../entries/model";
+import { AmountHero, CategoryChips, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, repeatText, useEntryLayout } from "../entries/EntryParts";
+import { categoryIcon, minorToInput, mostUsedCategories, today, type EntryDraft, type Repeat, type ShareMode } from "../entries/model";
 import { CategoryPickerDialog } from "../entries/pickers";
 import { RateRow, useRateLookup, useShownRate, type RateMode } from "../entries/RateRow";
 import { useHouseholdChoices } from "../entries/scope";
 import type { LedgerWriter } from "../entries/writer";
 import { eligibleMembers, memberName } from "../households/model";
+import { PurchaseDetailsPage } from "./DetailsPage";
 import { accountForCard, capturedText, suggestCategory } from "./model";
 import { previewShares, sharedMoney, splitFooter, startShares, type SharedSplit, type SplitRate } from "./split";
 import { SplitPage } from "./SplitPage";
@@ -36,8 +37,11 @@ const shortName = (member: HouseholdMember, meId: string | undefined) => (member
  * your last Steam entry"); the card's account; and where it goes. The Split row opens the Split
  * page in the dialog's right column (the details move under the category): Just me with the entry
  * form's personal split, or a household or shared trip with who paid and Equally, Amounts or
- * Percent. Add stays off until the shares add up. Discard, Cancel, and Add expense or Add to
- * <household> (⌘↵).
+ * Percent. Add stays off until the shares add up. The Receipt, repeat, trip row opens its page
+ * the same way (`web-capture-details`; at phone width it replaces the sheet's content,
+ * `web-capture-details-phone`): a receipt (a file or an emailed one), Repeat, your own trip and a
+ * note. Either page's left column lists both rows, the open one filled. Discard, Cancel, and Add
+ * expense or Add to <household> (⌘↵).
  */
 export function PurchaseSheet({
   item,
@@ -61,7 +65,10 @@ export function PurchaseSheet({
   const choices = useHouseholdChoices();
   const [draft, setDraft] = useState<EntryDraft>(() => purchaseDraft(ledger, item, cards));
   const [householdId, setHouseholdId] = useState<string | null>(null);
-  const [page, setPage] = useState<"details" | "split">("details");
+  const [page, setPage] = useState<"main" | "split" | "extras">("main");
+  const [receiptBusy, setReceiptBusy] = useState(false);
+  // Back from the phone page slides the purchase in from the leading edge (motion.md).
+  const [returned, setReturned] = useState(false);
   const [shared, setShared] = useState<SharedSplit>(() => ({ payerUserId: meId ?? "", mode: "equal", exact: {}, percent: {} }));
   const [picker, setPicker] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -69,7 +76,7 @@ export function PurchaseSheet({
   const titleRef = useRef<HTMLInputElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
   const formId = useId();
-  const ids = { amount: useId(), title: useId(), category: useId(), date: useId(), account: useId(), rate: useId(), split: useId(), trip: useId(), suggested: useId() };
+  const ids = { amount: useId(), title: useId(), category: useId(), date: useId(), account: useId(), rate: useId(), split: useId(), extras: useId(), suggested: useId() };
 
   // The account the card is mapped to is applied once the mapping arrives, unless one was chosen.
   const mapped = accountForCard(cards, item.card, ledger);
@@ -146,6 +153,15 @@ export function PurchaseSheet({
   })();
   const personalShare = draft.split === "full" && foreign && amountMinor !== null && rate ? safeConvert(draft.amount, code, home, rate) : personal.share;
 
+  // Receipt, repeat, trip: repeating stays in the currency it's recorded in, as on iOS.
+  const repeatBlocked = foreign ? `Paid in ${code}, it can't repeat: repeating expenses stay in ${base}.` : null;
+  const repeat: Repeat = repeatBlocked ? "none" : draft.repeat;
+  const ownTrips = ledger.trips.filter((trip) => !trip.sharedHouseholdId);
+  const sharedTrip = choices.find((choice) => choice.trip)?.name ?? null;
+  const trip = household ? undefined : ownTrips.find((choice) => choice.id === draft.tripId);
+  // "Receipt · Monthly · Montréal weekend · Note", as on iOS.
+  const extrasValue = [draft.receipt ? "Receipt" : null, repeat !== "none" ? repeatText(repeat, draft.date).split(" ")[0] : null, trip?.name ?? null, draft.note.trim() ? "Note" : null].filter(Boolean).join(" · ");
+
   function chooseTarget(id: string | null) {
     setHouseholdId(id);
     setShared({ payerUserId: meId ?? "", mode: "equal", exact: {}, percent: {} });
@@ -155,6 +171,10 @@ export function PurchaseSheet({
   async function submit() {
     if (busy) return;
     setFailure(null);
+    if (receiptBusy) {
+      setFailure("The receipt is still uploading. Wait for it to finish, or cancel the upload.");
+      return;
+    }
     setBusy(true);
     try {
       if (household) {
@@ -165,7 +185,7 @@ export function PurchaseSheet({
         if (amountMinor === null) throw new TriageError("Enter an amount greater than zero.");
         if (foreign && !splitRate) throw new TriageError("Enter the exchange rate.");
         if (!money) throw new TriageError(preview.status === "off" || preview.status === "invalid" ? "The shares have to add up to the total." : "Choose who paid.");
-        await addShared(item, household, {
+        const { repeatFailure } = await addShared(item, household, {
           title: title.slice(0, 100),
           money,
           payerUserId: shared.payerUserId,
@@ -173,11 +193,16 @@ export function PurchaseSheet({
           date: draft.date,
           // Only the payer's own private account goes with it.
           accountId: shared.payerUserId === meId ? draft.accountId || undefined : undefined,
+          receiptId: draft.receipt?.id,
+          note: draft.note,
+          repeat: repeat === "none" ? undefined : repeat,
         });
-        toast.show({ title: `Added to ${household.name}`, detail: `${title} · ${purchaseMoney(amountMinor)}` });
+        const added = `${title} · ${purchaseMoney(amountMinor)}`;
+        toast.show({ title: `Added to ${household.name}`, detail: repeatFailure ? `${added}. It doesn't repeat yet: ${repeatFailure}` : added });
       } else {
         const looked = rateMode.mode === "auto" ? { rate: rateMode.rate.rate, status: rateMode.rate.status, rateDate: rateMode.rate.rateDate } : null;
-        const { offline } = await addPersonal(writer, item, draft, looked);
+        // A purchase in another currency can't repeat.
+        const { offline } = await addPersonal(writer, item, { ...draft, repeat }, looked);
         toast.show({
           title: "Expense added",
           detail: offline ? "Saved on this device. It syncs when you're back online." : `${draft.title.trim()} · ${formatMinor(item.amount, code, ledger.currency)}`,
@@ -214,6 +239,8 @@ export function PurchaseSheet({
   const primaryLabel = household ? `Add to ${household.name}` : "Add expense";
   const mac = isMac();
   const onSplit = page === "split";
+  const onExtras = page === "extras";
+  const onPage = page !== "main";
   // The converted amount under the hero, for Just me; a household in another currency says it in the Split page's footer.
   const conversion = foreign && !household ? <ConversionLine amount={draft.amount} code={code} rate={rate} home={base} loading={rateMode.mode === "loading"} /> : null;
   // The Rate row: always for Just me in another currency; on a household's page only when there's no looked-up rate to use.
@@ -225,7 +252,7 @@ export function PurchaseSheet({
     </DetailRow>
   );
   // The card's account with "From your <card> card" (web-capture-add); a plain menu on the Split page.
-  const showMapped = Boolean(mapped && draft.accountId === mapped && item.card && !onSplit);
+  const showMapped = Boolean(mapped && draft.accountId === mapped && item.card && !onPage);
   const accountName = ledger.accounts.find((account) => account.id === draft.accountId)?.name;
   const accountRow = (
     <DetailRow icon="card" label="Account" htmlFor={ids.account} {...(showMapped ? {} : { chevron: "down" as const })}>
@@ -271,6 +298,81 @@ export function PurchaseSheet({
       }}
     />
   ) : null;
+
+  const splitValue = household ? household.name : draft.split === "full" ? "Just me" : "Just me, split";
+  // Opening a page unmounts the row that opened it: focus goes to the same row in the left column
+  // (desktop) or to back (phone width), so it stays in the dialog.
+  const open = (next: "split" | "extras", focus: string) => {
+    setPage(next);
+    setTimeout(() => {
+      (document.getElementById(`${ids.extras}-back`) ?? document.getElementById(focus))?.focus();
+    }, 0);
+  };
+  const splitRow = (
+    <button
+      type="button"
+      id={ids.split}
+      className={onSplit ? "entry-row entry-row--button purchase-sheet__open" : "entry-row entry-row--button"}
+      aria-current={onSplit ? "page" : undefined}
+      onClick={() => {
+        open("split", ids.split);
+      }}
+    >
+      <Icon name="people" size={18} />
+      <span className="entry-row__label">Split</span>
+      <span className="entry-row__value">
+        {splitValue}
+        <Icon name="chevron-forward" size={13} weight={48} />
+      </span>
+    </button>
+  );
+  // "Receipt, repeat, trip ›" (web-capture-add); filled while its page is open (web-capture-details).
+  const extrasRow = (
+    <button
+      type="button"
+      id={ids.extras}
+      className={onExtras ? "entry-row entry-row--button purchase-sheet__open" : "entry-row entry-row--button"}
+      aria-current={onExtras ? "page" : undefined}
+      onClick={() => {
+        open("extras", ids.extras);
+      }}
+    >
+      <Icon name="ellipsis-horizontal" size={18} />
+      <span className="entry-row__label">Receipt, repeat, trip</span>
+      <span className="entry-row__value">
+        {extrasValue}
+        <Icon name="chevron-forward" size={13} weight={48} />
+      </span>
+    </button>
+  );
+
+  const extrasPage = (wide: boolean) => (
+    <PurchaseDetailsPage
+      wide={wide}
+      receipt={draft.receipt}
+      onReceipt={(receipt) => {
+        set("receipt", receipt);
+      }}
+      onBusy={setReceiptBusy}
+      repeat={repeat}
+      onRepeat={(value) => {
+        set("repeat", value);
+      }}
+      repeatBlocked={repeatBlocked}
+      repeatNote={repeat === "none" ? null : `${repeatText(repeat, draft.date)}. Penny adds the next one on its date; pause it in Recurring.`}
+      trips={ownTrips}
+      tripId={draft.tripId}
+      onTrip={(id) => {
+        set("tripId", id);
+      }}
+      showTrips={!household}
+      sharedTrip={sharedTrip}
+      note={draft.note}
+      onNote={(value) => {
+        set("note", value);
+      }}
+    />
+  );
 
   const main = (
     <>
@@ -322,7 +424,7 @@ export function PurchaseSheet({
           empty={expenseCategories.length === 0 ? <p className="note">You have no expense categories yet. Add one from All categories.</p> : null}
         />
       </div>
-      {onSplit ? (
+      {onPage ? (
         <section className="purchase-sheet__details" aria-labelledby={`${formId}-details`}>
           <h3 id={`${formId}-details`} className="entry-label">
             Details
@@ -331,13 +433,15 @@ export function PurchaseSheet({
             {dateRow}
             {accountRow}
             {rateRow}
+            {/* Both pages listed, the open one filled (web-capture-details), so either opens the other. */}
+            {splitRow}
+            {extrasRow}
           </DetailList>
         </section>
       ) : null}
     </>
   );
 
-  const splitValue = household ? household.name : draft.split === "full" ? "Just me" : "Just me, split";
   const details = onSplit ? (
     <div className="purchase-sheet__page" key="split">
       <SplitPage
@@ -382,51 +486,52 @@ export function PurchaseSheet({
         }}
       />
     </div>
+  ) : onExtras ? (
+    <div className="purchase-sheet__page" key="extras">
+      {extrasPage(true)}
+    </div>
   ) : (
-    <div className="purchase-sheet__page" key="details">
+    <div className="purchase-sheet__page" key="main">
       <DetailList label="Details">
         {dateRow}
         {accountRow}
         {rateRow}
-        <button
-          type="button"
-          id={ids.split}
-          className="entry-row entry-row--button"
-          onClick={() => {
-            setPage("split");
-          }}
-        >
-          <Icon name="people" size={18} />
-          <span className="entry-row__label">Split</span>
-          <span className="entry-row__value">
-            {splitValue}
-            <Icon name="chevron-forward" size={13} weight={48} />
-          </span>
-        </button>
-        <DetailRow icon="airplane" label="Trip" htmlFor={ids.trip} chevron="down">
-          <select id={ids.trip} className="entry-row__select" value={draft.tripId} onChange={(event) => { set("tripId", event.currentTarget.value); }}>
-            <option value="">None</option>
-            {ledger.trips.map((trip) => (
-              <option key={trip.id} value={trip.id}>
-                {trip.name}
-              </option>
-            ))}
-          </select>
-        </DetailRow>
-        <DetailRow icon="receipt" label="Receipt">
-          None
-        </DetailRow>
+        {splitRow}
+        {extrasRow}
       </DetailList>
     </div>
   );
 
+  // At phone width the page replaces the sheet's content (web-capture-details-phone): ‹, the
+  // page's title over "Metro · $54.18", and the copper check, which both come back to the purchase.
+  const phonePage = layout === "phone" && onExtras;
+  const back = () => {
+    setPage("main");
+    setReturned(true);
+    setTimeout(() => document.getElementById(ids.extras)?.focus(), 0);
+  };
+  const pageHead = phonePage ? (
+    <>
+      <button type="button" id={`${ids.extras}-back`} className="wbtn wbtn--icon purchase-page__back" aria-label="Back to the purchase" onClick={back}>
+        <Icon name="chevron-back" size={18} weight={48} />
+      </button>
+      <div className="purchase-page__title" aria-hidden="true">
+        <b>Receipt, repeat, trip</b>
+        <span>{[draft.title.trim() || item.merchant, amountMinor === null ? null : purchaseMoney(amountMinor)].filter(Boolean).join(" · ")}</span>
+      </div>
+      <button type="button" className="wbtn wbtn--icon purchase-page__done" aria-label="Done" disabled={receiptBusy} onClick={back}>
+        <Icon name="checkmark" size={20} weight={52} />
+      </button>
+    </>
+  ) : undefined;
+
   return (
     <EntryDialog
       layout={layout}
-      title="Purchase"
+      title={phonePage ? "Receipt, repeat, trip" : "Purchase"}
       onClose={onClose}
       initialFocus={primaryRef}
-      className={onSplit ? "purchase-sheet purchase-sheet--split" : "purchase-sheet"}
+      className={phonePage ? "purchase-sheet purchase-sheet--page" : onPage ? "purchase-sheet purchase-sheet--split" : "purchase-sheet"}
       form={{ id: formId, onSubmit, "aria-busy": busy }}
       onKeyDown={onKeyDown}
       hint={<span className="pk-dialog__hint">{discardButton}</span>}
@@ -452,8 +557,19 @@ export function PurchaseSheet({
           </Banner>
         ) : null
       }
-      main={main}
-      details={details}
+      main={
+        phonePage ? (
+          <div className="purchase-sheet__page purchase-page" key="extras-phone">
+            {extrasPage(false)}
+          </div>
+        ) : returned && layout === "phone" ? (
+          <div className="purchase-page--back">{main}</div>
+        ) : (
+          main
+        )
+      }
+      details={phonePage ? null : details}
+      {...(pageHead ? { head: pageHead, foot: false } : {})}
     >
       {picker ? (
         <CategoryPickerDialog

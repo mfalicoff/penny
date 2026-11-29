@@ -1,8 +1,8 @@
 import { convertAmount } from "@domain/currency.ts";
-import { dateKey, type Category, type Ledger, type Transaction } from "@domain/ledger.ts";
+import { dateKey, parseDate, type Category, type Ledger, type Transaction, type Trip } from "@domain/ledger.ts";
 import type { CardAccount, ExchangeRates, PurchaseInboxItem, ReceiptInboxItem } from "../../api/schemas";
 import { frequentCategories } from "../entries/model";
-import { senderName } from "../receiptInbox/model";
+import { dayText, receivedDay, senderName } from "../receiptInbox/model";
 
 /**
  * Captured purchases in the Inbox (MAZ-291, cards `web-inbox-captured`, `web-capture-*`): the pure
@@ -169,4 +169,28 @@ export const addCountLabel = (count: number) => `Add ${String(count)} ${count ==
 function daysBetween(a: string, b: string): number {
   const utc = (day: string) => Date.UTC(Number(day.slice(0, 4)), Number(day.slice(5, 7)) - 1, Number(day.slice(8, 10)));
   return Math.round(Math.abs(utc(a) - utc(b)) / DAY_MS);
+}
+
+/** "Order 4412" from an emailed receipt's subject ("Your Acme Store receipt for order 4412"), or null. */
+export function orderText(subject: string): string | null {
+  const match = /\border\s*(?:#|no\.?|number)?\s*:?\s*#?([A-Z0-9][A-Z0-9-]{2,19})\b/i.exec(subject);
+  return match?.[1] && /\d/.test(match[1]) ? `Order ${match[1]}` : null;
+}
+
+/** A personal trip under Receipt, repeat, trip: "Dec 4–6 · just you", as `iphone-capture-details`. */
+export function tripDetail(trip: Pick<Trip, "startDate" | "endDate">): string {
+  const day = (value: string) => parseDate(value).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const first = day(trip.startDate);
+  const dates =
+    trip.startDate === trip.endDate
+      ? first
+      : trip.startDate.slice(0, 7) === trip.endDate.slice(0, 7)
+        ? `${first}–${String(Number(trip.endDate.slice(8, 10)))}`
+        : `${first} – ${day(trip.endDate)}`;
+  return `${dates} · just you`;
+}
+
+/** When an emailed receipt arrived, under Receipt, repeat, trip: "Today, 8:06 AM", else "Nov 6". */
+export function receivedText(at: number, now = Date.now()): string {
+  return receivedDay(at) === receivedDay(now) ? whenText(at, now) : dayText(receivedDay(at), receivedDay(now));
 }

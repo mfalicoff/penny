@@ -152,6 +152,13 @@ struct YearReviewViewTests {
             // appearance's background.
             let (red, green, blue) = Self.pixel(bytes, width: image.width, x: image.width - 12, y: image.height - 60)
             #expect(red > 230 && green > 225 && blue > 215, "paper \(red),\(green),\(blue)")
+            // Upright: the copper brand tile is at the top left (18 to 36 points across, 20 to 38
+            // down), sampled beside its white leaf.
+            let brand = Self.pixel(bytes, width: image.width, x: 42, y: 70)
+            #expect(brand.0 > 180 && brand.1 < 140 && brand.2 < 110, "brand \(brand)")
+            // Drawn with the glow, not the fallback: the same view without it differs.
+            let glowless = try #require(YearShareImage.draw(YearShareImage(content: content, glows: false), scale: 2))
+            #expect(try Self.rgba(glowless) != bytes, "the glow is drawn")
             if let directory {
                 try Self.save(image, to: directory.appending(path: "year-share-\(amounts ? "amounts" : "hidden").png"))
             }
@@ -206,10 +213,10 @@ struct YearReviewViewTests {
         return bytes
     }
 
-    /// The pixel at (`x`, `y`) from the top.
+    /// The pixel at (`x`, `y`) from the top. `rgba` draws into a bitmap whose first row is the
+    /// image's top row, so rows count from the top as they are.
     static func pixel(_ bytes: [UInt8], width: Int, x: Int, y: Int) -> (Int, Int, Int) {
-        let height = bytes.count / 4 / width
-        let index = ((height - 1 - y) * width + x) * 4
+        let index = (y * width + x) * 4
         return (Int(bytes[index]), Int(bytes[index + 1]), Int(bytes[index + 2]))
     }
 

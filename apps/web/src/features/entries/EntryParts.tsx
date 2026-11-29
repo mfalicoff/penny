@@ -87,6 +87,13 @@ interface EntryDialogProps {
   className?: string;
   /** The footer's keyboard hint, instead of the entry cards' own. */
   hint?: ReactNode;
+  /**
+   * A page's own header instead of the title and close (`web-capture-details-phone`: back, the
+   * page's title, Done). The dialog keeps its accessible name from `title`.
+   */
+  head?: ReactNode;
+  /** Off for a page that has no footer (`web-capture-details-phone`). */
+  foot?: boolean;
 }
 
 /**
@@ -114,6 +121,8 @@ export function EntryDialog({
   children,
   className,
   hint,
+  head,
+  foot = true,
 }: EntryDialogProps) {
   const titleId = useId();
   const mac = isMac();
@@ -146,8 +155,15 @@ export function EntryDialog({
       panelClassName={cx("pk-dialog entry-dialog", `entry-dialog--${layout}`, className)}
     >
       <form {...form} className="entry-dialog__frame" noValidate onKeyDown={onKeyDown}>
-        <div className="entry-dialog__head">
-          {layout === "tablet" ? (
+        <div className={cx("entry-dialog__head", head !== undefined && "entry-dialog__head--page")}>
+          {head !== undefined ? (
+            <>
+              <h2 id={titleId} className="visually-hidden">
+                {title}
+              </h2>
+              {head}
+            </>
+          ) : layout === "tablet" ? (
             <>
               {close}
               {heading}
@@ -177,27 +193,29 @@ export function EntryDialog({
           <div className="entry-dialog__details">{details}</div>
         </div>
         {below}
-        <div className="pk-dialog__foot entry-dialog__foot">
-          {hint !== undefined && layout !== "phone" ? (
-            hint
-          ) : layout === "tablet" ? (
-            <span className="pk-dialog__hint">
-              <Kbd>{mac ? "⌘" : "Ctrl"}</Kbd>
-              <Kbd>↵</Kbd> Add <Kbd>esc</Kbd> Cancel <Kbd>⇥</Kbd> Next field
-            </span>
-          ) : layout === "desktop" ? (
-            <span className="pk-dialog__hint">
-              <Kbd>Tab</Kbd> next field · <Kbd>{mac ? "⌘↵" : "Ctrl ↵"}</Kbd>{" "}
-              save · <Kbd>Esc</Kbd> cancel
-            </span>
-          ) : null}
-          {layout === "tablet" ? null : (
-            <>
-              {secondary}
-              {primary}
-            </>
-          )}
-        </div>
+        {foot ? (
+          <div className="pk-dialog__foot entry-dialog__foot">
+            {hint !== undefined && layout !== "phone" ? (
+              hint
+            ) : layout === "tablet" ? (
+              <span className="pk-dialog__hint">
+                <Kbd>{mac ? "⌘" : "Ctrl"}</Kbd>
+                <Kbd>↵</Kbd> Add <Kbd>esc</Kbd> Cancel <Kbd>⇥</Kbd> Next field
+              </span>
+            ) : layout === "desktop" ? (
+              <span className="pk-dialog__hint">
+                <Kbd>Tab</Kbd> next field · <Kbd>{mac ? "⌘↵" : "Ctrl ↵"}</Kbd>{" "}
+                save · <Kbd>Esc</Kbd> cancel
+              </span>
+            ) : null}
+            {layout === "tablet" ? null : (
+              <>
+                {secondary}
+                {primary}
+              </>
+            )}
+          </div>
+        ) : null}
       </form>
       {children}
     </ModalDialog>

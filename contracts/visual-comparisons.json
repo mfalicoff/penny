@@ -1564,19 +1564,12 @@
       "id": "iphone-edit-entry",
       "view": "edit entry: 🎉 Party supplies, September 2026",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-73",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       },
       "web": {
@@ -1607,11 +1600,6 @@
             "summary": "No “Editing changes this entry only. Change future dates in Recurring.”",
             "kind": "follow-up",
             "ref": "MAZ-238"
-          },
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
           }
         ]
       }
@@ -2972,7 +2960,7 @@
         ],
         "deviations": [
           {
-            "summary": "The form keeps its Split row (All mine) between Rate and Receipt, repeat, trip; the card has none",
+            "summary": "The form keeps its Split row (Just me) between Rate and Receipt, repeat, trip; the card has none",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }
@@ -3061,7 +3049,7 @@
         ],
         "deviations": [
           {
-            "summary": "The form keeps its Split row (All mine) between Rate and Receipt, repeat, trip; the card has none",
+            "summary": "The form keeps its Split row (Just me) between Rate and Receipt, repeat, trip; the card has none",
             "kind": "follow-up",
             "ref": "MAZ-151"
           }
@@ -3724,19 +3712,12 @@
       "id": "ipad-add-entry-currency",
       "view": "iPad add entry in euros with the converted amount and the rate",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       },
       "web": {
@@ -4231,11 +4212,6 @@
             "summary": "A Note field follows the receipt drop zone, as on Add entry; the card draws none (design decision)",
             "kind": "follow-up",
             "ref": "MAZ-226"
-          },
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” instead of “Only you” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
           }
         ]
       }
@@ -5015,11 +4991,6 @@
             "summary": "Suggested has no trip currency (“Lisbon's currency”): trip currencies are phase 2",
             "kind": "follow-up",
             "ref": "MAZ-151"
-          },
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
           }
         ]
       }
@@ -5033,19 +5004,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },
@@ -5058,19 +5022,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },
@@ -5083,19 +5040,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },
@@ -5677,19 +5627,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "1520x980",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "Trip and Receipt are two rows; the card now has one “Receipt, repeat, trip” row that opens its page (owner decision, 2026-11-29, web-capture-details), built after the card is approved",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },
@@ -5947,19 +5890,12 @@
       "id": "iphone-control-quick-add",
       "view": "quick add from the control: the expense form empty at $0 with the keypad, Today, Visa, Just me",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "The Split row says “All mine”, as the entry form does; the owner chose “Just me” everywhere (2026-11-29), so the entry form changes to match when it's built",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       },
       "web": {
@@ -6155,10 +6091,13 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291, 2026-11-29) for the owner's review. The web purchase dialog's Receipt, repeat, trip page isn't built yet.",
-        "followUp": "MAZ-291"
+        "capture": "1520x980",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       }
     },
     {
@@ -6170,10 +6109,13 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-291",
-        "note": "Draft card (MAZ-291, 2026-11-29) for the owner's review. The web purchase dialog's Receipt, repeat, trip page isn't built yet.",
-        "followUp": "MAZ-291"
+        "capture": "402x874",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       }
     }
   ]

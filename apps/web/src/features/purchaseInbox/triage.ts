@@ -1,6 +1,6 @@
-import type { Ledger, Receipt } from "@domain/ledger.ts";
+import { nextOccurrence, type Frequency, type Ledger, type Receipt } from "@domain/ledger.ts";
 import type { QueryClient } from "@tanstack/react-query";
-import { createExpense, refreshHousehold, timezoneOffsetMinutes } from "../../api/households";
+import { createExpense, createRule, refreshHousehold, timezoneOffsetMinutes } from "../../api/households";
 import { refreshPurchases, reopenPurchase, resolvePurchase } from "../../api/purchaseInbox";
 import { fetchRates, isOffline, lastKnownRates } from "../../api/rates";
 import { refreshInbox } from "../../api/receiptInbox";
@@ -60,7 +60,9 @@ export async function addPersonal(writer: Pick<LedgerWriter, "save" | "ledger">,
 /**
  * Adds the purchase to a household or shared trip with who paid and how it's split (`./split.ts`
  * `sharedMoney`: the total and splits in the household's currency, and what was paid when that's
- * another currency), then records it.
+ * another currency), with its receipt and note, then records it. A purchase that repeats then
+ * gets the household's schedule from the next date on, without the receipt, as on iOS; a schedule
+ * that can't be made is reported in `repeatFailure` and the expense is kept.
  */
 export async function addShared(
   item: PurchaseInboxItem,
@@ -73,21 +75,42 @@ export async function addShared(
     date: string;
     accountId?: string | undefined;
     receiptId?: string | undefined;
+    note?: string | undefined;
+    repeat?: Frequency | undefined;
   },
-): Promise<string> {
+): Promise<{ expenseId: string; repeatFailure: string | null }> {
+  const note = (input.note ?? "").trim().slice(0, 1000);
   const { expense } = await createExpense(household.id, {
     title: input.title,
     ...input.money,
     payerUserId: input.payerUserId,
     category: input.category,
-    note: "",
+    note,
     date: input.date,
     ...(input.accountId ? { accountId: input.accountId } : {}),
     ...(input.receiptId ? { receiptId: input.receiptId } : {}),
     timezoneOffsetMinutes: timezoneOffsetMinutes(),
   });
   await resolvePurchase(item.id, { outcome: "added", entryId: expense.id, householdId: household.id });
-  return expense.id;
+  if (!input.repeat || input.money.originalCurrency) return { expenseId: expense.id, repeatFailure: null };
+  try {
+    await createRule(household.id, {
+      title: input.title,
+      totalCents: input.money.totalCents,
+      splitMode: input.money.splitMode,
+      ...(input.money.allocations ? { allocations: input.money.allocations } : {}),
+      payerUserId: input.payerUserId,
+      category: input.category,
+      note,
+      ...(input.accountId ? { accountId: input.accountId } : {}),
+      nextDate: nextOccurrence(input.date, input.repeat, Number(input.date.slice(8, 10))),
+      frequency: input.repeat,
+      timezoneOffsetMinutes: timezoneOffsetMinutes(),
+    });
+    return { expenseId: expense.id, repeatFailure: null };
+  } catch (error) {
+    return { expenseId: expense.id, repeatFailure: error instanceof Error && error.message ? error.message : "Try again from Recurring." };
+  }
 }
 
 /** The purchase is the same as an entry that already exists: nothing new is added. */

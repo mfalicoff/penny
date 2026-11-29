@@ -446,3 +446,58 @@ for (const scheme of ["light", "dark"] as const) {
     });
   });
 }
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`purchase details card captures (${scheme})`, () => {
+    test.skip(
+      !captures,
+      "Set PENNY_MAZ291_CAPTURES to a directory to capture the cards.",
+    );
+    test.use({ colorScheme: scheme, deviceScaleFactor: 2 });
+
+    test("web-capture-add, web-capture-details and web-capture-details-phone", async ({
+      context,
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, "The captures set their own viewport.");
+      await motionOff(page);
+      await mockApi(context, TO_REVIEW());
+      // The cards' own size (1520×980).
+      await page.setViewportSize({ width: 1520, height: 980 });
+      await openInbox(page);
+      const purchases = page.getByRole("list", { name: "Purchases to review" });
+      await purchases.getByRole("button", { name: /^Steam/ }).click();
+      await expect(
+        page
+          .getByRole("dialog", { name: "Purchase" })
+          .getByText("Suggested from your last Steam entry"),
+      ).toBeVisible();
+      await capture(page, "web-capture-add", scheme);
+      await page.keyboard.press("Escape");
+      await purchases.getByRole("button", { name: /^Metro/ }).click();
+      const sheet = page.getByRole("dialog", { name: "Purchase" });
+      await sheet
+        .getByRole("button", { name: /^Receipt, repeat, trip/ })
+        .click();
+      await expect(
+        sheet.getByRole("button", { name: "Attach the Acme Store receipt" }),
+      ).toBeVisible();
+      await capture(page, "web-capture-details", scheme);
+      await page.keyboard.press("Escape");
+      await expect(sheet).toBeHidden();
+      await page.setViewportSize({ width: 402, height: 874 });
+      await purchases.getByRole("button", { name: /^Metro/ }).click();
+      await page
+        .getByRole("dialog", { name: "Purchase" })
+        .getByRole("button", { name: /^Receipt, repeat, trip/ })
+        .click();
+      await expect(
+        page
+          .getByRole("dialog", { name: "Receipt, repeat, trip" })
+          .getByRole("button", { name: "Attach a receipt from your inbox" }),
+      ).toBeVisible();
+      await capture(page, "web-capture-details-phone", scheme);
+    });
+  });
+}

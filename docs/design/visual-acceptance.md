@@ -508,6 +508,21 @@ Open questions for the owner:
 1. **The split pages' left column.** `web-capture-split-shares` and `web-capture-split-personal` list only Date and Account on the left, so Receipt, repeat, trip can't be opened while Split is. Drawn on `web-capture-details`: Split and Receipt, repeat, trip both listed, the open one filled. Should the split cards list them the same way?
 2. **The Split page's "All mine" segment.** Under Just me, the personal split's segmented control still starts with **All mine** (`iphone-split`, `iphone-capture-split-personal`, `ipad-capture-split-personal`, `web-capture-split-personal`). Kept, because "Just me · Just me" would repeat; say if it should change too.
 
+**Built (MAZ-291 phase 4, 2026-11-29).** The four decisions are in the apps:
+
+- The web purchase dialog's **Receipt, repeat, trip ›** row opens the page. On the desktop it fills the right column, with the drop zone, the Inbox's emailed receipts and Attach in place. At phone width it replaces the dialog's content, with ‹, the title over the purchase and the copper check. What you choose is saved with the expense. For a household or shared trip, the receipt and note go with the shared expense, and Repeat makes the household's schedule from the next date. A purchase in another currency than where it's recorded can't repeat. `web-capture-add` and `web-capture-details` match. Captured at 1520×980, light and dark.
+- `web-capture-details-phone` deviates: the page is in the web's phone dialog, not a bottom sheet with a grabber. Captured at 402×874.
+- **Open question 1** was left open, so the build lists Split and Receipt, repeat, trip on both pages, the open one filled, so either page opens the other. `web-capture-split-shares` and `web-capture-split-personal` now deviate until the owner decides.
+- **Open question 2** was left open, so the personal split's **All mine** segment is kept.
+- The entry form's unsplit Split value reads **Just me** on iPhone, iPad and the web.
+
+**Owner decision (2026-11-29, on the MAZ-291 pull request).** Three web cards are redrawn to match the build:
+
+- **Open question 1 is decided:** `web-capture-split-shares` and `web-capture-split-personal` list **Split** (filled while the page is open, "Lisbon" or "Just me, split") and **Receipt, repeat, trip** under Details, as `web-capture-details` draws and the app shows, so either page opens the other.
+- **`web-capture-details-phone`** draws the web's phone dialog instead of a bottom sheet with a grabber: rounded on every side, over the dimmed Inbox and its tab bar, following the approved [web conventions](../reference/redesign.md#web-conventions-maz-227), light and dark.
+
+The three cards now match, recaptured at 1440×900 and 402×874, light and dark, and their follow-up deviations are dropped.
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:

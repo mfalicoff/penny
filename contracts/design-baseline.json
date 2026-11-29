@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "384772da4c7bbd5cd1a6a5002637e7a04d1b3f26df68e340407d676ebc166f30"
+      "sha256": "18313515700fe3f99ac3a72e74cf092323fcc4b158ca7e12cfd7b92830fb2fab"
     }
   ],
   "tokens": {
@@ -6337,7 +6337,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/capture-split-shares.html",
-      "sha256": "b58dbd79f385f3b50a24402b690a02306c7d26639404a2e83a6ec5a40f5111cf",
+      "sha256": "c55eeb766aa455c2d62f8c0e6fbcc4585ebde0b266e15122552216de4a7a7dfc",
       "nativeIssue": "MAZ-291",
       "webIssue": "MAZ-291",
       "route": "/receipts",
@@ -6452,7 +6452,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/capture-split-personal.html",
-      "sha256": "20aa06f675b3b11a8f9ef02d17263336e1b5d6dd837a9f86fd784248c392445b",
+      "sha256": "f06101689cacc7d4ae4f74e8148e49389b50bdfb57e05c40f43868d1b35fe72b",
       "nativeIssue": "MAZ-291",
       "webIssue": "MAZ-291",
       "route": "/receipts",
@@ -6498,7 +6498,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/capture-details-phone.html",
-      "sha256": "a9b046fece55cfb391c56feeae5a5634d49989ae0e0f70e5019d83a49826adbe",
+      "sha256": "72e35aff5af1c2ddf066d44e1253c046037d1413e66a4778681abde921e3ad45",
       "nativeIssue": "MAZ-291",
       "webIssue": "MAZ-291",
       "route": "/receipts",

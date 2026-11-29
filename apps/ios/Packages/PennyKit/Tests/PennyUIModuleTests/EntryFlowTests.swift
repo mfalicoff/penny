@@ -440,7 +440,7 @@ struct EntryFlowTests {
         let text = EntryFieldRow.styled("3 ways · $24.80 yours", emphasis: "$24.80")
         let tinted = text.runs.filter { $0.foregroundColor != nil }.map { String(text[$0.range].characters) }
         #expect(tinted == ["$24.80"])
-        let plain = EntryFieldRow.styled("All mine", emphasis: "$24.80")
+        let plain = EntryFieldRow.styled("Just me", emphasis: "$24.80")
         #expect(plain.runs.allSatisfy { $0.foregroundColor == nil })
     }
 

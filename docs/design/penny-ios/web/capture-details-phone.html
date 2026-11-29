@@ -7,17 +7,21 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
 <style>
   .behind { position: absolute; inset: 0; background: var(--bg); }
   .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 5; }
-  .sheet { position: absolute; left: 6px; right: 6px; top: 62px; bottom: 0; border-radius: 44px 44px 0 0; background: var(--bg); z-index: 10; overflow: hidden; }
-  .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--label-3); opacity: .5; margin: 7px auto 0; }
-  .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 0; height: 56px; }
+  /* The web phone dialog (MAZ-227 web conventions): rounded on every side over the dimmed Inbox and its tab bar, no grabber. */
+  .sheet { position: absolute; left: 16px; right: 16px; top: 124px; bottom: 92px; border-radius: 22px; background: var(--bg); z-index: 10; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.28), 0 0 0 .5px var(--separator); }
+  .behind .choice { position: absolute; top: 132px; left: 16px; right: 120px; height: 36px; display: flex; background: var(--fill); border-radius: 18px; padding: 3px; }
+  .behind .choice div { flex: 1; display: grid; place-items: center; font-size: 15px; font-weight: 600; border-radius: 15px; }
+  .behind .choice .on { background: var(--surface); }
+  .behind .list { position: absolute; top: 196px; left: 0; right: 0; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 0; height: 64px; }
   .bar h2 { font-size: 17px; font-weight: 600; text-align: center; line-height: 1.15; }
   .bar h2 span { display: block; font-size: 12px; font-weight: 500; color: var(--label-2); }
   .gbtn.plain { background: var(--fill); box-shadow: none; border: 0; }
   .gbtn.off { background: var(--fill); box-shadow: none; border: 0; color: var(--label-3); }
-  .gh { padding: 18px 32px 7px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; display: flex; justify-content: space-between; align-items: baseline; }
+  .gh { padding: 18px 18px 7px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; display: flex; justify-content: space-between; align-items: baseline; }
   .gh span { text-transform: none; letter-spacing: 0; font-weight: 500; }
-  .gf { padding: 7px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
-  .glist { background: var(--surface); border-radius: 22px; margin: 0 16px; overflow: hidden; }
+  .gf { padding: 7px 18px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .glist { background: var(--surface); border-radius: 18px; margin: 0 18px; overflow: hidden; }
   .sr { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 16px; position: relative; font-size: 17px; }
   .sr + .sr::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid var(--separator); }
   .sr.noi + .sr::before, .sr.noi::before { left: 16px; }
@@ -33,7 +37,7 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
   .payer .pill { padding-left: 4px; }
   .payer .pill .avatar { width: 26px; height: 26px; font-size: 10px; border: 0; }
   .payer .pill.on { background: var(--label); color: var(--surface); }
-  .segwrap { margin: 0 16px; }
+  .segwrap { margin: 0 18px; }
   .al { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; position: relative; font-size: 16px; }
   .al + .al::before { content: ""; position: absolute; top: 0; left: 56px; right: 0; border-top: .5px solid var(--separator); }
   .al .avatar { width: 30px; height: 30px; font-size: 11px; border: 0; flex: none; }
@@ -63,24 +67,34 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
   .att .t { flex: 1; min-width: 0; } .att b { display: block; font-size: 16px; font-weight: 600; } .att span { font-size: 13px; color: var(--label-2); }
   .rm { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--label-2); flex: none; }
   .rm [data-i] { width: 15px; height: 15px; --sw: 48px; }
-  .note { margin: 0 16px; border-radius: 22px; background: var(--surface); padding: 14px 16px; min-height: 64px; font-size: 17px; color: var(--label-3); }
+  .note { margin: 0 18px; border-radius: 18px; background: var(--surface); padding: 14px 16px; min-height: 64px; font-size: 17px; color: var(--label-3); }
   .note.on { color: var(--label); }
 
-  /* Safari's floating address bar (browser chrome, drawn for context). */
-  .sbar { position: absolute; left: 0; right: 0; bottom: 0; height: 92px; z-index: 20; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg) 80%, transparent) 30%); }
-  .sbar .pill { position: absolute; left: 62px; right: 62px; bottom: 30px; height: 46px; border-radius: 23px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 500; }
-  .sbar .pill [data-i] { width: 13px; height: 13px; color: var(--label-2); }
-  .sbar .side { position: absolute; bottom: 30px; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; }
-  .sbar .side [data-i] { width: 20px; height: 20px; }
 </style></head>
 <body class="canvas">
 <div class="iphone">
-  <div class="behind"></div>
+  <div class="behind">
+    <div class="navbar"><div class="largetitle">Inbox</div></div>
+    <div class="choice"><div class="on">To review</div><div>Done</div></div>
+    <div class="list">
+      <div class="row"><div class="ic" style="background:var(--c-food)"><i data-i="cafe"></i></div><div class="t"><b>Mill St. Coffee</b><span>Food &amp; drinks · Today, 8:05 AM</span></div><div class="amt num">−$6.75</div></div>
+      <div class="row"><div class="ic" style="background:var(--c-groceries)"><i data-i="basket"></i></div><div class="t"><b>Metro</b><span>Groceries · Yesterday, 6:40 PM</span></div><div class="amt num">−$54.18</div></div>
+      <div class="row"><div class="ic" style="background:var(--c-entertainment)"><i data-i="musical-notes"></i></div><div class="t"><b>Steam</b><span>Fun · Sun, Nov 8</span></div><div class="amt num">−$48.08</div></div>
+    </div>
+    <div class="tabbar">
+      <div class="tabs glass">
+        <div class="tab on"><i data-i="home"></i>Home</div>
+        <div class="tab"><i data-i="list"></i>Activity</div>
+        <div class="tab"><i data-i="people"></i>Shared</div>
+        <div class="tab"><i data-i="airplane"></i>Trips</div>
+      </div>
+      <div class="fab glass tinted"><i data-i="add"></i></div>
+    </div>
+  </div>
   <div class="scrim"></div>
   <div class="island"></div>
   <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
   <div class="sheet">
-    <div class="grabber"></div>
     <div class="bar"><div class="gbtn plain"><i data-i="chevron-back"></i></div><h2>Receipt, repeat, trip<span class="num">Metro · $54.18</span></h2><div class="gbtn glass tinted"><i data-i="checkmark"></i></div></div>
     <div class="gh">Receipt</div>
     <div class="glist">
@@ -100,7 +114,6 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
     <div class="gh">Note</div>
     <div class="note">Anything you'd like to remember</div>
   </div>
-  <div class="sbar"><div class="glass side" style="left:12px"><i data-i="chevron-back"></i></div><div class="glass pill"><i data-i="lock-closed"></i>penny.example.com</div><div class="glass side" style="right:12px"><i data-i="ellipsis-horizontal"></i></div></div>
   <div class="home-ind"></div>
 </div>
 </body></html>

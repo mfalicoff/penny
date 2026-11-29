@@ -5,7 +5,7 @@ import { ApiError } from "../../api/client";
 import { checkReceiptFile, formatBytes, isServedReceipt, RECEIPT_ACCEPT, RECEIPT_MESSAGES, ReceiptFileError, receiptKind, uploadReceipt } from "../../api/receipts";
 import { expireSession } from "../../auth/lifecycle";
 import { Button, cx } from "../../design/controls";
-import { Icon } from "../../design/Icon";
+import { Icon, TrayIcon } from "../../design/Icon";
 import { useOnline } from "../../design/states";
 import "../../design/receipts.css";
 import { InboxPicker, pickable, useEmailedReceiptIds } from "../receiptInbox/InboxPicker";
@@ -35,8 +35,14 @@ interface ReceiptFieldProps {
   /**
    * `card`: the section of More details (`iphone-entry-extras`): the attached file, then copper
    * Photo and File or PDF. `drop`: the web card's drop zone, "Drop a receipt or browse".
+   * `buttons`: the purchase's Receipt, repeat, trip at phone width (`web-capture-details-phone`):
+   * the attached file, then copper Photo or file | From Inbox.
    */
-  variant?: "default" | "card" | "drop";
+  variant?: "default" | "card" | "drop" | "buttons";
+  /** The drop zone's second line ("A photo or PDF", `web-capture-details`). */
+  detail?: ReactNode;
+  /** Offer From inbox here. Off where the page lists the emailed receipts itself (`web-capture-details`). */
+  inbox?: boolean;
 }
 
 /**
@@ -47,7 +53,7 @@ interface ReceiptFieldProps {
  * Removing only unlinks; there is no receipt delete. The server deletes a receipt
  * nothing links to once it is past its retention (MAZ-165).
  */
-export function ReceiptField({ value, onChange, onBusyChange, hint, variant = "default" }: ReceiptFieldProps) {
+export function ReceiptField({ value, onChange, onBusyChange, hint, variant = "default", detail, inbox: offerInbox = true }: ReceiptFieldProps) {
   const queryClient = useQueryClient();
   const online = useOnline();
   const ids = { label: useId(), hint: useId(), status: useId() };
@@ -62,7 +68,7 @@ export function ReceiptField({ value, onChange, onBusyChange, hint, variant = "d
   const [picking, setPicking] = useState(false);
   const emailed = useEmailedReceiptIds(inbox.enabled && value !== null);
   const [returned, setReturned] = useState(false);
-  const fromInbox = inbox.enabled && pickable(inbox.items).length > 0;
+  const fromInbox = offerInbox && inbox.enabled && pickable(inbox.items).length > 0;
   const controllerRef = useRef<AbortController | null>(null);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -181,13 +187,13 @@ export function ReceiptField({ value, onChange, onBusyChange, hint, variant = "d
   ) : null;
 
   return (
-    <div ref={rootRef} className={cx("receipt-field", `receipt-field--${variant}`)} role="group" aria-labelledby={ids.label} aria-describedby={ids.hint}>
-      <div id={ids.label} className={variant === "drop" ? "visually-hidden" : "receipt-field__label"}>
+    <div ref={rootRef} className={cx("receipt-field", variant === "buttons" && "receipt-field--card", `receipt-field--${variant}`)} role="group" aria-labelledby={ids.label} aria-describedby={ids.hint}>
+      <div id={ids.label} className={variant === "drop" || variant === "buttons" ? "visually-hidden" : "receipt-field__label"}>
         Receipt
       </div>
       {value ? (
         <div className="receipt-att">
-          {variant === "card" && served ? (
+          {(variant === "card" || variant === "buttons") && served ? (
             // The card has no Preview button: the file itself opens it.
             <button
               type="button"
@@ -202,7 +208,7 @@ export function ReceiptField({ value, onChange, onBusyChange, hint, variant = "d
           ) : (
             attachment
           )}
-          {served && variant !== "card" ? (
+          {served && variant !== "card" && variant !== "buttons" ? (
             <Button
               variant="quiet"
               onClick={() => {
@@ -310,6 +316,20 @@ export function ReceiptField({ value, onChange, onBusyChange, hint, variant = "d
             {fromInbox ? (
               <Button icon="receipt" busy={disabled} aria-label={replacing ? "Replace with a receipt from your inbox" : "Attach a receipt from your inbox"} aria-haspopup="dialog" onClick={() => { setPicking(true); }}>
                 From inbox
+              </Button>
+            ) : null}
+            {detail ? <small className="receipt-drop__detail" aria-hidden="true">{detail}</small> : null}
+          </span>
+        ) : variant === "buttons" ? (
+          <span className="receipt-drop__buttons receipt-drop__buttons--stacked">
+            <Button ref={attachRef} busy={disabled} onClick={() => fileInputRef.current?.click()} aria-label={replacing ? "Replace with a photo or file" : "Attach a photo or file"}>
+              <Icon name="image" size={22} />
+              Photo or file
+            </Button>
+            {fromInbox ? (
+              <Button busy={disabled} aria-label={replacing ? "Replace with a receipt from your inbox" : "Attach a receipt from your inbox"} aria-haspopup="dialog" onClick={() => { setPicking(true); }}>
+                <TrayIcon size={22} />
+                From Inbox
               </Button>
             ) : null}
           </span>
