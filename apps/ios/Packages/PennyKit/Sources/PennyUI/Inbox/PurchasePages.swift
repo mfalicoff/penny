@@ -144,21 +144,28 @@ struct PurchaseSplitPage: View {
             Group {
                 if twoColumn {
                     HStack(alignment: .top, spacing: 24) {
-                        VStack(alignment: .leading, spacing: 18) { addTo; paidBy }
-                            .frame(maxWidth: .infinity, alignment: .top)
+                        VStack(alignment: .leading, spacing: 18) {
+                            addTo; paidBy
+                        }
+                        .frame(maxWidth: .infinity, alignment: .top)
                         VStack(alignment: .leading, spacing: 18) { splitSection }
                             .frame(maxWidth: .infinity, alignment: .top)
                     }
                 } else {
-                    VStack(alignment: .leading, spacing: 18) { addTo; paidBy; splitSection }
+                    VStack(alignment: .leading, spacing: 18) {
+                        addTo; paidBy; splitSection
+                    }
                 }
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.bottom, 24)
             .animation(.snappy(duration: 0.2), value: pages.target)
+            // A tap outside a share closes the keyboard.
+            .contentShape(Rectangle())
+            .onTapGesture { focused = nil }
         }
         .background(PennyColor.background)
-        .scrollDismissesKeyboard(.interactively)
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Split")
         .navigationSubtitle(subtitle)
         .toolbarTitleDisplayModeInline()
@@ -299,6 +306,7 @@ struct PurchaseSplitPage: View {
                 .decimalEntry()
                 .multilineTextAlignment(.trailing)
                 .font(.title3.weight(.semibold).monospacedDigit())
+                .focused($focused, equals: "personal")
                 .accessibilityIdentifier("purchaseSplit.personalInput")
                 if pages.personalSplit == .percent { Text("%") }
             }
@@ -342,7 +350,9 @@ struct PurchaseSplitPage: View {
             }
         }
         if mode != .equal { addsUp(preview, mode: mode) }
-        yourShare(pages.paidViewerShare, currency: item.currency)
+        if mode == .equal || (try? preview?.get()) != nil {
+            yourShare(pages.paidViewerShare, currency: item.currency)
+        }
         if case .success? = preview, let household = shared.household.household {
             footnote(PurchaseSplitText.sharedNote(pages, shared: shared, household: household))
         } else if shared.draft.totalCents == nil, let household = shared.household.household {
@@ -446,7 +456,8 @@ struct PurchaseSplitPage: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .background(
-                PennyColor.danger.opacity(0.12), in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                PennyColor.danger.opacity(0.12),
+                in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
             )
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("purchaseSplit.leftToAssign")
@@ -469,7 +480,9 @@ struct PurchaseSplitPage: View {
 
     private func yourShare(_ share: Int64?, currency: String) -> some View {
         HStack {
-            Text("Your share \(Text("· in your spending").font(.subheadline).foregroundStyle(PennyColor.secondaryLabel))")
+            Text(
+                "Your share \(Text("· in your spending").font(.subheadline).foregroundStyle(PennyColor.secondaryLabel))"
+            )
             Spacer()
             Text(share.map { MoneyFormat.amount($0, currency: currency) } ?? "—")
                 .font(.title2.weight(.bold).monospacedDigit())

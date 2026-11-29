@@ -162,7 +162,9 @@ public enum PurchaseInboxRules {
             remainders.append((id, remainder))
         }
         var left = householdTotal - shares.values.reduce(0, +)
-        for entry in remainders.sorted(by: { $0.remainder != $1.remainder ? $0.remainder > $1.remainder : $0.id < $1.id })
+        for entry in remainders.sorted(by: {
+            $0.remainder != $1.remainder ? $0.remainder > $1.remainder : $0.id < $1.id
+        })
         where left > 0 {
             shares[entry.id, default: 0] += 1
             left -= 1

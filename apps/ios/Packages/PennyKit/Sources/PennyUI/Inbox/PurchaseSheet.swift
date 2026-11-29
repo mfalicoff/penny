@@ -90,9 +90,11 @@ struct PurchaseSheet: View {
         .sheet(item: $overlay) { overlay in
             sheet(overlay).environment(shell)
         }
-        .modifier(PurchasePagePresentation(page: $page, inPane: inPane) { page in
-            pageView(page)
-        })
+        .modifier(
+            PurchasePagePresentation(page: $page, inPane: inPane) { page in
+                pageView(page)
+            }
+        )
         // The households Split offers; the Shared tab may not have read them yet.
         .task {
             if pages.upload == nil {
@@ -354,7 +356,9 @@ struct PurchaseSheet: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Split with").cardSectionHeader().padding(.horizontal, 4)
             DetailCard {
-                PurchaseChoiceRow(symbol: "person.badge.plus", title: "Just me", detail: nil, selected: householdId == nil) {
+                PurchaseChoiceRow(
+                    symbol: "person.badge.plus", title: "Just me", detail: nil, selected: householdId == nil
+                ) {
                     choose(nil)
                     mode = .add
                 }
@@ -395,7 +399,7 @@ struct PurchaseSheet: View {
         let people = split.household.people
         VStack(alignment: .leading, spacing: 8) {
             Text("In \(household.name)").cardSectionHeader().padding(.horizontal, 4)
-            DetailCard {
+            DetailCard(dividerInset: 16) {
                 DetailButtonRow(
                     title: "Paid by",
                     value: split.draft.payerId == people.meId ? "You" : people.name(split.draft.payerId)

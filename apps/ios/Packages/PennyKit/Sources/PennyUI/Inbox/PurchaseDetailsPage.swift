@@ -21,6 +21,7 @@ struct PurchaseDetailsPage: View {
     @State private var picker: ReceiptPickerKind?
     @State private var choosingFromInbox = false
     @State private var dropTargeted = false
+    @FocusState private var noteFocused: Bool
 
     private var item: WirePurchaseInboxItem { pages.item }
     private var home: String { ledger.currency.rawValue }
@@ -37,20 +38,27 @@ struct PurchaseDetailsPage: View {
                             if offersInbox { inboxList }
                         }
                         .frame(maxWidth: .infinity, alignment: .top)
-                        VStack(alignment: .leading, spacing: 18) { repeats; trip; noteField }
-                            .frame(maxWidth: .infinity, alignment: .top)
+                        VStack(alignment: .leading, spacing: 18) {
+                            repeats; trip; noteField
+                        }
+                        .frame(maxWidth: .infinity, alignment: .top)
                     }
                 } else {
-                    VStack(alignment: .leading, spacing: 18) { receipt; repeats; trip; noteField }
+                    VStack(alignment: .leading, spacing: 18) {
+                        receipt; repeats; trip; noteField
+                    }
                 }
             }
             .padding(.horizontal, Metrics.gutter)
             .padding(.bottom, 24)
             .animation(.snappy(duration: 0.25), value: pages.frequency)
             .animation(.snappy(duration: 0.25), value: pages.receipt)
+            // A tap outside the note closes the keyboard.
+            .contentShape(Rectangle())
+            .onTapGesture { noteFocused = false }
         }
         .background(PennyColor.background)
-        .scrollDismissesKeyboard(.interactively)
+        .scrollDismissesKeyboard(.immediately)
         .navigationTitle("Receipt, repeat, trip")
         .navigationSubtitle(subtitle)
         .toolbarTitleDisplayModeInline()
@@ -190,7 +198,8 @@ struct PurchaseDetailsPage: View {
         .background {
             RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(
-                    dropTargeted ? PennyColor.tint : PennyColor.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5]))
+                    dropTargeted ? PennyColor.tint : PennyColor.separator, style: StrokeStyle(lineWidth: 1.5, dash: [5])
+                )
         }
         .padding(16)
         .dropDestination(for: DroppedReceiptFile.self) { files, _ in
@@ -210,7 +219,9 @@ struct PurchaseDetailsPage: View {
                 }
             }
             return true
-        } isTargeted: { dropTargeted = $0 }
+        } isTargeted: {
+            dropTargeted = $0
+        }
         .accessibilityIdentifier("purchaseDetails.drop")
     }
 
@@ -284,7 +295,8 @@ struct PurchaseDetailsPage: View {
                 ? "Paid in \(item.currency), it can't repeat: repeating expenses stay in \(shared.draft.currency ?? "the household's currency")."
                 : nil
         }
-        return item.currency != home ? "Paid in \(item.currency), it can't repeat: repeating expenses stay in \(home)." : nil
+        return item.currency != home
+            ? "Paid in \(item.currency), it can't repeat: repeating expenses stay in \(home)." : nil
     }
 
     @ViewBuilder private var repeats: some View {
@@ -304,7 +316,8 @@ struct PurchaseDetailsPage: View {
                 let next = Recurrence.next(after: date, frequency: frequency, anchorDay: date.day)
                 DetailCard(dividerInset: 16) {
                     DetailRow(title: "Every") {
-                        Text(PurchaseDetailsText.every(frequency, date: date)).foregroundStyle(PennyColor.secondaryLabel)
+                        Text(PurchaseDetailsText.every(frequency, date: date)).foregroundStyle(
+                            PennyColor.secondaryLabel)
                     }
                     DetailRow(title: "Next") {
                         Text(CurrencyText.mediumDay(next)).foregroundStyle(PennyColor.secondaryLabel)
@@ -313,7 +326,9 @@ struct PurchaseDetailsPage: View {
                     .accessibilityIdentifier("purchaseDetails.next")
                 }
                 .transition(.opacity.combined(with: .move(edge: .top)))
-                footnote(PurchaseDetailsText.sentence(title: title, amount: amountText, frequency: frequency, date: date, next: next))
+                footnote(
+                    PurchaseDetailsText.sentence(
+                        title: title, amount: amountText, frequency: frequency, date: date, next: next))
             } else {
                 footnote(repeatBlocked ?? "Repeating creates a schedule you can pause in Recurring.")
             }
@@ -345,7 +360,8 @@ struct PurchaseDetailsPage: View {
                     footnote(
                         twoColumn
                             ? "Shared trips, like \(shared.name), are under Split."
-                            : "Shared trips, like \(shared.name), are under Split, so the expense is shared with the trip.")
+                            : "Shared trips, like \(shared.name), are under Split, so the expense is shared with the trip."
+                    )
                 }
             }
         }
@@ -357,10 +373,13 @@ struct PurchaseDetailsPage: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Note").cardSectionHeader().padding(.horizontal, 4)
             TextField("Anything you'd like to remember", text: $pages.note, axis: .vertical)
+                .focused($noteFocused)
                 .lineLimit(2...6)
                 .padding(16)
                 .frame(minHeight: 76, alignment: .topLeading)
-                .background(PennyColor.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
+                .background(
+                    PennyColor.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous)
+                )
                 .accessibilityIdentifier("purchaseDetails.note")
         }
     }
@@ -516,8 +535,11 @@ struct PurchaseInboxReceiptRow: View {
                     Text(PurchaseText.capturedWhen(receipt.receivedAt, now: shell.now()))
                         .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
                 }
-                Text(verbatim: "\(compact ? "" : ReceiptInboxText.subject(receipt) + " · ")\(InboxText.files(receipt.files.count))")
-                    .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel).lineLimit(2)
+                Text(
+                    verbatim:
+                        "\(compact ? "" : ReceiptInboxText.subject(receipt) + " · ")\(InboxText.files(receipt.files.count))"
+                )
+                .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel).lineLimit(2)
                 if matchesPurchase {
                     PurchaseChip(title: "Matches a purchase", symbol: "link", tone: .match).padding(.top, 4)
                 }

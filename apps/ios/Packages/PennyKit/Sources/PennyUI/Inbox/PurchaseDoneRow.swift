@@ -94,18 +94,25 @@ struct PurchaseDoneRow: View {
         item.householdId.flatMap { id in shell.households.households.first { $0.id == id } }
     }
     private var discarded: Bool { item.outcome == "discarded" }
+    /// What it cost at home: the added entry's own total once there is one (saved at the day's rate).
+    private var homeAmount: Int64? {
+        if let entry, item.householdId == nil { return entry.total }
+        return facts.homeAmount
+    }
 
     private var destination: PurchaseDestination {
         let receiptId = entry?.receipt?.id
         return PurchaseDestination.of(
             item, entry: entry, household: household, expense: expense,
-            viewerId: item.householdId.flatMap { shell.households.model(for: $0)?.people.meId } ?? shell.households.meId,
-            home: home, homeAmount: facts.homeAmount,
+            viewerId: item.householdId.flatMap { shell.households.model(for: $0)?.people.meId }
+                ?? shell.households.meId,
+            home: home, homeAmount: homeAmount,
             emailedReceipt: receiptId.map { shell.receiptInbox.isInboxReceipt($0) } ?? false)
     }
 
     var body: some View {
-        let category = discarded ? nil : (entry.flatMap { ledger.category(id: $0.categoryId) } ?? facts.suggestion?.category)
+        let category =
+            discarded ? nil : (entry.flatMap { ledger.category(id: $0.categoryId) } ?? facts.suggestion?.category)
         HStack(alignment: .top, spacing: 12) {
             if discarded {
                 CategoryIcon.neutral(symbol: "trash")
@@ -124,20 +131,20 @@ struct PurchaseDoneRow: View {
                     Text(verbatim: meta(category: category)).font(.subheadline)
                         .foregroundStyle(PennyColor.secondaryLabel).lineLimit(1)
                     Spacer(minLength: 8)
-                    if item.currency != home, facts.homeAmount != nil, !discarded {
+                    if item.currency != home, homeAmount != nil, !discarded {
                         Text(PurchaseText.paid(item, home: home)).font(.subheadline.monospacedDigit())
                             .foregroundStyle(PennyColor.secondaryLabel)
                     }
                 }
                 let destination = destination
-                Label {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: destination.symbol).font(.footnote).accessibilityHidden(true)
                     Text(
                         "\(Text(destination.title).fontWeight(discarded ? .regular : .semibold))\(Text(destination.yours.map { " · yours \(MoneyFormat.amount($0, currency: home))" } ?? "").foregroundStyle(PennyColor.secondaryLabel))"
                     )
-                } icon: {
-                    Image(systemName: destination.symbol)
                 }
                 .font(.subheadline)
+                .accessibilityElement(children: .combine)
                 .foregroundStyle(discarded ? PennyColor.secondaryLabel : PennyColor.label)
                 .padding(.top, 2)
                 .accessibilityIdentifier("purchaseDone.destination")
@@ -151,11 +158,11 @@ struct PurchaseDoneRow: View {
 
     @ViewBuilder private var amount: some View {
         if discarded {
-            Text(facts.homeAmount.map { "–" + MoneyFormat.amount($0, currency: home) } ?? PurchaseText.paid(item, home: home))
+            Text(homeAmount.map { "–" + MoneyFormat.amount($0, currency: home) } ?? PurchaseText.paid(item, home: home))
                 .font(.headline.monospacedDigit())
                 .strikethrough()
                 .foregroundStyle(PennyColor.tertiaryLabel)
-        } else if let homeAmount = facts.homeAmount {
+        } else if let homeAmount {
             MoneyText(homeAmount, meaning: .expense, currency: home, style: .headline)
         } else {
             Text(PurchaseText.paid(item, home: home)).font(.headline.monospacedDigit())
@@ -170,6 +177,10 @@ struct PurchaseDoneRow: View {
 
     /// Your share of a shared expense: the household's month may not be loaded.
     private func loadExpense() async {
+        // Household names for "Added to Maison": the Shared tab may not have read them yet.
+        if item.householdId != nil, shell.households.isAvailable, shell.households.load == .idle {
+            await shell.households.refresh()
+        }
         guard let householdId = item.householdId, let entryId = item.entryId,
             let model = shell.households.model(for: householdId)
         else { return }

@@ -24,7 +24,8 @@ struct PurchasePagesTextTests {
     static func expense(total: Int64, mine: Int64) -> WireSharedExpense {
         WireSharedExpense(
             id: "e-1", householdId: "h", title: "TAP", totalCents: total, date: "2026-11-02", payerUserId: "me",
-            splitMode: "equal", splits: [WireSplit(userId: "me", amountCents: mine), WireSplit(userId: "jo", amountCents: total - mine)],
+            splitMode: "equal",
+            splits: [WireSplit(userId: "me", amountCents: mine), WireSplit(userId: "jo", amountCents: total - mine)],
             category: .other, createdBy: "me", createdAt: 0, updatedBy: "me", updatedAt: 0)
     }
 
@@ -79,7 +80,9 @@ struct PurchasePagesTextTests {
         #expect(PurchaseDetailsText.every(.weekly, date: sunday) == "Sunday")
         #expect(
             PurchaseDetailsText.tripDetail(
-                Trip(id: "m", name: "Montréal weekend", startDate: (CalendarDate("2026-12-04") ?? .earliest), endDate: (CalendarDate("2026-12-06") ?? .earliest)))
+                Trip(
+                    id: "m", name: "Montréal weekend", startDate: (CalendarDate("2026-12-04") ?? .earliest),
+                    endDate: (CalendarDate("2026-12-06") ?? .earliest)))
                 == "Dec 4–6 · just you")
     }
 
