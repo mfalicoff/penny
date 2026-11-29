@@ -69,7 +69,7 @@ extension CardCaptureTests {
     }
 
     @MainActor
-    private func purchaseCard(
+    func purchaseCard(
         _ id: String, freshSeedPerAppearance: Bool = false, note: String? = nil, captures: Bool = true,
         purchases: Bool = true, open: (CardContext) async throws -> Void
     ) async throws {
@@ -119,7 +119,8 @@ extension CardCaptureTests {
 
     @MainActor
     func test_whenSeeded_IphoneCaptureSplit_ShouldBeCaptured() async throws {
-        try await purchaseCard("iphone-capture-split") { card in
+        // MAZ-291 phase 3: Split opens its page; Done there returns to the sheet on the household.
+        try await purchaseCard("iphone-capture-split", note: Self.samplePlaces) { card in
             try card.openPurchaseInbox()
             try card.openPurchase(merchant: "Metro")
             try card.penny.tap(Purchases.split)
@@ -127,6 +128,8 @@ extension CardCaptureTests {
                 .matching(NSPredicate(format: "identifier BEGINSWITH %@", Purchases.splitHousehold(""))).firstMatch
             XCTAssertTrue(household.waitForExistence(timeout: 15))
             household.tap()
+            try card.penny.wait(for: Purchases.splitMode, timeout: 30)
+            try card.penny.tap(Purchases.splitDone)
             try card.penny.wait(for: Purchases.splitShare, timeout: 20)
         }
     }

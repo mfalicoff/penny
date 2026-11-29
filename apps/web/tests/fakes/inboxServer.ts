@@ -1,4 +1,4 @@
-import { bodyOf, json } from "../render";
+import { ALEX, bodyOf, json } from "../render";
 import { ledgerServer, type Ledger } from "./ledgerServer";
 
 /**
@@ -227,6 +227,16 @@ export function inboxServer(options: {
     }
     if (url.startsWith("/api/receipts/")) return reply({ error: "Receipt not found." }, 404);
     if (url === "/api/households") return reply({ households: state.shared ? [{ id: "h1", name: "Maison", currency: "CAD", creatorId: "u1", createdAt: 1, memberCount: 2 }] : [] });
+    // The household's people, for a purchase's Split page (MAZ-291 phase 3).
+    if (state.shared && url === "/api/households/h1") {
+      return reply({
+        household: { id: "h1", name: "Maison", currency: "CAD", creatorId: "u1", createdAt: 1, memberCount: 2 },
+        members: [
+          { userId: "u1", email: ALEX, joinedAt: 1, joinedOn: "2026-01-01" },
+          { userId: "u2", email: "sam@example.test", joinedAt: 1, joinedOn: "2026-01-01", displayName: "Sam Lee" },
+        ],
+      });
+    }
     if (state.shared && url === `/api/households/h1/expenses/${state.shared.id}`) {
       const shared = state.shared;
       const view = () => ({

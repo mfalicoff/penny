@@ -1493,12 +1493,12 @@ const cards: Record<string, Card> = {
   "iphone-shortcuts-app-tile": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
   "ipad-capture-split-shares": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
   "ipad-capture-details": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
-  "web-capture-split-shares": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
-  "web-capture-added": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "web-capture-split-shares": { skip: { status: "blocked", note: "Built (MAZ-291 phase 3). The seeded scenarios have no captured purchases, households in another currency or handled purchases yet, so the card is captured against the cards' sample by e2e/purchase-split.spec.ts (PENNY_MAZ291_CAPTURES=<dir>)." } },
+  "web-capture-added": { skip: { status: "blocked", note: "Built (MAZ-291 phase 3). The seeded scenarios have no captured purchases, households in another currency or handled purchases yet, so the card is captured against the cards' sample by e2e/purchase-split.spec.ts (PENNY_MAZ291_CAPTURES=<dir>)." } },
   "iphone-capture-split-personal": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
   "iphone-control-symbol": { skip: { status: "not-applicable", note: "The Add expense control, the Lock Screen, the Action button, Spotlight and Shortcuts are iOS only. The card has no web owner." } },
   "ipad-capture-split-personal": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
-  "web-capture-split-personal": { skip: { status: "not-built", note: "Draft card (MAZ-291): the purchase sheet's Split and Receipt, repeat, trip pages aren't built yet." } },
+  "web-capture-split-personal": { skip: { status: "blocked", note: "Built (MAZ-291 phase 3). The seeded scenarios have no captured purchases, households in another currency or handled purchases yet, so the card is captured against the cards' sample by e2e/purchase-split.spec.ts (PENNY_MAZ291_CAPTURES=<dir>)." } },
 };
 
 /**

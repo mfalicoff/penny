@@ -192,7 +192,7 @@ public struct ShellRoute: Equatable, Sendable {
         switch link {
         case .home: show(.home, [])
         case .activity: show(.activity, [])
-        case .addEntry: openAddEntry()
+        case .addEntry, .quickAdd: openAddEntry()
         case .settings(let page): openSettings(SettingsRoute(page))
         case .households: show(.shared, [])
         case .household(let id): show(.shared, [.household(id: id)])

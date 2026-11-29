@@ -10,5 +10,6 @@ struct PennyWidgetBundle: WidgetBundle {
     var body: some Widget {
         BalanceWidget()
         RecentExpensesWidget()
+        AddExpenseControl()
     }
 }

@@ -132,6 +132,9 @@ final class ShellModel {
     /// The kind an empty Home's Income, Expense or Invest tile opens Add entry on, taken once by
     /// the entry form.
     var addEntryKind: EntryKind?
+    /// Set by the Add expense control (`DeepLink.quickAdd`, MAZ-291): Add entry opens as a new expense
+    /// on the default account, taken once by the entry form.
+    var addEntryQuick = false
 
     // MARK: Overview (MAZ-77)
 

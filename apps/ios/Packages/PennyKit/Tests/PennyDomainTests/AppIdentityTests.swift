@@ -14,6 +14,9 @@ struct AppIdentityTests {
         #expect(AppIdentity.appGroup == "group.com.mfalicoff.penny")
         #expect(AppIdentity.widgetExtensionBundleIdentifier == "com.mfalicoff.penny.ExpoWidgetsTarget")
         #expect(AppIdentity.widgetKinds == ["BalanceChartWidget", "RecentExpensesWidget"])
+        // MAZ-291: the Add expense control is a new kind; the widget kinds above stay as released.
+        #expect(AppIdentity.addExpenseControlKind == "com.mfalicoff.penny.AddExpenseControl")
+        #expect(!AppIdentity.widgetKinds.contains(AppIdentity.addExpenseControlKind))
     }
 
     @Test("whenComparedWithSigningDocs_AppIdentity_ShouldKeepAppGroupAndWidgetId")

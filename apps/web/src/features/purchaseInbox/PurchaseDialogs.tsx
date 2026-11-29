@@ -26,15 +26,20 @@ export function usePurchaseRates(item: Pick<PurchaseInboxItem, "currency" | "cap
   return query.data;
 }
 
-/** "−$48.08" over "US$34.99" for a purchase in another currency; "−$6.75" otherwise. */
-export function PurchaseAmount({ item, home }: { item: PurchaseInboxItem; home: string }) {
+/**
+ * "−$48.08" over "US$34.99" for a purchase in another currency; "−$6.75" otherwise. Done puts a
+ * trip's own amount under it instead (`under`, "€282.37") and strikes a discarded one through.
+ */
+export function PurchaseAmount({ item, home, under, struck = false }: { item: PurchaseInboxItem; home: string; under?: string | null; struck?: boolean }) {
   const rates = usePurchaseRates(item, home);
   const converted = homeAmount(item, home, rates);
   const foreign = item.currency !== home;
+  const small = under ?? (foreign && converted !== null ? formatMinor(item.amount, item.currency, home) : null);
+  const main = converted === null ? formatMinor(-item.amount, item.currency, home, { signed: true }) : formatCents(-converted, home, { signed: true });
   return (
-    <span className="purchase-amount pk-num">
-      <span>{converted === null ? formatMinor(-item.amount, item.currency, home, { signed: true }) : formatCents(-converted, home, { signed: true })}</span>
-      {foreign && converted !== null ? <small>{formatMinor(item.amount, item.currency, home)}</small> : null}
+    <span className={struck ? "purchase-amount purchase-amount--struck pk-num" : "purchase-amount pk-num"}>
+      {struck ? <del>{main}</del> : <span>{main}</span>}
+      {small ? <small>{small}</small> : null}
     </span>
   );
 }

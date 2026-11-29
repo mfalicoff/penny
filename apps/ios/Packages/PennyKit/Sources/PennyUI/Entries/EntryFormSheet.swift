@@ -206,6 +206,12 @@ private struct EntryForm: View {
             shell.addEntryKind = nil
             if !restored, editor.draft.kind != kind { editor.setKind(kind, ledger: ledger) }
         }
+        // The Add expense control (MAZ-291): a fresh expense on the default account. A kept draft
+        // comes back as it was typed; the request is used up either way.
+        if mode == .new, shell.addEntryQuick {
+            shell.addEntryQuick = false
+            if !restored { editor.startQuickAdd(ledger: ledger) }
+        }
         let shell = self.shell
         let mode = self.mode
         model = EntryFormModel(editor: editor) { change, summary in

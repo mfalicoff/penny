@@ -129,7 +129,8 @@ export function InboxPage({ search }: { search: InboxSearch }) {
           <Icon name="cloud-offline" size={14} /> {OFFLINE_HINT}
         </p>
       ) : null}
-      {search.status === "done" && !empty ? <p className="note">Handled in the last 30 days. Receipts stay on their entries.</p> : null}
+      {/* Done with purchases says what selecting one does under the list instead (card web-capture-added). */}
+      {search.status === "done" && !empty && purchases.length === 0 ? <p className="note">Handled in the last 30 days. Receipts stay on their entries.</p> : null}
       {loading && !failed ? <LoadingState label="Loading your Inbox…" /> : null}
       {failed ? (
         <ErrorState title="Penny couldn't load your Inbox" onRetry={retry} retrying={list.isFetching || purchaseList.isFetching}>

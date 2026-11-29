@@ -68,6 +68,32 @@ public struct EntryEditor: Hashable, Sendable {
         initial.categoryId = draft.categoryId
     }
 
+    /// Quick add (MAZ-291, `iphone-control-quick-add`): a fresh expense on the default account
+    /// (`defaultAccount`), changeable in the form. Like a trip, it is part of how the form opened, so
+    /// closing it untouched asks nothing. A draft already typed into is left alone.
+    public mutating func startQuickAdd(ledger: Ledger) {
+        guard isNew, !isDirty else { return }
+        if draft.kind != .expense { setKind(.expense, ledger: ledger) }
+        draft.accountId = Self.defaultAccount(in: ledger)
+        initial.kind = draft.kind
+        initial.categoryId = draft.categoryId
+        initial.accountId = draft.accountId
+    }
+
+    /// The account quick add starts on: the one your expenses use most, else the first account;
+    /// nil without accounts. Ties go to the account listed first.
+    public static func defaultAccount(in ledger: Ledger) -> String? {
+        var uses: [String: Int] = [:]
+        for entry in ledger.transactions where entry.kind == .expense {
+            if let id = entry.accountId { uses[id, default: 0] += 1 }
+        }
+        let accounts = ledger.accounts.map(\.id)
+        return accounts.max { a, b in
+            let (ua, ub) = (uses[a, default: 0], uses[b, default: 0])
+            return ua != ub ? ua < ub : (accounts.firstIndex(of: a) ?? 0) > (accounts.firstIndex(of: b) ?? 0)
+        }
+    }
+
     /// Editing a recorded entry of a ledger in `home`.
     public init(editing entry: LedgerEntry, home: Currency) {
         mode = .edit(entry)

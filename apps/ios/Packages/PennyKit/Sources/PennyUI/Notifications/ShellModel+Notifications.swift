@@ -6,6 +6,7 @@ extension ShellModel {
     /// month it names (MAZ-79): the household page then keeps that month instead of following
     /// the calendar, and its Back path is the Shared tab (and the household, from an expense).
     func open(_ link: DeepLink) {
+        if link == .quickAdd { addEntryQuick = true }
         if case .householdMonth(let household, let month, _) = link,
             let model = households.model(for: household)
         {

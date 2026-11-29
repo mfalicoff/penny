@@ -90,6 +90,86 @@ public enum PurchaseInboxRules {
         return converted
     }
 
+    /// What the purchase sheet's pages add to a personal expense (`iphone-capture-split-personal`,
+    /// `iphone-capture-details`): the personal split (Just me, "split N ways"), a receipt, a
+    /// repeat, a trip and a note.
+    public struct Extras: Equatable, Sendable {
+        public var split: Money.SplitMode
+        /// The head count, amount (in the purchase's currency) or percentage for `split`.
+        public var shareInput: String
+        public var frequency: RecurrenceFrequency?
+        public var receipt: ReceiptReference?
+        public var tripId: String?
+        public var note: String
+
+        public init(
+            split: Money.SplitMode = .full, shareInput: String = "", frequency: RecurrenceFrequency? = nil,
+            receipt: ReceiptReference? = nil, tripId: String? = nil, note: String = ""
+        ) {
+            self.split = split
+            self.shareInput = shareInput
+            self.frequency = frequency
+            self.receipt = receipt
+            self.tripId = tripId
+            self.note = note
+        }
+    }
+
+    /// The entry form's draft for the purchase, so Add saves through the same rules as Add entry:
+    /// the amount as paid, in its own currency with the rate when it isn't `home`, and `extras`.
+    /// A purchase in another currency never repeats (recurring rules stay in the home currency).
+    public static func draft(
+        _ item: WirePurchaseInboxItem, title: String? = nil, categoryId: String, accountId: String?,
+        date: PennyDomain.CalendarDate, home: String, rate: RateChoice?, extras: Extras = Extras()
+    ) -> EntryDraft {
+        let foreign = item.currency != home
+        var draft = EntryDraft(
+            kind: .expense,
+            title: PurchaseCaptureRules.truncated(
+                (title ?? item.merchant).trimmingCharacters(in: .whitespacesAndNewlines), to: 100),
+            amount: SharedExpenseDraft.amountText(item.amount, currency: item.currency), date: date.description,
+            categoryId: categoryId, accountId: accountId, tripId: extras.tripId, note: extras.note,
+            split: extras.split, shareInput: extras.split == .full ? "" : extras.shareInput,
+            frequency: foreign ? nil : extras.frequency, receipt: extras.receipt,
+            currency: foreign ? item.currency : nil)
+        if foreign, let rate { draft.applyRate(rate) }
+        return draft
+    }
+
+    /// The personal share of the purchase under `split`, in the purchase's own currency, or the
+    /// rule that refuses it ("split 3 ways" of $54.18 is $18.06).
+    public static func personalShare(_ item: WirePurchaseInboxItem, split: Money.SplitMode, input: String)
+        throws(LedgerRuleError) -> Int64
+    {
+        try EntryDraft.share(total: item.amount, currency: item.currency, mode: split, input: input)
+    }
+
+    /// Shares typed in the currency the purchase was paid in (`ipad-capture-split-shares`: $20.00,
+    /// $11.40, $11.39, $11.39 of $54.18) as amounts in the household's currency, for a shared
+    /// expense recorded at `householdTotal`. Each share is scaled and rounded down, then the cents
+    /// left over go one each to the largest remainders (ties by member id), so they add up exactly.
+    /// Same currency (`paidTotal == householdTotal`) keeps them as typed.
+    public static func householdShares(_ paid: [String: Int64], paidTotal: Int64, householdTotal: Int64)
+        -> [String: Int64]
+    {
+        guard paidTotal > 0, paidTotal != householdTotal else { return paid }
+        var shares: [String: Int64] = [:]
+        var remainders: [(id: String, remainder: Int64)] = []
+        for (id, amount) in paid {
+            let scaled = amount.multipliedFullWidth(by: householdTotal)
+            let (quotient, remainder) = paidTotal.dividingFullWidth(scaled)
+            shares[id] = quotient
+            remainders.append((id, remainder))
+        }
+        var left = householdTotal - shares.values.reduce(0, +)
+        for entry in remainders.sorted(by: { $0.remainder != $1.remainder ? $0.remainder > $1.remainder : $0.id < $1.id })
+        where left > 0 {
+            shares[entry.id, default: 0] += 1
+            left -= 1
+        }
+        return shares
+    }
+
     /// The entry Add saves: an expense titled with the merchant, dated the purchase's day, with the
     /// chosen category and account; in another currency, its original amount and the rate.
     public static func entry(
