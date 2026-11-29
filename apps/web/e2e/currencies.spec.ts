@@ -144,8 +144,8 @@ test("adds an expense in euros and shows both amounts in Activity", async ({ con
   await expect(add.getByText("≈ $124.20 CAD")).toBeVisible();
   await expect(add.getByText("1 EUR = 1.4612 CAD")).toBeVisible();
   await expect(add.getByText(/European Central Bank · Nov 3/)).toBeVisible();
-  // Schedules stay in the home currency: Repeat is Never and can't change (desktop and tablet rows).
-  if (!isMobile) await expect(add.getByRole("combobox", { name: "Repeat" })).toBeDisabled();
+  // Contract 2.8.0: an entry in another currency can repeat (it used to be locked to Never).
+  if (!isMobile) await expect(add.getByRole("combobox", { name: "Repeat" })).toBeEnabled();
   await page.keyboard.press("ControlOrMeta+Enter");
 
   await expect(page.getByText("Expense added")).toBeVisible();

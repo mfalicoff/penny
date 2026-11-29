@@ -87,7 +87,7 @@ describe("the currency menu", () => {
     const sections = menuSections("", "CAD", ["EUR", "CAD", "JPY"]);
     expect(sections.map((section) => section.title)).toEqual(["Suggested", "Recent", "All currencies"]);
     expect(sections[0]?.items.map((item) => [item.info.code, item.note])).toEqual([["CAD", "Home"]]);
-    expect(sections[1]?.items.map((item) => [item.info.code, item.note])).toEqual([["EUR", null], ["JPY", "No decimals"]]);
+    expect(sections[1]?.items.map((item) => [item.info.code, item.note])).toEqual([["EUR", "€"], ["JPY", "No decimals"]]);
     expect(sections[2]?.items[0]?.info.code).toBe("AED");
     expect(sections[2]?.items.find((item) => item.info.code === "USD")?.note).toBe("US$");
   });
@@ -150,13 +150,14 @@ describe("drafts in another currency", () => {
     expect(split).toMatchObject({ total: 12420, share: 2922 });
   });
 
-  it("asks for a rate, keeps an edited one without a date, and never repeats", () => {
+  it("asks for a rate, keeps an edited one without a date, and repeats in that currency (contract 2.8.0)", () => {
     expect(buildEntry(base(), ledger()).errors).toEqual({ rate: "Enter the exchange rate." });
     expect(buildEntry(base({ rateInput: "abc" }), ledger()).errors.rate).toBe("Enter a rate with up to eight decimal places.");
     const edited = buildEntry(base({ rateInput: "1,49", repeat: "monthly" }), ledger(), undefined, published).built;
     expect(edited?.transaction).toMatchObject({ total: 12665, rate: "1.49", rateStatus: "edited" });
     expect(edited?.transaction).not.toHaveProperty("rateDate");
-    expect(edited?.rule).toBeUndefined();
+    expect(edited?.rule).toMatchObject({ total: 12665, originalAmount: 8500, originalCurrency: "EUR", rate: "1.49", frequency: "monthly" });
+    expect(edited?.rule).not.toHaveProperty("rateStatus");
     expect(buildEntry(base({ amount: "85.5", currency: "JPY" }), ledger(), undefined, published).errors.amount).toBe("Enter a whole amount, with no decimal places.");
   });
 

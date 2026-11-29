@@ -160,17 +160,31 @@ describe("an entry in another currency", () => {
     });
   });
 
-  it("can't repeat in another currency", async () => {
-    ledgerServer({}, { rates: rates() });
+  it("repeats in another currency: the schedule keeps the currency and rate, and records its entries in it (contract 2.8.0)", async () => {
+    const server = ledgerServer({}, { rates: rates() });
     const user = userEvent.setup();
     renderApp("/");
     const form = await openAdd(user);
+    await type(user, within(form).getByLabelText("Date"), PAST);
     await pickCurrency(user, form, "EUR");
+    await type(user, within(form).getByLabelText("Amount (EUR)"), "85");
+    await type(user, within(form).getByLabelText("Title"), "Cooking class");
+    expect(await within(form).findByText("≈ $124.20 CAD")).toBeInTheDocument();
     const extras = within(form).queryByRole("button", { name: /^Receipt, repeat, trip/ });
     if (extras) await user.click(extras);
     const weekly = within(form).queryByRole("radio", { name: "Weekly" });
-    if (weekly) expect(weekly).toBeDisabled();
-    else expect(within(form).getByRole("combobox", { name: "Repeat" })).toBeDisabled();
+    if (weekly) await user.click(weekly);
+    else await user.selectOptions(within(form).getByRole("combobox", { name: "Repeat" }), "weekly");
+    await user.click(saveButton(form));
+    await screen.findByText("Expense added");
+    await waitFor(() => {
+      expect((server.state.ledger.recurring as WireEntry[]).find((item) => item.title === "Cooking class")).toMatchObject({ total: 12420, share: 12420, originalAmount: 8500, originalCurrency: "EUR", rate: "1.4612", frequency: "weekly" });
+    });
+    const rule = (server.state.ledger.recurring as WireEntry[]).find((item) => item.title === "Cooking class");
+    expect(rule).not.toHaveProperty("rateStatus");
+    // The next week is recorded in euros too (catch-up up to today), at a rate of its own.
+    const next = server.state.ledger.transactions.find((item) => item.id === `${String(rule?.id)}:2026-11-10`);
+    expect(next).toMatchObject({ originalAmount: 8500, originalCurrency: "EUR" });
   });
 
   it("restores an entry in another currency for editing and keeps its rate", async () => {
