@@ -414,6 +414,14 @@
   color: var(--pk-label-2);
 }
 
+/* A schedule in another currency (contract 2.8.0, card `web-schedule-form-currency`): how each entry gets its rate. */
+.schedule-dialog .schedule-rate-note {
+  margin: 8px 0 0;
+  color: var(--pk-label-2);
+  font-size: 0.78125rem;
+  line-height: 1.4;
+}
+
 /*
  * Suggested (MAZ-290; cards `web-recurring-suggested`, `iphone-recurring-suggested`): the count
  * beside the section label, and each suggestion as a row with its actions. From 768px the rows
@@ -723,4 +731,28 @@
   from {
     opacity: 0;
   }
+}
+
+/* A schedule in another currency: its home amount at today's rate under its own (contract 2.8.0). */
+.schedule-detail__today {
+  color: var(--pk-label-2);
+  font-size: 0.875rem;
+}
+
+/*
+ * The currency menu of a schedule (card `web-schedule-form-currency`): it opens under the amount
+ * and its conversion line, at the column's edge, and stays inside the dialog.
+ */
+.schedule-dialog .amount-hero {
+  position: relative;
+}
+
+.schedule-dialog .currency-menu-anchor {
+  position: static;
+}
+
+.schedule-dialog .amount-hero .currency-menu {
+  top: calc(100% + 6px);
+  left: 6px;
+  max-height: min(60vh, 312px);
 }

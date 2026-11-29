@@ -1,6 +1,7 @@
 import type { LedgerChange } from "@domain/commands.ts";
 import { suggestedRule, type RecurringSuggestion } from "@domain/suggestions.ts";
-import { entryAmounts, minorUnits, parseAmount } from "@domain/currency.ts";
+import { convertAmount, entryAmounts, minorUnits, normalizeRate, parseAmount, proportionHalfUp } from "@domain/currency.ts";
+import type { ManualReason, RateLookup } from "../entries/currency";
 import { dateKey, nextOccurrence, parseDate, recordedSplit, splitParticipants, uid, validDate, type Category, type Frequency, type Kind, type Ledger, type PaymentAccount, type Recurring } from "@domain/ledger.ts";
 import type { CSSProperties } from "react";
 import { tileStyle } from "../../design/categoryTint";
@@ -142,14 +143,18 @@ export interface ScheduleDraft {
   note: string;
   split: SplitMode;
   shareInput: string;
+  /** Contract 2.8.0: the currency the schedule repeats in; null for the home currency. */
+  currency: string | null;
+  /** A rate the person typed, when none is known (rate fetching off and nothing used before). */
+  rateInput: string | null;
 }
 
-export type DraftField = "title" | "amount" | "date" | "categoryId" | "accountId" | "share" | "note";
+export type DraftField = "title" | "amount" | "rate" | "date" | "categoryId" | "accountId" | "share" | "note";
 export type DraftErrors = Partial<Record<DraftField, string>>;
 
-// Rules stay in the home currency, typed with its decimals (contract 2.7.0: none for JPY, three for KWD).
-const toInput = (value: number, home: string) => {
-  const units = minorUnits(home);
+// Amounts are typed with their currency's decimals (contract 2.7.0: none for JPY, three for KWD).
+const toInput = (value: number, code: string) => {
+  const units = minorUnits(code);
   return units === 0 ? String(value) : (value / 10 ** units).toFixed(units);
 };
 
@@ -165,27 +170,47 @@ export function emptyDraft(ledger: Ledger, today = dateKey(), kind: Kind = "expe
     note: "",
     split: "full",
     shareInput: "",
+    currency: null,
+    rateInput: null,
   };
 }
 
+/** The currency a draft is typed in. */
+export const draftCurrency = (draft: Pick<ScheduleDraft, "currency">, home: string) => draft.currency ?? home;
+
+/** A rule's amount in its own currency (contract 2.8.0), or null for a home-currency rule. */
+export function foreignOfRule(rule: Pick<Recurring, "originalAmount" | "originalCurrency" | "rate">): { amount: number; currency: string; rate: string } | null {
+  return rule.originalAmount !== undefined && rule.originalCurrency !== undefined && rule.rate !== undefined
+    ? { amount: rule.originalAmount, currency: rule.originalCurrency, rate: rule.rate }
+    : null;
+}
+
 export function draftFromRule(rule: Recurring, home: string): ScheduleDraft {
+  const foreign = foreignOfRule(rule);
   return {
     kind: rule.kind,
     title: rule.title,
-    amount: toInput(rule.total, home),
+    amount: foreign ? toInput(foreign.amount, foreign.currency) : toInput(rule.total, home),
     date: rule.nextDate,
     frequency: rule.frequency,
     categoryId: rule.categoryId,
     accountId: rule.accountId ?? "",
     note: rule.note,
     ...splitDraft(rule, home),
+    currency: foreign ? foreign.currency : null,
+    rateInput: null,
   };
 }
 
-/** The split fields that reopen a rule's share (the shared `recordedSplit`). */
+/**
+ * The split fields that reopen a rule's share (the shared `recordedSplit`). A share typed as an
+ * amount is in the rule's currency; it's read back at the share's proportion of the total.
+ */
 function splitDraft(rule: Recurring, home: string): Pick<ScheduleDraft, "split" | "shareInput"> {
   const split = recordedSplit(rule);
-  return { split, shareInput: split === "equal" ? String(rule.participants) : split === "amount" ? toInput(rule.share, home) : "" };
+  const foreign = foreignOfRule(rule);
+  const amount = foreign ? toInput(Math.round((rule.share * foreign.amount) / Math.max(1, rule.total)), foreign.currency) : toInput(rule.share, home);
+  return { split, shareInput: split === "equal" ? String(rule.participants) : split === "amount" ? amount : "" };
 }
 
 interface Built {
@@ -195,23 +220,44 @@ interface Built {
   participants: number | undefined;
   title: string;
   note: string;
+  /** Contract 2.8.0: the amount in the schedule's own currency and the rate `total` is converted at. */
+  foreign: { originalAmount: number; originalCurrency: string; rate: string } | undefined;
 }
 
 /**
  * Checks a draft against the ledger it will be saved to. Returns per-field messages, or the
  * amounts and trimmed text. `editing` is the rule being edited: its next date must be today or
  * later, so editing never re-records past dates; a new schedule may start in the past and records
- * the dates it missed when it is saved.
+ * the dates it missed when it is saved. A schedule in another currency (contract 2.8.0) is
+ * converted at `rate`: the latest rate, or the last one used for that currency when rates aren't
+ * fetched; a rate the person typed (`rateInput`) wins.
  */
-export function checkDraft(draft: ScheduleDraft, ledger: Ledger, today = dateKey(), editing?: Recurring): { errors: DraftErrors; built?: Built } {
+export function checkDraft(draft: ScheduleDraft, ledger: Ledger, today = dateKey(), editing?: Recurring, rate: string | null = null): { errors: DraftErrors; built?: Built } {
   const errors: DraftErrors = {};
   const title = draft.title.trim();
   if (!title) errors.title = "Add a name for this schedule.";
   else if (title.length > MAX_TITLE) errors.title = `Use up to ${String(MAX_TITLE)} characters for the name.`;
+  const home = ledger.currency;
+  const code = draftCurrency(draft, home);
+  const foreign = code !== home;
   let total: number | null = null;
+  let originalAmount = 0;
+  let converted: string | null = null;
+  if (foreign) {
+    if (draft.rateInput !== null) {
+      try {
+        converted = normalizeRate(draft.rateInput);
+      } catch (error) {
+        errors.rate = error instanceof Error ? error.message : "Enter the exchange rate.";
+      }
+    } else if (rate) converted = rate;
+    else errors.rate = "Enter the exchange rate.";
+  }
   try {
-    total = parseAmount(draft.amount, ledger.currency);
-    if (!total) errors.amount = "Enter an amount greater than zero.";
+    originalAmount = parseAmount(draft.amount, code);
+    if (!originalAmount) errors.amount = "Enter an amount greater than zero.";
+    else if (!foreign) total = originalAmount;
+    else if (converted) total = entryAmounts({ amount: draft.amount, currency: code, home, rate: converted, mode: "full", split: "" }).total;
   } catch (error) {
     errors.amount = error instanceof Error ? error.message : "Enter an amount.";
   }
@@ -225,14 +271,20 @@ export function checkDraft(draft: ScheduleDraft, ledger: Ledger, today = dateKey
   const split = draft.kind === "expense" ? draft.split : "full";
   if (total && !errors.amount && split !== "full") {
     try {
-      share = entryAmounts({ amount: draft.amount, currency: ledger.currency, home: ledger.currency, mode: draft.split, split: draft.shareInput }).share;
+      share = entryAmounts({ amount: draft.amount, currency: code, home, rate: converted ?? undefined, mode: draft.split, split: draft.shareInput }).share;
     } catch (error) {
       errors.share = error instanceof Error ? error.message : "Enter your share.";
     }
   }
   if (!editing && ledger.recurring.length >= MAX_SCHEDULES) errors.title = `You can have up to ${String(MAX_SCHEDULES)} schedules. Remove one first.`;
   if (Object.keys(errors).length || total === null) return { errors };
-  return { errors, built: { total, share, participants: splitParticipants(split, draft.shareInput), title, note } };
+  return {
+    errors,
+    built: {
+      total, share, participants: splitParticipants(split, draft.shareInput), title, note,
+      foreign: foreign && converted ? { originalAmount, originalCurrency: code, rate: converted } : undefined,
+    },
+  };
 }
 
 /** A new rule from a checked draft: anchored on the first date's day, starting on that date. */
@@ -246,6 +298,7 @@ export function newRule(draft: ScheduleDraft, built: Built, id = uid()): Recurri
     ...(built.participants !== undefined ? { participants: built.participants } : {}),
     categoryId: draft.categoryId,
     ...(draft.accountId ? { accountId: draft.accountId } : {}),
+    ...built.foreign,
     date: draft.date,
     note: built.note,
     frequency: draft.frequency,
@@ -264,6 +317,9 @@ export function editedRule(original: Recurring, draft: ScheduleDraft, built: Bui
   const rest: Recurring = { ...original };
   delete rest.accountId;
   delete rest.participants;
+  delete rest.originalAmount;
+  delete rest.originalCurrency;
+  delete rest.rate;
   return {
     ...rest,
     title: built.title,
@@ -273,6 +329,7 @@ export function editedRule(original: Recurring, draft: ScheduleDraft, built: Bui
     ...(built.participants !== undefined ? { participants: built.participants } : {}),
     categoryId: draft.categoryId,
     ...(draft.accountId ? { accountId: draft.accountId } : {}),
+    ...built.foreign,
     note: built.note,
     frequency: draft.frequency,
     nextDate: draft.date,
@@ -347,4 +404,42 @@ export function draftFromSuggestion(suggestion: RecurringSuggestion, home: strin
 export function acceptedRule(suggestion: RecurringSuggestion, draft: ScheduleDraft, built: Built, id = uid()): Recurring {
   const rule = newRule(draft, built, id);
   return draft.date === suggestion.nextDate && draft.frequency === suggestion.frequency ? { ...rule, anchorDay: suggestion.anchorDay } : rule;
+}
+
+/* ---------- schedules in another currency (contract 2.8.0) ---------- */
+
+/**
+ * The rate a schedule in another currency is saved with, and what its Rate row says
+ * (`web-schedule-form-currency`): the latest rate the server has ("On each entry's date", since
+ * each entry it records gets the rate for its own date); with no rate to look up, the last rate
+ * used for that currency (what its entries will use, provisionally; owner decision 2026-11-28);
+ * with none either, a rate the person types.
+ */
+export type ScheduleRate =
+  | { kind: "loading" }
+  | { kind: "latest"; rate: string; source: string | null }
+  | { kind: "last"; rate: string; reason: ManualReason }
+  | { kind: "typed"; reason: ManualReason };
+
+export function scheduleRate(lookup: RateLookup, lastRate: string | null): ScheduleRate {
+  if (lookup.state === "rate") return { kind: "latest", rate: lookup.rate.rate, source: lookup.rate.source };
+  if (lookup.state === "loading") return { kind: "loading" };
+  return lastRate ? { kind: "last", rate: lastRate, reason: lookup.reason } : { kind: "typed", reason: lookup.reason };
+}
+
+/** The rate `checkDraft` converts with for `rate` (a typed one is the draft's own `rateInput`). */
+export const rateToSave = (rate: ScheduleRate): string | null => (rate.kind === "latest" || rate.kind === "last" ? rate.rate : null);
+
+/**
+ * What a schedule in another currency shows (`web-recurring-currencies`): your share in its own
+ * currency ("−US$10.99", leading, since the home amount of entries not yet recorded isn't known),
+ * and that share in the home currency at `latest` (the rate an entry recorded today starts with),
+ * "≈ $15.10 today". Null for a home-currency schedule.
+ */
+export function foreignShare(rule: Pick<Recurring, "total" | "share" | "originalAmount" | "originalCurrency" | "rate">, home: string, latest: string | null): { amount: number; currency: string; today: number } | null {
+  const foreign = foreignOfRule(rule);
+  if (!foreign) return null;
+  const whole = rule.share === rule.total;
+  const amount = whole ? foreign.amount : proportionHalfUp(rule.share, rule.total, foreign.amount);
+  return { amount, currency: foreign.currency, today: convertAmount(amount, foreign.currency, latest ?? foreign.rate, home) };
 }

@@ -37,6 +37,7 @@ import {
 } from "./model";
 import { RemoveScheduleDialog, ScheduleDetailDialog } from "./ScheduleDetail";
 import { ScheduleFormDialog } from "./ScheduleForm";
+import { ScheduleAmount } from "./ScheduleAmount";
 import { useSharedSchedules, type SharedSchedule } from "./shared";
 
 /** One row of a kind's list: a personal rule, or a shared rule the account is part of (always an expense). */
@@ -273,6 +274,7 @@ export function RecurringPage() {
         <p className="group-note">
           Open a schedule to edit, pause or remove it. Edits change future dates only; removing a schedule keeps the entries it already recorded.
           {shared.length ? " Shared schedules open their household and count only your share." : ""}
+          {ledger.recurring.some((rule) => rule.originalCurrency !== undefined) ? ` A schedule in another currency converts each entry to ${ledger.currency} at its date's rate.` : ""}
         </p>
       ) : null}
 
@@ -521,7 +523,7 @@ function ScheduleRow({ rule, ledger, waiting, highlight = null, onOpen }: { rule
         {account?.name}
       </span>
       <span className="schedule-row__end">
-        <Money {...rowAmount(rule.kind, rule.share)} currency={ledger.currency} tone={TONE[rule.kind]} />
+        <ScheduleAmount rule={rule} ledger={ledger} />
         {waiting ? <Badge tone="pending">Waiting to sync</Badge> : null}
       </span>
       <Icon name="chevron-forward" size={14} weight={56} />

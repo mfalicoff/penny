@@ -383,10 +383,8 @@ function EntryForm({
     </select>
   );
 
-  // Schedules stay in the home currency for now (MAZ-151 phase 1): another currency means Repeat is Never.
-  const repeatLocked = foreign ? `Repeating entries are in ${currency} only. Switch the amount to ${currency} to repeat it.` : null;
   const repeatSelect = (
-    <select id={ids.repeat} className="entry-row__select" value={foreign ? "none" : draft.repeat} disabled={foreign} title={repeatLocked ?? undefined} aria-describedby={foreign ? `${ids.repeat}-locked` : undefined} onChange={(event) => { set("repeat", event.currentTarget.value as Repeat); }}>
+    <select id={ids.repeat} className="entry-row__select" value={draft.repeat} onChange={(event) => { set("repeat", event.currentTarget.value as Repeat); }}>
       {(["none", "weekly", "monthly", "yearly"] as const).map((value) => (
         <option key={value} value={value}>
           {repeatText(value, draft.date)}
@@ -592,13 +590,13 @@ function EntryForm({
               }}
               options={[
                 { value: "none", label: "Never" },
-                { value: "weekly", label: "Weekly", disabled: foreign },
-                { value: "monthly", label: "Monthly", disabled: foreign },
-                { value: "yearly", label: "Yearly", disabled: foreign },
+                { value: "weekly", label: "Weekly" },
+                { value: "monthly", label: "Monthly" },
+                { value: "yearly", label: "Yearly" },
               ]}
             />
             <p id={ids.repeat} className="note">
-              {repeatLocked ?? "Repeating creates a schedule you can pause in Recurring."}
+              Repeating creates a schedule you can pause in Recurring.
             </p>
           </section>
         ) : null}
@@ -653,11 +651,6 @@ function EntryForm({
       }}
     />
   ) : null;
-  const repeatNote = repeatLocked ? (
-    <span id={`${ids.repeat}-locked`} className="visually-hidden">
-      {repeatLocked}
-    </span>
-  ) : null;
 
   const notes = (
     <>
@@ -688,7 +681,6 @@ function EntryForm({
       <>
         {rows}
         {rateNote}
-        {repeatNote}
         {fieldErrors}
         {split}
         {extras}
@@ -699,7 +691,6 @@ function EntryForm({
         {layout === "tablet" ? <span className="entry-label">Details</span> : null}
         {rows}
         {rateNote}
-        {repeatNote}
         {fieldErrors}
         {split}
         {expense && layout === "tablet" ? (
@@ -740,7 +731,7 @@ function EntryForm({
             home={currency}
             recent={uses.map((use) => use.code)}
             suggested={suggestedFor(ledger, draft.tripId)}
-            locked={isNew && draft.repeat !== "none" ? `Repeating entries are in ${currency} only. Set Repeat to Never to use another currency.` : null}
+            locked={null}
             onPick={(next) => {
               setDraft((previous) => ({
                 ...previous,
@@ -749,7 +740,6 @@ function EntryForm({
                 shareInput: previous.split === "amount" ? fitAmount(previous.shareInput, next) : previous.shareInput,
                 // A rate belongs to its currency: the new one is looked up.
                 rateInput: null,
-                repeat: next === currency ? previous.repeat : "none",
               }));
             }}
           />

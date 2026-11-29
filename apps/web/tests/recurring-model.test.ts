@@ -13,11 +13,13 @@ import {
   draftFromSuggestion,
   editedRule,
   emptyDraft,
+  foreignShare,
   newRule,
   relativeDay,
   renewsSoonIn,
   resumeDate,
   rowAmount,
+  scheduleRate,
   seenLabel,
   sortSchedules,
   suggestionCadence,
@@ -266,5 +268,69 @@ describe("schedules in a home currency without cents (contract 2.7.0)", () => {
     const rule = { id: "r", title: "Rent", kind: "expense" as const, total: 85000, share: 42500, categoryId: "home", note: "", date: TODAY, frequency: "monthly" as const, nextDate: TODAY, anchorDay: 10, active: true };
     expect(draftFromRule(rule, "JPY")).toMatchObject({ amount: "85000", split: "amount", shareInput: "42500" });
     expect(draftFromRule({ ...rule, total: 12345, share: 12345 }, "KWD")).toMatchObject({ amount: "12.345", split: "full" });
+  });
+});
+
+describe("schedules in another currency (contract 2.8.0)", () => {
+  // Music, US$10.99 a month to a CAD ledger, as on the recurring-currencies cards.
+  const usd = (extra: Partial<ScheduleDraft> = {}) => draft({ title: "Music", amount: "10.99", currency: "USD", ...extra });
+
+  it("converts the amount at the rate it's saved with and keeps the amount, currency and rate", () => {
+    const built = checkDraft(usd(), ledger(), TODAY, undefined, "1.3742").built;
+    expect(built).toMatchObject({ total: 1510, share: 1510, foreign: { originalAmount: 1099, originalCurrency: "USD", rate: "1.3742" } });
+    if (!built) throw new Error("expected a schedule");
+    const saved = newRule(usd(), built, "music");
+    expect(saved).toMatchObject({ originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", total: 1510 });
+    expect(saved).not.toHaveProperty("rateStatus");
+  });
+
+  it("asks for a rate when none is known, and a typed one wins", () => {
+    expect(checkDraft(usd(), ledger(), TODAY).errors.rate).toBe("Enter the exchange rate.");
+    expect(checkDraft(usd({ rateInput: "abc" }), ledger(), TODAY).errors.rate).toBe("Enter a rate with up to eight decimal places.");
+    expect(checkDraft(usd({ rateInput: "1,40" }), ledger(), TODAY, undefined, "1.3742").built?.foreign?.rate).toBe("1.4");
+  });
+
+  it("types an amount share in the schedule's currency and an equal split on the home total", () => {
+    expect(checkDraft(usd({ split: "amount", shareInput: "5" }), ledger(), TODAY, undefined, "1.3742").built?.share).toBe(687);
+    expect(checkDraft(usd({ split: "equal", shareInput: "2" }), ledger(), TODAY, undefined, "1.3742").built).toMatchObject({ share: 755, participants: 2 });
+  });
+
+  it("parses the amount in the schedule's currency's decimals", () => {
+    expect(checkDraft(usd({ currency: "JPY", amount: "1200.5" }), ledger(), TODAY, undefined, "0.00906283").errors.amount).toBe("Enter a whole amount, with no decimal places.");
+    expect(checkDraft(usd({ currency: "JPY", amount: "1200" }), ledger(), TODAY, undefined, "0.00906283").built?.total).toBe(1088);
+  });
+
+  it("reopens a schedule in its own currency, and switching it home drops the foreign fields", () => {
+    const music = rule({ title: "Music", total: 1510, share: 755, participants: 2, originalAmount: 1099, originalCurrency: "USD", rate: "1.3742" });
+    expect(draftFromRule(music, "CAD")).toMatchObject({ amount: "10.99", currency: "USD", split: "equal", shareInput: "2", rateInput: null });
+    const byAmount = rule({ total: 1510, share: 687, originalAmount: 1099, originalCurrency: "USD", rate: "1.3742" });
+    expect(draftFromRule(byAmount, "CAD")).toMatchObject({ split: "amount", shareInput: "5.00" });
+    const home = { ...draftFromRule(music, "CAD"), currency: null, amount: "15.10" };
+    const built = build(home, ledger({ recurring: [music] }), music);
+    const edited = editedRule(music, home, built);
+    expect(edited).not.toHaveProperty("originalCurrency");
+    expect(edited).not.toHaveProperty("rate");
+    expect(edited.total).toBe(1510);
+  });
+
+  it("picks the latest rate, else the last one used, else one to type", () => {
+    expect(scheduleRate({ state: "rate", rate: { rate: "1.3742", status: "published", rateDate: TODAY, source: "European Central Bank", reason: null } }, "1.35")).toEqual({ kind: "latest", rate: "1.3742", source: "European Central Bank" });
+    expect(scheduleRate({ state: "manual", reason: "off" }, "1.35")).toEqual({ kind: "last", rate: "1.35", reason: "off" });
+    expect(scheduleRate({ state: "manual", reason: "off" }, null)).toEqual({ kind: "typed", reason: "off" });
+    expect(scheduleRate({ state: "loading" }, "1.35")).toEqual({ kind: "loading" });
+  });
+
+  it("shows your share in the schedule's currency and at today's rate", () => {
+    const music = rule({ total: 1510, share: 1510, originalAmount: 1099, originalCurrency: "USD", rate: "1.3742" });
+    expect(foreignShare(music, "CAD", null)).toEqual({ amount: 1099, currency: "USD", today: 1510 });
+    expect(foreignShare(music, "CAD", "1.4")).toEqual({ amount: 1099, currency: "USD", today: 1539 });
+    expect(foreignShare({ ...music, share: 755 }, "CAD", null)).toEqual({ amount: 550, currency: "USD", today: 756 });
+    expect(foreignShare(rule(), "CAD", "1.4")).toBeNull();
+  });
+
+  it("records each entry at the last rate used for its currency, marked provisional (materialize)", () => {
+    const music = rule({ id: "music", title: "Music", total: 1510, share: 1510, originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", nextDate: "2026-11-10", anchorDay: 10 });
+    const after = materialize(ledger({ recurring: [music] }), TODAY);
+    expect(after.transactions).toEqual([expect.objectContaining({ id: "music:2026-11-10", total: 1510, originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", rateStatus: "provisional", rateDate: "2026-11-10" })]);
   });
 });

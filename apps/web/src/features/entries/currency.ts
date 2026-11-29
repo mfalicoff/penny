@@ -153,12 +153,17 @@ export interface MenuSection {
 const matches = (info: CurrencyInfo, needle: string) =>
   info.code.toLowerCase().includes(needle) || info.name.toLowerCase().includes(needle) || info.countries.toLowerCase().includes(needle);
 
-/** What a currency's row says on the right: "Home", its symbol when another shares the home one ("US$"), or "No decimals". */
+/**
+ * What a currency's row says on the right: "Home", "No decimals", or the symbol its amounts are
+ * written with beside home ones ("€", or "US$" when the home currency also writes "$"), as the
+ * pickers draw them (`iphone-currency-picker`, `web-schedule-form-currency`); nothing when that
+ * is just its code.
+ */
 function noteOf(info: CurrencyInfo, home: string): string | null {
   if (info.code === home) return "Home";
   if (info.minorUnits === 0) return "No decimals";
   const symbol = currencySymbolFor(info.code, home);
-  return symbol !== symbolOf(info.code, "en-CA", "narrowSymbol") ? symbol : null;
+  return symbol !== info.code ? symbol : null;
 }
 
 /** A currency the menu suggests above the home one: a trip's or household's ("Lisbon's currency", MAZ-151 phase 2). */

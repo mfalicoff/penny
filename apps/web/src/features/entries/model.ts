@@ -299,8 +299,7 @@ export function buildEntry(draft: EntryDraft, ledger: Ledger, original?: Transac
     ...(original?.recurringId ? { recurringId: original.recurringId } : {}),
     ...foreignFields,
   };
-  // Schedules stay in the home currency (MAZ-151 phase 1): the form turns Repeat off for another currency.
-  if (original || draft.repeat === "none" || foreign) return { errors, built: { transaction } };
+  if (original || draft.repeat === "none") return { errors, built: { transaction } };
   const anchorDay = parseDate(draft.date).getDate();
   const rule: Recurring = {
     id: draft.ruleId,
@@ -311,6 +310,11 @@ export function buildEntry(draft: EntryDraft, ledger: Ledger, original?: Transac
     ...(participants !== undefined ? { participants } : {}),
     categoryId: draft.categoryId,
     ...(draft.accountId ? { accountId: draft.accountId } : {}),
+    // Contract 2.8.0: an entry in another currency repeats in it. The rule keeps the rate this entry
+    // was converted at; each entry it records later gets a rate of its own (materialize).
+    ...(transaction.originalAmount !== undefined && transaction.originalCurrency !== undefined && transaction.rate !== undefined
+      ? { originalAmount: transaction.originalAmount, originalCurrency: transaction.originalCurrency, rate: transaction.rate }
+      : {}),
     date: draft.date,
     note: transaction.note,
     frequency: draft.repeat,
