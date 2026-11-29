@@ -87,7 +87,8 @@ extension Ledger {
                     categoryId: rule.categoryId, accountId: rule.accountId, date: try date(rule.date, "recurring.date"),
                     note: rule.note,
                     frequency: frequency, nextDate: try date(rule.nextDate, "recurring.nextDate"),
-                    anchorDay: anchorDay, active: rule.active))
+                    anchorDay: anchorDay, active: rule.active, originalAmount: rule.originalAmount,
+                    originalCurrency: rule.originalCurrency, rate: rule.rate))
         }
         self.init(
             currency: currency, accounts: accounts, trips: trips, categories: categories, transactions: transactions,
@@ -133,7 +134,8 @@ extension WireLedger {
                     participants: $0.participants,
                     categoryId: $0.categoryId, accountId: $0.accountId, date: $0.date.description, note: $0.note,
                     frequency: $0.frequency.rawValue, nextDate: $0.nextDate.description, anchorDay: $0.anchorDay,
-                    active: $0.active)
+                    active: $0.active, originalAmount: $0.originalAmount, originalCurrency: $0.originalCurrency,
+                    rate: $0.rate)
             },
             dismissedSuggestions: ledger.dismissedSuggestions)
     }

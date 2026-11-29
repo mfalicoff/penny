@@ -201,4 +201,42 @@ struct WireModelTests {
             #expect(again == ledger)
         }
     }
+
+    @Test("whenARuleIsInAnotherCurrency_WireLedger_ShouldRoundTripItsAmountCurrencyAndRate")
+    func foreignRuleRoundTrip() throws {
+        // Contract 2.8.0: the three fields go on the wire; a home rule omits them.
+        let music = RecurringRule(
+            id: "music", title: "Music", kind: .expense, total: 1510, share: 1510, categoryId: "fun",
+            date: CalendarDate(year: 2026, month: 9, day: 24)!, frequency: .monthly,
+            nextDate: CalendarDate(year: 2026, month: 10, day: 24)!, anchorDay: 24, originalAmount: 1099,
+            originalCurrency: "USD", rate: "1.3742")
+        var rent = music
+        rent.id = "rent"
+        rent.originalAmount = nil
+        rent.originalCurrency = nil
+        rent.rate = nil
+        let ledger = PennyDomain.Ledger(recurring: [music, rent])
+        let data = try JSONEncoder().encode(WireLedger(ledger))
+        let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let rules = try #require(json["recurring"] as? [[String: Any]])
+        #expect(rules[0]["originalAmount"] as? Int == 1099)
+        #expect(rules[0]["originalCurrency"] as? String == "USD")
+        #expect(rules[0]["rate"] as? String == "1.3742")
+        #expect(!rules[0].keys.contains("rateStatus") && !rules[0].keys.contains("rateDate"))
+        for key in ["originalAmount", "originalCurrency", "rate"] { #expect(!rules[1].keys.contains(key)) }
+        let again = try PennyDomain.Ledger(wire: JSONDecoder().decode(WireLedger.self, from: data))
+        #expect(again == ledger)
+        #expect(again.violations.isEmpty)
+    }
+
+    @Test("whenGoldenCurrencyLedgerHasARule_DomainLedger_ShouldDecodeItsForeignFields")
+    func foreignRuleFixture() throws {
+        let fixture = try Fixtures.decode(CurrencyFixture.self, from: "currency.json")
+        let name = "recurring rule in another currency, split equally"
+        let item = try #require(fixture.ledgers.first { $0.name == name })
+        let wire = try JSONDecoder().decode(WireLedger.self, from: JSONEncoder().encode(item.ledger))
+        let rule = try #require(try PennyDomain.Ledger(wire: wire).recurring.first)
+        #expect(rule.originalAmount == 1099 && rule.originalCurrency == "USD" && rule.rate == "1.3742")
+        #expect(rule.participants == 2 && rule.share == 755)
+    }
 }

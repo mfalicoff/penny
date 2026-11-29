@@ -54,6 +54,31 @@ struct LedgerMergeTests {
         }
     }
 
+    @Test("whenARuleInAnotherCurrencyChangesAmountHere_LedgerMerge_ShouldTakeItsWholeAmountGroup")
+    func foreignRuleAmountGroup() {
+        var music = Sample.rule("music", start: "2026-09-24")
+        music.total = 1510
+        music.share = 1510
+        music.originalAmount = 1099
+        music.originalCurrency = "USD"
+        music.rate = "1.3742"
+        let base = Sample.ledger(recurring: [music])
+        // Here: a new rate. There: a new title and a new amount at the old rate.
+        var local = base
+        local.recurring[0].rate = "1.4"
+        local.recurring[0].total = 1539
+        local.recurring[0].share = 1539
+        var remote = base
+        remote.recurring[0].title = "Music family"
+        remote.recurring[0].originalAmount = 1699
+        remote.recurring[0].total = 2335
+        remote.recurring[0].share = 2335
+        let merged = LedgerMerge.merge(base: base, local: local, remote: remote).recurring[0]
+        #expect(merged.title == "Music family")
+        #expect(merged.originalAmount == 1099 && merged.rate == "1.4" && merged.total == 1539 && merged.share == 1539)
+        #expect(Currencies.foreignRuleProblem(merged, home: "CAD") == nil)
+    }
+
     @Test("whenBothDevicesEditDifferentFieldsOfTheSameEntry_LedgerMerge_ShouldKeepBoth")
     func independentFields() {
         let base = Sample.ledger(transactions: [Sample.entry("a", "2026-10-01", share: 1200, note: "")])

@@ -148,12 +148,19 @@ public struct WireRecurring: Codable, Equatable, Sendable {
     public var nextDate: String
     public var anchorDay: Int?
     public var active: Bool
+    /// Contract 2.8.0 (MAZ-151): a rule in another currency, its amount there in that currency's
+    /// minor units, and the rate its home `total` and `share` were converted at. All three or none;
+    /// omitted when nil. A rule has no `rateStatus` or `rateDate`.
+    public var originalAmount: Int64?
+    public var originalCurrency: String?
+    public var rate: String?
 
     public init(
         id: String, title: String, kind: WireEntryKind, total: Int64, share: Int64, participants: Int? = nil,
         categoryId: String,
         accountId: String? = nil, date: String, note: String, frequency: String, nextDate: String,
-        anchorDay: Int? = nil, active: Bool
+        anchorDay: Int? = nil, active: Bool, originalAmount: Int64? = nil, originalCurrency: String? = nil,
+        rate: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -169,6 +176,9 @@ public struct WireRecurring: Codable, Equatable, Sendable {
         self.nextDate = nextDate
         self.anchorDay = anchorDay
         self.active = active
+        self.originalAmount = originalAmount
+        self.originalCurrency = originalCurrency
+        self.rate = rate
     }
 }
 

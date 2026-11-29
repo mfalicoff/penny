@@ -465,6 +465,69 @@ public enum Currencies {
         return nil
     }
 
+    /// Why the foreign-amount fields of a recurring rule are invalid, or nil (contract 2.8.0, the
+    /// reference's `foreignRuleProblem`). A rule carries `originalAmount`, `originalCurrency` and
+    /// `rate` together, or none, and its `total` is the conversion at that rate. It has no rate status
+    /// or date (the type can't hold one; `Ledger(wire:)` never reads them), so the rest is
+    /// `foreignAmountProblem` with the rate taken as edited.
+    public static func foreignRuleProblem(_ rule: RecurringRule, home: String) -> String? {
+        let present = [rule.originalAmount != nil, rule.originalCurrency != nil, rule.rate != nil].filter { $0 }.count
+        if present == 0 { return nil }
+        guard present == 3 else { return "Invalid original amount" }
+        let entry = LedgerEntry(
+            id: rule.id, title: rule.title, kind: rule.kind, total: rule.total, share: rule.share,
+            categoryId: rule.categoryId, date: rule.date, originalAmount: rule.originalAmount,
+            originalCurrency: rule.originalCurrency, rate: rule.rate, rateStatus: .edited)
+        return foreignAmountProblem(entry, home: home)
+    }
+
+    /// The entry a rule in another currency records on `date` at `rate` (named by the publication
+    /// `rateDate`), marked provisional (the reference's `ruleOccurrenceAmounts`). The home total is
+    /// the conversion, and the share follows the rule's as in `reconvert`: the whole total stays
+    /// whole, an equal split is divided again, any other share keeps its proportion. Nil for a rule
+    /// in the home currency.
+    public static func ruleOccurrence(
+        of rule: RecurringRule, on date: CalendarDate, home: String, rate: String, rateDate: CalendarDate
+    ) -> LedgerEntry? {
+        guard rule.isForeign else { return nil }
+        let generated = Recurrence.occurrence(of: rule, on: date)
+        return reconvert(generated, home: home, next: RateChoice(rate: rate, status: .provisional, date: rateDate))
+    }
+
+    /// The last rate used for `code` in `entries`: the latest-dated entry in that currency (ledger
+    /// order breaks ties, the later one winning), with the publication it names, or the entry's own
+    /// date for an edited rate. Nil when no entry is in that currency (the reference's
+    /// `lastRateUsed`).
+    public static func lastRateUsed(_ entries: [LedgerEntry], currency code: String) -> (
+        rate: String, rateDate: CalendarDate
+    )? {
+        LastRates(entries).byCurrency[code].map { ($0.rate, $0.rateDate) }
+    }
+
+    /// The last rate used per currency, as `materialize` keeps it up to date while it records.
+    struct LastRates {
+        struct Rate {
+            var rate: String
+            var rateDate: CalendarDate
+            var date: CalendarDate
+        }
+
+        var byCurrency: [String: Rate] = [:]
+
+        init(_ entries: [LedgerEntry]) {
+            for entry in entries { note(entry) }
+        }
+
+        /// The latest-dated entry in each currency wins, a later one in ledger order on the same day.
+        mutating func note(_ entry: LedgerEntry) {
+            guard let code = entry.originalCurrency, !code.isEmpty, let rate = entry.rate, !rate.isEmpty else {
+                return
+            }
+            if let known = byCurrency[code], entry.date < known.date { return }
+            byCurrency[code] = Rate(rate: rate, rateDate: entry.rateDate ?? entry.date, date: entry.date)
+        }
+    }
+
     /// `part` of `whole` applied to `value`, rounded half up: part × value / whole (the reference's
     /// `proportionHalfUp`, MAZ-151 phase 2). The share of a converted total keeps the share's
     /// proportion of the original total; a whole share stays whole. Throws for a negative amount, a

@@ -32,9 +32,11 @@ enum ContractLedger {
             recurring: try wire.recurring.map {
                 RecurringRule(
                     id: $0.id, title: $0.title, kind: try kind($0.kind), total: $0.total, share: $0.share,
-                    categoryId: $0.categoryId, accountId: $0.accountId, date: try date($0.date), note: $0.note,
+                    participants: $0.participants, categoryId: $0.categoryId, accountId: $0.accountId,
+                    date: try date($0.date), note: $0.note,
                     frequency: try #require(RecurrenceFrequency(rawValue: $0.frequency)),
-                    nextDate: try date($0.nextDate), anchorDay: $0.anchorDay, active: $0.active)
+                    nextDate: try date($0.nextDate), anchorDay: $0.anchorDay, active: $0.active,
+                    originalAmount: $0.originalAmount, originalCurrency: $0.originalCurrency, rate: $0.rate)
             },
             dismissedSuggestions: wire.dismissedSuggestions)
     }
