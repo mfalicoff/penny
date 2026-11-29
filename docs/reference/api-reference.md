@@ -62,7 +62,7 @@ Since contract 2.3.0 a ledger may carry `dismissedSuggestions`: the recurring su
 
 ## Entries in several currencies
 
-Since contract 2.4.0 (MAZ-151) a personal transaction may carry the amount it was paid in, in any circulating ISO 4217 currency: `originalAmount` (integer minor units of that currency), `originalCurrency`, `rate` (home units per unit, a canonical decimal string), `rateStatus` (`published`, `provisional` or `edited`) and `rateDate` (the publication, absent for an edited rate). `total` and `share` stay home amounts, and `total` must equal `originalAmount × rate` rounded once, half up, to the home currency's minor units. Recurring rules stay in the home currency. Rules: [ledger](ledger.md#entries-in-several-currencies); rates: [exchange rates](exchange-rates.md).
+Since contract 2.4.0 (MAZ-151) a personal transaction may carry the amount it was paid in, in any circulating ISO 4217 currency: `originalAmount` (integer minor units of that currency), `originalCurrency`, `rate` (home units per unit, a canonical decimal string), `rateStatus` (`published`, `provisional` or `edited`) and `rateDate` (the publication, absent for an edited rate). `total` and `share` stay home amounts, and `total` must equal `originalAmount × rate` rounded once, half up, to the home currency's minor units. Since contract 2.8.0 a recurring rule may repeat in another currency too ([below](#recurring-rules-in-another-currency)). Rules: [ledger](ledger.md#entries-in-several-currencies); rates: [exchange rates](exchange-rates.md).
 
 - The fields are optional, so ledgers written before contract 2.4.0 stay valid and read back unchanged.
 - A server before contract 2.4.0 rejects a ledger that carries them (`400 Invalid ledger data.`), and has no `GET /api/rates`, so deploy the API before the clients that send them.
@@ -105,6 +105,15 @@ Contract 2.7.0 (MAZ-151 phase 3).
 - `SearchItem.entry` of a shared result carries `home`, the viewer's amounts in their own currency, as `ProjectedExpense.home` does in the projection. Older servers leave it out; clients then show the household's currency, as before.
 - The entries CSV (`GET /api/export/entries`, `entries.csv` in the full export) writes each amount with its currency's decimals (`1240` yen, `12.345` dinars, before always two), and fills `Original amount`, `Original currency` and `Exchange rate` for a shared expense paid in another currency than its household's too (the rate is household units per unit paid).
 - The server replaces the provisional rate of a shared expense with the published one once the rates worker has a publication for its date ([shared expenses](shared-expenses.md#provisional-rates)): `rate`, `rateStatus` (`published`), `rateDate`, `totalCents` and the splits change and the revision goes up, with an `expense.rate_published` audit event. Clients refresh the expense like any other change; a stale edit gets the usual `409 expense.changed`.
+
+## Recurring rules in another currency
+
+Contract 2.8.0 (MAZ-151). Rules: [ledger](ledger.md#entries-in-several-currencies).
+
+- A personal `Recurring` rule may carry `originalAmount`, `originalCurrency` and `rate`, all three or none. `originalCurrency` is a listed code other than the ledger's, and `total` must equal `originalAmount × rate`, rounded once, half up, to the ledger currency's minor units. A rule never carries `rateStatus` or `rateDate`: `PUT /api/ledger` refuses either (`400 Invalid ledger data.`). Shared household rules are unchanged and still refuse the fields.
+- The server stores and returns the fields unchanged and never materializes the rule. The clients record each of its entries in that currency at the last rate used for it, marked `provisional`, and replace it with the published rate on a later sync.
+- A server before 2.8.0 refuses a ledger with such a rule, so deploy the API before the clients that send one. A client before 2.8.0 keeps the rule's home amounts and records its entries in the home currency.
+- Storage: nullable `original_amount`, `original_currency` and `rate` on `ledger_recurring` (migration `AddRecurringCurrencies`). Golden cases: `contracts/fixtures/currency.json` (`ledgers` named `recurring rule …`, `recurringRules`).
 
 ## Error codes
 

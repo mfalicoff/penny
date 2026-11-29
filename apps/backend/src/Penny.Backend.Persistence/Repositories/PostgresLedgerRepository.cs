@@ -67,7 +67,10 @@ public sealed class PostgresLedgerRepository(NpgsqlDataSource source) : ILedgerR
                     row.Frequency,
                     row.NextDate,
                     row.AnchorDay,
-                    row.Active
+                    row.Active,
+                    row.OriginalAmount,
+                    row.OriginalCurrency,
+                    row.Rate
                 ))
                 .ToListAsync(cancellationToken),
             await context
@@ -199,6 +202,9 @@ public sealed class PostgresLedgerRepository(NpgsqlDataSource source) : ILedgerR
                 NextDate = rule.NextDate,
                 AnchorDay = rule.AnchorDay,
                 Active = rule.Active,
+                OriginalAmount = rule.OriginalAmount,
+                OriginalCurrency = rule.OriginalCurrency,
+                Rate = rule.Rate,
             }),
             row => row.Id,
             cancellationToken

@@ -17,4 +17,9 @@ public sealed class LedgerRecurring
     public DateOnly NextDate { get; set; }
     public short AnchorDay { get; set; }
     public bool Active { get; set; }
+
+    // Contract 2.8.0 (MAZ-151): a rule in another currency; all three or none.
+    public long? OriginalAmount { get; set; }
+    public string? OriginalCurrency { get; set; }
+    public string? Rate { get; set; }
 }

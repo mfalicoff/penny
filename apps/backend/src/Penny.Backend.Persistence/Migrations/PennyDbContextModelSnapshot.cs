@@ -1444,9 +1444,23 @@ namespace Penny.Backend.Persistence.Migrations
                         .HasColumnName("note")
                         .UseCollation("C");
 
+                    b.Property<long?>("OriginalAmount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("original_amount");
+
+                    b.Property<string>("OriginalCurrency")
+                        .HasColumnType("text")
+                        .HasColumnName("original_currency")
+                        .UseCollation("C");
+
                     b.Property<int?>("Participants")
                         .HasColumnType("integer")
                         .HasColumnName("participants");
+
+                    b.Property<string>("Rate")
+                        .HasColumnType("text")
+                        .HasColumnName("rate")
+                        .UseCollation("C");
 
                     b.Property<long>("ShareCents")
                         .HasColumnType("bigint")
@@ -1476,6 +1490,8 @@ namespace Penny.Backend.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_ledger_recurring_anchor_day", "anchor_day BETWEEN 1 AND 31");
 
+                            t.HasCheckConstraint("ck_ledger_recurring_foreign", "(original_amount IS NULL) = (original_currency IS NULL) AND (original_currency IS NULL) = (rate IS NULL)");
+
                             t.HasCheckConstraint("ck_ledger_recurring_frequency", "frequency IN ('weekly','monthly','yearly')");
 
                             t.HasCheckConstraint("ck_ledger_recurring_id", "length(id) BETWEEN 1 AND 100");
@@ -1484,9 +1500,15 @@ namespace Penny.Backend.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_ledger_recurring_note", "length(note) BETWEEN 0 AND 1000");
 
+                            t.HasCheckConstraint("ck_ledger_recurring_original_amount", "original_amount IS NULL OR original_amount BETWEEN 1 AND 99999999999");
+
+                            t.HasCheckConstraint("ck_ledger_recurring_original_currency", "original_currency IS NULL OR original_currency ~ '^[A-Z]{3}$'");
+
                             t.HasCheckConstraint("ck_ledger_recurring_participants", "participants IS NULL OR participants BETWEEN 2 AND 100");
 
                             t.HasCheckConstraint("ck_ledger_recurring_participants_kind", "participants IS NULL OR kind = 'expense'");
+
+                            t.HasCheckConstraint("ck_ledger_recurring_rate", "rate IS NULL OR (rate ~ '^(0|[1-9][0-9]{0,8})([.][0-9]{0,7}[1-9])?$' AND rate ~ '[1-9]')");
 
                             t.HasCheckConstraint("ck_ledger_recurring_share", "share_cents BETWEEN 0 AND total_cents");
 

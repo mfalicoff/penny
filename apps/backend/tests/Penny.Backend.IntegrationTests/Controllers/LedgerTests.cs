@@ -249,6 +249,132 @@ public sealed class LedgerTests(ApiFixture fixture) : IntegrationTestBase(fixtur
         ).Select(row => (row.Id, row.OriginalCurrency, row.Rate, row.RateStatus, row.RateDate)).ShouldBe([("class", "EUR", "1.4612", "published", new DateOnly(2026, 11, 3)), ("lunch", null, null, null, null), ("noodles", "JPY", "0.00906283", "provisional", new DateOnly(2026, 11, 2)), ("tea", "KWD", "4.48", "edited", (DateOnly?)null)]);
     }
 
+    [Fact]
+    public async Task whenRuleRepeatsInOtherCurrency_LedgerFlow_ShouldStoreAndReturnItUnchanged()
+    {
+        var token = await RegisterAsync("owner@example.test");
+        var snapshot = await GetAsync(token);
+        var rules = snapshot["ledger"]!["recurring"]!.AsArray();
+        rules.Add(ForeignRule("class"));
+        rules.Add(Rule("rent", 145000, 145000));
+        (await PutAsync(token, snapshot)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using (var request = Authorized(HttpMethod.Get, "/api/ledger", bearer: token))
+        {
+            using var response = await Client.SendAsync(request, Ct);
+            var text = await response.Content.ReadAsStringAsync(Ct);
+            text.ShouldContain(
+                "{\"id\":\"class\",\"title\":\"Synthetic class\",\"kind\":\"expense\",\"total\":1510,\"share\":755,\"participants\":2,\"categoryId\":\"food\",\"date\":\"2026-10-01\",\"note\":\"\",\"originalAmount\":1099,\"originalCurrency\":\"USD\",\"rate\":\"1.3742\",\"frequency\":\"monthly\",\"nextDate\":\"2026-11-01\",\"anchorDay\":1,\"active\":true}"
+            );
+            text.ShouldContain(
+                "{\"id\":\"rent\",\"title\":\"Synthetic class\",\"kind\":\"expense\",\"total\":145000,\"share\":145000,\"categoryId\":\"food\",\"date\":\"2026-10-01\",\"note\":\"\",\"frequency\":\"monthly\",\"nextDate\":\"2026-11-01\",\"anchorDay\":1,\"active\":true}"
+            );
+        }
+        var userId = await UserIdAsync("owner@example.test");
+        async Task<List<(string, long?, string?, string?)>> StoredAsync()
+        {
+            await using var context = PennyDbContext.Create(Fixture.Admin);
+            return
+            [
+                .. (
+                    await context
+                        .LedgerRecurring.Where(rule => rule.UserId == userId)
+                        .OrderBy(rule => rule.Id)
+                        .Select(rule => new
+                        {
+                            rule.Id,
+                            rule.OriginalAmount,
+                            rule.OriginalCurrency,
+                            rule.Rate,
+                        })
+                        .ToListAsync(Ct)
+                ).Select(row => (row.Id, row.OriginalAmount, row.OriginalCurrency, row.Rate)),
+            ];
+        }
+        (await StoredAsync()).ShouldBe([
+            ("class", 1099, "USD", "1.3742"),
+            ("rent", null, null, null),
+        ]);
+
+        // Saving the rule back in the home currency clears the columns.
+        var saved = await GetAsync(token);
+        var rule = saved["ledger"]!["recurring"]![0]!.AsObject();
+        rule.Remove("originalAmount");
+        rule.Remove("originalCurrency");
+        rule.Remove("rate");
+        (await PutAsync(token, saved)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await StoredAsync()).ShouldBe([("class", null, null, null), ("rent", null, null, null)]);
+    }
+
+    [Theory]
+    [InlineData("rate-status")]
+    [InlineData("rate-date")]
+    [InlineData("partial")]
+    [InlineData("total-mismatch")]
+    [InlineData("home-currency")]
+    public async Task whenRuleForeignAmountInvalid_PutLedger_ShouldRejectTheLedger(string mutation)
+    {
+        var token = await RegisterAsync("owner@example.test");
+        var snapshot = await GetAsync(token);
+        var rule = ForeignRule("class");
+        switch (mutation)
+        {
+            case "rate-status":
+                rule["rateStatus"] = "provisional";
+                break;
+            case "rate-date":
+                rule["rateDate"] = "2026-10-01";
+                break;
+            case "partial":
+                rule.Remove("rate");
+                break;
+            case "total-mismatch":
+                rule["total"] = 1511;
+                break;
+            case "home-currency":
+                rule["originalCurrency"] = "CAD";
+                rule["rate"] = "1";
+                rule["total"] = 1099;
+                rule["share"] = 1099;
+                rule.Remove("participants");
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(mutation));
+        }
+        snapshot["ledger"]!["recurring"]!.AsArray().Add(rule);
+        await ShouldFailAsync(token, snapshot, Invalid);
+        (await GetAsync(token))["revision"]!.GetValue<long>().ShouldBe(0);
+    }
+
+    // A monthly synthetic rule in the home currency.
+    private static JsonObject Rule(string id, long total, long share) =>
+        new()
+        {
+            ["id"] = id,
+            ["title"] = "Synthetic class",
+            ["kind"] = "expense",
+            ["total"] = total,
+            ["share"] = share,
+            ["categoryId"] = "food",
+            ["date"] = "2026-10-01",
+            ["note"] = "",
+            ["frequency"] = "monthly",
+            ["nextDate"] = "2026-11-01",
+            ["anchorDay"] = 1,
+            ["active"] = true,
+        };
+
+    // Contract 2.8.0: US$10.99 at 1.3742 is $15.10, split equally between two.
+    private static JsonObject ForeignRule(string id)
+    {
+        var rule = Rule(id, 1510, 755);
+        rule["participants"] = 2;
+        rule["originalAmount"] = 1099;
+        rule["originalCurrency"] = "USD";
+        rule["rate"] = "1.3742";
+        return rule;
+    }
+
     [Theory]
     [InlineData("total-mismatch")]
     [InlineData("home-currency")]

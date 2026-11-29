@@ -19,5 +19,10 @@ public sealed record RecurringSuggestionCase(
     IReadOnlyList<string> EntryIds,
     int? Participants = null,
     string? AccountId = null,
-    long? PreviousShare = null
+    long? PreviousShare = null,
+    // Contract 2.8.0: the newest entry's amount in another currency and its rate, so the
+    // schedule it saves repeats in that currency.
+    long? OriginalAmount = null,
+    string? OriginalCurrency = null,
+    string? Rate = null
 );

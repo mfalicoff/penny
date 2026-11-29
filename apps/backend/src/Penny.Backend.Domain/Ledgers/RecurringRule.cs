@@ -17,5 +17,8 @@ public sealed record RecurringRule(
     string Frequency,
     DateOnly NextDate,
     int AnchorDay,
-    bool Active
+    bool Active,
+    // Contract 2.8.0: the amount in another currency and the rate used; null for a rule in
+    // the home currency.
+    RuleForeignAmount? Foreign
 );

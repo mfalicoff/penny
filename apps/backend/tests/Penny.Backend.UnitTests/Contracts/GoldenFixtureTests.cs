@@ -174,6 +174,7 @@ public sealed class GoldenFixtureTests
         golden.Keys.ShouldNotBeEmpty();
         golden.Cases.ShouldNotBeEmpty();
         var dismissing = 0;
+        var foreignSuggestions = 0;
         foreach (var item in golden.Cases)
         {
             var body = new JsonObject
@@ -201,9 +202,24 @@ public sealed class GoldenFixtureTests
                 );
                 suggestion.EntryIds.Count.ShouldBe(suggestion.Count, item.Name);
                 suggestion.EntryIds.All(entryIds.Contains).ShouldBeTrue(item.Name);
+                // Contract 2.8.0: the schedule a suggestion in another currency saves is a
+                // valid rule in that currency.
+                Currencies
+                    .ForeignRuleProblem(
+                        suggestion.Total,
+                        suggestion.OriginalAmount,
+                        suggestion.OriginalCurrency,
+                        suggestion.Rate,
+                        false,
+                        write.Ledger.Currency
+                    )
+                    .ShouldBeNull(item.Name);
+                if (suggestion.OriginalCurrency is not null)
+                    foreignSuggestions++;
             }
         }
         dismissing.ShouldBeGreaterThan(0);
+        foreignSuggestions.ShouldBeGreaterThan(0);
         StrictJson
             .Read<FixtureManifest>("manifest.json")
             .Fixtures.Single(entry => entry.File == "recurring-suggestions.json")
