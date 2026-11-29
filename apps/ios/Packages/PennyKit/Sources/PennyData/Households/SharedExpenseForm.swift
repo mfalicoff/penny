@@ -628,6 +628,28 @@ public final class SharedExpenseFormModel {
         }
     }
 
+    /// A purchase from the Inbox that repeats (MAZ-291, `iphone-capture-repeat`): the expense it
+    /// was saved as is the first occurrence, so the schedule starts on the next one, as a
+    /// personal entry's rule does. Nil when it isn't saved yet or doesn't repeat; the failure
+    /// when the server refuses the schedule (the expense stays).
+    public func scheduleFollowing(_ frequency: RecurrenceFrequency) async -> Result<WireSharedRule, HouseholdFailure>? {
+        guard case .expense? = saved else { return nil }
+        guard case .success(let valid) = draft.validate(participants: participants) else { return nil }
+        var input = draft.ruleInput(valid, viewerId: viewerId, timezoneOffset: timezoneOffset())
+        input.frequency = frequency.rawValue
+        let next = Recurrence.next(after: draft.date, frequency: frequency, anchorDay: draft.date.day)
+        guard next.isWithinLedgerRange else { return .failure(HouseholdFailure(.invalid, LedgerRuleError.scheduleAfterLedgerRange.message)) }
+        input.nextDate = next.description
+        do {
+            let rule = try await household.service.createSharedRule(householdId: draft.householdId, input)
+            let household = household
+            Task { await household.didSave() }
+            return .success(rule)
+        } catch {
+            return .failure(HouseholdFailure(error))
+        }
+    }
+
     /// After a stale refusal: reopens the form on the current version, keeping nothing of the
     /// refused edit (it was based on a copy that no longer exists). False when it was deleted.
     public func reviewLatest() -> Bool {

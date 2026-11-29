@@ -8,6 +8,9 @@ public enum DeepLink: Equatable, Sendable {
     case home
     case activity
     case addEntry
+    /// Quick add (MAZ-291): Add entry as a new expense on the default account, what the Add expense
+    /// control opens: `penny:///entries/quick`.
+    case quickAdd
     case settings(SettingsPage)
     case households
     case household(id: String)
@@ -67,6 +70,7 @@ public enum DeepLink: Equatable, Sendable {
         switch (first, rest.count) {
         case ("transactions", 0): return .activity
         case ("entries", 1) where rest[0] == "new": return .addEntry
+        case ("entries", 1) where rest[0] == "quick": return .quickAdd
         case ("households", 0): return .households
         case ("households", 1): return householdLink(rest[0], query)
         case ("households", 3) where rest[1] == "expenses":

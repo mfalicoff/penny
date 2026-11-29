@@ -4,7 +4,7 @@ import { createExpense, refreshHousehold, timezoneOffsetMinutes } from "../../ap
 import { refreshPurchases, reopenPurchase, resolvePurchase } from "../../api/purchaseInbox";
 import { fetchRates, isOffline, lastKnownRates } from "../../api/rates";
 import { refreshInbox } from "../../api/receiptInbox";
-import type { CardAccount, Household, PurchaseInboxItem, SharedCategory } from "../../api/schemas";
+import type { CardAccount, ExpenseInput, Household, PurchaseInboxItem, SharedCategory } from "../../api/schemas";
 import { invalidateSearch } from "../../api/search";
 import { resolveRate } from "../entries/currency";
 import { buildEntry, entryChange, minorToInput, newDraft, type DraftRate, type EntryDraft } from "../entries/model";
@@ -57,17 +57,28 @@ export async function addPersonal(writer: Pick<LedgerWriter, "save" | "ledger">,
   return { entryId: result.built.transaction.id, offline: saved.savedOffline };
 }
 
-/** Adds the purchase to a household or shared trip, split equally and paid by the person, then records it. */
+/**
+ * Adds the purchase to a household or shared trip with who paid and how it's split (`./split.ts`
+ * `sharedMoney`: the total and splits in the household's currency, and what was paid when that's
+ * another currency), then records it.
+ */
 export async function addShared(
   item: PurchaseInboxItem,
   household: Pick<Household, "id">,
-  input: { title: string; totalCents: number; payerUserId: string; category: SharedCategory; date: string; accountId?: string | undefined; receiptId?: string | undefined },
+  input: {
+    title: string;
+    money: Pick<ExpenseInput, "totalCents" | "splitMode" | "allocations" | "originalAmount" | "originalCurrency" | "rate" | "rateStatus" | "rateDate">;
+    payerUserId: string;
+    category: SharedCategory;
+    date: string;
+    accountId?: string | undefined;
+    receiptId?: string | undefined;
+  },
 ): Promise<string> {
   const { expense } = await createExpense(household.id, {
     title: input.title,
-    totalCents: input.totalCents,
+    ...input.money,
     payerUserId: input.payerUserId,
-    splitMode: "equal",
     category: input.category,
     note: "",
     date: input.date,

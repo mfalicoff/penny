@@ -802,3 +802,386 @@ button.purchase-row__main {
 .inbox-empty .state__body {
   font-size: 0.9375rem;
 }
+
+/*
+ * The purchase dialog's Split page (MAZ-291 phase 3; cards web-capture-split-shares,
+ * web-capture-split-personal): it swaps into the right column in place with a `quick` fade (a
+ * fade stays under reduced motion), and the Date and Account rows move under the category.
+ */
+
+.purchase-sheet__page {
+  animation: pk-fade-in var(--pk-dur-quick) linear;
+}
+
+.purchase-sheet__details {
+  margin-top: 16px;
+}
+
+.purchase-sheet__details .entry-label {
+  margin: 0 0 4px;
+}
+
+.purchase-sheet--split .entry-dialog__main .entry-row {
+  padding-inline: 0;
+}
+
+.purchase-sheet--split .entry-dialog__main .entry-row + .entry-row::before {
+  left: 0;
+}
+
+/* The menu buttons and fields: the surface in light, as the column's own in dark (the cards' `.sel`, `.in`). */
+:root {
+  --purchase-split-field: var(--pk-surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --purchase-split-field: var(--pk-surface-2);
+  }
+}
+
+:root[data-theme="dark"] {
+  --purchase-split-field: var(--pk-surface-2);
+}
+
+.purchase-split {
+  display: grid;
+  align-content: start;
+}
+
+.purchase-split .entry-row {
+  padding-inline: 0;
+}
+
+.purchase-split .entry-row + .entry-row::before {
+  left: 0;
+}
+
+.purchase-split__row {
+  min-height: 46px;
+  height: auto;
+}
+
+.purchase-split__plain {
+  flex: 1;
+  font-size: 0.90625rem;
+}
+
+.purchase-split__method + .purchase-split__row {
+  border-top: 0.5px solid var(--pk-separator);
+}
+
+/* Amounts: the currency symbol in the field, right before the amount, as the card's "$20.00". */
+.purchase-split__field.purchase-split__field--money {
+  justify-content: flex-end;
+  gap: 0;
+  width: 104px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--purchase-split-field);
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+  font-weight: 600;
+  cursor: text;
+}
+
+.purchase-split__field--money:focus-within {
+  box-shadow: inset 0 0 0 2px var(--pk-tint);
+}
+
+.purchase-split__field--money:has(input[aria-invalid="true"]:not(:focus)) {
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+}
+
+.purchase-split__field.purchase-split__field--money input {
+  width: auto;
+  min-width: 1ch;
+  max-width: 80px;
+  outline: none;
+  height: 100%;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  text-align: start;
+}
+
+.purchase-split__field.purchase-split__field--money input:focus-visible {
+  box-shadow: none;
+}
+
+/* Add to and Paid by: the choice drawn as the card's menu button, with the real select over it. */
+.purchase-split__pick {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.purchase-split__shown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--purchase-split-field);
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+
+.purchase-split__shown b {
+  font-weight: 600;
+}
+
+.purchase-split__shown small {
+  overflow: hidden;
+  color: var(--pk-label-2);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+}
+
+.purchase-split__shown > .icon:last-child {
+  color: var(--pk-label-2);
+}
+
+.purchase-split__shown .pk-avatar {
+  margin-inline-start: -6px;
+}
+
+.purchase-split__native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.purchase-split__pick:has(.purchase-split__native:focus-visible) .purchase-split__shown {
+  outline: 2px solid var(--pk-tint);
+  outline-offset: 2px;
+}
+
+.purchase-split__method {
+  margin-top: 12px;
+}
+
+.purchase-split__method .choices__legend {
+  margin: 0 0 8px;
+  color: var(--pk-label-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.purchase-split__method .choices--segmented .choices__options {
+  margin-bottom: 10px;
+  padding: 3px;
+  border-radius: 9px;
+}
+
+.purchase-split__method .choices--segmented .choice {
+  min-height: 32px;
+  border-radius: 7px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.purchase-split__shares {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.purchase-split__share {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 0.5px solid var(--pk-separator);
+  font-size: 0.90625rem;
+}
+
+.purchase-split__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.purchase-split__value {
+  font-weight: 600;
+}
+
+.purchase-split__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.purchase-split__field small {
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}
+
+.purchase-split__field input {
+  width: 104px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--purchase-split-field);
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+  color: var(--pk-label);
+  font: inherit;
+  font-weight: 600;
+  text-align: end;
+}
+
+
+.purchase-split__field--percent input {
+  width: 64px;
+}
+
+.purchase-split__field input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--pk-tint);
+}
+
+.purchase-split__stepper {
+  margin-inline-start: auto;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--purchase-split-field);
+  box-shadow: inset 0 0 0 0.5px var(--pk-separator);
+}
+
+
+.purchase-split__stepper button {
+  width: 34px;
+  color: var(--pk-label-2);
+  font-size: 1.0625rem;
+}
+
+.purchase-split__stepper input {
+  width: 26px;
+  font-size: 0.9375rem;
+}
+
+.purchase-split__sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--pk-separator);
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}
+
+.purchase-split__adds {
+  color: var(--pk-label);
+  font-weight: 600;
+}
+
+.purchase-split__adds .icon {
+  vertical-align: -2px;
+}
+
+.purchase-split__off {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pk-danger) 12%, transparent);
+  color: var(--pk-danger);
+  font-size: 0.84375rem;
+  font-weight: 600;
+}
+
+.purchase-split__off .icon {
+  flex: none;
+}
+
+.purchase-split__yours {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--pk-fill);
+  font-size: 0.875rem;
+}
+
+.purchase-split__yours b {
+  font-size: 1.125rem;
+}
+
+.purchase-split__note {
+  margin: 12px 0 0;
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}
+
+/* Done (card web-capture-added): where each purchase went. */
+
+.purchase-went {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.purchase-went .icon {
+  flex: none;
+  color: var(--pk-label-2);
+}
+
+.purchase-went small {
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.purchase-went--muted {
+  color: var(--pk-label-2);
+  font-weight: 500;
+}
+
+.purchase-tile--gone {
+  background: var(--pk-fill);
+  color: var(--pk-label-3);
+}
+
+/* The card draws it in --pk-label-3; --pk-label-2 keeps the text readable (4.5:1), and the strike says it. */
+.purchase-amount--struck del {
+  color: var(--pk-label-2);
+  font-weight: 500;
+}
+
+/* Done keeps To review's action column free, so amounts line up with it. */
+.purchase-list:not([aria-label="Purchases to review"]) .purchase-row__main {
+  padding-inline-end: 224px;
+}
+
+@media (hover: none), (max-width: 719px) {
+  .purchase-list:not([aria-label="Purchases to review"]) .purchase-row__main {
+    padding-inline-end: 14px;
+  }
+}
+
+.purchase-done__note {
+  max-width: 880px;
+  margin: 10px 0 0;
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}

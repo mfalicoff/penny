@@ -122,7 +122,7 @@ describe("Add", () => {
     expect(await screen.findByRole("heading", { name: "Nothing to review" })).toBeInTheDocument();
   });
 
-  it("adds it to a household, split equally and paid by you", async () => {
+  it("adds it to a household from the Split page, split equally and paid by you", async () => {
     const server = inboxServer({ ledger, purchases: [purchase(1, { merchant: "Metro", amount: 5418 })], shared: { id: "s1", householdId: "h1", title: "x", totalCents: 100, date: "2026-11-01", revision: 1 } });
     const created: unknown[] = [];
     const base = server.fetchMock.getMockImplementation();
@@ -165,11 +165,12 @@ describe("Add", () => {
     renderApp("/receipts");
     await user.click(await within(await purchaseList()).findByRole("button", { name: /^Metro/ }));
     const sheet = await screen.findByRole("dialog", { name: "Purchase" });
+    await user.click(within(sheet).getByRole("button", { name: /^Split\s*Just me$/ }));
     await waitFor(() => {
-      expect(within(sheet).getByRole("option", { name: "Maison" })).toBeInTheDocument();
+      expect(within(sheet).getByRole("option", { name: "Maison · 2 people · CAD" })).toBeInTheDocument();
     });
-    await user.selectOptions(within(sheet).getByLabelText("Split"), "Maison");
-    expect(within(sheet).getByText("$27.09")).toBeInTheDocument();
+    await user.selectOptions(within(sheet).getByLabelText("Add to"), "h1");
+    expect(await within(sheet).findByText("Sam owes you $27.09. The expense is added to Maison for both of you.")).toBeInTheDocument();
     await user.click(within(sheet).getByRole("button", { name: /Add to Maison/ }));
     await waitFor(() => {
       expect(server.inbox.resolutions[0]?.body).toEqual({ outcome: "added", entryId: "new-expense", householdId: "h1" });

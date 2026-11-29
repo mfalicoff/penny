@@ -20,7 +20,7 @@ struct PurchaseSheet: View {
 
     enum Mode { case match, add, split }
     enum Overlay: String, Identifiable {
-        case category, account, date, rate, details
+        case category, account, date, rate
         var id: String { rawValue }
     }
 
@@ -29,10 +29,9 @@ struct PurchaseSheet: View {
     @State private var categoryId: String
     @State private var accountId: String?
     @State private var dateText: String
-    @State private var tripId: String?
-    @State private var note = ""
-    @State private var householdId: String?
-    @State private var split: SharedExpenseFormModel?
+    /// Split and "Receipt, repeat, trip": what they chose.
+    @State private var pages: PurchasePagesModel
+    @State private var page: PurchasePage?
     @State private var overlay: Overlay?
     @State private var rateText = ""
     @State private var working = false
@@ -50,7 +49,11 @@ struct PurchaseSheet: View {
             initialValue: facts.suggestion?.category.id ?? ledger.categoriesByUse(.expense).first?.id ?? "")
         _accountId = State(initialValue: facts.account?.id)
         _dateText = State(initialValue: PurchaseInboxRules.day(facts.item.capturedAt).description)
+        _pages = State(initialValue: PurchasePagesModel(item: facts.item))
     }
+
+    private var split: SharedExpenseFormModel? { pages.target == nil ? nil : pages.shared }
+    private var householdId: String? { pages.target }
 
     private var item: WirePurchaseInboxItem { facts.item }
     private var home: String { ledger.currency.rawValue }
@@ -87,11 +90,66 @@ struct PurchaseSheet: View {
         .sheet(item: $overlay) { overlay in
             sheet(overlay).environment(shell)
         }
-        .onChange(of: householdId) { _, id in chooseHousehold(id) }
+        .modifier(PurchasePagePresentation(page: $page, inPane: inPane) { page in
+            pageView(page)
+        })
         // The households Split offers; the Shared tab may not have read them yet.
         .task {
+            if pages.upload == nil {
+                let pages = pages
+                pages.upload = ReceiptUploadModel(transfers: shell.receipts) { pages.receipt = $0 }
+            }
             if shell.households.isAvailable, shell.households.load == .idle { await shell.households.refresh() }
         }
+    }
+
+    // MARK: Pages
+
+    private var pageSubtitle: String {
+        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return "\(name.isEmpty ? item.merchant : name) · \(PurchaseText.paid(item, home: home))"
+    }
+
+    @ViewBuilder
+    private func pageView(_ page: PurchasePage) -> some View {
+        switch page {
+        case .split:
+            PurchaseSplitPage(
+                pages: pages, household: { id in shell.households.households.first { $0.id == id } },
+                households: shell.households.isAvailable ? PurchaseSplitText.ordered(shell.households.households) : [],
+                subtitle: pageSubtitle, twoColumn: inPane, choose: choose
+            ) {
+                self.page = nil
+                mode = pages.target == nil ? .add : .split
+            }
+        case .details:
+            PurchaseDetailsPage(
+                pages: pages, ledger: ledger, title: title, date: date, subtitle: pageSubtitle, twoColumn: inPane
+            ) {
+                self.page = nil
+            }
+        }
+    }
+
+    /// "Just me", "Split 3 ways", "Your share $10.00".
+    private var personalSplitValue: String {
+        switch pages.personalSplit {
+        case .full: return "Just me"
+        case .equal: return "Split \(pages.people) ways"
+        case .amount, .percent:
+            guard case .success(let share) = pages.personalShare else { return "Just me" }
+            return "Yours \(MoneyFormat.amount(share, currency: item.currency))"
+        }
+    }
+
+    /// "Receipt · Weekly · Montréal weekend · Note".
+    private var detailsValue: String? {
+        var parts: [String] = []
+        if pages.receipt != nil { parts.append("Receipt") }
+        if let frequency = pages.frequency { parts.append(SharedFormText.frequency(frequency)) }
+        if let trip = pages.tripId.flatMap({ ledger.trip(id: $0) }) { parts.append(trip.name) }
+        if !pages.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { parts.append("Note") }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     // MARK: Hero
@@ -167,17 +225,12 @@ struct PurchaseSheet: View {
             .accessibilityIdentifier("purchase.date")
             accountRow
             if item.currency != home { rateRow }
-            if canSplit {
-                DetailButtonRow(symbol: "person.2", title: "Split", value: "Just me") {
-                    mode = .split
-                }
-                .accessibilityIdentifier("purchase.split")
+            DetailButtonRow(symbol: "person.2", title: "Split", value: personalSplitValue) {
+                page = .split
             }
-            DetailButtonRow(
-                symbol: "ellipsis", title: "Receipt, repeat, trip",
-                value: tripId.flatMap { ledger.trip(id: $0)?.name }
-            ) {
-                overlay = .details
+            .accessibilityIdentifier("purchase.split")
+            DetailButtonRow(symbol: "ellipsis", title: "Receipt, repeat, trip", value: detailsValue) {
+                page = .details
             }
             .accessibilityIdentifier("purchase.details")
         }
@@ -209,10 +262,6 @@ struct PurchaseSheet: View {
             overlay = .rate
         }
         .accessibilityIdentifier("purchase.rate")
-    }
-
-    private var canSplit: Bool {
-        shell.households.isAvailable && !shell.households.households.isEmpty
     }
 
     /// The bottom buttons: the mode's primary action, then Discard (side by side on iPad).
@@ -267,7 +316,7 @@ struct PurchaseSheet: View {
         }
         if let failure = await shell.addPurchase(
             item, title: trimmed, categoryId: categoryId, accountId: accountId, date: date, rate: rate,
-            tripId: tripId, note: note)
+            extras: pages.extras)
         {
             problem = failure
         } else {
@@ -285,11 +334,8 @@ struct PurchaseSheet: View {
 
     // MARK: Split
 
-    private struct Target: Identifiable {
-        let household: WireHousehold
-        var id: String { household.id }
-    }
-
+    /// `iphone-capture-split`: where it goes, then Paid by, Split and your share; each opens the
+    /// Split page.
     @ViewBuilder private var splitContent: some View {
         DetailCard {
             DetailButtonRow(
@@ -304,23 +350,22 @@ struct PurchaseSheet: View {
             .accessibilityIdentifier("purchase.category")
             accountRow
         }
-        let households = shell.households.households
+        let households = PurchaseSplitText.ordered(shell.households.households)
         VStack(alignment: .leading, spacing: 8) {
             Text("Split with").cardSectionHeader().padding(.horizontal, 4)
             DetailCard {
-                SplitTargetRow(symbol: "person.badge.plus", title: "Just me", detail: nil, selected: householdId == nil)
-                {
-                    householdId = nil
+                PurchaseChoiceRow(symbol: "person.badge.plus", title: "Just me", detail: nil, selected: householdId == nil) {
+                    choose(nil)
                     mode = .add
                 }
                 .accessibilityIdentifier("purchaseSplit.justMe")
-                ForEach(households.map(Target.init)) { target in
-                    SplitTargetRow(
-                        symbol: target.household.trip == nil ? "person.2" : "airplane",
-                        title: target.household.name, detail: targetDetail(target.household),
+                ForEach(households, id: \.id) { target in
+                    PurchaseChoiceRow(
+                        symbol: target.trip == nil ? "person.2" : "airplane",
+                        title: target.name, detail: targetDetail(target),
                         selected: householdId == target.id
                     ) {
-                        householdId = target.id
+                        choose(target.id)
                     }
                     .accessibilityIdentifier("purchaseSplit.household.\(target.id)")
                 }
@@ -348,39 +393,37 @@ struct PurchaseSheet: View {
     @ViewBuilder
     private func splitDetails(_ split: SharedExpenseFormModel, household: WireHousehold) -> some View {
         let people = split.household.people
-        let currency = household.currency
         VStack(alignment: .leading, spacing: 8) {
             Text("In \(household.name)").cardSectionHeader().padding(.horizontal, 4)
             DetailCard {
-                DetailRow(title: "Paid by") {
-                    Menu {
-                        ForEach(people.current, id: \.userId) { member in
-                            Button(people.name(member.userId)) { split.draft.payerId = member.userId }
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(people.name(split.draft.payerId)).foregroundStyle(PennyColor.secondaryLabel)
-                            Image(systemName: "chevron.up.chevron.down").font(.footnote)
-                                .foregroundStyle(PennyColor.tertiaryLabel)
-                        }
-                    }
-                    .accessibilityIdentifier("purchaseSplit.payer")
+                DetailButtonRow(
+                    title: "Paid by",
+                    value: split.draft.payerId == people.meId ? "You" : people.name(split.draft.payerId)
+                ) {
+                    page = .split
                 }
-                DetailRow(title: "Split") {
-                    Text("Equally").foregroundStyle(PennyColor.secondaryLabel)
+                .accessibilityIdentifier("purchaseSplit.payer")
+                DetailButtonRow(title: "Split", value: PurchaseSheetText.method(split.draft.mode)) {
+                    page = .split
                 }
+                .accessibilityIdentifier("purchaseSplit.method")
                 DetailRow(title: "Your share") {
-                    if let share = split.viewerShare {
-                        Text(MoneyFormat.amount(share, currency: currency)).font(.body.weight(.bold).monospacedDigit())
+                    if let share = pages.paidViewerShare {
+                        Text(MoneyFormat.amount(share, currency: item.currency))
+                            .font(.body.weight(.bold).monospacedDigit())
                     }
                 }
                 .accessibilityIdentifier("purchaseSplit.share")
             }
-            if let note = splitNote(split, household: household) {
-                Text(note).font(.footnote).foregroundStyle(PennyColor.secondaryLabel).padding(.horizontal, 4)
+            if case .success? = pages.paidPreview {
+                Text(PurchaseSplitText.sharedNote(pages, shared: split, household: household))
+                    .font(.footnote).foregroundStyle(PennyColor.secondaryLabel).padding(.horizontal, 4)
+            } else if split.draft.totalCents == nil {
+                Text(PurchaseSplitText.noRate(item, household: household))
+                    .font(.footnote).foregroundStyle(PennyColor.secondaryLabel).padding(.horizontal, 4)
             }
             if let problem = split.problem {
-                Text(problem.message(money: { MoneyFormat.amount($0, currency: currency) }))
+                Text(problem.message(money: { MoneyFormat.amount($0, currency: household.currency) }))
                     .font(.footnote).foregroundStyle(PennyColor.danger)
             } else if let failure = split.failure {
                 Text(failure.message).font(.footnote).foregroundStyle(PennyColor.danger)
@@ -389,44 +432,35 @@ struct PurchaseSheet: View {
         PennyButton("Add to \(household.name)", systemImage: "person.2") {
             Task { await perform { await addShared(split, household: household) } }
         }
-        .disabled(working || !available || split.isSaving || split.draft.totalCents == nil)
+        .disabled(working || !available || split.isSaving || !pages.isValid)
         .accessibilityIdentifier("purchaseSplit.add")
     }
 
-    /// "Jo owes you $27.09. The expense is added to Apartment for both of you."
-    private func splitNote(_ split: SharedExpenseFormModel, household: WireHousehold) -> String? {
-        guard split.draft.totalCents != nil else {
-            return
-                "Penny has no \(item.currency) to \(household.currency) rate for this day yet, so it can't be added to \(household.name). Try again when you're online, or add it just for you."
-        }
-        let people = split.household.people
-        let others = people.current.filter { $0.userId != people.meId }
-        let everyone = others.count == 1 ? "both of you" : "everyone in it"
-        let added = "The expense is added to \(household.name) for \(everyone)."
-        guard split.draft.payerId == people.meId, others.count == 1, let share = split.viewerShare,
-            let total = split.draft.totalCents
-        else { return added }
-        let owed = MoneyFormat.amount(total - share, currency: household.currency)
-        return "\(people.name(others[0].userId)) owes you \(owed). \(added)"
-    }
-
-    /// A new shared expense for the purchase (contract 2.6.0): paid in the purchase's currency and, in a
-    /// household with another currency, converted at the purchase day's rate into the household's, with
-    /// the amount as paid and the rate kept on the expense. A rate typed in this sheet applies when the
-    /// household uses the ledger's currency and the server has none.
-    private func chooseHousehold(_ id: String?) {
+    /// Where the purchase goes (nil: Just me). A household's shared expense starts paid by you,
+    /// split equally, in the purchase's currency: in a household with another currency it's
+    /// converted at the purchase day's rate (contract 2.6.0), with the amount as paid and the rate
+    /// kept on the expense. A rate typed in this sheet applies when the household uses the
+    /// ledger's currency and the server has none.
+    private func choose(_ id: String?) {
+        withAnimation(.snappy(duration: 0.2)) { pages.target = id }
         guard let id, let model = shell.households.model(for: id) else {
-            split = nil
+            pages.shared = nil
+            pages.householdRate = nil
             return
         }
-        split = nil
+        if pages.shared?.draft.householdId == id { return }
+        pages.shared = nil
+        pages.householdRate = nil
+        pages.loadingTarget = true
         Task {
+            defer { if pages.target == id { pages.loadingTarget = false } }
             if model.detail == nil { await model.refresh() }
-            guard householdId == id, let household = model.household, let me = model.people.meId else { return }
+            guard pages.target == id, let household = model.household, let me = model.people.meId else { return }
             var draft = SharedExpenseDraft(
                 householdId: id, payerId: me, today: date,
                 category: category.map(WireSharedCategory.init) ?? WireSharedCategory.other)
             draft.currency = household.currency
+            var householdRate: RateChoice?
             if household.currency != item.currency {
                 draft.setPaidCurrency(item.currency)
                 if case .found(let choice, _) = await shell.rates.lookup(
@@ -436,13 +470,21 @@ struct PurchaseSheet: View {
                 } else if household.currency == home, let rate {
                     draft.applyRate(rate)
                 }
+                if case .found(let choice, _) = await shell.rates.lookup(
+                    household.currency, base: item.currency, date: date)
+                {
+                    householdRate = choice
+                }
             }
             draft.amountText = SharedExpenseDraft.amountText(item.amount, currency: item.currency)
             draft.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
             draft.accountId = accountId
             draft.focus = nil
-            guard householdId == id else { return }
-            split = SharedExpenseFormModel(draft: draft, household: model)
+            guard pages.target == id else { return }
+            pages.householdRate = householdRate
+            withAnimation(.snappy(duration: 0.2)) {
+                pages.shared = SharedExpenseFormModel(draft: draft, household: model)
+            }
         }
     }
 
@@ -450,14 +492,29 @@ struct PurchaseSheet: View {
         split.draft.title = title.trimmingCharacters(in: .whitespacesAndNewlines)
         if let category { split.draft.category = WireSharedCategory(category) }
         if split.draft.payerId != split.household.people.meId { split.draft.accountId = nil }
-        guard case .expense(let expense)? = await split.save() else { return }
+        split.draft.note = pages.note
+        split.draft.receipt = pages.receipt
+        split.draft.repeats = nil
+        let typed = split.draft.exactTexts
+        pages.prepareSharedForSave()
+        guard case .expense(let expense)? = await split.save() else {
+            pages.restorePaidShares(typed)
+            return
+        }
+        if pages.receipt != nil { Task { await shell.receiptInbox.linksChanged() } }
         if let failure = await shell.purchaseInbox.resolve(
             item, WirePurchaseResolution(outcome: .added, entryId: expense.id, householdId: household.id))
         {
             problem = "The expense was added to \(household.name), but the purchase is still in your Inbox. \(failure)"
             return
         }
-        shell.notify("Expense added", detail: "\(expense.title) · \(household.name)")
+        var detail = "\(expense.title) · \(household.name)"
+        if let frequency = pages.frequency, !split.draft.isForeign,
+            case .failure(let failure)? = await split.scheduleFollowing(frequency)
+        {
+            detail += ". It doesn't repeat yet: \(failure.message)"
+        }
+        shell.notify("Expense added", detail: detail)
         close()
     }
 
@@ -541,8 +598,6 @@ struct PurchaseSheet: View {
             EntryDatePickerSheet(date: $dateText, today: shell.today)
         case .rate:
             rateSheet
-        case .details:
-            detailsSheet
         }
     }
 
@@ -581,37 +636,6 @@ struct PurchaseSheet: View {
         .presentationDetents([.medium])
     }
 
-    private var detailsSheet: some View {
-        NavigationStack {
-            Form {
-                let trips = ledger.trips.filter { $0.sharedHouseholdId == nil }
-                if !trips.isEmpty {
-                    Picker("Trip", selection: $tripId) {
-                        Text("None").tag(String?.none)
-                        ForEach(trips, id: \.id) { trip in Text(trip.name).tag(Optional(trip.id)) }
-                    }
-                    .accessibilityIdentifier("purchase.trip")
-                }
-                Section("Note") {
-                    TextField("Note", text: $note, axis: .vertical)
-                        .accessibilityIdentifier("purchase.note")
-                }
-                Section {
-                } footer: {
-                    Text("To add a receipt or repeat this expense, open it in Activity once it's added.")
-                }
-            }
-            .navigationTitle("Receipt, repeat, trip")
-            .toolbarTitleDisplayModeInline()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", systemImage: "checkmark") { overlay = nil }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-    }
-
     private func dayText(_ day: CalendarDate) -> String {
         DayText.date(day).formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
     }
@@ -621,6 +645,8 @@ struct PurchaseSheet: View {
 
 /// The cards' grouped rows on the sheet's background (a solid surface, rounded).
 struct DetailCard<Content: View>: View {
+    /// Where the dividers start: past a row's 30pt tile, or at the text for rows without one.
+    var dividerInset: Double = 58
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -628,7 +654,7 @@ struct DetailCard<Content: View>: View {
             Group(subviews: content) { subviews in
                 ForEach(Array(subviews.enumerated()), id: \.offset) { index, subview in
                     subview
-                    if index < subviews.count - 1 { Divider().padding(.leading, 58) }
+                    if index < subviews.count - 1 { Divider().padding(.leading, dividerInset) }
                 }
             }
         }
@@ -716,39 +742,6 @@ struct DetailTile: View {
     }
 }
 
-/// Just me, a household or a shared trip in Split with, checked when chosen.
-private struct SplitTargetRow: View {
-    let symbol: String
-    let title: String
-    let detail: String?
-    let selected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                DetailTile(symbol: symbol)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(verbatim: title).foregroundStyle(PennyColor.label)
-                    if let detail {
-                        Text(verbatim: detail).font(.footnote).foregroundStyle(PennyColor.secondaryLabel)
-                    }
-                }
-                Spacer(minLength: 12)
-                if selected {
-                    Image(systemName: "checkmark").font(.body.weight(.semibold)).foregroundStyle(PennyColor.tint)
-                }
-            }
-            .padding(.horizontal, 16)
-            .frame(minHeight: 56)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}
-
 /// An emailed receipt or an entry that may be the same purchase, with Attach to this.
 private struct MatchCard: View {
     let match: PurchaseInboxRules.Match
@@ -820,5 +813,40 @@ private struct PurchaseReceiptThumbnail: View {
         .background(PennyColor.background, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(PennyColor.separator))
         .accessibilityHidden(true)
+    }
+}
+
+/// iPhone pushes the purchase's pages inside its sheet; iPad opens them as a wide form sheet over
+/// the Inbox (`ipad-capture-split-shares`, `ipad-capture-details`).
+private struct PurchasePagePresentation<Page: View>: ViewModifier {
+    @Environment(ShellModel.self) private var shell
+    @Binding var page: PurchasePage?
+    let inPane: Bool
+    @ViewBuilder let content: (PurchasePage) -> Page
+
+    func body(content view: Content) -> some View {
+        if inPane {
+            view.sheet(item: $page) { page in
+                NavigationStack { content(page) }
+                    .environment(shell)
+                    // The cards' two-column sheet, centered over the Inbox: wider than a form, not the page.
+                    .frame(idealWidth: 800, idealHeight: 640)
+                    .presentationSizing(.form.fitted(horizontal: true, vertical: true))
+            }
+            .sensoryFeedback(.impact(weight: .light), trigger: page) { _, new in new != nil }
+        } else {
+            view.navigationDestination(item: $page) { page in content(page) }
+                .sensoryFeedback(.selection, trigger: page) { _, new in new != nil }
+        }
+    }
+}
+
+enum PurchaseSheetText {
+    static func method(_ mode: SharedSplitMode) -> String {
+        switch mode {
+        case .equal: "Equally"
+        case .exact: "By amount"
+        case .percent: "By percent"
+        }
     }
 }

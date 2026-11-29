@@ -159,6 +159,8 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
             try penny.wait(for: Purchases.splitHousehold(tripID), timeout: 20)
             try penny.wait(for: Purchases.splitHousehold(household))
             try penny.tap(Purchases.splitHousehold(target))
+            // The Split page (MAZ-291 phase 3): Done returns to the sheet on the household.
+            try penny.tap(Purchases.splitDone, timeout: 20)
             try penny.wait(for: Purchases.splitShare, timeout: 20)
             if purchase == bakeryID { screenshot("purchase-split-trip") }
             try penny.tap(Purchases.splitAdd)
@@ -197,6 +199,7 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         try penny.tap(Purchases.row(bakeryID), timeout: 30)
         try penny.tap(Purchases.split)
         try penny.tap(Purchases.splitHousehold(household), timeout: 20)
+        try penny.tap(Purchases.splitDone, timeout: 20)
         try penny.wait(for: Purchases.splitShare, timeout: 20)
         screenshot("purchase-split-eur")
         try penny.tap(Purchases.splitAdd)
@@ -211,6 +214,87 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         let done = try await purchases(account, status: "done").first { $0["id"] as? String == bakeryID }
         XCTAssertEqual(done?["householdId"] as? String, household)
     }
+
+    /// The purchase sheet's pages (MAZ-291 phase 3): kept personal and "split 3 ways" on the Split
+    /// page, then weekly with a note on "Receipt, repeat, trip". Add saves your share of the total,
+    /// the head count, the note, and a weekly schedule starting the week after.
+    @MainActor
+    func test_whenAPurchaseIsSplitThreeWaysAndRepeats_Inbox_ShouldSaveYourShareAndASchedule() async throws {
+        let stack = try await stack()
+        let account = try await makeAccount("purchase-pages")
+        let bakeryID = try await seedPurchases(account)
+        let penny = try await launch()
+        try penny.signIn(email: account.email, password: account.password)
+        try openInbox(penny)
+        try penny.tap(Purchases.row(bakeryID), timeout: 30)
+
+        try penny.tap(Purchases.split)
+        try penny.wait(for: Purchases.splitScreen, timeout: 20)
+        let mode = try penny.wait(for: Purchases.splitPersonalMode)
+        mode.buttons["Equally"].tap()
+        try penny.tap("split.people.increment")
+        XCTAssertTrue(penny.app.staticTexts["$4.17"].waitForExistence(timeout: 5), "a third of $12.50, rounded")
+        screenshot("purchase-split-personal")
+        try penny.tap(Purchases.splitDone)
+        try penny.wait(for: Purchases.add)
+
+        try penny.tap(Purchases.details)
+        try penny.wait(for: Purchases.detailsScreen, timeout: 20)
+        let repeats = try penny.wait(for: Purchases.detailsRepeat)
+        repeats.buttons["Weekly"].tap()
+        try penny.wait(for: Purchases.detailsNext)
+        try penny.replaceText("Weekly treat", in: Purchases.detailsNote)
+        screenshot("purchase-details-weekly")
+        try penny.tap(Purchases.detailsDone)
+
+        try penny.tap(Purchases.add)
+        try penny.waitForAbsence(of: Purchases.row(bakeryID), timeout: 20)
+        let ledger = try await stack.waitForLedger(token: account.token, timeout: 30) { ledger in
+            LedgerJSON.transaction(ledger, title: bakery) != nil
+        }
+        let entry = try XCTUnwrap(LedgerJSON.transaction(ledger, title: bakery))
+        XCTAssertEqual(entry["total"] as? Int, 1250)
+        XCTAssertEqual(entry["participants"] as? Int, 3)
+        XCTAssertLessThan(try XCTUnwrap(entry["share"] as? Int), 1250)
+        XCTAssertEqual(entry["note"] as? String, "Weekly treat")
+        let rules = ledger["recurring"] as? [[String: Any]] ?? []
+        let rule = try XCTUnwrap(rules.first { $0["id"] as? String == entry["recurringId"] as? String })
+        XCTAssertEqual(rule["frequency"] as? String, "weekly")
+    }
+
+    /// A household purchase split by amounts: Done stays off until the shares add up, and the shared
+    /// expense saves the amounts typed.
+    @MainActor
+    func test_whenAPurchaseIsSplitByAmounts_Inbox_ShouldWaitForSharesThatAddUp() async throws {
+        let stack = try await stack()
+        let account = try await makeAccount("purchase-amounts")
+        let bakeryID = try await seedPurchases(account)
+        let household = try await stack.createHousehold(token: account.token, name: "Flat \(Device.name)")
+        let penny = try await launch()
+        try penny.signIn(email: account.email, password: account.password)
+        try openInbox(penny)
+        try penny.tap(Purchases.row(bakeryID), timeout: 30)
+        try penny.tap(Purchases.split)
+        try penny.tap(Purchases.splitHousehold(household), timeout: 20)
+        let mode = try penny.wait(for: Purchases.splitMode, timeout: 30)
+        mode.buttons["Amounts"].tap()
+        let field = penny.app.textFields
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", Purchases.splitField(""))).firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        let id = try XCTUnwrap(field.identifier.split(separator: ".").last.map(String.init))
+        try penny.replaceText("10.00", in: Purchases.splitField(id))
+        try penny.wait(for: Purchases.splitLeftToAssign)
+        XCTAssertFalse(penny.element(Purchases.splitDone).isEnabled, "Done stays off until the shares add up")
+        try penny.replaceText("12.50", in: Purchases.splitField(id))
+        try penny.waitForAbsence(of: Purchases.splitLeftToAssign)
+        try penny.tap(Purchases.splitDone)
+        try penny.tap(Purchases.splitAdd, timeout: 20)
+        try penny.waitForAbsence(of: Purchases.row(bakeryID), timeout: 20)
+        let expenses = try await stack.expenses(token: account.token, household: household)
+        XCTAssertEqual(expenses.first?["totalCents"] as? Int, 1250)
+        XCTAssertEqual(expenses.first?["splitMode"] as? String, "exact")
+    }
+
 
     /// Settings › Shortcuts: Set up a card seen in a purchase, pick its account and save; the server
     /// holds the mapping. Removing it empties the mapping again.

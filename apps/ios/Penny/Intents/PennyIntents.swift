@@ -155,7 +155,8 @@ struct UndoExpenseIntent: AppIntent {
 /// The result card's Open in Penny: Activity, where the new expense is.
 struct OpenInPennyIntent: AppIntent {
     static let title: LocalizedStringResource = "Open in Penny"
-    static let isDiscoverable = false
+    // Listed in Shortcuts › Penny with Add expense and Capture purchase (`iphone-shortcuts-app-tile`).
+    static let description = IntentDescription("Opens Penny on your entries.")
     static let openAppWhenRun = true
 
     init() {}

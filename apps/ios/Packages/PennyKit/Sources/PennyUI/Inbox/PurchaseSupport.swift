@@ -208,33 +208,37 @@ extension ShellModel {
 
     /// Add: saves the expense on this device (it syncs like any entry), then takes the purchase out
     /// of To review. Undo removes the expense and puts the purchase back. Returns the failure.
+    /// `extras` are the purchase sheet's pages: the personal split, a receipt, a repeat (which
+    /// starts a schedule in Recurring, as Add entry does), a trip and a note.
     func addPurchase(
         _ item: WirePurchaseInboxItem, title: String, categoryId: String, accountId: String?,
-        date: CalendarDate, rate: RateChoice?, tripId: String? = nil, note: String = "",
-        receipt: ReceiptReference? = nil
+        date: CalendarDate, rate: RateChoice?, extras: PurchaseInboxRules.Extras = .init()
     ) async -> String? {
         guard let ledger = workspace.load.ledger else {
             return SaveFailure.unavailable("Wait for your entries to load.").message
         }
-        var entry: LedgerEntry
+        let draft = PurchaseInboxRules.draft(
+            item, title: title, categoryId: categoryId, accountId: accountId, date: date,
+            home: ledger.currency.rawValue, rate: rate, extras: extras)
+        let entry: LedgerEntry
+        let rule: RecurringRule?
         do throws(LedgerRuleError) {
-            entry = try PurchaseInboxRules.entry(
-                item, id: UUID().uuidString.lowercased(), title: title, categoryId: categoryId, accountId: accountId,
-                date: date, home: ledger.currency.rawValue, rate: rate, receipt: receipt)
+            (entry, rule) = try draft.build(
+                categories: ledger.categories, home: ledger.currency, makeID: { UUID().uuidString.lowercased() })
         } catch {
             return error == .missingRate ? "Enter the exchange rate." : error.message
         }
-        entry.tripId = tripId
-        entry.note = note
         let summary = ChangeSummary(
             title: "Expense added",
             detail: "\(entry.title) · \(PurchaseText.paid(item, home: ledger.currency.rawValue))",
             kind: .expense, categoryId: categoryId, entryId: entry.id)
-        if let failure = await commit(.saveEntry(entry), summary: summary) { return failure.message }
+        if let failure = await commit(.saveEntry(entry, original: nil, rule: rule), summary: summary) {
+            return failure.message
+        }
         if let failure = await purchaseInbox.resolve(item, WirePurchaseResolution(outcome: .added, entryId: entry.id)) {
             return "The expense was added, but the purchase is still in your Inbox. \(failure)"
         }
-        if receipt != nil { Task { await receiptInbox.linksChanged() } }
+        if extras.receipt != nil { Task { await receiptInbox.linksChanged() } }
         let inbox = purchaseInbox
         let resolvedID = purchaseInbox.done.first { $0.entryId == entry.id }?.id
         alsoOnUndo {
@@ -278,7 +282,7 @@ extension ShellModel {
         return await addPurchase(
             facts.item, title: facts.item.merchant, categoryId: category.id, accountId: facts.account?.id,
             date: PurchaseInboxRules.day(facts.item.capturedAt), rate: facts.rate,
-            receipt: ReceiptInboxRules.reference(file))
+            extras: .init(receipt: ReceiptInboxRules.reference(file)))
     }
 
     /// Discard, with Undo in the toast (`iphone-capture-discard`).

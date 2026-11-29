@@ -21,6 +21,7 @@ The extension's identity is frozen for TestFlight/App Store continuity, so widge
 | --- | --- |
 | Extension bundle id | `com.mfalicoff.penny.ExpoWidgetsTarget` (the name predates the native app; never rename it. The product is `PennyWidgets.appex`) |
 | Widget kinds | `BalanceChartWidget` (Monthly balance), `RecentExpensesWidget` (Recent expenses) |
+| Control kind | `com.mfalicoff.penny.AddExpenseControl` (Add expense, MAZ-291): new, awaiting the owner's approval in its pull request; frozen once released, like the widget kinds |
 | App Group | `group.com.mfalicoff.penny`, in both `Penny.entitlements` and `PennyWidgets.entitlements` |
 
 No new entitlement: both App IDs already have the App Group from earlier builds ([widget App Groups setup](ipa.md#widget-app-groups-setup)). A device or archive build signs the extension with the same team as the app (`Signing.local.xcconfig`); automatic signing uses the existing `ExpoWidgetsTarget` App ID. If that App ID or its App Group is missing, the archive fails to sign rather than shipping widgets that can't read the snapshot. Simulator builds sign ad hoc and embed the entitlements.
@@ -130,3 +131,9 @@ Manual, on a simulator and then a device: sign in, add both widgets in every fam
 
 - The widgets show what this device last synced; changes from other devices appear after the app syncs.
 - There is no in-app switch to hide amounts in widgets; iOS's locked-device redaction and removing the widget are the controls.
+
+## Add expense control (MAZ-291)
+
+`AddExpenseControl` (`PennyWidgets/AddExpenseControl.swift`) is a control in the same extension: Control Center, the Lock Screen and the Action button. It shows Penny's custom symbol `penny.add-expense` with the title **Add expense** (cards `iphone-control-center`, `iphone-control-lock-screen`, `iphone-control-action-button`, `iphone-control-symbol`). Its action, `OpenQuickAddIntent`, is declared in both the extension and the app (`Penny/Intents/OpenQuickAddIntent.swift`) under the same name, so the system runs it in the app: it opens `penny:///entries/quick` (`DeepLink.quickAdd`), and Add entry opens as a new expense on the default account, the one your expenses use most (`EntryEditor.startQuickAdd`, `iphone-control-quick-add`). On a locked iPhone, iOS asks for Face ID first. The control needs no App Group data and no entitlement.
+
+The symbol is `PennyWidgets/Assets.xcassets/penny.add-expense.symbolset`, an SF Symbols template (Regular, medium) whose filled outline was traced from `docs/design/penny-ios/symbols/penny-add-expense.svg` (the design source uses strokes and masks, which symbol templates don't take). The system draws it light, dark, tinted or monochrome. To redraw it, change the design SVG and export it from the SF Symbols app as a template, keeping the name.

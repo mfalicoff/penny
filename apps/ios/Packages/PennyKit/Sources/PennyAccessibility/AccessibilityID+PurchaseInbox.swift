@@ -27,8 +27,6 @@ extension AccessibilityID {
         public static let rateSave = "purchase.rateSave"
         public static let split = "purchase.split"
         public static let details = "purchase.details"
-        public static let trip = "purchase.trip"
-        public static let note = "purchase.note"
         public static let category = "purchase.category"
         public static let add = "purchase.add"
         public static let addNew = "purchase.addNew"
@@ -37,6 +35,41 @@ extension AccessibilityID {
         public static let splitPayer = "purchaseSplit.payer"
         public static let splitShare = "purchaseSplit.share"
         public static let splitAdd = "purchaseSplit.add"
+        public static let splitMethod = "purchaseSplit.method"
+
+        // The Split page (MAZ-291 phase 3).
+        public static let splitScreen = "screen.purchaseSplit"
+        public static let splitBack = "purchaseSplit.back"
+        public static let splitDone = "purchaseSplit.done"
+        public static let splitMode = "purchaseSplit.mode"
+        public static let splitPersonalMode = "purchaseSplit.personalMode"
+        public static let splitPeople = "purchaseSplit.people"
+        public static let splitPersonalInput = "purchaseSplit.personalInput"
+        public static let splitYourShare = "purchaseSplit.yourShare"
+        public static let splitNote = "purchaseSplit.note"
+        public static let splitError = "purchaseSplit.error"
+        public static let splitLeftToAssign = "purchaseSplit.leftToAssign"
+        public static let splitAddsUp = "purchaseSplit.addsUp"
+
+        // "Receipt, repeat, trip" and From Inbox.
+        public static let detailsScreen = "screen.purchaseDetails"
+        public static let detailsBack = "purchaseDetails.back"
+        public static let detailsDone = "purchaseDetails.done"
+        public static let detailsReceipt = "purchaseDetails.receipt"
+        public static let detailsRemoveReceipt = "purchaseDetails.removeReceipt"
+        public static let detailsReceiptPhoto = "purchaseDetails.receiptPhoto"
+        public static let detailsReceiptFile = "purchaseDetails.receiptFile"
+        public static let detailsReceiptInbox = "purchaseDetails.receiptInbox"
+        public static let detailsReceiptHint = "purchaseDetails.receiptHint"
+        public static let detailsDrop = "purchaseDetails.drop"
+        public static let detailsRepeat = "purchaseDetails.repeat"
+        public static let detailsNext = "purchaseDetails.next"
+        public static let detailsNoTrip = "purchaseDetails.noTrip"
+        public static let detailsNote = "purchaseDetails.note"
+        public static let receiptInboxScreen = "screen.purchaseReceiptInbox"
+        public static let receiptInboxClose = "purchaseReceiptInbox.close"
+        /// Where a purchase in Done went.
+        public static let doneDestination = "purchaseDone.destination"
 
         // Add all.
         public static let addAllTotal = "addAll.total"
@@ -63,6 +96,13 @@ extension AccessibilityID {
         /// A match in the purchase sheet: `purchase.match.receipt:<id>` or `purchase.match.entry:<id>`.
         public static func match(_ id: String) -> String { "purchase.match.\(id)" }
         public static func splitHousehold(_ id: String) -> String { "purchaseSplit.household.\(id)" }
+        /// Who paid (a member id), and each member's share, on the Split page.
+        public static func splitPaidBy(_ id: String) -> String { "purchaseSplit.paidBy.\(id)" }
+        public static func splitMember(_ id: String) -> String { "purchaseSplit.member.\(id)" }
+        public static func splitField(_ id: String) -> String { "purchaseSplit.field.\(id)" }
+        /// One of your own trips under "Receipt, repeat, trip", and an emailed receipt's Attach.
+        public static func detailsTrip(_ id: String) -> String { "purchaseDetails.trip.\(id)" }
+        public static func receiptInboxAttach(_ id: String) -> String { "purchaseReceiptInbox.attach.\(id)" }
         public static func addAllPurchase(_ id: String) -> String { "addAll.purchase.\(id)" }
         /// A mapped card, and a card seen in purchases, by its name's letters and digits, lower case.
         public static func card(_ key: String) -> String { "shortcuts.card.\(key)" }
@@ -73,13 +113,19 @@ extension AccessibilityID {
         static let all = [
             purchaseScreen, addAllScreen, shortcutsScreen, cardScreen, addAll, purchasesMore, setUpCapture,
             receiptEmail, detail, close, hero, error, title, date, account, rate, rateField, rateSave, split, details,
-            trip, note, category, add, addNew, discard, splitJustMe, splitPayer, splitShare, splitAdd, addAllTotal,
+            category, add, addNew, discard, splitJustMe, splitPayer, splitShare, splitAdd, splitMethod,
+            splitScreen, splitBack, splitDone, splitMode, splitPersonalMode, splitPeople, splitPersonalInput,
+            splitYourShare, splitNote, splitError, splitLeftToAssign, splitAddsUp, detailsScreen, detailsBack,
+            detailsDone, detailsReceipt, detailsRemoveReceipt, detailsReceiptPhoto, detailsReceiptFile,
+            detailsReceiptInbox, detailsReceiptHint, detailsDrop, detailsRepeat, detailsNext, detailsNoTrip,
+            detailsNote, receiptInboxScreen, receiptInboxClose, doneDestination, addAllTotal,
             addAllAdd, addAllClose, openShortcuts, addCard, defaultCategory, cardName, cardError, cardRemove,
             cardConfirmRemove, cardCancel, cardSave, nudge, nudgeDetails,
         ]
         static let prefixes = [
             "inboxPurchase.", "purchase.match.", "purchaseSplit.household.", "addAll.purchase.", "shortcuts.card.",
-            "shortcuts.seen.", "cardSheet.account.", "cardSheet.seen.",
+            "shortcuts.seen.", "cardSheet.account.", "cardSheet.seen.", "purchaseSplit.paidBy.",
+            "purchaseSplit.member.", "purchaseSplit.field.", "purchaseDetails.trip.", "purchaseReceiptInbox.attach.",
         ]
     }
 }

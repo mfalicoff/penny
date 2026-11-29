@@ -9,18 +9,17 @@ import type { LedgerWriter } from "../entries/writer";
 import { accountForCard, purchaseMatches, suggestCategory, whenText, type PurchaseMatch } from "./model";
 import { AddAllDialog, MatchDialog, PurchaseAmount, useDiscard } from "./PurchaseDialogs";
 import { PurchaseSheet } from "./PurchaseSheet";
+import { DoneList } from "./DoneList";
 import { useCardAccounts } from "./usePurchases";
 
 type Open = { id: string; view: "review" | "add" } | { view: "add-all" } | null;
-
-const OUTCOME_TEXT = { added: "Added", attached: "Attached", discarded: "Discarded" } as const;
 
 /**
  * Purchases in the Inbox (cards `web-inbox-captured`, `web-capture-*`): each captured purchase
  * with its suggested category, card and when, its amount (converted at the day's rate when paid
  * in another currency) and "Matches a receipt" when one may be the same purchase. Review opens
  * the match suggestions when there are any, else the purchase sheet; Discard has Undo. Add all
- * adds the purchases that match nothing.
+ * adds the purchases that match nothing. Done lists where each handled purchase went (`DoneList`).
  */
 export function PurchaseSection({
   items,
@@ -55,13 +54,25 @@ export function PurchaseSection({
   };
 
   if (items.length === 0) return null;
+  if (done) {
+    return (
+      <>
+        <DoneList items={items} ledger={ledger} online={online} />
+        {hasMore ? (
+          <Button busy={loadingMore} onClick={onMore}>
+            {loadingMore ? "Loading…" : "Show older"}
+          </Button>
+        ) : null}
+      </>
+    );
+  }
   return (
     <section className="inbox-section" aria-labelledby="inbox-purchases">
       <div className="inbox-section__head">
         <h2 id="inbox-purchases" className="inbox-section__title">
           Purchases
         </h2>
-        {!done && ready ? (
+        {ready ? (
           <Button
             icon="checkmark"
             busy={!online}
@@ -73,7 +84,7 @@ export function PurchaseSection({
           </Button>
         ) : null}
       </div>
-      <ul className="inbox-panel purchase-list" aria-label={done ? "Purchases handled" : "Purchases to review"}>
+      <ul className="inbox-panel purchase-list" aria-label="Purchases to review">
         {items.map((item) => {
           const matches = matchesOf(item);
           return (
@@ -83,7 +94,7 @@ export function PurchaseSection({
               ledger={ledger}
               home={home}
               matches={matches}
-              actions={!done && Boolean(ready) && online}
+              actions={Boolean(ready) && online}
               onReview={() => {
                 setOpen({ id: item.id, view: matches.length ? "review" : "add" });
               }}
@@ -149,7 +160,7 @@ function PurchaseRow({
 }) {
   const category = ledger ? suggestCategory(ledger, item.merchant)?.category : undefined;
   const receiptMatch = matches.some((match) => match.kind === "receipt");
-  const meta = [item.status === "done" && item.outcome ? OUTCOME_TEXT[item.outcome] : category?.name, item.card, whenText(item.capturedAt)].filter(Boolean).join(" · ");
+  const meta = [category?.name, item.card, whenText(item.capturedAt)].filter(Boolean).join(" · ");
   function onKeyDown(event: KeyboardEvent<HTMLLIElement>) {
     if (!actions || event.target !== event.currentTarget.querySelector(".purchase-row__main")) return;
     if (event.key === "Delete" || event.key === "Backspace") {

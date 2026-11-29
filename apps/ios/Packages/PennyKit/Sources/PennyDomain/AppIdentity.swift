@@ -17,4 +17,9 @@ public enum AppIdentity {
     public static let balanceWidgetKind = "BalanceChartWidget"
     /// Recent expenses, with the add-entry shortcut (MAZ-80).
     public static let recentExpensesWidgetKind = "RecentExpensesWidget"
+
+    /// The Add expense control (MAZ-291) in Control Center, on the Lock Screen and on the Action
+    /// button: a control kind, new in the same widget extension. Frozen once released, like the
+    /// widget kinds: a placed control is matched by kind. Approved by the owner before release.
+    public static let addExpenseControlKind = "com.mfalicoff.penny.AddExpenseControl"
 }

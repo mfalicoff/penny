@@ -43,6 +43,7 @@ struct InboxView: View {
     @State private var attachment: ReceiptAttachment?
     @State private var openedFromLink = false
     @State private var width: Double = 0
+    @State private var reopenedCount = 0
 
     var body: some View {
         WorkspaceContent { ledger in
@@ -105,6 +106,7 @@ struct InboxView: View {
         } message: { item in
             Text(verbatim: ReceiptInboxRules.discardMessage(item))
         }
+        .sensoryFeedback(.impact(weight: .light), trigger: reopenedCount)
         .accessibilityIdentifier("screen.receiptInbox")
     }
 
@@ -167,7 +169,11 @@ struct InboxView: View {
                 Section { emptyState }
                     .listRowBackground(Color.clear)
             } else {
-                purchases(facts, home: home, inPane: inPane)
+                if filter == .done {
+                    donePurchases(facts, ledger: ledger)
+                } else {
+                    purchases(facts, home: home, inPane: inPane)
+                }
                 emails(receipts)
             }
         }
@@ -241,6 +247,70 @@ struct InboxView: View {
                     Text("Your Inbox holds 1,000 purchases. New ones wait on this iPhone until you review some.")
                 }
             }
+        }
+    }
+
+    // MARK: Done
+
+    /// `iphone-capture-added`: what was triaged, by day (Today, then Earlier), each saying where it
+    /// went. Tapping one shows its entry, or puts a discarded one back in To review.
+    @ViewBuilder
+    private func donePurchases(_ facts: [PurchaseFacts], ledger: Ledger) -> some View {
+        let inbox = shell.purchaseInbox
+        let calendar = Calendar.current
+        let now = shell.now()
+        let today = facts.filter { calendar.isDate(PurchaseText.date($0.item.resolvedAt ?? $0.item.capturedAt), inSameDayAs: now) }
+        let earlier = facts.filter { fact in !today.contains { $0.id == fact.id } }
+        if case .failed(let message) = inbox.load(.done), facts.isEmpty {
+            Section {
+                StatusBanner(tone: .error, title: "Couldn't load your purchases", message: message) {
+                    InlineActionButton("Try again") { Task { await inbox.refresh(.done) } }
+                }
+            }
+        }
+        ForEach([("Today", today), ("Earlier", earlier)].filter { !$0.1.isEmpty }, id: \.0) { group in
+            Section {
+                ForEach(group.1) { fact in
+                    Button {
+                        Task { await openDone(fact, ledger: ledger) }
+                    } label: {
+                        PurchaseDoneRow(facts: fact, ledger: ledger)
+                    }
+                    .buttonStyle(.plain)
+                    .listRowBackground(PennyColor.surface)
+                    .accessibilityIdentifier("inboxPurchase.\(fact.item.id)")
+                }
+                if group.0 == (earlier.isEmpty ? "Today" : "Earlier"), inbox.hasMore(.done) {
+                    Button("Show older") { Task { await inbox.loadMore(.done) } }
+                        .frame(minHeight: Metrics.minTouchTarget)
+                        .accessibilityIdentifier("inbox.purchasesMore")
+                }
+            } header: {
+                Text(group.0).cardSectionHeader()
+            } footer: {
+                if group.0 == (earlier.isEmpty ? "Today" : "Earlier") {
+                    Text("Tap one to see its entry, or to put it back in To review.")
+                }
+            }
+        }
+    }
+
+    /// A done purchase's entry (in Activity, or the household's expense), or, discarded, back to
+    /// To review.
+    private func openDone(_ fact: PurchaseFacts, ledger: Ledger) async {
+        let item = fact.item
+        if item.outcome == "discarded" || item.entryId == nil {
+            reopenedCount += 1
+            if let failure = await shell.purchaseInbox.reopen(item) { problem = failure }
+            return
+        }
+        guard let entryId = item.entryId else { return }
+        if let householdId = item.householdId {
+            shell.navigate { $0.push(.householdExpense(householdID: householdId, expenseID: entryId)) }
+        } else if ledger.entry(id: entryId) != nil {
+            shell.navigate { $0.openEntry(id: entryId) }
+        } else {
+            problem = "This expense isn't in your entries anymore. It may have been deleted."
         }
     }
 
