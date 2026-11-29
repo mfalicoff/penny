@@ -1,5 +1,6 @@
 import Foundation
 import PennyData
+import PennyDesign
 import PennyDomain
 import Testing
 
@@ -89,8 +90,11 @@ struct PurchasePagesTextTests {
     @Test("whenSharesDontAddUp_SplitText_ShouldSayWhatsLeft")
     func left() {
         let item = Self.item(outcome: nil)
-        #expect(PurchaseSplitText.left(.exactRemaining(418), item: item) == "$4.18 left to assign")
-        #expect(PurchaseSplitText.left(.exactRemaining(-100), item: item) == "$1.00 too much")
+        // Amounts as MoneyFormat writes them in this locale ("$4.18" in Canada, "CA$4.18" elsewhere).
+        let left = MoneyFormat.amount(418, currency: "CAD")
+        let over = MoneyFormat.amount(100, currency: "CAD")
+        #expect(PurchaseSplitText.left(.exactRemaining(418), item: item) == "\(left) left to assign")
+        #expect(PurchaseSplitText.left(.exactRemaining(-100), item: item) == "\(over) too much")
         #expect(PurchaseSplitText.left(.percentRemaining(2000), item: item) == "20% left to assign")
         #expect(PurchaseSplitText.left(.title, item: item) == nil)
     }
