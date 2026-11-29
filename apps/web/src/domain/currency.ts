@@ -417,3 +417,41 @@ export function foreignAmountProblem(
   if (convertAmount(originalAmount, originalCurrency, rate, home) !== entry.total) return "Invalid converted amount";
   return null;
 }
+
+/**
+ * Why the foreign-amount fields of a recurring rule are invalid, or null (contract 2.8.0). A rule
+ * carries `originalAmount`, `originalCurrency` and `rate` together, or none, and its `total` is the
+ * conversion at that rate. It has no rate status or publication date: those belong to the entries
+ * it records.
+ */
+export function foreignRuleProblem(
+  rule: { total: number } & Partial<Record<keyof ForeignAmount, unknown>>,
+  home: string,
+): string | null {
+  if (rule.rateStatus !== undefined || rule.rateDate !== undefined) return "Invalid exchange rate";
+  const present = (["originalAmount", "originalCurrency", "rate"] as const).filter((key) => rule[key] !== undefined);
+  if (present.length === 0) return null;
+  if (present.length !== 3) return "Invalid original amount";
+  return foreignAmountProblem({ total: rule.total, originalAmount: rule.originalAmount, originalCurrency: rule.originalCurrency, rate: rule.rate, rateStatus: "edited" }, home);
+}
+
+/**
+ * The amounts of the entry a rule in another currency records at `next.rate` (named by the
+ * publication `next.rateDate`), marked provisional. The home total is the conversion, and the share
+ * follows it as in `reconvertEntry`: the whole total stays whole, an equal split is divided again,
+ * any other share keeps its proportion of the rule's.
+ */
+export function ruleOccurrenceAmounts(
+  rule: Pick<Transaction, "kind" | "total" | "share" | "participants" | "originalAmount" | "originalCurrency" | "rate">,
+  home: string,
+  next: { rate: string; rateDate: string },
+): Pick<Transaction, "total" | "share"> & ForeignAmount {
+  const { originalAmount, originalCurrency, rate } = rule;
+  if (originalAmount === undefined || originalCurrency === undefined || rate === undefined) throw new Error("The schedule is in the home currency.");
+  const recorded = reconvertEntry(
+    { kind: rule.kind, total: rule.total, share: rule.share, participants: rule.participants, originalAmount, originalCurrency, rate, rateStatus: "provisional" as RateStatus },
+    home,
+    { rate: next.rate, rateStatus: "provisional", rateDate: next.rateDate },
+  );
+  return { total: recorded.total, share: recorded.share, originalAmount, originalCurrency, rate: next.rate, rateStatus: "provisional", rateDate: next.rateDate };
+}

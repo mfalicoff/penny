@@ -3025,6 +3025,324 @@
       }
     },
     {
+      "name": "currency: an occurrence in another currency with its rate made final is still untouched, and follows a remote delete of its rule",
+      "base": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-10-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-11-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "local": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-10-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-12-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "music:2026-11-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1518,
+            "share": 1518,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-11-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3815",
+            "rateStatus": "published",
+            "rateDate": "2026-11-24"
+          }
+        ]
+      },
+      "remote": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      }
+    },
+    {
+      "name": "currency: an occurrence in another currency with an edited rate is kept when its rule is deleted remotely",
+      "base": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-10-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-11-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "local": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-10-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-12-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "music:2026-11-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1539,
+            "share": 1539,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-11-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.4",
+            "rateStatus": "edited"
+          }
+        ]
+      },
+      "remote": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "music:2026-11-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1539,
+            "share": 1539,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-11-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.4",
+            "rateStatus": "edited"
+          }
+        ]
+      }
+    },
+    {
       "name": "currency: a local rate edit keeps its whole amount group over a remote amount change",
       "base": {
         "version": 4,

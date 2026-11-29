@@ -20,6 +20,8 @@ import { nextOccurrence, type Frequency, type Kind, type Ledger, type Recurring,
 //    the shorter months); weekly, the next date's day, as the schedule form stores it. The next
 //    date is the first anchored date after both the latest entry and today. Integer cents only.
 // 6. The id is `{kind}|{key}|{frequency}`.
+// 7. When the newest entry was paid in another currency, the suggestion keeps its original amount,
+//    currency and rate, so the schedule it saves repeats in that currency (contract 2.8.0).
 //
 // A dismissal is stored in `dismissedSuggestions` as `{id}|{share}`. It hides the suggestion while
 // the newest amount stays within 25% of the dismissed one.
@@ -40,6 +42,13 @@ export type RecurringSuggestion = {
   categoryId: string;
   /** The newest entry's account. */
   accountId?: string;
+  /**
+   * Contract 2.8.0: when the newest entry was paid in another currency, its amount there, that
+   * currency and its rate, so the schedule repeats in that currency (`suggestedRule`).
+   */
+  originalAmount?: number;
+  originalCurrency?: string;
+  rate?: string;
   /** The amount before a price step that held, for "was $15.49". */
   previousShare?: number;
   anchorDay: number;
@@ -177,6 +186,9 @@ function suggest(kind: Kind, key: string, entries: Transaction[], today: string)
     ...(latest.participants !== undefined ? { participants: latest.participants } : {}),
     categoryId,
     ...(latest.accountId !== undefined ? { accountId: latest.accountId } : {}),
+    ...(latest.originalCurrency !== undefined && latest.originalAmount !== undefined && latest.rate !== undefined
+      ? { originalAmount: latest.originalAmount, originalCurrency: latest.originalCurrency, rate: latest.rate }
+      : {}),
     ...(previousShare !== undefined ? { previousShare } : {}),
     anchorDay,
     nextDate,
@@ -222,6 +234,9 @@ export function suggestedRule(suggestion: RecurringSuggestion, id: string): Recu
     ...(suggestion.participants !== undefined ? { participants: suggestion.participants } : {}),
     categoryId: suggestion.categoryId,
     accountId: suggestion.accountId,
+    ...(suggestion.originalCurrency !== undefined && suggestion.originalAmount !== undefined && suggestion.rate !== undefined
+      ? { originalAmount: suggestion.originalAmount, originalCurrency: suggestion.originalCurrency, rate: suggestion.rate }
+      : {}),
     date: suggestion.nextDate,
     note: "",
     frequency: suggestion.frequency,

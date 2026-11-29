@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Penny API",
-    "version": "2.7.0",
+    "version": "2.8.0",
     "description": "The HTTP API that the .NET backend serves and the iOS and web apps call. See docs/reference/.",
     "license": {
       "name": "MIT",
@@ -8870,7 +8870,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 99999999999,
-            "description": "Contract 2.4.0 (MAZ-151). The amount paid, in integer minor units of originalCurrency. originalAmount, originalCurrency, rate and rateStatus come together or not at all; total and share stay home amounts, and total must equal originalAmount converted at rate, rounded once, half up, to the ledger currency's minor units. Transactions only (recurring rules stay in the home currency). Optional: servers before 2.4.0 reject it, and clients before 2.4.0 drop it when they save, keeping the home amounts."
+            "description": "Contract 2.4.0 (MAZ-151). The amount paid, in integer minor units of originalCurrency. originalAmount, originalCurrency, rate and rateStatus come together or not at all; total and share stay home amounts, and total must equal originalAmount converted at rate, rounded once, half up, to the ledger currency's minor units. Since 2.8.0 a recurring rule may carry it too (Recurring.originalAmount). Optional: servers before 2.4.0 reject it, and clients before 2.4.0 drop it when they save, keeping the home amounts."
           },
           "originalCurrency": {
             "allOf": [
@@ -8972,6 +8972,28 @@
           "note": {
             "type": "string",
             "maxLength": 1000
+          },
+          "originalAmount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99999999999,
+            "description": "Contract 2.8.0 (MAZ-151). A personal rule in another currency: its amount in integer minor units of originalCurrency. originalAmount, originalCurrency and rate come together or not at all, and total must equal originalAmount converted at rate, rounded once, half up, to the ledger currency's minor units. A rule has no rateStatus or rateDate. Each entry the rule records is an entry in that currency (Entry.originalAmount) at a rate of its own: the last rate used for that currency in the ledger (the latest-dated entry in it), else the rule's rate, marked provisional with rateDate the publication of that rate (for an edited one, its entry's date); its share follows the rule's as when a rate changes (reconvertEntry). Clients then replace it with the published rate for the entry's date on a later sync, as for any provisional entry. Optional: servers before 2.8.0 reject it; clients before 2.8.0 keep the rule's home amounts and record its entries in the home currency."
+          },
+          "originalCurrency": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              }
+            ],
+            "description": "Contract 2.8.0. The currency the rule repeats in; never the ledger currency."
+          },
+          "rate": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExchangeRate"
+              }
+            ],
+            "description": "Contract 2.8.0. The rate the rule's total and share were converted at when it was saved: the latest rate then, or the one the person typed with rate fetching off."
           },
           "frequency": {
             "type": "string",

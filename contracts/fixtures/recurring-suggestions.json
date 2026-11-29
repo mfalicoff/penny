@@ -2195,6 +2195,153 @@
       ]
     },
     {
+      "name": "a subscription paid in another currency: the schedule keeps the newest entry's amount, currency and rate",
+      "today": "2026-11-30",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [],
+        "categories": [
+          {
+            "id": "fun",
+            "name": "Entertainment",
+            "icon": "musical-notes-outline",
+            "color": "#9D83BA",
+            "kind": "expense"
+          },
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          },
+          {
+            "id": "health",
+            "name": "Health",
+            "icon": "heart-outline",
+            "color": "#6C9C79",
+            "kind": "expense"
+          },
+          {
+            "id": "salary",
+            "name": "Salary",
+            "icon": "briefcase-outline",
+            "color": "#6C9C79",
+            "kind": "income"
+          },
+          {
+            "id": "investments",
+            "name": "Investments",
+            "icon": "trending-up-outline",
+            "color": "#678DB1",
+            "kind": "investment"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "music-1",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1496,
+            "share": 1496,
+            "categoryId": "fun",
+            "accountId": "chq",
+            "date": "2026-08-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3611",
+            "rateStatus": "published",
+            "rateDate": "2026-08-24"
+          },
+          {
+            "id": "music-2",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1517,
+            "share": 1517,
+            "categoryId": "fun",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "published",
+            "rateDate": "2026-09-24"
+          },
+          {
+            "id": "music-3",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "fun",
+            "accountId": "chq",
+            "date": "2026-10-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateStatus": "published",
+            "rateDate": "2026-10-24"
+          },
+          {
+            "id": "music-4",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1518,
+            "share": 1518,
+            "categoryId": "fun",
+            "accountId": "chq",
+            "date": "2026-11-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3815",
+            "rateStatus": "published",
+            "rateDate": "2026-11-24"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "id": "expense|music|monthly",
+          "kind": "expense",
+          "key": "music",
+          "frequency": "monthly",
+          "title": "Music",
+          "total": 1518,
+          "share": 1518,
+          "categoryId": "fun",
+          "accountId": "chq",
+          "originalAmount": 1099,
+          "originalCurrency": "USD",
+          "rate": "1.3815",
+          "anchorDay": 24,
+          "nextDate": "2026-12-24",
+          "count": 4,
+          "firstDate": "2026-08-24",
+          "lastDate": "2026-11-24",
+          "entryIds": [
+            "music-4",
+            "music-3",
+            "music-2",
+            "music-1"
+          ]
+        }
+      ]
+    },
+    {
       "name": "the same title as an expense and as income are separate groups",
       "today": "2026-11-20",
       "ledger": {

@@ -3,7 +3,7 @@
 // (LedgerReader); keep them in step with contracts/openapi.json.
 import { z } from "zod";
 import { accountTypes, validDate } from "../domain/ledger.ts";
-import { foreignAmountProblem, isCurrency, rateStatuses, validRate } from "../domain/currency.ts";
+import { foreignAmountProblem, foreignRuleProblem, isCurrency, rateStatuses, validRate } from "../domain/currency.ts";
 
 const id = z.string().min(1).max(100);
 const date = z.string().refine(validDate, "Invalid calendar date");
@@ -69,10 +69,12 @@ const ledgerSchema = z
           nextDate: date,
           anchorDay: z.number().int().min(1).max(31),
           active: z.boolean(),
-          // Rules stay in the home currency (MAZ-151 phase 1); read so a foreign rule is refused, not stripped.
-          originalAmount: z.unknown().optional(),
-          originalCurrency: z.unknown().optional(),
-          rate: z.unknown().optional(),
+          // Contract 2.8.0 (MAZ-151): a rule in another currency, its amount there and the rate its
+          // home amounts were converted at. A rule has no rate status or date: read them so they're
+          // refused, not stripped.
+          originalAmount: amount.positive().optional(),
+          originalCurrency: z.string().refine(isCurrency, "Invalid original currency").optional(),
+          rate: z.string().refine(validRate, "Invalid exchange rate").optional(),
           rateStatus: z.unknown().optional(),
           rateDate: z.unknown().optional(),
         }),
@@ -112,8 +114,8 @@ const ledgerSchema = z
         ctx.addIssue({ code: "custom", message: "Invalid trip assignment" });
     for (const rule of data.recurring) {
       if (rule.tripId) ctx.addIssue({ code: "custom", message: "Recurring entries cannot belong to a trip" });
-      if ([rule.originalAmount, rule.originalCurrency, rule.rate, rule.rateStatus, rule.rateDate].some((value) => value !== undefined))
-        ctx.addIssue({ code: "custom", message: "Recurring entries are in the home currency" });
+      const problem = foreignRuleProblem(rule, data.currency);
+      if (problem) ctx.addIssue({ code: "custom", message: problem });
     }
   });
 
