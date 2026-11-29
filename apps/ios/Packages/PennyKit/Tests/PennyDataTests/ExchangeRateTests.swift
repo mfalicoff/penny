@@ -151,7 +151,8 @@ struct ExchangeRateTests {
         edited.rateDate = nil
         let ledger = Ledger(transactions: [museum, edited])
         #expect(ProvisionalRates.dates(in: ledger) == [Self.day("2026-11-09")])
-        let still = Self.answer(date: "2026-11-09", rateDate: "2026-11-06", provisional: true)
+        // The same provisional rate again changes nothing.
+        let still = Self.answer(date: "2026-11-09", rateDate: "2026-11-06", provisional: true, rates: ["EUR": "1.463"])
         #expect(ProvisionalRates.finalized(ledger, date: Self.day("2026-11-09"), answer: still).isEmpty)
         let published = Self.answer(date: "2026-11-09", rateDate: "2026-11-09", rates: ["EUR": "1.4655"])
         let updates = ProvisionalRates.finalized(ledger, date: Self.day("2026-11-09"), answer: published)
@@ -192,6 +193,42 @@ struct ExchangeRateTests {
         #expect(next.violations.isEmpty)
         // Materializing again records nothing more.
         #expect(Recurrence.materialize(next, today: Self.day("2026-11-24")) == next)
+    }
+
+    @Test("whenTheServerHasANewerProvisionalRate_ProvisionalRates_ShouldMoveToItAndKeepItProvisional")
+    func newerProvisional() throws {
+        // Recorded offline on Monday with Thursday's rate; Friday's publication is now the latest,
+        // and Monday's isn't out yet. The web settles to Friday's rate too (`settledEntries`).
+        let museum = LedgerEntry(
+            id: "museum", title: "Museum passes", kind: .expense, total: 7022, share: 7022, categoryId: "food",
+            date: Self.day("2026-11-09"), originalAmount: 4800, originalCurrency: "EUR", rate: "1.463",
+            rateStatus: .provisional, rateDate: Self.day("2026-11-05"))
+        var edited = museum
+        edited.id = "edited"
+        edited.rateStatus = .edited
+        edited.rateDate = nil
+        let ledger = Ledger(transactions: [museum, edited])
+        let newer = Self.answer(date: "2026-11-09", rateDate: "2026-11-06", provisional: true, rates: ["EUR": "1.4612"])
+        let updates = ProvisionalRates.finalized(ledger, date: Self.day("2026-11-09"), answer: newer)
+        #expect(updates.map(\.original.id) == ["museum"])
+        let updated = try #require(updates.first?.updated)
+        #expect(updated.total == 7014 && updated.share == 7014)
+        #expect(updated.rate == "1.4612" && updated.rateStatus == .provisional)
+        #expect(updated.rateDate == Self.day("2026-11-06"))
+        // Once moved, the same answer changes nothing, so the next sync saves nothing.
+        let moved = try LedgerChange.finalizeRate(updated, original: museum).apply(to: ledger)
+        #expect(ProvisionalRates.finalized(moved, date: Self.day("2026-11-09"), answer: newer).isEmpty)
+        #expect(ProvisionalRates.dates(in: moved) == [Self.day("2026-11-09")])
+        // A newer publication on the same day (a corrected rate) also moves it.
+        let corrected = Self.answer(
+            date: "2026-11-09", rateDate: "2026-11-06", provisional: true, rates: ["EUR": "1.4655"])
+        let again = ProvisionalRates.finalized(moved, date: Self.day("2026-11-09"), answer: corrected)
+        #expect(again.map(\.updated.total) == [7034])
+        #expect(again.map(\.updated.rateStatus) == [.provisional])
+        // With fetching off it stays as it is.
+        #expect(
+            ProvisionalRates.finalized(ledger, date: Self.day("2026-11-09"), answer: Self.answer(enabled: false))
+                .isEmpty)
     }
 
     @Test("whenTheDemoAsks_SampleRates_ShouldQuoteAgainstTheHomeCurrency")

@@ -325,9 +325,9 @@ public final class LedgerSyncModel {
         refreshState()
     }
 
-    /// After a sync: entries whose provisional rate the server can now make final are converted
-    /// again at the published rate and saved like any change (pending, merged, synced). Edited
-    /// rates are never touched (`ProvisionalRates`).
+    /// After a sync: entries whose provisional rate the server can now improve (the date's
+    /// published rate, or a newer provisional one) are converted again and saved like any change
+    /// (pending, merged, synced). Edited rates are never touched (`ProvisionalRates`).
     private func finalizeProvisionalRates(for account: SignedInAccount) {
         guard !finalizingRates, let ledger, let client = auth.client, client.scope == account.scope else { return }
         let instant = now()
