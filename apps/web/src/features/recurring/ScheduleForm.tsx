@@ -1,10 +1,18 @@
-import { useId, useMemo, useRef, useState, type SyntheticEvent } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode, type SyntheticEvent } from "react";
 import { acceptSuggestion, saveSchedule } from "@domain/commands.ts";
 import type { RecurringSuggestion } from "@domain/suggestions.ts";
-import { dateKey, parseDate, type Frequency, type Kind, type Ledger, type Recurring } from "@domain/ledger.ts";
+import { dateKey, lastRateUsed, parseDate, type Frequency, type Kind, type Ledger, type Recurring } from "@domain/ledger.ts";
+import { minorUnits } from "@domain/currency.ts";
+import { useQueryClient } from "@tanstack/react-query";
+import { fetchRates, isOffline, lastKnownRates } from "../../api/rates";
+import { useAccountEmail } from "../../auth/account";
+import { ConversionLine } from "../entries/ConversionLine";
+import { CurrencyMenu } from "../entries/CurrencyMenu";
+import { currencyUses, currencySymbolFor, fitAmount, rateLine, resolveRate } from "../entries/currency";
+import { DEFAULT_SOURCE, RateNote, RateRow, useRateLookup } from "../entries/RateRow";
 import { Button, ChoiceGroup, Kbd } from "../../design/controls";
 import { tileStyle } from "../../design/categoryTint";
-import { Icon } from "../../design/Icon";
+import { Icon, SwapIcon } from "../../design/Icon";
 import { AmountHero, DateRowInput, DetailList, DetailRow, EntryDialog, isMac } from "../entries/EntryParts";
 import { categoryIcon } from "../entries/model";
 import { formatCents, Money } from "../../design/Money";
@@ -15,6 +23,10 @@ import {
   addSchedule,
   checkDraft,
   datesDueBy,
+  draftCurrency,
+  rateToSave,
+  scheduleRate,
+  type ScheduleRate,
   dayLabel,
   draftFromRule,
   draftFromSuggestion,
@@ -35,7 +47,7 @@ import {
 } from "./model";
 import { savedDetail, useScheduleSave } from "./save";
 
-const FIELD_ORDER: DraftField[] = ["amount", "title", "date", "categoryId", "accountId", "share", "note"];
+const FIELD_ORDER: DraftField[] = ["amount", "rate", "title", "date", "categoryId", "accountId", "share", "note"];
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 interface Props {
@@ -81,10 +93,36 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
   const categories = ledger.categories.filter((category) => category.kind === draft.kind);
   const accounts = ledger.accounts;
 
+  // Contract 2.8.0 (card `web-schedule-form-currency`): a personal schedule may repeat in another
+  // currency. It's saved at the latest rate (each entry it records then gets its own date's rate),
+  // else the last rate used for that currency, else one the person types.
+  const home = ledger.currency;
+  const code = draftCurrency(draft, home);
+  const foreign = code !== home;
+  const email = useAccountEmail();
+  const queryClient = useQueryClient();
+  const lookup = useRateLookup(home, code, today, foreign);
+  const lastRate = foreign ? (lastRateUsed(ledger.transactions, code)?.rate ?? null) : null;
+  const rate: ScheduleRate = foreign ? scheduleRate(lookup, lastRate) : { kind: "loading" };
+  const typedRate = draft.rateInput !== null && /^\d+([.,]\d+)?$/.test(draft.rateInput.trim()) ? draft.rateInput.trim().replace(",", ".") : null;
+  const conversionRate = rate.kind === "typed" ? typedRate : rateToSave(rate);
+
   const preview = useMemo(() => describePreview(draft, ledger, today, original, suggestion), [draft, ledger, today, original, suggestion]);
 
+  async function currentRate(): Promise<string | null> {
+    if (!foreign || rate.kind !== "loading") return rateToSave(rate);
+    // Today's rate is still on its way: wait for it rather than refuse.
+    try {
+      const found = resolveRate(code, { answer: await fetchRates(queryClient, email, home, today), offline: false, failed: false, cached: null });
+      return found.state === "rate" ? found.rate.rate : lastRate;
+    } catch (failure) {
+      const found = resolveRate(code, { offline: isOffline(failure), failed: true, cached: lastKnownRates(home) });
+      return found.state === "rate" ? found.rate.rate : lastRate;
+    }
+  }
+
   async function submit() {
-    const result = checkDraft(draft, ledger, today, original);
+    const result = checkDraft(draft, ledger, today, original, await currentRate());
     setErrors(result.errors);
     const first = FIELD_ORDER.find((field) => result.errors[field]);
     if (first || !result.built) {
@@ -206,9 +244,42 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
       />
       <div className="schedule-form__field">
         <span className="entry-label" aria-hidden="true">
-          Amount ({ledger.currency})
+          {foreign ? "Amount" : `Amount (${home})`}
         </span>
-        <AmountHero id={id("amount")} inputRef={amountRef} value={draft.amount} onChange={(value) => { set("amount", value); }} currency={ledger.currency} currencyPill={false} kind={draft.kind} invalid={describe("amount")} error={errorText("amount")} />
+        <AmountHero
+          id={id("amount")}
+          inputRef={amountRef}
+          value={draft.amount}
+          onChange={(value) => { set("amount", value); }}
+          currency={code}
+          symbol={currencySymbolFor(code, home)}
+          placeholder={minorUnits(code) === 0 ? "0" : `0.${"0".repeat(minorUnits(code))}`}
+          kind={draft.kind}
+          invalid={describe("amount")}
+          error={errorText("amount")}
+          currencyControl={
+            <CurrencyMenu
+              code={code}
+              home={home}
+              recent={currencyUses(ledger).map((use) => use.code)}
+              locked={null}
+              onPick={(next) => {
+                setDraft((previous) => ({
+                  ...previous,
+                  currency: next === home ? null : next,
+                  amount: fitAmount(previous.amount, next),
+                  shareInput: previous.split === "amount" ? fitAmount(previous.shareInput, next) : previous.shareInput,
+                  rateInput: null,
+                }));
+              }}
+            />
+          }
+          conversion={
+            foreign ? (
+              <ConversionLine amount={draft.amount} code={code} rate={conversionRate} home={home} loading={rate.kind === "loading"} suffix={rate.kind === "latest" ? " at today's rate" : rate.kind === "last" ? " at your last rate" : ""} />
+            ) : null
+          }
+        />
       </div>
       <div className="schedule-form__field entry-title">
         <label htmlFor={id("title")} className="entry-label">
@@ -265,6 +336,18 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
             ))}
           </select>
         </DetailRow>
+        {foreign ? (
+          <ScheduleRateRow
+            id={id("rate")}
+            code={code}
+            home={home}
+            rate={rate}
+            input={draft.rateInput}
+            onInput={(value) => { set("rateInput", value); }}
+            invalid={describe("rate")}
+            error={errorText("rate")}
+          />
+        ) : null}
         {draft.kind === "expense" ? (
           <DetailRow icon="people" label="Your share" htmlFor={id("split")} chevron="down">
             <select id={id("split")} className="entry-row__select" value={draft.split} onChange={(event) => { set("split", event.currentTarget.value as SplitMode); }}>
@@ -276,7 +359,7 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
           </DetailRow>
         ) : null}
         {draft.kind === "expense" && draft.split !== "full" ? (
-          <DetailRow icon="options" label={draft.split === "equal" ? "Number of people" : draft.split === "percent" ? "Your percentage" : `Your amount (${ledger.currency})`} htmlFor={id("share")}>
+          <DetailRow icon="options" label={draft.split === "equal" ? "Number of people" : draft.split === "percent" ? "Your percentage" : `Your amount (${code})`} htmlFor={id("share")}>
             <input className="entry-row__input" inputMode={draft.split === "equal" ? "numeric" : "decimal"} autoComplete="off" value={draft.shareInput} onChange={(event) => { set("shareInput", event.currentTarget.value); }} {...describe("share")} />
           </DetailRow>
         ) : null}
@@ -296,6 +379,7 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
         <Icon name="repeat" size={16} />
         <span>{preview}</span>
       </p>
+      {foreign ? <ScheduleRateNote rate={rate} code={code} home={home} today={today} lastRate={lastRate} onUseLast={(value) => { set("rateInput", value); }} /> : null}
     </>
   );
 
@@ -341,6 +425,53 @@ export function ScheduleFormDialog({ ledger, original: opened, suggestion, onClo
       details={details}
       {...(suggestion ? { below: <MatchedEntries suggestion={suggestion} ledger={ledger} today={today} /> } : {})}
     />
+  );
+}
+
+/**
+ * The Rate row of a schedule in another currency (`web-schedule-form-currency`): "On each entry's
+ * date" over the source, since each entry it records converts at the rate for its own date. With
+ * rates not fetched: "Your last rate", the rate its entries use provisionally; with none either,
+ * the field to enter one, as on the entry form.
+ */
+function ScheduleRateRow({ id, code, home, rate, input, onInput, invalid, error }: { id: string; code: string; home: string; rate: ScheduleRate; input: string | null; onInput: (value: string | null) => void; invalid: Record<string, unknown>; error: ReactNode }) {
+  if (rate.kind === "typed") return <RateRow id={id} code={code} home={home} state={{ mode: "manual", reason: rate.reason }} input={input} onInput={onInput} onEdit={() => undefined} invalid={invalid} error={error} />;
+  return (
+    <div className={`entry-row entry-rate schedule-rate${rate.kind === "loading" ? " entry-rate--refreshing" : ""}`} aria-busy={rate.kind === "loading" || undefined}>
+      <SwapIcon />
+      <span className="entry-row__label">Rate</span>
+      <span className="entry-row__value">
+        <span className="entry-rate__lines">
+          {rate.kind === "last" ? (
+            <>
+              <b>Your last rate</b>
+              <small className="pk-num">{rateLine(code, rate.rate, home)} · provisional</small>
+            </>
+          ) : (
+            <>
+              <b>On each entry's date</b>
+              <small>{rate.kind === "latest" ? (rate.source ?? DEFAULT_SOURCE) : "Looking up the rate…"}</small>
+            </>
+          )}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** The rule under the form: how each entry of a schedule in another currency gets its rate. */
+function ScheduleRateNote({ rate, code, home, today, lastRate, onUseLast }: { rate: ScheduleRate; code: string; home: string; today: string; lastRate: string | null; onUseLast: (value: string) => void }) {
+  if (rate.kind === "typed") return <RateNote state={{ mode: "manual", reason: rate.reason }} code={code} date={today} today={today} lastRate={lastRate} onUseLast={onUseLast} />;
+  if (rate.kind === "last")
+    return (
+      <p className="schedule-rate-note" role="status">
+        {rate.reason === "off" ? "Your server doesn't fetch exchange rates, so each" : `Penny has no ${DEFAULT_SOURCE} rate for ${code} right now, so each`} entry uses the last rate you used for {code}, marked provisional. You can change it on the entry.
+      </p>
+    );
+  return (
+    <p className="schedule-rate-note">
+      Each entry converts to {home} at the {DEFAULT_SOURCE} rate for its own date, so its {home} amount can change from month to month.
+    </p>
   );
 }
 

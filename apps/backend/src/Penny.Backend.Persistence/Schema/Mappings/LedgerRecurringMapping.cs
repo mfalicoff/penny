@@ -35,6 +35,25 @@ internal sealed class LedgerRecurringMapping : IEntityTypeConfiguration<LedgerRe
                 "ck_ledger_recurring_anchor_day",
                 Checks.AnchorDay("anchor_day")
             );
+            // Contract 2.8.0: a rule in another currency (the conversion itself is checked
+            // by LedgerReader, which knows the ledger's currency). Rules have no rate status
+            // or date.
+            table.HasCheckConstraint(
+                "ck_ledger_recurring_original_amount",
+                $"original_amount IS NULL OR {Checks.Cents("original_amount", 1)}"
+            );
+            table.HasCheckConstraint(
+                "ck_ledger_recurring_original_currency",
+                "original_currency IS NULL OR original_currency ~ '^[A-Z]{3}$'"
+            );
+            table.HasCheckConstraint(
+                "ck_ledger_recurring_rate",
+                $"rate IS NULL OR ({Checks.Rate("rate")})"
+            );
+            table.HasCheckConstraint(
+                "ck_ledger_recurring_foreign",
+                "(original_amount IS NULL) = (original_currency IS NULL) AND (original_currency IS NULL) = (rate IS NULL)"
+            );
         });
         builder.HasKey(rule => new { rule.UserId, rule.Id });
         builder.HasOne<Ledger>().WithMany().HasForeignKey(rule => rule.UserId);

@@ -37,6 +37,8 @@ extension AccessibilityID {
         public static let currency = "householdStart.currency"
         public static let createButton = "householdStart.create"
         public static let code = "householdStart.code"
+        /// Clears the code (shown while one is typed, `iphone-join-code`).
+        public static let clearCode = "householdStart.clearCode"
         public static let joinButton = "householdStart.joinButton"
         public static let scan = "householdStart.scan"
         public static let startError = "householdStart.error"
@@ -159,7 +161,7 @@ extension AccessibilityID {
             Screen.all + [
                 create, join, overall, listNotice, add, monthTotal, selectedExpense, selectedExpenseOpen, paymentAmount,
                 historySubtitle, startMode, startIntro, name, currency, createButton, code,
-                joinButton, scan,
+                joinButton, scan, clearCode,
                 startError, otherServer, useOtherServer, startClose, balance, recordPayment, addExpense, section,
                 history, month, previousMonth, nextMonth, readOnly, notice, invite, inviteCreate, more, leave,
                 archive, rename,

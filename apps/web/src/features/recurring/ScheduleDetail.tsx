@@ -5,8 +5,9 @@ import { Dialog } from "../../design/ModalDialog";
 import { tileStyle } from "../../design/categoryTint";
 import { Icon } from "../../design/Icon";
 import { Money } from "../../design/Money";
+import { ScheduleAmount } from "./ScheduleAmount";
 import { SaveErrorBanner, useToast } from "../../design/states";
-import { accountOf, cadenceLabel, categoryOf, dayLabel, relativeDay, resumeDate, rowAmount, scheduleTile, shortDay, TONE, upcomingDates, type ScheduleView } from "./model";
+import { accountOf, cadenceLabel, categoryOf, dayLabel, relativeDay, resumeDate, scheduleTile, shortDay, upcomingDates, type ScheduleView } from "./model";
 import { savedDetail, useScheduleSave } from "./save";
 
 interface DetailProps {
@@ -77,7 +78,7 @@ export function ScheduleDetailDialog({ ledger, id, waiting, readOnly, onClose, o
           <span className="category-dot schedule-detail__tile" style={tile.style} aria-hidden="true">
             <Icon name={tile.icon} size={28} weight={40} />
           </span>
-          <Money {...rowAmount(rule.kind, rule.share)} currency={ledger.currency} tone={TONE[rule.kind]} className="schedule-detail__amount" />
+          <ScheduleAmount rule={rule} ledger={ledger} className="schedule-detail__amount" todayClassName="schedule-detail__today" />
           <p className="schedule-detail__cadence">{cadenceLabel(rule)}</p>
           {!rule.active || waiting ? (
             <span className="schedule-detail__badges">
@@ -155,6 +156,12 @@ export function ScheduleDetailDialog({ ledger, id, waiting, readOnly, onClose, o
               <dt>Account</dt>
               <dd>{account?.name ?? (rule.accountId ? "Removed account" : "None")}</dd>
             </div>
+            {rule.originalCurrency ? (
+              <div>
+                <dt>Rate</dt>
+                <dd>On each entry's date</dd>
+              </div>
+            ) : null}
             {rule.share !== rule.total ? (
               <div>
                 <dt>Total</dt>

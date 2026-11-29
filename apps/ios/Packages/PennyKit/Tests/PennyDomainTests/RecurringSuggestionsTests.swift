@@ -16,7 +16,8 @@ struct RecurringSuggestionsTests {
             id: wire.id, kind: try ContractLedger.kind(wire.kind), key: wire.key,
             frequency: try #require(RecurrenceFrequency(rawValue: wire.frequency)), title: wire.title,
             total: wire.total, share: wire.share, participants: wire.participants, categoryId: wire.categoryId,
-            accountId: wire.accountId, previousShare: wire.previousShare, anchorDay: wire.anchorDay,
+            accountId: wire.accountId, originalAmount: wire.originalAmount, originalCurrency: wire.originalCurrency,
+            rate: wire.rate, previousShare: wire.previousShare, anchorDay: wire.anchorDay,
             nextDate: try ContractLedger.date(wire.nextDate), count: wire.count,
             firstDate: try ContractLedger.date(wire.firstDate), lastDate: try ContractLedger.date(wire.lastDate),
             entryIds: wire.entryIds)
@@ -127,6 +128,34 @@ struct RecurringSuggestionsTests {
         #expect(recorded.map(\.date) == [.day("2026-12-03")])
         let dates = december.transactions.filter { RecurringSuggestions.key($0.title) == "netflix" }.map(\.date)
         #expect(Set(dates).count == dates.count)
+    }
+
+    @Test("whenTheNewestEntryIsInAnotherCurrency_AcceptSuggestion_ShouldRepeatInThatCurrency")
+    func acceptForeign() throws {
+        // Contract 2.8.0: the Music subscription paid in US dollars.
+        let item = try #require(
+            try Self.fixture().cases.first { $0.name.hasPrefix("a subscription paid in another currency") })
+        let ledger = try ContractLedger.ledger(item.ledger)
+        let today = try ContractLedger.date(item.today)
+        let suggestion = try #require(RecurringSuggestions.suggestions(ledger, today: today).first)
+        #expect(suggestion.originalAmount == 1099 && suggestion.originalCurrency == "USD")
+        #expect(suggestion.rate == "1.3815" && suggestion.total == 1518)
+        let rule = RecurringSuggestions.rule(for: suggestion, id: "rule-music")
+        #expect(rule.originalAmount == 1099 && rule.originalCurrency == "USD" && rule.rate == "1.3815")
+        #expect(rule.total == 1518 && rule.share == 1518 && rule.isForeign)
+        let accepted = try LedgerChange.acceptSuggestion(rule).apply(to: ledger)
+        #expect(accepted.violations.isEmpty)
+        // Its first entry is in US dollars at the last rate used for them, provisional.
+        let materialized = Recurrence.materialize(accepted, today: rule.nextDate)
+        let recorded = try #require(materialized.transactions.first { $0.recurringId == "rule-music" })
+        #expect(recorded.originalAmount == 1099 && recorded.originalCurrency == "USD")
+        #expect(recorded.rate == "1.3815" && recorded.rateStatus == .provisional)
+        #expect(recorded.rateDate == .day("2026-11-24") && recorded.total == 1518)
+        // A home suggestion still gives a home rule.
+        var home = suggestion
+        home.rate = nil
+        #expect(!RecurringSuggestions.rule(for: home, id: "r").isForeign)
+        #expect(RecurringSuggestions.rule(for: home, id: "r").originalAmount == nil)
     }
 
     @Test("whenCategoryOrAccountIsGone_AcceptSuggestion_ShouldRefuse")

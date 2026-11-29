@@ -9,7 +9,7 @@
 // date rules run at local noon, so any TZ produces the same files (tests check this).
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
-import { cents, nextOccurrence, personalShare, type Frequency, type Ledger } from "../../src/domain/ledger.ts";
+import { cents, materialize, nextOccurrence, personalShare, type Frequency, type Ledger } from "../../src/domain/ledger.ts";
 import { mergeLedger } from "../../src/domain/merge.ts";
 import { dateKeyIn } from "../../src/domain/calendar.ts";
 import { monthBreakdown, summarizeMonth } from "../../src/domain/summary.ts";
@@ -149,7 +149,21 @@ function currencyMergeCases() {
   } as const;
   const { rateDate: _published, ...edited } = { ...cafe, rate: "1.49", rateStatus: "edited", total: 12665, share: 12665 } as const;
   const base = ledger([cafe, museum]);
+  const music = {
+    id: "music", title: "Music", kind: "expense", total: 1510, share: 1510, categoryId: "food", accountId: "chq", date: "2026-10-24", note: "",
+    originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", frequency: "monthly", nextDate: "2026-11-24", anchorDay: 24, active: true,
+  } as const;
+  const recorded = {
+    id: "music:2026-11-24", title: "Music", kind: "expense", total: 1510, share: 1510, categoryId: "food", accountId: "chq", date: "2026-11-24", note: "",
+    recurringId: "music", originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", rateStatus: "provisional", rateDate: "2026-11-24",
+  } as const;
+  const settled = { ...recorded, rate: "1.3815", rateStatus: "published", rateDate: "2026-11-24", total: 1518, share: 1518 } as const;
+  const { rateDate: _rd, ...editedOccurrence } = { ...recorded, rate: "1.4", rateStatus: "edited", total: 1539, share: 1539 } as const;
+  const musicBase = ledger([], { recurring: [music] });
+  const musicCaughtUp = (entry: object) => ledger([entry], { recurring: [{ ...music, nextDate: "2026-12-24" }] });
   return [
+    { name: "currency: an occurrence in another currency with its rate made final is still untouched, and follows a remote delete of its rule", base: musicBase, local: musicCaughtUp(settled), remote: ledger([]) },
+    { name: "currency: an occurrence in another currency with an edited rate is kept when its rule is deleted remotely", base: musicBase, local: musicCaughtUp(editedOccurrence), remote: ledger([]) },
     {
       name: "currency: a local rate edit keeps its whole amount group over a remote amount change",
       base, local: ledger([edited, museum]), remote: ledger([{ ...cafe, originalAmount: 9000, total: 13151, share: 13151, note: "Remote" }, museum]),
@@ -267,6 +281,7 @@ function currency() {
     return { name, ledger: value, valid: result.success };
   };
   const { rateDate: _date, ...noDate } = eur;
+  const ruleUsd = { originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", total: 1510, share: 1510 };
   const ledgers: { name: string; ledger: object; valid: boolean }[] = [
     ledgerCase("home entry", { ...base }),
     ledgerCase("euro entry at the published rate", { ...base, ...eur }),
@@ -294,7 +309,16 @@ function currency() {
     ledgerCase("yen home ledger with a euro entry", { ...base, originalAmount: 8500, originalCurrency: "EUR", rate: "161.23", rateStatus: "published", rateDate: "2026-11-03", total: 13705, share: 13705 }, "transaction", "JPY"),
     ledgerCase("unknown home currency", { ...base }, "transaction", "XXX"),
     ledgerCase("lower-case home currency", { ...base }, "transaction", "jpy"),
-    ledgerCase("recurring rule in another currency", { ...base, ...eur }, "recurring"),
+    // Contract 2.8.0: a rule in another currency carries its amount, currency and rate, not a rate status or date.
+    ledgerCase("recurring rule in another currency", { ...base, ...ruleUsd }, "recurring"),
+    ledgerCase("recurring rule in another currency, split equally", { ...base, ...ruleUsd, share: 755, participants: 2 }, "recurring"),
+    ledgerCase("recurring rule with a rate status", { ...base, ...ruleUsd, rateStatus: "provisional" }, "recurring"),
+    ledgerCase("recurring rule with a rate date", { ...base, ...ruleUsd, rateDate: "2026-11-06" }, "recurring"),
+    ledgerCase("recurring rule with a total that doesn't match the conversion", { ...base, ...ruleUsd, total: 1511, share: 1511 }, "recurring"),
+    ledgerCase("recurring rule without a rate", { ...base, ...ruleUsd, rate: undefined }, "recurring"),
+    ledgerCase("recurring rule without an original amount", { ...base, ...ruleUsd, originalAmount: undefined }, "recurring"),
+    ledgerCase("recurring rule in the home currency as original", { ...base, ...ruleUsd, originalCurrency: "CAD", rate: "1", total: 1099, share: 1099 }, "recurring"),
+    ledgerCase("recurring rule in yen with no decimals", { ...base, originalAmount: 1200, originalCurrency: "JPY", rate: "0.00906283", total: 1088, share: 1088 }, "recurring"),
   ];
   // Contract 2.6.0: a personal trip may carry its currency.
   const tripCase = (name: string, trip: object) => {
@@ -313,11 +337,38 @@ function currency() {
   );
   return {
     generator,
-    description: "MAZ-151: entries in several currencies. currencies is every ISO 4217 currency an entry may use with its minor units (homeCurrencies the ones a ledger may use); amounts are integers in minor units; a rate is a canonical decimal string of home units per unit; conversion rounds once, half up, to the home currency's minor units; cross rates round half up to 6 significant digits (at most 8 fraction digits); a date uses the latest publication on or before it, and one after every publication uses the latest provisionally.",
+    recurringRules: recurringRuleCases(),
+    description: "MAZ-151: entries in several currencies. currencies is every ISO 4217 currency an entry may use with its minor units (homeCurrencies the ones a ledger may use); recurringRules is what materialize records for a rule in another currency (contract 2.8.0: each entry at the last rate used for that currency in the ledger, else at the rule's rate, marked provisional, its rateDate the publication of that rate or, for an edited one, its entry's date); amounts are integers in minor units; a rate is a canonical decimal string of home units per unit; conversion rounds once, half up, to the home currency's minor units; cross rates round half up to 6 significant digits (at most 8 fraction digits); a date uses the latest publication on or before it, and one after every publication uses the latest provisionally.",
     currencies: currencies.map(({ code, name, minorUnits }) => ({ code, name, minorUnits })),
     homeCurrencies,
     parse, rates, conversions, crossRates, rateDates, entryAmounts: entryCases, reconversions: reconverted, ledgers,
   };
+}
+
+// Contract 2.8.0: what materialize records for a personal rule in another currency (Music, US$10.99 a
+// month to a CAD ledger, as on the recurring-currencies cards).
+function recurringRuleCases() {
+  const music = {
+    id: "music", title: "Music", kind: "expense", total: 1510, share: 1510, categoryId: "food", accountId: "chq", date: "2026-09-24", note: "",
+    originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", frequency: "monthly", nextDate: "2026-09-24", anchorDay: 24, active: true,
+  } as const;
+  const usdEntry = (id: string, date: string, rate: string, extra: object = {}) => ({
+    id, title: "Hotel", kind: "expense", total: convertAmount(10000, "USD", rate, "CAD"), share: convertAmount(10000, "USD", rate, "CAD"),
+    categoryId: "food", date, note: "", originalAmount: 10000, originalCurrency: "USD", rate, rateStatus: "published", rateDate: date, ...extra,
+  });
+  const { rateDate: _published, ...editedEntry } = { ...usdEntry("hotel-edited", "2026-10-12", "1.35"), rateStatus: "edited" };
+  const cases = [
+    { name: "no entry in that currency yet: the rule's rate, provisional, dated the entry's date", today: "2026-09-30", ledger: ledger([], { recurring: [music] }) },
+    { name: "catch-up: each entry at the last rate used, the ones it records included", today: "2026-11-24", ledger: ledger([], { recurring: [music] }) },
+    { name: "the latest-dated entry in that currency gives the rate and its publication", today: "2026-09-30", ledger: ledger([usdEntry("hotel-late", "2026-09-10", "1.3801"), usdEntry("hotel-early", "2026-08-02", "1.3611")], { recurring: [music] }) },
+    { name: "an edited rate is used too, dated its entry's date", today: "2026-11-24", ledger: ledger([editedEntry], { recurring: [{ ...music, nextDate: "2026-11-24" }] }) },
+    { name: "an entry in another currency doesn't count", today: "2026-09-30", ledger: ledger([{ ...usdEntry("eur", "2026-09-10", "1.4612"), originalCurrency: "EUR" }], { recurring: [music] }) },
+    { name: "an equal split is divided again", today: "2026-09-30", ledger: ledger([usdEntry("hotel", "2026-09-10", "1.3801")], { recurring: [{ ...music, share: 755, participants: 2 }] }) },
+    { name: "a share by amount keeps its proportion", today: "2026-09-30", ledger: ledger([usdEntry("hotel", "2026-09-10", "1.3801")], { recurring: [{ ...music, share: 500 }] }) },
+    { name: "a paused rule records nothing", today: "2026-11-24", ledger: ledger([], { recurring: [{ ...music, active: false }] }) },
+    { name: "a yen home ledger", today: "2026-09-30", ledger: { ...ledger([], { recurring: [{ ...music, total: 1682, share: 1682, rate: "153.02" }] }), currency: "JPY" } },
+  ];
+  return cases.map((item) => ({ ...item, expected: JSON.parse(JSON.stringify(materialize(item.ledger as Ledger, item.today))) as unknown }));
 }
 
 // MAZ-151 phase 2: shared expenses in several currencies. The Lisbon trip of the trip-currencies
@@ -657,6 +708,11 @@ function recurringSuggestionCases() {
     { name: "two monthly entries are too few", today: "2026-11-20", ledger: book(series("lunch", "Lunch club", ["2026-10-10", "2026-11-10"], 2500, { categoryId: "food" })) },
     { name: "entries after today are left out, and the next date follows today", today: "2026-11-20", ledger: book(series("phone", "Phone", ["2026-08-20", "2026-09-20", "2026-10-20", "2026-11-20", "2026-12-20"], 5500)) },
     { name: "small changes within $2 or 10% are steady: the newest amount, no was", today: "2026-11-20", ledger: book(series("hydro", "Hydro", ["2026-07-15", "2026-08-15", "2026-09-15", "2026-10-15", "2026-11-15"], [9100, 9350, 8900, 9020, 9480], { categoryId: "food" })) },
+    { name: "a subscription paid in another currency: the schedule keeps the newest entry's amount, currency and rate", today: "2026-11-30", ledger: book(
+      ([["2026-08-24", "1.3611"], ["2026-09-24", "1.3801"], ["2026-10-24", "1.3742"], ["2026-11-24", "1.3815"]] as const).map(([date, rate], index) => {
+        const home = convertAmount(1099, "USD", rate, "CAD");
+        return { id: `music-${String(index + 1)}`, title: "Music", kind: "expense", total: home, share: home, categoryId: "fun", accountId: "chq", date, note: "", originalAmount: 1099, originalCurrency: "USD", rate, rateStatus: "published", rateDate: date };
+      })) },
     { name: "the same title as an expense and as income are separate groups", today: "2026-11-20", ledger: book([
       ...series("club-out", "Book club", ["2026-09-09", "2026-10-09", "2026-11-09"], 1500),
       ...series("club-in", "Book club", ["2026-09-10", "2026-10-10", "2026-11-10"], 3000, { kind: "income", categoryId: "salary" }),

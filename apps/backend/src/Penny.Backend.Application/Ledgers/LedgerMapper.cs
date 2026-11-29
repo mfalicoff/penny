@@ -52,7 +52,10 @@ internal static class LedgerMapper
                     rule.Frequency,
                     rule.NextDate,
                     (short)rule.AnchorDay,
-                    rule.Active
+                    rule.Active,
+                    rule.Foreign?.OriginalAmount,
+                    rule.Foreign?.OriginalCurrency,
+                    rule.Foreign?.Rate
                 )),
             ],
             [
@@ -128,7 +131,8 @@ internal static class LedgerMapper
                     rule.Frequency,
                     rule.NextDate,
                     rule.AnchorDay,
-                    rule.Active
+                    rule.Active,
+                    RuleForeign(rule)
                 )),
             ],
             [.. ledger.DismissedSuggestions]
@@ -166,6 +170,12 @@ internal static class LedgerMapper
                 RateStatus: { } status,
             }
             ? new(amount, currency, rate, status, entry.RateDate)
+            : null;
+
+    // Contract 2.8.0: the columns hold all three values or none (a check constraint).
+    private static RuleForeignAmount? RuleForeign(StoredRecurring rule) =>
+        rule is { OriginalAmount: { } amount, OriginalCurrency: { } currency, Rate: { } rate }
+            ? new(amount, currency, rate)
             : null;
 
     // Replaces client-sent receipt metadata with the stored receipt's.

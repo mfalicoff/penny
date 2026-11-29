@@ -1,4 +1,4 @@
-import type { RateStatus } from "./currency.ts";
+import { ruleOccurrenceAmounts, type RateStatus } from "./currency.ts";
 export type Kind = "expense" | "income" | "investment";
 export const kinds: Kind[] = ["expense", "income", "investment"];
 export const kindLabels: Record<Kind, string> = {
@@ -55,7 +55,11 @@ export type Transaction = {
   rateStatus?: RateStatus;
   rateDate?: string;
 };
-export type Recurring = Omit<Transaction, "receipt" | "recurringId" | "tripId" | "originalAmount" | "originalCurrency" | "rate" | "rateStatus" | "rateDate"> & {
+export type Recurring = Omit<Transaction, "receipt" | "recurringId" | "tripId" | "rateStatus" | "rateDate"> & {
+  // Contract 2.8.0 (MAZ-151): a personal rule in another currency keeps its amount in that currency
+  // (`originalAmount`, `originalCurrency`) and `rate`, the rate its home `total` and `share` were
+  // converted at when it was saved (all three or none). Each entry it records converts at a rate of
+  // its own (`materialize`); the rule's rate only stands in when the ledger has no other.
   frequency: Frequency;
   nextDate: string;
   anchorDay: number;
@@ -254,16 +258,21 @@ export function nextOccurrence(
   return dateKey(d);
 }
 // Advancing nextDate, even when an occurrence exists, makes catch-up idempotent.
+// A rule in another currency (contract 2.8.0) records an entry in that currency at the last rate
+// used for it in the ledger (`lastRateUsed`), else at the rule's own rate, marked provisional. Once
+// synced, the rate published for the entry's own date replaces it (`reconvertEntry`); with rate
+// fetching off it stays provisional, and the person can edit it like any entry's.
 export function materialize(ledger: Ledger, today = dateKey()): Ledger {
   const transactions = [...ledger.transactions];
   const existing = new Set(transactions.map((t) => t.id));
+  let lastRates: Map<string, LastRate> | undefined;
   const recurring = ledger.recurring.map((rule) => {
     if (!rule.active) return rule;
     let nextDate = rule.nextDate;
     while (nextDate <= today) {
       const id = `${rule.id}:${nextDate}`;
       if (!existing.has(id)) {
-        transactions.push({
+        let entry: Transaction = {
           id,
           title: rule.title,
           kind: rule.kind,
@@ -275,7 +284,14 @@ export function materialize(ledger: Ledger, today = dateKey()): Ledger {
           date: nextDate,
           note: rule.note,
           recurringId: rule.id,
-        });
+        };
+        if (rule.originalCurrency !== undefined && rule.originalAmount !== undefined && rule.rate !== undefined) {
+          lastRates ??= lastRatesOf(transactions);
+          const last = lastRates.get(rule.originalCurrency);
+          entry = { ...entry, ...ruleOccurrenceAmounts(rule, ledger.currency, last ?? { rate: rule.rate, rateDate: nextDate }) };
+          noteRate(lastRates, entry);
+        }
+        transactions.push(entry);
         existing.add(id);
       }
       nextDate = nextOccurrence(nextDate, rule.frequency, rule.anchorDay);
@@ -283,6 +299,32 @@ export function materialize(ledger: Ledger, today = dateKey()): Ledger {
     return { ...rule, nextDate };
   });
   return { ...ledger, transactions, recurring };
+}
+
+type LastRate = { rate: string; rateDate: string; date: string };
+
+// The latest-dated entry in each currency wins, ledger order breaking ties (the later one). An
+// edited rate names no publication, so its entry's own date stands in as `rateDate`.
+function noteRate(rates: Map<string, LastRate>, entry: Transaction) {
+  if (!entry.originalCurrency || !entry.rate) return;
+  const known = rates.get(entry.originalCurrency);
+  if (!known || entry.date >= known.date) rates.set(entry.originalCurrency, { rate: entry.rate, rateDate: entry.rateDate ?? entry.date, date: entry.date });
+}
+
+function lastRatesOf(transactions: readonly Transaction[]): Map<string, LastRate> {
+  const rates = new Map<string, LastRate>();
+  for (const entry of transactions) noteRate(rates, entry);
+  return rates;
+}
+
+/**
+ * The last rate used for `code` in these entries, from the latest-dated entry in that currency
+ * (ledger order breaks ties, the later one winning), with the publication it names (an edited
+ * rate's entry date); null when no entry is in that currency.
+ */
+export function lastRateUsed(transactions: readonly Transaction[], code: string): { rate: string; rateDate: string } | null {
+  const last = lastRatesOf(transactions).get(code);
+  return last ? { rate: last.rate, rateDate: last.rateDate } : null;
 }
 export function totals(entries: Transaction[]) {
   return entries.reduce(

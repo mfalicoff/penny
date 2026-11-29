@@ -21,7 +21,8 @@ public enum LedgerViolation: Hashable, Sendable {
     /// (contract 2.2.0).
     case invalidParticipants(String)
     /// An entry's original amount, currency, rate or rate date is incomplete or doesn't convert to
-    /// its total (contract 2.4.0); `reason` is `Currencies.foreignAmountProblem`'s sentence.
+    /// its total (contract 2.4.0), or a rule's (contract 2.8.0); `reason` is
+    /// `Currencies.foreignAmountProblem`'s or `foreignRuleProblem`'s sentence.
     case invalidForeignAmount(String, reason: String)
 }
 
@@ -134,6 +135,10 @@ extension Ledger {
                 accountId: rule.accountId, title: rule.title, note: rule.note, on: rule.date)
             date(rule.nextDate, rule.id)
             if !(1...31).contains(rule.anchorDay) { found.append(.invalidAnchorDay(rule.id)) }
+            // Contract 2.8.0: a rule in another currency carries its amount, currency and rate.
+            if let problem = Currencies.foreignRuleProblem(rule, home: currency.rawValue) {
+                found.append(.invalidForeignAmount(rule.id, reason: problem))
+            }
         }
         // Contract 2.3.0: at most 500 dismissed suggestions, each 1...200 units, no duplicates.
         if let dismissed = dismissedSuggestions {

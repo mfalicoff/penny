@@ -193,6 +193,64 @@ describe("recurring schedules", () => {
     expect(screen.getByRole("list", { name: "Expense schedules" })).toHaveTextContent("next Nov 30");
   });
 
+  it("adds a schedule in another currency at today's rate and lists it with its own amount first (contract 2.8.0)", async () => {
+    const usd = (enabled: boolean) => (url: string) =>
+      url.startsWith("/api/rates?")
+        ? json(enabled
+          ? { enabled: true, source: "European Central Bank", base: "CAD", date: "2026-11-10", rateDate: "2026-11-10", provisional: false, latestDate: "2026-11-10", rates: { USD: "1.3742" } }
+          : { enabled: false, source: null, base: "CAD", date: "2026-11-10", rateDate: null, provisional: false, latestDate: null, rates: {} })
+        : undefined;
+    const server = ledgerServer({}, usd(true));
+    const user = userEvent.setup();
+    renderApp("/recurring");
+    await screen.findByRole("heading", { name: "No schedules yet" });
+    await user.click(newSchedule());
+    const dialog = screen.getByRole("dialog", { name: "New schedule" });
+    await user.click(within(dialog).getByRole("button", { name: /^Currency: / }));
+    await user.keyboard("usd{Enter}");
+    await user.type(within(dialog).getByLabelText("Amount (USD)"), "10.99");
+    await user.type(within(dialog).getByLabelText("Name"), "Music");
+    await user.clear(within(dialog).getByLabelText("First date"));
+    await user.type(within(dialog).getByLabelText("First date"), "2026-11-24");
+    expect(await within(dialog).findByText("≈ $15.10 CAD at today's rate")).toBeInTheDocument();
+    expect(within(dialog).getByText("On each entry's date")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Each entry converts to CAD at the European Central Bank rate for its own date/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Add schedule" }));
+    expect(await screen.findByText("Music added")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(rules(server)[0]).toMatchObject({ title: "Music", total: 1510, share: 1510, originalAmount: 1099, originalCurrency: "USD", rate: "1.3742", nextDate: "2026-11-24" });
+    });
+    const row = within(screen.getByRole("list", { name: "Expense schedules" })).getByRole("button", { name: /^Music/ });
+    expect(row).toHaveTextContent("−US$10.99");
+    expect(row).toHaveTextContent("≈ $15.10 today");
+    expect(screen.getByText(/A schedule in another currency converts each entry to CAD at its date's rate./)).toBeInTheDocument();
+  });
+
+  it("with rates off, saves a schedule in another currency at the last rate used for it", async () => {
+    const last = { id: "hotel", title: "Hotel", kind: "expense", total: 13500, share: 13500, categoryId: "home", date: "2026-10-12", note: "", originalAmount: 10000, originalCurrency: "USD", rate: "1.35", rateStatus: "edited" };
+    const server = ledgerServer({ transactions: [last] }, (url) =>
+      url.startsWith("/api/rates?") ? json({ enabled: false, source: null, base: "CAD", date: "2026-11-10", rateDate: null, provisional: false, latestDate: null, rates: {} }) : undefined);
+    const user = userEvent.setup();
+    renderApp("/recurring");
+    await screen.findByRole("heading", { name: "No schedules yet" });
+    await user.click(newSchedule());
+    const dialog = screen.getByRole("dialog", { name: "New schedule" });
+    await user.click(within(dialog).getByRole("button", { name: /^Currency: / }));
+    await user.keyboard("usd{Enter}");
+    await user.type(within(dialog).getByLabelText("Amount (USD)"), "10.99");
+    await user.type(within(dialog).getByLabelText("Name"), "Music");
+    expect(await within(dialog).findByText("≈ $14.84 CAD at your last rate")).toBeInTheDocument();
+    expect(within(dialog).getByText("Your last rate")).toBeInTheDocument();
+    expect(within(dialog).getByText(/Your server doesn't fetch exchange rates, so each entry uses the last rate you used for USD, marked provisional/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Add schedule" }));
+    expect(await screen.findByText("Music added")).toBeInTheDocument();
+    // First date today: the entry is recorded at once, at the last rate, provisionally.
+    await waitFor(() => {
+      expect(entries(server).find((entry) => entry.title === "Music")).toMatchObject({ total: 1484, originalAmount: 1099, originalCurrency: "USD", rate: "1.35", rateStatus: "provisional", rateDate: "2026-10-12" });
+    });
+    expect(rules(server)[0]).toMatchObject({ rate: "1.35", total: 1484 });
+  });
+
   it("opens details from a row, pauses and resumes without recording paused dates, edits future dates only, and removes after confirming", async () => {
     const recorded = { id: "net:2026-10-18", title: "Internet", kind: "expense", total: 6500, share: 6500, categoryId: "home", accountId: "visa", date: "2026-10-18", note: "", recurringId: "net" };
     const server = ledgerServer({ recurring: [rule("net", "Internet", { accountId: "visa" })], transactions: [recorded] });

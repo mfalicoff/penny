@@ -147,6 +147,20 @@ public sealed class LedgerReaderTests
     [InlineData("foreign-huge-conversion")]
     [InlineData("foreign-on-recurring")]
     [InlineData("null-rate-date-on-recurring")]
+    [InlineData("rule-foreign-rate-status")]
+    [InlineData("rule-foreign-rate-date")]
+    [InlineData("rule-foreign-null-rate-status")]
+    [InlineData("rule-foreign-without-rate")]
+    [InlineData("rule-foreign-without-amount")]
+    [InlineData("rule-foreign-without-currency")]
+    [InlineData("rule-foreign-null-amount")]
+    [InlineData("rule-foreign-home-currency")]
+    [InlineData("rule-foreign-unknown-currency")]
+    [InlineData("rule-foreign-total-mismatch")]
+    [InlineData("rule-foreign-noncanonical-rate")]
+    [InlineData("rule-foreign-zero-amount")]
+    [InlineData("rule-foreign-amount-above-max")]
+    [InlineData("rule-foreign-share-above-total")]
     public void whenLedgerBreaksRule_Read_ShouldReject(string mutation)
     {
         Read(Mutate(mutation)).ShouldBeNull(mutation);
@@ -217,6 +231,22 @@ public sealed class LedgerReaderTests
             .Ledger.Transactions.Single()
             .Foreign.ShouldBe(new ForeignAmount(10000, "USD", "1.19999999", "edited", null));
         Read(JsonNode.Parse(Valid)!)!.Ledger.Transactions.Single().Foreign.ShouldBeNull();
+    }
+
+    [Fact]
+    public void whenRuleInAnotherCurrencySent_Read_ShouldKeepItExactly()
+    {
+        var body = JsonNode.Parse(Valid)!;
+        var rule = body["ledger"]!["recurring"]![0]!.AsObject();
+        RuleForeign(rule);
+        Read(body)!
+            .Ledger.Recurring.Single()
+            .Foreign.ShouldBe(new RuleForeignAmount(100000, "USD", "1.45"));
+        // An equal split of the converted total, like any rule.
+        rule["participants"] = 2;
+        rule["share"] = 72500;
+        Read(body)!.Ledger.Recurring.Single().Share.ShouldBe(72500);
+        Read(JsonNode.Parse(Valid)!)!.Ledger.Recurring.Single().Foreign.ShouldBeNull();
     }
 
     [Fact]
@@ -311,6 +341,15 @@ public sealed class LedgerReaderTests
         entry["rate"] = "1.2";
         entry["rateStatus"] = "published";
         entry["rateDate"] = "2026-09-11";
+    }
+
+    // The valid rule's total ($1,450.00) as US$1,000.00 at 1.45 (contract 2.8.0): no rate
+    // status or date.
+    private static void RuleForeign(JsonObject rule)
+    {
+        rule["originalAmount"] = 100000;
+        rule["originalCurrency"] = "USD";
+        rule["rate"] = "1.45";
     }
 
     private static string Mutate(string mutation)
@@ -638,6 +677,65 @@ public sealed class LedgerReaderTests
                 break;
             case "null-rate-date-on-recurring":
                 rule["rateDate"] = null;
+                break;
+            case "rule-foreign-rate-status":
+                RuleForeign(rule);
+                rule["rateStatus"] = "provisional";
+                break;
+            case "rule-foreign-rate-date":
+                RuleForeign(rule);
+                rule["rateDate"] = "2026-01-01";
+                break;
+            case "rule-foreign-null-rate-status":
+                RuleForeign(rule);
+                rule["rateStatus"] = null;
+                break;
+            case "rule-foreign-without-rate":
+                RuleForeign(rule);
+                rule.Remove("rate");
+                break;
+            case "rule-foreign-without-amount":
+                RuleForeign(rule);
+                rule.Remove("originalAmount");
+                break;
+            case "rule-foreign-without-currency":
+                RuleForeign(rule);
+                rule.Remove("originalCurrency");
+                break;
+            case "rule-foreign-null-amount":
+                RuleForeign(rule);
+                rule["originalAmount"] = null;
+                break;
+            case "rule-foreign-home-currency":
+                RuleForeign(rule);
+                rule["originalCurrency"] = "CAD";
+                rule["rate"] = "1";
+                rule["total"] = 100000;
+                rule["share"] = 100000;
+                break;
+            case "rule-foreign-unknown-currency":
+                RuleForeign(rule);
+                rule["originalCurrency"] = "XYZ";
+                break;
+            case "rule-foreign-total-mismatch":
+                RuleForeign(rule);
+                rule["total"] = 145001;
+                break;
+            case "rule-foreign-noncanonical-rate":
+                RuleForeign(rule);
+                rule["rate"] = "1.4500";
+                break;
+            case "rule-foreign-zero-amount":
+                RuleForeign(rule);
+                rule["originalAmount"] = 0;
+                break;
+            case "rule-foreign-amount-above-max":
+                RuleForeign(rule);
+                rule["originalAmount"] = 100_000_000_000;
+                break;
+            case "rule-foreign-share-above-total":
+                RuleForeign(rule);
+                rule["share"] = 145001;
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(mutation));

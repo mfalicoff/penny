@@ -17,8 +17,10 @@ namespace Penny.Backend.Domain.Ledgers;
 //   not be a safe integer.
 // - Contract 2.4.0 (MAZ-151): a transaction paid in another currency carries
 //   originalAmount, originalCurrency, rate and rateStatus together (plus rateDate unless
-//   the rate is edited) and its total is the conversion (Currencies.ForeignAmountProblem);
-//   recurring rules carry none of them.
+//   the rate is edited) and its total is the conversion (Currencies.ForeignAmountProblem).
+// - Contract 2.8.0: a recurring rule in another currency carries originalAmount,
+//   originalCurrency and rate together, its total is the conversion
+//   (Currencies.ForeignRuleProblem), and it never carries rateStatus or rateDate.
 public static class LedgerReader
 {
     // Returns null for any invalid body: every problem is reported with one message.
@@ -104,7 +106,8 @@ public static class LedgerReader
         foreach (var rule in recurring)
             Require(rule.Participants is null || rule.Kind == "expense");
         // An entry paid in another currency carries its amount, currency and rate together,
-        // and its total is the conversion (contract 2.4.0). Rules stay in the home currency.
+        // and its total is the conversion (contract 2.4.0); so does a rule in another
+        // currency, which has no rate status or date (contract 2.8.0).
         foreach (var entry in transactions)
             Require(
                 Currencies.ForeignAmountProblem(
@@ -114,6 +117,18 @@ public static class LedgerReader
                     entry.Foreign?.Rate,
                     entry.Foreign?.RateStatus,
                     entry.Foreign?.RateDate,
+                    currency
+                )
+                    is null
+            );
+        foreach (var rule in recurring)
+            Require(
+                Currencies.ForeignRuleProblem(
+                    rule.Total,
+                    rule.Foreign?.OriginalAmount,
+                    rule.Foreign?.OriginalCurrency,
+                    rule.Foreign?.Rate,
+                    false,
                     currency
                 )
                     is null
@@ -222,10 +237,9 @@ public static class LedgerReader
         // The entry schema parses tripId, then the refinement rejects it on rules.
         OptionalId(fields, "tripId");
         Require(!fields.ContainsKey("tripId"));
-        // Rules stay in the home currency (MAZ-151 phase 1): any foreign-amount key, even
+        // A rule has no rate status or publication date (contract 2.8.0): either key, even
         // null, is refused rather than stripped.
-        foreach (var name in ForeignFields)
-            Require(!fields.ContainsKey(name));
+        Require(!fields.ContainsKey("rateStatus") && !fields.ContainsKey("rateDate"));
         var active = Required(fields, "active");
         Require(active.ValueKind is JsonValueKind.True or JsonValueKind.False);
         return new(
@@ -242,7 +256,8 @@ public static class LedgerReader
             Choice(Required(fields, "frequency"), LedgerLimits.Frequencies),
             Date(Required(fields, "nextDate")),
             (int)Integer(Required(fields, "anchorDay"), 1, 31),
-            active.ValueKind == JsonValueKind.True
+            active.ValueKind == JsonValueKind.True,
+            ReadRuleForeign(fields)
         );
     }
 
@@ -319,21 +334,9 @@ public static class LedgerReader
     // household's in SharedExpenseService.
     internal static ForeignAmount? ReadForeign(Dictionary<string, JsonElement> fields)
     {
-        long? amount = fields.TryGetValue("originalAmount", out var amountValue)
-            ? Integer(amountValue, 1, LedgerLimits.MaxCents)
-            : null;
-        string? currency = null;
-        if (fields.TryGetValue("originalCurrency", out var currencyValue))
-        {
-            currency = Text(currencyValue, 0, int.MaxValue);
-            Require(Currencies.IsCurrency(currency));
-        }
-        string? rate = null;
-        if (fields.TryGetValue("rate", out var rateValue))
-        {
-            rate = Text(rateValue, 0, int.MaxValue);
-            Require(Currencies.ValidRate(rate));
-        }
+        var amount = OriginalAmount(fields);
+        var currency = OriginalCurrency(fields);
+        var rate = Rate(fields);
         string? status = fields.TryGetValue("rateStatus", out var statusValue)
             ? Choice(statusValue, Currencies.RateStatuses)
             : null;
@@ -347,6 +350,37 @@ public static class LedgerReader
             amount is not null && currency is not null && rate is not null && status is not null
         );
         return new(amount!.Value, currency!, rate!, status!, date);
+    }
+
+    // The foreign-amount fields of a recurring rule (contract 2.8.0), typed like a
+    // transaction's: all three or none. The conversion is checked with the ledger's
+    // currency in ReadWrite.
+    private static RuleForeignAmount? ReadRuleForeign(Dictionary<string, JsonElement> fields)
+    {
+        var amount = OriginalAmount(fields);
+        var currency = OriginalCurrency(fields);
+        var rate = Rate(fields);
+        if (amount is null && currency is null && rate is null)
+            return null;
+        Require(amount is not null && currency is not null && rate is not null);
+        return new(amount!.Value, currency!, rate!);
+    }
+
+    private static long? OriginalAmount(Dictionary<string, JsonElement> fields) =>
+        fields.TryGetValue("originalAmount", out var value)
+            ? Integer(value, 1, LedgerLimits.MaxCents)
+            : null;
+
+    private static string? OriginalCurrency(Dictionary<string, JsonElement> fields) =>
+        fields.TryGetValue("originalCurrency", out var value) ? CurrencyCode(value) : null;
+
+    private static string? Rate(Dictionary<string, JsonElement> fields)
+    {
+        if (!fields.TryGetValue("rate", out var value))
+            return null;
+        var rate = Text(value, 0, int.MaxValue);
+        Require(Currencies.ValidRate(rate));
+        return rate;
     }
 
     // How many people split an expense, the person included: an integer from 2 to 100.

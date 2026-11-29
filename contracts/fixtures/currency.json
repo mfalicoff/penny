@@ -1,6 +1,1164 @@
 {
   "generator": "apps/web/scripts/fixtures/generate-golden.ts",
-  "description": "MAZ-151: entries in several currencies. currencies is every ISO 4217 currency an entry may use with its minor units (homeCurrencies the ones a ledger may use); amounts are integers in minor units; a rate is a canonical decimal string of home units per unit; conversion rounds once, half up, to the home currency's minor units; cross rates round half up to 6 significant digits (at most 8 fraction digits); a date uses the latest publication on or before it, and one after every publication uses the latest provisionally.",
+  "recurringRules": [
+    {
+      "name": "no entry in that currency yet: the rule's rate, provisional, dated the entry's date",
+      "today": "2026-09-30",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-10-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "music:2026-09-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-24"
+          }
+        ]
+      }
+    },
+    {
+      "name": "catch-up: each entry at the last rate used, the ones it records included",
+      "today": "2026-11-24",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-12-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "music:2026-09-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-24"
+          },
+          {
+            "id": "music:2026-10-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-10-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-24"
+          },
+          {
+            "id": "music:2026-11-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-11-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-24"
+          }
+        ]
+      }
+    },
+    {
+      "name": "the latest-dated entry in that currency gives the rate and its publication",
+      "today": "2026-09-30",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel-late",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13801,
+            "share": 13801,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          },
+          {
+            "id": "hotel-early",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13611,
+            "share": 13611,
+            "categoryId": "food",
+            "date": "2026-08-02",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3611",
+            "rateStatus": "published",
+            "rateDate": "2026-08-02"
+          }
+        ]
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-10-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel-late",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13801,
+            "share": 13801,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          },
+          {
+            "id": "hotel-early",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13611,
+            "share": 13611,
+            "categoryId": "food",
+            "date": "2026-08-02",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3611",
+            "rateStatus": "published",
+            "rateDate": "2026-08-02"
+          },
+          {
+            "id": "music:2026-09-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1517,
+            "share": 1517,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-10"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an edited rate is used too, dated its entry's date",
+      "today": "2026-11-24",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-11-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel-edited",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13500,
+            "share": 13500,
+            "categoryId": "food",
+            "date": "2026-10-12",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.35",
+            "rateStatus": "edited"
+          }
+        ]
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-12-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel-edited",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13500,
+            "share": 13500,
+            "categoryId": "food",
+            "date": "2026-10-12",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.35",
+            "rateStatus": "edited"
+          },
+          {
+            "id": "music:2026-11-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1484,
+            "share": 1484,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-11-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.35",
+            "rateStatus": "provisional",
+            "rateDate": "2026-10-12"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an entry in another currency doesn't count",
+      "today": "2026-09-30",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "eur",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 14612,
+            "share": 14612,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "EUR",
+            "rate": "1.4612",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          }
+        ]
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-10-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "eur",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 14612,
+            "share": 14612,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "EUR",
+            "rate": "1.4612",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          },
+          {
+            "id": "music:2026-09-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-24"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an equal split is divided again",
+      "today": "2026-09-30",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 755,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": true,
+            "participants": 2
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13801,
+            "share": 13801,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          }
+        ]
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 755,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-10-24",
+            "anchorDay": 24,
+            "active": true,
+            "participants": 2
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13801,
+            "share": 13801,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          },
+          {
+            "id": "music:2026-09-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1517,
+            "share": 759,
+            "participants": 2,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-10"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a share by amount keeps its proportion",
+      "today": "2026-09-30",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 500,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13801,
+            "share": 13801,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          }
+        ]
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 500,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-10-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "hotel",
+            "title": "Hotel",
+            "kind": "expense",
+            "total": 13801,
+            "share": 13801,
+            "categoryId": "food",
+            "date": "2026-09-10",
+            "note": "",
+            "originalAmount": 10000,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "published",
+            "rateDate": "2026-09-10"
+          },
+          {
+            "id": "music:2026-09-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1517,
+            "share": 502,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3801",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-10"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a paused rule records nothing",
+      "today": "2026-11-24",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": false
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "expected": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": false
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      }
+    },
+    {
+      "name": "a yen home ledger",
+      "today": "2026-09-30",
+      "ledger": {
+        "version": 4,
+        "currency": "JPY",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1682,
+            "share": 1682,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "153.02",
+            "frequency": "monthly",
+            "nextDate": "2026-09-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": []
+      },
+      "expected": {
+        "version": 4,
+        "currency": "JPY",
+        "accounts": [
+          {
+            "id": "chq",
+            "name": "Chequing",
+            "type": "bank"
+          }
+        ],
+        "trips": [],
+        "recurring": [
+          {
+            "id": "music",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1682,
+            "share": 1682,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "153.02",
+            "frequency": "monthly",
+            "nextDate": "2026-10-24",
+            "anchorDay": 24,
+            "active": true
+          }
+        ],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [
+          {
+            "id": "music:2026-09-24",
+            "title": "Music",
+            "kind": "expense",
+            "total": 1682,
+            "share": 1682,
+            "categoryId": "food",
+            "accountId": "chq",
+            "date": "2026-09-24",
+            "note": "",
+            "recurringId": "music",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "153.02",
+            "rateStatus": "provisional",
+            "rateDate": "2026-09-24"
+          }
+        ]
+      }
+    }
+  ],
+  "description": "MAZ-151: entries in several currencies. currencies is every ISO 4217 currency an entry may use with its minor units (homeCurrencies the ones a ledger may use); recurringRules is what materialize records for a rule in another currency (contract 2.8.0: each entry at the last rate used for that currency in the ledger, else at the rule's rate, marked provisional, its rateDate the publication of that rate or, for an edited one, its entry's date); amounts are integers in minor units; a rate is a canonical decimal string of home units per unit; conversion rounds once, half up, to the home currency's minor units; cross rates round half up to 6 significant digits (at most 8 fraction digits); a date uses the latest publication on or before it, and one after every publication uses the latest provisionally.",
   "currencies": [
     {
       "code": "AED",
@@ -2720,16 +3878,94 @@
             "id": "t",
             "title": "Cooking class",
             "kind": "expense",
-            "total": 12420,
-            "share": 12420,
+            "total": 1510,
+            "share": 1510,
             "categoryId": "food",
             "date": "2026-11-03",
             "note": "",
-            "originalAmount": 8500,
-            "originalCurrency": "EUR",
-            "rate": "1.4612",
-            "rateStatus": "published",
-            "rateDate": "2026-11-03",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "name": "recurring rule in another currency, split equally",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1510,
+            "share": 755,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "participants": 2,
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": true
+    },
+    {
+      "name": "recurring rule with a rate status",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateStatus": "provisional",
             "frequency": "monthly",
             "nextDate": "2026-12-03",
             "anchorDay": 3,
@@ -2738,6 +3974,239 @@
         ]
       },
       "valid": false
+    },
+    {
+      "name": "recurring rule with a rate date",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "rateDate": "2026-11-06",
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "recurring rule with a total that doesn't match the conversion",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1511,
+            "share": 1511,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "recurring rule without a rate",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "USD",
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "recurring rule without an original amount",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1510,
+            "share": 1510,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalCurrency": "USD",
+            "rate": "1.3742",
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "recurring rule in the home currency as original",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1099,
+            "share": 1099,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 1099,
+            "originalCurrency": "CAD",
+            "rate": "1",
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": false
+    },
+    {
+      "name": "recurring rule in yen with no decimals",
+      "ledger": {
+        "version": 4,
+        "currency": "CAD",
+        "accounts": [],
+        "trips": [],
+        "categories": [
+          {
+            "id": "food",
+            "name": "Food",
+            "icon": "cafe-outline",
+            "color": "#E47850",
+            "kind": "expense"
+          }
+        ],
+        "transactions": [],
+        "recurring": [
+          {
+            "id": "t",
+            "title": "Cooking class",
+            "kind": "expense",
+            "total": 1088,
+            "share": 1088,
+            "categoryId": "food",
+            "date": "2026-11-03",
+            "note": "",
+            "originalAmount": 1200,
+            "originalCurrency": "JPY",
+            "rate": "0.00906283",
+            "frequency": "monthly",
+            "nextDate": "2026-12-03",
+            "anchorDay": 3,
+            "active": true
+          }
+        ]
+      },
+      "valid": true
     },
     {
       "name": "trip in euros",

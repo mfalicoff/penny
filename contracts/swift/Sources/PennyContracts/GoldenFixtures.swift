@@ -109,6 +109,11 @@ public struct RecurringSuggestionsFixture: Codable, Equatable, Sendable {
         public var participants: Int?
         public var categoryId: String
         public var accountId: String?
+        /// Contract 2.8.0: the newest entry's amount, currency and rate when it was paid in another
+        /// currency. All three or none.
+        public var originalAmount: Int64?
+        public var originalCurrency: String?
+        public var rate: String?
         public var previousShare: Int64?
         public var anchorDay: Int
         public var nextDate: String
@@ -555,6 +560,8 @@ public struct CurrencyFixture: Codable, Equatable, Sendable {
     public var entryAmounts: [EntryAmountsCase]
     public var reconversions: [ReconversionCase]
     public var ledgers: [LedgerCase]
+    /// Contract 2.8.0: what `materialize` records for a rule in another currency.
+    public var recurringRules: [RecurringRuleCase]
 
     public struct CurrencyInfo: Codable, Equatable, Sendable {
         public var code: String
@@ -651,6 +658,14 @@ public struct CurrencyFixture: Codable, Equatable, Sendable {
         public var name: String
         public var ledger: Ledger
         public var valid: Bool
+    }
+
+    /// A ledger with a rule in another currency, and the ledger `materialize(ledger, today)` gives.
+    public struct RecurringRuleCase: Codable, Equatable, Sendable {
+        public var name: String
+        public var today: String
+        public var ledger: Ledger
+        public var expected: Ledger
     }
 }
 

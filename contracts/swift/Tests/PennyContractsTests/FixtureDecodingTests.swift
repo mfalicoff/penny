@@ -89,6 +89,39 @@ final class FixtureDecodingTests: XCTestCase {
         XCTAssertTrue(currency.ledgers.contains { $0.valid } && currency.ledgers.contains { !$0.valid })
         // Contract 2.6.0: personal trips may carry a currency.
         XCTAssertTrue(currency.ledgers.contains { $0.ledger.trips?.contains { $0.currency != nil } == true })
+        // Contract 2.8.0: rules in another currency. Valid ones carry all three foreign fields and no
+        // rate status or date; materialize records each entry in that currency, provisional, and only
+        // dates the rule is due through today.
+        XCTAssertTrue(currency.ledgers.contains { item in
+            item.valid && item.ledger.recurring.contains { $0.originalCurrency != nil && $0.participants != nil }
+        })
+        for item in currency.ledgers where item.valid {
+            for rule in item.ledger.recurring {
+                XCTAssertEqual(rule.originalAmount == nil, rule.originalCurrency == nil, item.name)
+                XCTAssertEqual(rule.originalAmount == nil, rule.rate == nil, item.name)
+                XCTAssertNil(rule.rateStatus, item.name)
+                XCTAssertNil(rule.rateDate, item.name)
+            }
+        }
+        XCTAssertGreaterThanOrEqual(currency.recurringRules.count, 5)
+        for item in currency.recurringRules {
+            let before = Set(item.ledger.transactions.map(\.id))
+            let recorded = item.expected.transactions.filter { !before.contains($0.id) }
+            XCTAssertEqual(Array(item.expected.transactions.prefix(item.ledger.transactions.count)), item.ledger.transactions, item.name)
+            for entry in recorded {
+                let rule = try XCTUnwrap(item.ledger.recurring.first { $0.id == entry.recurringId }, item.name)
+                XCTAssertEqual(entry.id, "\(rule.id):\(entry.date)", item.name)
+                XCTAssertLessThanOrEqual(entry.date, item.today, item.name)
+                XCTAssertEqual(entry.originalCurrency, rule.originalCurrency, item.name)
+                XCTAssertEqual(entry.originalAmount, rule.originalAmount, item.name)
+                XCTAssertEqual(entry.rateStatus, "provisional", item.name)
+                XCTAssertNotNil(entry.rateDate, item.name)
+            }
+            XCTAssertTrue(item.expected.recurring.allSatisfy { !$0.active || $0.nextDate > item.today }, item.name)
+        }
+        XCTAssertTrue(currency.recurringRules.contains { $0.expected.transactions.count == $0.ledger.transactions.count })
+        XCTAssertTrue(suggestions.cases.contains { $0.expected.contains { $0.originalCurrency != nil && $0.rate != nil } })
+        XCTAssertTrue(merge.cases.contains { item in item.base.recurring.contains { $0.originalCurrency != nil } })
         let sharedCurrency = try Fixtures.decode(SharedCurrencyFixture.self, from: "shared-currency.json")
         XCTAssertTrue(sharedCurrency.memberAmounts.contains { ($0.expected, $0.error) == (nil, nil) })
         XCTAssertTrue(sharedCurrency.settleIn.contains { $0.error != nil })

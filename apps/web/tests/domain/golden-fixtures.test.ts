@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { z } from "zod";
-import { cents, nextOccurrence, personalShare, type Ledger } from "../../src/domain/ledger.ts";
+import { cents, materialize, nextOccurrence, personalShare, type Ledger } from "../../src/domain/ledger.ts";
 import { mergeLedger } from "../../src/domain/merge.ts";
 import { recurringSuggestions, suggestionKey } from "../../src/domain/suggestions.ts";
 import { calculateHouseholdSplits, memberAmounts, settleIn, sharedExpenseCurrencyProblem } from "../../src/domain/households.ts";
@@ -72,6 +72,7 @@ const Currency = z.strictObject({
     expected: z.record(z.string(), z.unknown()),
   })).min(5),
   ledgers: z.array(z.strictObject({ name: z.string(), ledger: z.record(z.string(), z.unknown()), valid: z.boolean() })).min(15),
+  recurringRules: z.array(z.strictObject({ name: z.string(), today: date, ledger: z.record(z.string(), z.unknown()), expected: z.record(z.string(), z.unknown()) })).min(5),
 });
 
 const Recurrence = z.strictObject({
@@ -280,6 +281,11 @@ test("currency fixtures match the currency list, conversion, cross rates and the
     assert.deepEqual(JSON.parse(JSON.stringify(reconvertEntry(item.entry as never, item.home, item.next))), item.expected, JSON.stringify(item));
   for (const item of golden.ledgers)
     assert.equal(ledgerWriteSchema.safeParse({ revision: 0, ledger: item.ledger }).success, item.valid, item.name);
+  // Contract 2.8.0: each recorded entry is valid in the ledger it lands in, and the result is what materialize gives.
+  for (const item of golden.recurringRules) {
+    assert.deepEqual(JSON.parse(JSON.stringify(materialize(item.ledger as never, item.today))), item.expected, item.name);
+    assert.ok(ledgerWriteSchema.safeParse({ revision: 0, ledger: item.expected }).success, item.name);
+  }
 });
 
 const SharedCurrency = z.strictObject({
@@ -364,6 +370,7 @@ const Suggestion = z.strictObject({
   id: z.string(), kind: entryKind, key: z.string().min(1), frequency, title: z.string().min(1),
   total: z.number().int().positive(), share: z.number().int().nonnegative(), participants: z.number().int().min(2).max(100).optional(),
   categoryId: z.string(), accountId: z.string().optional(), previousShare: z.number().int().nonnegative().optional(),
+  originalAmount: z.number().int().positive().optional(), originalCurrency: z.string().optional(), rate: z.string().optional(),
   anchorDay: z.number().int().min(1).max(31), nextDate: date, count: z.number().int().min(2),
   firstDate: date, lastDate: date, entryIds: z.array(z.string()).min(2),
 });

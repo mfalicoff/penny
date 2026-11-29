@@ -14,6 +14,11 @@ public sealed record RecurringResponse(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? AccountId,
     string Date,
     string Note,
+    // Contract 2.8.0 (MAZ-151): a rule in another currency.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] long? OriginalAmount,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? OriginalCurrency,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Rate,
     string Frequency,
     string NextDate,
     int AnchorDay,
@@ -32,6 +37,9 @@ public sealed record RecurringResponse(
             rule.AccountId,
             LedgerDates.Write(rule.Date),
             rule.Note,
+            rule.Foreign?.OriginalAmount,
+            rule.Foreign?.OriginalCurrency,
+            rule.Foreign?.Rate,
             rule.Frequency,
             LedgerDates.Write(rule.NextDate),
             rule.AnchorDay,

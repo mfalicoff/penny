@@ -17,11 +17,13 @@
 ///   undid since the base (`RecurringSuggestions.mergeDismissals`).
 /// - An entry in another currency (MAZ-151) merges `total`, `share`, `participants` and its
 ///   original amount, currency, rate, rate status and rate date as one group: when this device
-///   edited any of them, all of them come from this device (`FieldMerger.takeAmountGroup`).
+///   edited any of them, all of them come from this device (`FieldMerger.takeAmountGroup`). A
+///   rule in another currency (contract 2.8.0) does the same with its amounts, currency and rate.
 ///
 /// Four v2 refinements keep personal recurrence from duplicating, overwriting or resurrecting
 /// rules and occurrences when a device caught a rule up offline (docs/ios/offline-sync.md). An
-/// occurrence is "untouched" when it equals what its rule generates for its date.
+/// occurrence is "untouched" when it equals what its rule generates for its date; for a rule in
+/// another currency, apart from a rate nobody edited and the amounts it gives (`isOccurrence`).
 ///
 /// - When both sides advanced a rule's `nextDate`, the later one wins, so dates the server
 ///   already consumed are never recorded again.
@@ -74,7 +76,30 @@ public enum LedgerMerge {
     static func untouchedOccurrenceDate(_ entry: LedgerEntry, base: Ledger, local: Ledger) -> CalendarDate? {
         guard let ruleID = entry.recurringId, let date = occurrenceDate(entry.id, ruleID: ruleID) else { return nil }
         let generators = [local.rule(id: ruleID), base.rule(id: ruleID)].compactMap { $0 }
-        return generators.contains { Recurrence.occurrence(of: $0, on: date) == entry } ? date : nil
+        return generators.contains { isOccurrence(entry, of: $0, on: date) } ? date : nil
+    }
+
+    /// Whether `entry` is what `rule` records on `date` (the reference's `isOccurrence`). For a rule
+    /// in another currency (contract 2.8.0) the rate depends on the ledger, so a rate nobody edited
+    /// (provisional, or made final on sync) and the amounts it gives are not compared; an edited
+    /// rate makes the occurrence touched.
+    static func isOccurrence(_ entry: LedgerEntry, of rule: RecurringRule, on date: CalendarDate) -> Bool {
+        let generated = Recurrence.occurrence(of: rule, on: date)
+        guard rule.originalCurrency != nil else { return generated == entry }
+        return entry.rateStatus != .edited && withoutUneditedRate(generated) == withoutUneditedRate(entry)
+    }
+
+    /// `entry` without the fields a rate nobody edited decides: total, share, rate, rate status and
+    /// date. An entry in the home currency, or with an edited rate, is compared whole.
+    static func withoutUneditedRate(_ entry: LedgerEntry) -> LedgerEntry {
+        guard entry.originalCurrency != nil, entry.rateStatus != .edited else { return entry }
+        var rest = entry
+        rest.total = 0
+        rest.share = 0
+        rest.rate = nil
+        rest.rateStatus = nil
+        rest.rateDate = nil
+        return rest
     }
 
     /// `mergeItems` (apps/web/src/domain/merge.ts): remote order, minus local deletes, with local edits merged
@@ -316,5 +341,30 @@ extension RecurringRule: MergeableRecord {
         merger.take(\.nextDate)
         merger.take(\.anchorDay)
         merger.take(\.active)
+        merger.take(\.originalAmount)
+        merger.take(\.originalCurrency)
+        merger.take(\.rate)
+        merger.takeAmountGroup()
+    }
+}
+
+extension FieldMerger where Record == RecurringRule {
+    /// A rule in another currency (contract 2.8.0) merges its amounts as one group, as an entry
+    /// does: when this device changed any of `total`, `share`, `participants` or the original
+    /// amount, currency and rate of a rule that has (or had) an original currency on any side, all
+    /// of them come from this device, so its total always matches its original amount and rate.
+    mutating func takeAmountGroup() {
+        guard [original, local, remote].contains(where: { $0.originalCurrency != nil }) else { return }
+        let edited =
+            local.total != original.total || local.share != original.share
+            || local.participants != original.participants || local.originalAmount != original.originalAmount
+            || local.originalCurrency != original.originalCurrency || local.rate != original.rate
+        guard edited else { return }
+        merged.total = local.total
+        merged.share = local.share
+        merged.participants = local.participants
+        merged.originalAmount = local.originalAmount
+        merged.originalCurrency = local.originalCurrency
+        merged.rate = local.rate
     }
 }

@@ -131,7 +131,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "9b14e0f1c63c1659b312c7db6fa9adb18969e124656f906f17acab9e18f341ca"
+      "sha256": "0a4ba8214211c164953775a327a684b172bb0776db4ff2e1a343d361d7cec210"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "74f4ab810ba7268eb91d96868462f5ccbd1edad3d06be4ecc0de5f3f3d5c36a7"
+      "sha256": "62a8227d8851d7b2fa18354df8606ddfd6342667d1db1279e5efe2afc03e2660"
     }
   ],
   "tokens": {
@@ -1869,7 +1869,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/schedule-form.html",
-      "sha256": "963c99ebb029ed9104eecfc1c6473ad090f48af56dfa70c0db664551d75bea7b",
+      "sha256": "140ea6c7d26e5916601fbce728cda2c923fbeb449e8f2357d1c50e1b9a80afb4",
       "nativeIssue": "MAZ-74",
       "webIssue": "MAZ-90",
       "route": "/recurring",
@@ -4106,7 +4106,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/schedule-form.html",
-      "sha256": "145d6e4a3de54007efe7614e6bba3e8091274be1f056ed53148f28c46d0ec247",
+      "sha256": "bb6d2ad2598547f65d3ec4a07c78977b3712ea8a5e40b0a628d2ca3ae2aa96af",
       "nativeIssue": "MAZ-74",
       "webIssue": "MAZ-90",
       "route": "/recurring",

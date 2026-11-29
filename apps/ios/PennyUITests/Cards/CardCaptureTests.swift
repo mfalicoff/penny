@@ -521,6 +521,9 @@ final class CardCaptureTests: CardTestCase {
     func test_whenSeeded_IphoneJoinCode_ShouldBeCaptured() async throws {
         try await card("iphone-join-code") { card in
             try card.penny.openShared()
+            // Béa's list shows the notification prompt, which pushes Join with a code under the
+            // tab bar; a tap there lands on Home.
+            try card.penny.revealAboveTabBar(Households.join)
             try card.penny.tap(Households.join, opening: Households.Screen.start)
             // The card's typed code; the keyboard is platform chrome.
             try card.penny.type("7F3A9C01B2", into: Households.code)

@@ -51,8 +51,18 @@ extension AccessibilityID {
         /// opens the currency picker (any listed currency, contract 2.7.0).
         public static func home(_ code: String) -> String { "currencySettings.home.\(code)" }
 
+        // A schedule in another currency (contract 2.8.0, `iphone-schedule-form-currency`): the
+        // schedule form's Currency and Rate rows and the amount at today's rate in its footer, and
+        // Recurring's "≈ $15.10 today" under a schedule's own amount (ending in the rule id).
+        public static let scheduleCurrency = "scheduleForm.currency"
+        public static let scheduleRate = "scheduleForm.rate"
+        public static let scheduleRateField = "scheduleForm.rateField"
+        public static let scheduleConverted = "scheduleForm.converted"
+        public static func scheduleToday(_ ruleId: String) -> String { "scheduleToday.\(ruleId)" }
+
         static let all =
             Screen.all + [
+                scheduleCurrency, scheduleRate, scheduleRateField, scheduleConverted,
                 chip, converted, rate, rateNote, pickerClose, rateField, rateDone, rateClose, rateConverted,
                 rateError, editedTag, usePublished, useLast, detailAmount, detailOriginal, detailHome, detailRate,
                 detailSource,
@@ -60,6 +70,7 @@ extension AccessibilityID {
             ]
         static let prefixes = [
             "currencyPicker.option.", "currencyRow.original.", "currencySettings.recent.", "currencySettings.home.",
+            "scheduleToday.",
         ]
     }
 }
