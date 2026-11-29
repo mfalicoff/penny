@@ -81,12 +81,14 @@ Field by field, by record id, in every list (accounts, trips, categories, entrie
 | Created here | Appended after the server's records |
 | Currency | This device's change wins, otherwise the server's |
 
-Personal recurrence refinements, where an occurrence is "untouched" when it equals what its rule generates for its date:
+Personal recurrence refinements, where an occurrence is "untouched" when it equals what its rule generates for its date (for a rule in another currency, contract 2.8.0, apart from a rate nobody edited, provisional or made final on sync, and the total and share it gives; an edited rate makes it touched):
 
 - When both sides advanced a rule's `nextDate`, the later one wins, so a date already consumed is not recorded again.
 - An occurrence both devices recorded keeps the server's copy when this device's is untouched, so an edit made on the other device is kept.
 - An untouched occurrence this device recorded is dropped when the server's rule is already past its date and the server does not have it (recorded there and deleted).
 - A rule the server deleted stays deleted when this device only caught it up offline (its copy differs from the base only in `nextDate`), and the untouched occurrences this device recorded for it are dropped with it. A rule edited here in any other field comes back with its occurrences, as in the "Edited here, deleted on the server" row. The shared TypeScript merge (`apps/web/src/domain/merge.ts`, used by the browser) runs the same four rules (MAZ-141).
+
+A rule in another currency merges its total, share, participants, original amount, currency and rate as one group, as an entry in another currency does. The entries it records are ordinary provisional entries: after a sync, `ProvisionalRates` converts each one again at the rate published for its date (`LedgerSyncModel`), like an entry recorded offline.
 
 Occurrence ids are `{ruleId}:{date}`, so materializing again after any merge adds nothing that exists. Golden cases: `contracts/fixtures/merge-conflicts.json` (its `recurring:` cases cover the four refinements, so web and iOS check the same results), plus more recurrence cases in `LedgerMergeTests`.
 

@@ -22,11 +22,39 @@ struct EntryCurrencyTests {
         #expect(entry.total == 12_420 && entry.share == 12_420)
         #expect(entry.originalAmount == 8_500 && entry.originalCurrency == "EUR" && entry.rate == "1.4612")
         #expect(entry.rateStatus == .published && entry.rateDate == .day("2026-11-03"))
-        // Rules stay in the home currency: a foreign draft never starts one.
-        #expect(rule == nil)
         #expect(Currencies.foreignAmountProblem(entry, home: "CAD") == nil)
+        // Contract 2.8.0: a repeating draft in euros starts a rule in euros at the entry's rate.
+        let started = try #require(rule)
+        #expect(started.originalAmount == 8_500 && started.originalCurrency == "EUR" && started.rate == "1.4612")
+        #expect(started.total == 12_420 && started.share == 12_420 && entry.recurringId == started.id)
+        #expect(Currencies.foreignRuleProblem(started, home: "CAD") == nil)
         let half = try Self.draft(split: .equal, share: "2").build(categories: Self.categories, home: .cad) { "e" }
         #expect(half.entry.share == 6_210 && half.entry.participants == 2)
+    }
+
+    @Test("whenARuleIsInAnotherCurrency_ScheduleDraft_ShouldOpenInItAndRebuildTheSameRule")
+    func foreignSchedule() throws {
+        let (_, built) = try Self.draft(split: .equal, share: "2").build(
+            categories: Self.categories, home: .cad, makeID: { "r" })
+        let rule = try #require(built)
+        #expect(rule.share == 6_210 && rule.participants == 2 && rule.isForeign)
+        let draft = EntryDraft(schedule: rule, home: .cad)
+        #expect(draft.currency == "EUR" && draft.amount == "85.00" && draft.rate == "1.4612")
+        #expect(draft.rateStatus == nil && draft.date == rule.nextDate.description && draft.frequency == .monthly)
+        #expect(try draft.buildSchedule(categories: Self.categories, original: rule, home: .cad) == rule)
+        // A new amount converts at the draft's rate; a new rate converts the amount again.
+        var changed = draft
+        changed.amount = "90.00"
+        changed.applyRate(RateChoice(rate: "1.5", status: .published, date: .day("2026-11-20")))
+        let edited = try changed.buildSchedule(categories: Self.categories, original: rule, home: .cad)
+        #expect(edited.originalAmount == 9_000 && edited.rate == "1.5" && edited.total == 13_500)
+        #expect(edited.share == 6_750 && Currencies.foreignRuleProblem(edited, home: "CAD") == nil)
+        // Moved to the home currency, the schedule repeats in it.
+        var home = draft
+        home.setCurrency(nil, home: .cad)
+        home.amount = "120.00"
+        let local = try home.buildSchedule(categories: Self.categories, original: rule, home: .cad)
+        #expect(!local.isForeign && local.originalAmount == nil && local.total == 12_000)
     }
 
     @Test("whenThereIsNoRate_Build_ShouldRefuseWithEnterTheExchangeRate")

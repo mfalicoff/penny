@@ -197,11 +197,22 @@ public struct RecurringRule: Hashable, Sendable {
     /// 1...31.
     public var anchorDay: Int
     public var active: Bool
+    /// Contract 2.8.0 (MAZ-151): a rule in another currency keeps its amount there, in that
+    /// currency's minor units. `originalAmount`, `originalCurrency` and `rate` are all set or all nil;
+    /// `total` is then `Currencies.convertAmount(originalAmount, originalCurrency, rate)`. A rule has
+    /// no rate status or date: each entry it records gets a rate of its own (`Recurrence.materialize`).
+    public var originalAmount: Int64?
+    /// Any ISO 4217 code of `Currencies.all`, never the ledger's currency.
+    public var originalCurrency: String?
+    /// The rate `total` and `share` were converted at when the rule was saved (canonical, home units
+    /// per unit). It stands in for the entries it records only while the ledger has no other rate.
+    public var rate: String?
 
     public init(
         id: String, title: String, kind: EntryKind, total: Int64, share: Int64, participants: Int? = nil,
         categoryId: String, accountId: String? = nil, date: CalendarDate, note: String = "",
-        frequency: RecurrenceFrequency, nextDate: CalendarDate, anchorDay: Int, active: Bool = true
+        frequency: RecurrenceFrequency, nextDate: CalendarDate, anchorDay: Int, active: Bool = true,
+        originalAmount: Int64? = nil, originalCurrency: String? = nil, rate: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -217,7 +228,14 @@ public struct RecurringRule: Hashable, Sendable {
         self.nextDate = nextDate
         self.anchorDay = anchorDay
         self.active = active
+        self.originalAmount = originalAmount
+        self.originalCurrency = originalCurrency
+        self.rate = rate
     }
+
+    /// Whether the rule repeats in another currency than the ledger's (contract 2.8.0): all three
+    /// foreign fields are set.
+    public var isForeign: Bool { originalAmount != nil && originalCurrency != nil && rate != nil }
 }
 
 /// The personal ledger, wire version 4. It is a value: every rule in PennyDomain takes a

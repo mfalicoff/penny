@@ -180,4 +180,32 @@ struct RecurrenceTests {
         rule.participants = nil
         #expect(Recurrence.occurrence(of: rule, on: .day("2026-03-01")).participants == nil)
     }
+
+    @Test("whenTwoRulesAreInTheSameCurrency_Materialize_ShouldUseTheRateTheFirstJustRecorded")
+    func foreignRulesShareTheLastRate() {
+        // Contract 2.8.0: rules record in ledger order, and each entry takes the rate of the
+        // latest-dated entry in its currency so far, the ones this pass recorded included.
+        func rule(_ id: String, day: Int, amount: Int64, rate: String, total: Int64) -> RecurringRule {
+            RecurringRule(
+                id: id, title: id, kind: .expense, total: total, share: total, categoryId: "fun",
+                date: .day("2026-09-\(day)"), frequency: .monthly, nextDate: .day("2026-09-\(day)"), anchorDay: day,
+                originalAmount: amount, originalCurrency: "USD", rate: rate)
+        }
+        let music = rule("music", day: 24, amount: 1099, rate: "1.3742", total: 1510)
+        let gym = rule("gym", day: 25, amount: 5000, rate: "1.35", total: 6750)
+        let ledger = Sample.ledger(recurring: [music, gym])
+        let result = Recurrence.materialize(ledger, today: .day("2026-10-26"))
+        let recorded = result.transactions.map { ($0.id, $0.rate ?? "", $0.rateDate?.description ?? "") }
+        // music 09-24 (own rate), music 10-24 (its own last entry), then gym 09-25 is later than
+        // music 09-24 but earlier than music 10-24, so it takes music's rate of 10-24.
+        #expect(recorded.map(\.0) == ["music:2026-09-24", "music:2026-10-24", "gym:2026-09-25", "gym:2026-10-25"])
+        #expect(recorded.map(\.1) == ["1.3742", "1.3742", "1.3742", "1.3742"])
+        #expect(recorded.map(\.2) == ["2026-09-24", "2026-09-24", "2026-09-24", "2026-09-24"])
+        #expect(result.transactions.allSatisfy { $0.rateStatus == .provisional })
+        #expect(result.transactions[2].total == 6871 && result.violations.isEmpty)
+        // Previews keep the rule's home amounts, as the reference's scheduledEntries.
+        let november = Recurrence.previews(result, from: .day("2026-11-01"), through: .day("2026-11-30"))
+        #expect(november.map(\.total) == [1510, 6750])
+        #expect(november.allSatisfy { $0.originalCurrency == nil && $0.rateStatus == nil })
+    }
 }

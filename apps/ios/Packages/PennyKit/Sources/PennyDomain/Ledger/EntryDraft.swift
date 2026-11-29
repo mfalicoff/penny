@@ -110,9 +110,10 @@ public struct EntryDraft: Hashable, Sendable {
     /// - Parameter makeID: generates ids for a new entry and a new rule, in that order.
     ///
     /// A draft in another currency than `home` (MAZ-151) needs a rate (`.missingRate`); its total and
-    /// share are converted with `Currencies.entryAmounts` and it never starts a rule (recurring rules
-    /// stay in the home currency). Editing an entry whose amount, currency, rate and split are
-    /// unchanged keeps its stored amounts exactly.
+    /// share are converted with `Currencies.entryAmounts`. When it repeats, its rule repeats in that
+    /// currency (contract 2.8.0): the entry's original amount, currency and rate, and its home total
+    /// and share. Editing an entry whose amount, currency, rate and split are unchanged keeps its
+    /// stored amounts exactly.
     public func build(
         categories: [LedgerCategory], editing entry: LedgerEntry? = nil, home: Currency = .cad, makeID: () -> String
     ) throws(LedgerRuleError) -> (entry: LedgerEntry, rule: RecurringRule?) {
@@ -165,7 +166,7 @@ public struct EntryDraft: Hashable, Sendable {
                 result.originalAmount = entry.originalAmount
             }
         }
-        guard entry == nil, foreign == nil, let frequency else { return (result, nil) }
+        guard entry == nil, let frequency else { return (result, nil) }
         let nextDate = Recurrence.next(after: date, frequency: frequency, anchorDay: date.day)
         // The server stores dates through 2100-12-31 only; a rule past that could never sync.
         guard nextDate.isWithinLedgerRange else { throw .scheduleAfterLedgerRange }
@@ -173,7 +174,8 @@ public struct EntryDraft: Hashable, Sendable {
             id: makeID(), title: result.title, kind: kind, total: total, share: share, participants: participants,
             categoryId: categoryId,
             accountId: accountId, date: date, note: result.note, frequency: frequency, nextDate: nextDate,
-            anchorDay: date.day)
+            anchorDay: date.day, originalAmount: result.originalAmount, originalCurrency: result.originalCurrency,
+            rate: result.rate)
         result.recurringId = rule.id
         return (result, rule)
     }
@@ -192,17 +194,16 @@ public struct EntryDraft: Hashable, Sendable {
     /// Builds an edited rule. The form shows the rule's next date as the draft's date; the
     /// first-occurrence `date` never changes. Moving the next date re-anchors the rule on the
     /// new day; keeping it keeps the anchor (a rule on the 31st stays on the 31st after Feb 28).
-    /// Clearing the account removes it from the rule. Recorded occurrences are not changed.
+    /// Clearing the account removes it from the rule. Recorded occurrences are not changed. A
+    /// schedule in another currency (contract 2.8.0) keeps its stored amounts while its amount,
+    /// currency, rate and split are unchanged, as an entry does; a draft moved to the home currency
+    /// gives a home rule.
     public func buildSchedule(
         categories: [LedgerCategory], original: RecurringRule, home: Currency
     ) throws(LedgerRuleError) -> RecurringRule {
         guard let frequency else { throw .chooseRepeat }
-        let asEntry = LedgerEntry(
-            id: original.id, title: original.title, kind: original.kind, total: original.total, share: original.share,
-            participants: original.participants,
-            categoryId: original.categoryId, accountId: original.accountId, date: original.nextDate,
-            note: original.note)
-        let (details, _) = try build(categories: categories, editing: asEntry, home: home, makeID: { original.id })
+        let (details, _) = try build(
+            categories: categories, editing: Self.scheduleEntry(original), home: home, makeID: { original.id })
         var rule = original
         rule.title = details.title
         rule.kind = details.kind
@@ -212,10 +213,25 @@ public struct EntryDraft: Hashable, Sendable {
         rule.categoryId = details.categoryId
         rule.accountId = details.accountId
         rule.note = details.note
+        // Contract 2.8.0: the currency the schedule repeats in, and the rate its amounts are at.
+        rule.originalAmount = details.originalAmount
+        rule.originalCurrency = details.originalCurrency
+        rule.rate = details.rate
         rule.frequency = frequency
         rule.nextDate = details.date
         rule.anchorDay = date == original.nextDate.description ? original.anchorDay : details.date.day
         return rule
+    }
+
+    /// The entry the schedule form edits `rule` as: its next date, and for a rule in another
+    /// currency its amount there and its rate, with no rate status (a rule names no publication, and
+    /// a looked-up rate may replace it, as the web schedule form converts at the latest rate).
+    static func scheduleEntry(_ rule: RecurringRule) -> LedgerEntry {
+        LedgerEntry(
+            id: rule.id, title: rule.title, kind: rule.kind, total: rule.total, share: rule.share,
+            participants: rule.participants, categoryId: rule.categoryId, accountId: rule.accountId,
+            date: rule.nextDate, note: rule.note, originalAmount: rule.isForeign ? rule.originalAmount : nil,
+            originalCurrency: rule.isForeign ? rule.originalCurrency : nil, rate: rule.isForeign ? rule.rate : nil)
     }
 
     /// The share of `total` (minor units of `currency`, the one the amount is typed in): an amount

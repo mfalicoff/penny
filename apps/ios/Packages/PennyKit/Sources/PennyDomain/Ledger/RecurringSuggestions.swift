@@ -19,6 +19,12 @@ public struct RecurringSuggestion: Hashable, Sendable, Identifiable {
     public var categoryId: String
     /// The newest entry's account.
     public var accountId: String?
+    /// Contract 2.8.0: when the newest entry was paid in another currency, its amount there, that
+    /// currency and its rate, so the schedule repeats in that currency (`rule(for:id:)`). All three
+    /// or none.
+    public var originalAmount: Int64?
+    public var originalCurrency: String?
+    public var rate: String?
     /// The amount before a price step that held, for "was $15.49".
     public var previousShare: Int64?
     public var anchorDay: Int
@@ -33,6 +39,7 @@ public struct RecurringSuggestion: Hashable, Sendable, Identifiable {
     public init(
         id: String, kind: EntryKind, key: String, frequency: RecurrenceFrequency, title: String, total: Int64,
         share: Int64, participants: Int? = nil, categoryId: String, accountId: String? = nil,
+        originalAmount: Int64? = nil, originalCurrency: String? = nil, rate: String? = nil,
         previousShare: Int64? = nil, anchorDay: Int, nextDate: CalendarDate, count: Int, firstDate: CalendarDate,
         lastDate: CalendarDate, entryIds: [String]
     ) {
@@ -46,6 +53,9 @@ public struct RecurringSuggestion: Hashable, Sendable, Identifiable {
         self.participants = participants
         self.categoryId = categoryId
         self.accountId = accountId
+        self.originalAmount = originalAmount
+        self.originalCurrency = originalCurrency
+        self.rate = rate
         self.previousShare = previousShare
         self.anchorDay = anchorDay
         self.nextDate = nextDate
@@ -74,6 +84,8 @@ public struct RecurringSuggestion: Hashable, Sendable, Identifiable {
 ///    median the same way. After a step that held, `previousShare` is the amount before it.
 /// 5. The anchor day is the most common day of the month (ties: the larger day); weekly, the next
 ///    date's day. The next date is the first anchored date after both the latest entry and today.
+/// 6. When the newest entry was paid in another currency, the suggestion keeps its original amount,
+///    currency and rate, so the schedule it saves repeats in that currency (contract 2.8.0).
 ///
 /// A dismissal (`{id}|{share}`) hides the suggestion while its newest amount stays within 25% of
 /// the dismissed one. Pure: `today` is passed in.
@@ -221,10 +233,14 @@ public enum RecurringSuggestions {
         // Weekly dates ignore the anchor; store the next date's day, as the schedule form does.
         if frequency == .weekly { anchorDay = nextDate.day }
 
+        // Contract 2.8.0: the newest entry's amount, currency and rate, all three or none.
+        let foreign = latest.originalAmount != nil && latest.originalCurrency != nil && latest.rate != nil
         return RecurringSuggestion(
             id: "\(kind.rawValue)|\(key)|\(frequency.rawValue)", kind: kind, key: key, frequency: frequency,
             title: latest.title, total: latest.total, share: share, participants: latest.participants,
-            categoryId: categoryId, accountId: latest.accountId, previousShare: previousShare, anchorDay: anchorDay,
+            categoryId: categoryId, accountId: latest.accountId, originalAmount: foreign ? latest.originalAmount : nil,
+            originalCurrency: foreign ? latest.originalCurrency : nil, rate: foreign ? latest.rate : nil,
+            previousShare: previousShare, anchorDay: anchorDay,
             nextDate: nextDate, count: entries.count, firstDate: first.date, lastDate: latest.date,
             entryIds: entries.reversed().map(\.id))
     }
@@ -266,13 +282,17 @@ public enum RecurringSuggestions {
     }
 
     /// The schedule accepting `suggestion` saves (the form opens with it filled in). Past entries
-    /// aren't linked.
+    /// aren't linked. A suggestion in another currency gives a rule in that currency (contract 2.8.0).
     public static func rule(for suggestion: RecurringSuggestion, id: String) -> RecurringRule {
-        RecurringRule(
+        let foreign =
+            suggestion.originalAmount != nil && suggestion.originalCurrency != nil && suggestion.rate != nil
+        return RecurringRule(
             id: id, title: suggestion.title, kind: suggestion.kind, total: suggestion.total, share: suggestion.share,
             participants: suggestion.participants, categoryId: suggestion.categoryId,
             accountId: suggestion.accountId, date: suggestion.nextDate, note: "", frequency: suggestion.frequency,
-            nextDate: suggestion.nextDate, anchorDay: suggestion.anchorDay, active: true)
+            nextDate: suggestion.nextDate, anchorDay: suggestion.anchorDay, active: true,
+            originalAmount: foreign ? suggestion.originalAmount : nil,
+            originalCurrency: foreign ? suggestion.originalCurrency : nil, rate: foreign ? suggestion.rate : nil)
     }
 
     /// Appends `dismissal`, keeping the newest 500 (the ledger's limit).

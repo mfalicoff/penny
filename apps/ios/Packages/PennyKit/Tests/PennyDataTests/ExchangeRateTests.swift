@@ -169,6 +169,31 @@ struct ExchangeRateTests {
         #expect(try LedgerChange.finalizeRate(updated, original: museum).apply(to: changed) == changed)
     }
 
+    @Test("whenARuleInAnotherCurrencyRecordsAnEntry_ProvisionalRates_ShouldMakeItsRateFinalLikeAnyEntry")
+    func finalizeRuleEntry() throws {
+        // Contract 2.8.0: Music, US$10.99 a month, recorded at the rule's rate (no USD entry yet).
+        let music = RecurringRule(
+            id: "music", title: "Music", kind: .expense, total: 1510, share: 755, participants: 2,
+            categoryId: "fun", date: Self.day("2026-11-24"), frequency: .monthly, nextDate: Self.day("2026-11-24"),
+            anchorDay: 24, originalAmount: 1099, originalCurrency: "USD", rate: "1.3742")
+        let ledger = Recurrence.materialize(PennyDomain.Ledger(recurring: [music]), today: Self.day("2026-11-24"))
+        let recorded = try #require(ledger.transactions.first)
+        #expect(recorded.rateStatus == .provisional && recorded.rateDate == Self.day("2026-11-24"))
+        #expect(ProvisionalRates.dates(in: ledger) == [Self.day("2026-11-24")])
+        let published = Self.answer(date: "2026-11-24", rateDate: "2026-11-24", rates: ["USD": "1.3815"])
+        let updates = ProvisionalRates.finalized(ledger, date: Self.day("2026-11-24"), answer: published)
+        let updated = try #require(updates.first?.updated)
+        #expect(updates.count == 1)
+        #expect(updated.rate == "1.3815" && updated.rateStatus == .published)
+        #expect(updated.rateDate == Self.day("2026-11-24"))
+        // The equal split is divided again: 1518 for two.
+        #expect(updated.total == 1518 && updated.share == 759 && updated.participants == 2)
+        let next = try LedgerChange.finalizeRate(updated, original: recorded).apply(to: ledger)
+        #expect(next.violations.isEmpty)
+        // Materializing again records nothing more.
+        #expect(Recurrence.materialize(next, today: Self.day("2026-11-24")) == next)
+    }
+
     @Test("whenTheDemoAsks_SampleRates_ShouldQuoteAgainstTheHomeCurrency")
     func sample() async throws {
         let service = SampleExchangeRateService(latest: Self.day("2026-11-06"))

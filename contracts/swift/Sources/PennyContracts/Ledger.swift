@@ -65,6 +65,8 @@ public struct Ledger: Codable, Equatable, Sendable {
         public var kind: String
         public var total: Int64
         public var share: Int64
+        /// Contract 2.2.0: the head count each occurrence copies, absent otherwise.
+        public var participants: Int?
         public var categoryId: String
         public var accountId: String?
         public var date: String
@@ -73,10 +75,12 @@ public struct Ledger: Codable, Equatable, Sendable {
         public var nextDate: String
         public var anchorDay: Int
         public var active: Bool
-        /// Never valid on a rule (contract 2.4.0); declared so currency.json's invalid ledger decodes.
+        /// Contract 2.8.0 (MAZ-151): a rule in another currency, its amount there and the rate its
+        /// home amounts were converted at. All three or none.
         public var originalAmount: Int64?
         public var originalCurrency: String?
         public var rate: String?
+        /// Never valid on a rule; declared so currency.json's invalid ledgers decode.
         public var rateStatus: String?
         public var rateDate: String?
     }

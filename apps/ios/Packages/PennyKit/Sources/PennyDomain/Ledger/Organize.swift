@@ -71,8 +71,14 @@ extension EntryDraft {
     /// the amount as typed money, the next date as the date, and a share that differs from the
     /// total as an amount split, or as an equal split when the rule's `participants` still
     /// produce its share. Build it back with `buildSchedule(categories:original:home:)`;
-    /// an untouched draft rebuilds the same rule.
+    /// an untouched draft rebuilds the same rule. A rule in another currency (contract 2.8.0) opens
+    /// in that currency with its rate, as an entry in it does (`EntryDraft(editing:home:)`).
     public init(schedule rule: RecurringRule, home: Currency) {
+        if rule.isForeign {
+            self.init(editing: Self.scheduleEntry(rule), home: home)
+            frequency = rule.frequency
+            return
+        }
         let people = Money.equalSplitPeople(
             kind: rule.kind, total: rule.total, share: rule.share, participants: rule.participants)
         let mode: Money.SplitMode =
