@@ -49,11 +49,11 @@ apps/ios/scripts/ios.sh upload         # validate and upload that IPA to TestFli
 apps/ios/scripts/ios.sh distribution-test  # the archive/IPA checks refuse bad builds (after release-check)
 ```
 
-`test` and `launch` create new simulators from the newest installed iOS runtime and delete them afterwards, so no state carries over between runs. They use the newest iPhone Pro and iPad Pro 11-inch device types; set `PENNY_IPHONE` or `PENNY_IPAD` to a device type name from `xcrun simctl list devicetypes` to choose others.
+`test` and `launch` create new simulators from the newest installed iOS runtime and delete them afterwards, so no state carries over between runs. They use the newest iPhone Pro and iPad Pro 11-inch device types; set `PENNY_DEVICES` to `iphone` or `ipad` to run on one of them only, or `PENNY_IPHONE` or `PENNY_IPAD` to a device type name from `xcrun simctl list devicetypes` to choose others.
 
 In Xcode, open `Penny.xcodeproj`, choose the **Penny** scheme and an iPhone or iPad simulator, and run (⌘R) or test (⌘U); its test action runs the app-hosted `PennyTests`. To run the PennyKit tests in Xcode, open `Packages/PennyKit` and test the **PennyKit-Package** scheme. `ios.sh test` runs both on each simulator; results are `test-results/ios/app-<device>.xcresult` and `pennykit-<device>.xcresult`.
 
-CI runs the same steps on the GitHub `xcode-27` (Apple Silicon) image in [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml) and uploads `test-results/ios/` as `ios-test-results`. The Release check, the TestFlight archive checks and the launch run in a parallel `release` job, which uploads its screenshots as `ios-launch-screenshots`.
+CI runs the same steps on the GitHub `xcode-27` (Apple Silicon) image in [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml), one simulator per runner: the tests, the launch and the XCUITest smoke each run as an iPhone job and an iPad job (`PENNY_DEVICES`), because a 7 GB runner can't hold both simulators. Lint and the PennyKit host tests run in the iPhone test job, which uploads `ios-test-results-iphone` (the iPad one uploads `ios-test-results-ipad`). The Release check and the TestFlight archive checks run once, in the iPad launch job; the launch jobs upload `ios-launch-screenshots-iphone` and `-ipad`.
 
 ## Layout and ownership
 
