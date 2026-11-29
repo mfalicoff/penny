@@ -23,7 +23,8 @@ nonisolated struct ShortcutIntentError: Error, CustomLocalizedStringResourceConv
 struct CapturePurchaseIntent: AppIntent {
     static let title: LocalizedStringResource = "Capture purchase"
     static let description = IntentDescription(
-        "Saves a purchase to your Penny Inbox without asking anything. You review it later, on your iPhone or the web.",
+        // No Apple product names in intent metadata (ITMS-90626); `ios.sh lint` checks it.
+        "Saves a purchase to your Penny Inbox without asking anything. You review it later in Penny.",
         categoryName: "Inbox")
     static let openAppWhenRun = false
 

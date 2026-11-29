@@ -4,7 +4,7 @@
 #   apps/ios/scripts/ios.sh <command>
 #
 #   format         rewrite Swift sources with swift-format
-#   lint           swift-format --strict, module boundaries and plist checks
+#   lint           swift-format --strict, module boundaries, App Intents metadata and plist checks
 #   package-test   PennyKit unit tests on the macOS host (fast, no simulator)
 #   build          Debug build for the iOS simulator
 #   test           app and PennyKit tests on clean iPhone and iPad simulators
@@ -123,6 +123,11 @@ cmd_lint() {
     echo "error: PennyUITests may import PennyAccessibility only, not app modules." >&2
     exit 1
   fi
+
+  echo "==> App Intents metadata"
+  # App Store Connect refuses Apple product names in Siri metadata (ITMS-90626).
+  command -v node >/dev/null || { echo "error: lint needs Node for the App Intents metadata check." >&2; exit 1; }
+  node "$IOS_DIR/scripts/intent-metadata.mjs" "$IOS_DIR/Penny" "$IOS_DIR/PennyWidgets"
 
   echo "==> property lists and test plans"
   /usr/bin/plutil -lint "$IOS_DIR/Configuration/Info.plist" "$IOS_DIR/Configuration/Penny.entitlements" \
@@ -312,6 +317,8 @@ cmd_release_check() {
   [[ -z "$(/usr/libexec/PlistBuddy -c 'Print :PennyDefaultServerURL' "$plist")" ]] \
     || { echo "error: Release has a default server URL." >&2; exit 1; }
   assert_no_test_controls "$app"
+  # The metadata Xcode extracted, as App Store Connect reads it (ITMS-90626).
+  node "$IOS_DIR/scripts/intent-metadata.mjs" "$app"
   echo "Release configuration: production, no default server, no test controls."
 }
 
