@@ -1007,7 +1007,7 @@
     {
       "id": "iphone-edit-entry",
       "source": "docs/design/penny-ios/iphone/edit-entry.html",
-      "sourceSha256": "de0e8edda5ec273a0856042cae925c263415836f99c3471c9044f8995dd69c4b",
+      "sourceSha256": "641a05b53181bb738d44a186be312cafef2ccb671bf811e3780f3e05e3e48918",
       "viewport": {
         "w": 482,
         "h": 954
@@ -1016,12 +1016,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-edit-entry.light.png",
-          "sha256": "bfa58fe1967696dc350b58454a7bde45bd7e07f657394c27f05bd8467b4f34e9"
+          "sha256": "d4b2078abf79008dcd0a032010f8dac68744530cf7c034e42dfe101ac7e76050"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-edit-entry.dark.png",
-          "sha256": "208865124adf3e33b6a9d1c88c950b226d785e9101f736ced5420192f8f52a13"
+          "sha256": "1588787389c52263c44209444bf299d6bc4db4594fd28cb4a2ea86627dfc7f89"
         }
       ]
     },
@@ -3307,7 +3307,7 @@
     {
       "id": "ipad-add-entry-currency",
       "source": "docs/design/penny-ios/ipad/add-entry-currency.html",
-      "sourceSha256": "932c989def13268be85742b3c3ed92344a1dc200ae72f7280ea162ec70833297",
+      "sourceSha256": "7fb8954e7cda551f15970074940d35794d27c9439d12a105c63ee4daf2162e61",
       "viewport": {
         "w": 1290,
         "h": 914
@@ -3316,12 +3316,12 @@
         {
           "appearance": "light",
           "file": "previews/ipad-add-entry-currency.light.png",
-          "sha256": "2e0c0de765bc6a6a52ce5ef0e40be23ae4071342bef08dffe27e5c5d29378387"
+          "sha256": "873c3870cc99e393f71e7f623362ff7048b7ddbf04f002641ec0e50ef9f22807"
         },
         {
           "appearance": "dark",
           "file": "previews/ipad-add-entry-currency.dark.png",
-          "sha256": "423c1cbc0e11f8398e82a08148293b3f46be1ca1fb042c5cc5dba77961dd18eb"
+          "sha256": "d203f4a5fe21c58d4aa81516ca7daec2f10b26a7967de97c98306bb264d3ca93"
         }
       ]
     },
@@ -4000,7 +4000,7 @@
     {
       "id": "web-add-entry-currency",
       "source": "docs/design/penny-ios/web/add-entry-currency.html",
-      "sourceSha256": "4f8c1002e3f9e2e827b247e63778f347c8c8a6491a8d69e22d37d2bab6f8d9ed",
+      "sourceSha256": "42b24f9d7e2ccdb865569d4ff0b9823712f8d0efb1d1145a3e49450e4cc13557",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4009,12 +4009,12 @@
         {
           "appearance": "light",
           "file": "previews/web-add-entry-currency.light.png",
-          "sha256": "dad068967131f4eb8f7c223ac30bd23b555745d9a5683b66e277ec0ee3acd891"
+          "sha256": "35ba154edd5f40261522bff4f4819831e40f5756fcece544a42f76c058047e94"
         },
         {
           "appearance": "dark",
           "file": "previews/web-add-entry-currency.dark.png",
-          "sha256": "305cb344bf04fbe7aa8144d779e9df71dd0ed1fc23640f78cc98375bc0dfc1be"
+          "sha256": "5b9e8881665e42137dff560eb547b44d1b84fa9ef636c4934f7b1dae7c98c81b"
         }
       ]
     },
@@ -4063,7 +4063,7 @@
     {
       "id": "web-capture-add",
       "source": "docs/design/penny-ios/web/capture-add.html",
-      "sourceSha256": "2975c9903ac8fd2517aad947c7f135ddac770ed5d07ecebb0aa20f499d75170a",
+      "sourceSha256": "81993420f6058f0a778ef123972fad97e1db96b2203c4070797ba80811b48016",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4072,19 +4072,19 @@
         {
           "appearance": "light",
           "file": "previews/web-capture-add.light.png",
-          "sha256": "f60f2d8fa4b72688b34d259ee3d1b948d98e8d2670ea4e875158b25315784b17"
+          "sha256": "0d5d82b470b5b9e9b9eb9a1899570603fcc12e6bd4529007120888618c882b33"
         },
         {
           "appearance": "dark",
           "file": "previews/web-capture-add.dark.png",
-          "sha256": "3c8b9e2e916ebbf7370749c40f15ce7b2d827ad38e37fa159b280505a8ef1d59"
+          "sha256": "b0a72ab88374fb8658102d7340307dd661b449a0baa8c51a4aeeae5b0b991dcd"
         }
       ]
     },
     {
       "id": "web-capture-added",
       "source": "docs/design/penny-ios/web/capture-added.html",
-      "sourceSha256": "ff69c5e4fafc1e0368ef37eae80b560f6623c07c686327ed1176773114b2c305",
+      "sourceSha256": "7bc342b468652fab8e3304ddd046cee2b0fb0b6387688f59fbf32b6192297325",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4093,12 +4093,54 @@
         {
           "appearance": "light",
           "file": "previews/web-capture-added.light.png",
-          "sha256": "95244283fa00cc32af177538b18f31f33bba076dbfe14d7e26585c97deb18d5c"
+          "sha256": "f46b8b03b702f9f470dcf6abfbf0279a8c7a3c49f4f2fab1eaebb3aff185d22b"
         },
         {
           "appearance": "dark",
           "file": "previews/web-capture-added.dark.png",
-          "sha256": "ae46eee6d49428ab999660b5b7e5e1004f25a6f930e741f630e5f084b8a8e20e"
+          "sha256": "a1201120732f2572468694dcb0806e41e833ba0dea2dde5bda34e9cadf4be965"
+        }
+      ]
+    },
+    {
+      "id": "web-capture-details-phone",
+      "source": "docs/design/penny-ios/web/capture-details-phone.html",
+      "sourceSha256": "a9b046fece55cfb391c56feeae5a5634d49989ae0e0f70e5019d83a49826adbe",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-capture-details-phone.light.png",
+          "sha256": "a944f7d0d62af3ad84ff85090fff1f23d18d9ad4b6df023c383c3aa11de35a6d"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-capture-details-phone.dark.png",
+          "sha256": "e4649029c1bcc8635e1913ee80be48955dc3ca65ca2db7c87668b2316c9df96a"
+        }
+      ]
+    },
+    {
+      "id": "web-capture-details",
+      "source": "docs/design/penny-ios/web/capture-details.html",
+      "sourceSha256": "b546b2ce6d513423c0bab08632ab98ee70a562acf9948acac68b21fb78a3973c",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-capture-details.light.png",
+          "sha256": "61368f285edc04c2b6fca5d61b2de3d51b4e771d0e1d5357d78d68a15906dd28"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-capture-details.dark.png",
+          "sha256": "a844c35fa51ac6ff86e8a63bfe108f0733d34e01b19332d0a246581582a990f9"
         }
       ]
     },
@@ -4183,27 +4225,6 @@
           "appearance": "dark",
           "file": "previews/web-capture-split-shares.dark.png",
           "sha256": "0552145a67aaf2f61c3392a20e1a17990b2b361cedf51b74e4e69cc15c483192"
-        }
-      ]
-    },
-    {
-      "id": "web-capture-split",
-      "source": "docs/design/penny-ios/web/capture-split.html",
-      "sourceSha256": "9339aa9f8af5c2e778698fd71c47a906b95c1568883c5ed47672d465eaba7bba",
-      "viewport": {
-        "w": 1520,
-        "h": 980
-      },
-      "images": [
-        {
-          "appearance": "light",
-          "file": "previews/web-capture-split.light.png",
-          "sha256": "b45445dc629be75d58a9e7e13d352d62cb387312c22af41732fb6d1a5429fbab"
-        },
-        {
-          "appearance": "dark",
-          "file": "previews/web-capture-split.dark.png",
-          "sha256": "c9fc42d32c003ab7d9df3645cdf6333eacded9dcd378fefeee25a5a0904b452b"
         }
       ]
     },
@@ -4357,7 +4378,7 @@
     {
       "id": "web-edit-entry",
       "source": "docs/design/penny-ios/web/edit-entry.html",
-      "sourceSha256": "bd29d3a2b758723c516ae07536f4910711f4e52cd1fa406206aa5aa57a90dbdb",
+      "sourceSha256": "933cbdee9f3d0b6dea28bcfeec1979be5215ad83991bb3962f2b3f7ca24d926a",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4366,12 +4387,12 @@
         {
           "appearance": "light",
           "file": "previews/web-edit-entry.light.png",
-          "sha256": "b129b19f270370c92b2969d1c7889acbd777a6fd7c800e038577d0b3e8f1093c"
+          "sha256": "00255d86284f21a882ef2033ab775aa90d65e2526114806bc491154d57c84288"
         },
         {
           "appearance": "dark",
           "file": "previews/web-edit-entry.dark.png",
-          "sha256": "cc89fc2f2daa0321df8ebc93faeed5f5d7c70a39e048cf75ec9e838f2cb29a2c"
+          "sha256": "fdcb606893a1426d05f311d58c3866608795a98ffe0741cdeb74fc821be1ccc7"
         }
       ]
     },
@@ -4399,7 +4420,7 @@
     {
       "id": "web-entry-rate-edited",
       "source": "docs/design/penny-ios/web/entry-rate-edited.html",
-      "sourceSha256": "3af947b63f642104b03814008dcd91271b9cf7b4a1b011b565e0acdac036db70",
+      "sourceSha256": "a1bf0cf44186e9f370a693fdd454b7a3402a4f2e50d2ca730562c8cb1f624076",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4408,19 +4429,19 @@
         {
           "appearance": "light",
           "file": "previews/web-entry-rate-edited.light.png",
-          "sha256": "ff04e82487c25c2c77ae3eedb472a03196cce184f2baeea75ce76de27b3da76e"
+          "sha256": "098e735e75422b304d2ea194c798c5f1b962c9d277d40cbf6966e6e0804e5d90"
         },
         {
           "appearance": "dark",
           "file": "previews/web-entry-rate-edited.dark.png",
-          "sha256": "9d820d862d340ed65764c7f2120512b4b7261259947b2f01b1b98098987fdfe0"
+          "sha256": "b17a015268fb4cd09ddc6cfc136c7dd50e477b6ba3c7808b921f24dc44b14154"
         }
       ]
     },
     {
       "id": "web-entry-rate-manual",
       "source": "docs/design/penny-ios/web/entry-rate-manual.html",
-      "sourceSha256": "251e95b18482fff1a7d44a877c378dbd898bd23c80133d56e34d1d8b85822cc0",
+      "sourceSha256": "6eb5d94f419bdcd0f00f6ee730300c4e77c2087d9a180f084bd1d498b4fff069",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4429,19 +4450,19 @@
         {
           "appearance": "light",
           "file": "previews/web-entry-rate-manual.light.png",
-          "sha256": "57713b677370bfdec83242f8b8a850ed7b1b44828fa1ca2fcb28e54a7624387f"
+          "sha256": "65ab3a9e080b53bef97ab2d2d1e78b90b2cc6fa829064db933a9f86a6378b314"
         },
         {
           "appearance": "dark",
           "file": "previews/web-entry-rate-manual.dark.png",
-          "sha256": "60d1fc56cf9de13558c8bc6ba8969190fd1f8ee3b5b9d067475859c4f5ff2c3f"
+          "sha256": "44e68467494f01a92775c4460ab91485698fb6fd567cb52a01ba2a960c223221"
         }
       ]
     },
     {
       "id": "web-entry-rate-provisional",
       "source": "docs/design/penny-ios/web/entry-rate-provisional.html",
-      "sourceSha256": "e864ee6b02feb5eb53505d979c61ea777d7162a99ecadd66cfd5c3a14e159fb0",
+      "sourceSha256": "d2cec39b4e89e04cfcc27a30eb324b2f7571e83b3a3e86eac4322a241dee6440",
       "viewport": {
         "w": 1520,
         "h": 980
@@ -4450,12 +4471,12 @@
         {
           "appearance": "light",
           "file": "previews/web-entry-rate-provisional.light.png",
-          "sha256": "a5826e873a92e50114272d7d4240c581051024cffe92ced10fa52dd7f8b9c90a"
+          "sha256": "75ff4c1db24e0a42f6324463fbb7ae729a3aac346162999047f7b2ba1f0b2517"
         },
         {
           "appearance": "dark",
           "file": "previews/web-entry-rate-provisional.dark.png",
-          "sha256": "a27ed074c6fdbad347515d9eed2b472c6d83578898208d7e5151ce53e9821cbf"
+          "sha256": "f19fceb921e79f58af7f195f18293378f0899e0d2ab6064de1e9cf735112ffe2"
         }
       ]
     },

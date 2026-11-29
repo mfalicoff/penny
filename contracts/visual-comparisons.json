@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Visual comparison of the iOS and web apps with each redesign card (MAZ-122). Method, statuses and re-sync steps: docs/design/visual-acceptance.md. Approved deviations are in docs/reference/redesign.md; follow-ups name their issue.",
-  "reviewedAt": "2026-11-28",
+  "reviewedAt": "2026-11-29",
   "cards": [
     {
       "id": "system-foundations",
@@ -1564,12 +1564,19 @@
       "id": "iphone-edit-entry",
       "view": "edit entry: 🎉 Party supplies, September 2026",
       "native": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-73",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
         ]
       },
       "web": {
@@ -1600,6 +1607,11 @@
             "summary": "No “Editing changes this entry only. Change future dates in Recurring.”",
             "kind": "follow-up",
             "ref": "MAZ-238"
+          },
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
           }
         ]
       }
@@ -3712,12 +3724,19 @@
       "id": "ipad-add-entry-currency",
       "view": "iPad add entry in euros with the converted amount and the rate",
       "native": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-151",
         "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
         ]
       },
       "web": {
@@ -4212,6 +4231,11 @@
             "summary": "A Note field follows the receipt drop zone, as on Add entry; the card draws none (design decision)",
             "kind": "follow-up",
             "ref": "MAZ-226"
+          },
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” instead of “Only you” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
           }
         ]
       }
@@ -4991,6 +5015,11 @@
             "summary": "Suggested has no trip currency (“Lisbon's currency”): trip currencies are phase 2",
             "kind": "follow-up",
             "ref": "MAZ-151"
+          },
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
           }
         ]
       }
@@ -5004,12 +5033,19 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
         ]
       }
     },
@@ -5022,12 +5058,19 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
         ]
       }
     },
@@ -5040,12 +5083,19 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "matches",
+        "status": "deviates",
         "owner": "MAZ-151",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Split reads “All mine” for an unsplit entry; the card now says “Just me” (owner decision, 2026-11-29), built after the card is approved",
+            "kind": "follow-up",
+            "ref": "MAZ-291"
+          }
         ]
       }
     },
@@ -5627,24 +5677,6 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "matches",
-        "owner": "MAZ-291",
-        "capture": "1520x980",
-        "appearances": [
-          "light",
-          "dark"
-        ]
-      }
-    },
-    {
-      "id": "web-capture-split",
-      "view": "web triage dialog for Metro with the split menu open on Apartment",
-      "native": {
-        "status": "not-applicable",
-        "owner": "MAZ-291",
-        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
-      },
-      "web": {
         "status": "deviates",
         "owner": "MAZ-291",
         "capture": "1520x980",
@@ -5654,7 +5686,7 @@
         ],
         "deviations": [
           {
-            "summary": "The Split row opens the Split page (web-capture-split-shares, web-capture-split-personal) instead of the menu this card draws (Design decision follow-up on MAZ-291)",
+            "summary": "Trip and Receipt are two rows; the card now has one “Receipt, repeat, trip” row that opens its page (owner decision, 2026-11-29, web-capture-details), built after the card is approved",
             "kind": "follow-up",
             "ref": "MAZ-291"
           }
@@ -5924,7 +5956,7 @@
         ],
         "deviations": [
           {
-            "summary": "The Split row says \"All mine\", as the entry form (iphone-edit-entry) does, where the card says \"Just me\" (Design decision follow-up on MAZ-291)",
+            "summary": "The Split row says “All mine”, as the entry form does; the owner chose “Just me” everywhere (2026-11-29), so the entry form changes to match when it's built",
             "kind": "follow-up",
             "ref": "MAZ-291"
           }
@@ -6035,19 +6067,12 @@
         "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-291",
         "capture": "1440x900",
         "appearances": [
           "light",
           "dark"
-        ],
-        "deviations": [
-          {
-            "summary": "The discarded purchase's struck-through amount uses --pk-label-2, not the card's --pk-label-3, which measures 2.47:1 and fails axe color-contrast (Design decision follow-up on MAZ-291)",
-            "kind": "follow-up",
-            "ref": "MAZ-291"
-          }
         ]
       }
     },
@@ -6119,6 +6144,36 @@
           "light",
           "dark"
         ]
+      }
+    },
+    {
+      "id": "web-capture-details",
+      "view": "web triage dialog for Metro with Receipt, repeat, trip open beside Details: the receipt drop zone, the Inbox's emailed receipts, Repeat Never, No trip, Note",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-291",
+        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291, 2026-11-29) for the owner's review. The web purchase dialog's Receipt, repeat, trip page isn't built yet.",
+        "followUp": "MAZ-291"
+      }
+    },
+    {
+      "id": "web-capture-details-phone",
+      "view": "web at phone width: the Receipt, repeat, trip page for Metro: Photo or file, From Inbox, Repeat Never, No trip, Note",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-291",
+        "note": "Desktop browser card; the native counterpart is the matching iphone-* or ipad-* card."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-291",
+        "note": "Draft card (MAZ-291, 2026-11-29) for the owner's review. The web purchase dialog's Receipt, repeat, trip page isn't built yet.",
+        "followUp": "MAZ-291"
       }
     }
   ]

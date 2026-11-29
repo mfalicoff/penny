@@ -2824,17 +2824,6 @@
       "view": "web triage dialog for Steam: US$34.99 \u2248 $48.08 CAD, Fun suggested, Amex from the card"
     },
     {
-      "specimen": "web-capture-split",
-      "platform": "Web",
-      "appearances": [
-        "light",
-        "dark"
-      ],
-      "scenario": "searchable-household",
-      "as": "alex",
-      "view": "web triage dialog for Metro with the split menu open on Apartment"
-    },
-    {
       "specimen": "web-capture-match",
       "platform": "Web",
       "appearances": [
@@ -3097,6 +3086,28 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "web triage dialog for Metro kept personal: Just me, Equally, 3 people including you, your share $18.06"
+    },
+    {
+      "specimen": "web-capture-details",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web triage dialog for Metro with Receipt, repeat, trip open beside Details: the receipt drop zone, the Inbox's emailed receipts, Repeat Never, No trip, Note"
+    },
+    {
+      "specimen": "web-capture-details-phone",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web at phone width: the Receipt, repeat, trip page for Metro: Photo or file, From Inbox, Repeat Never, No trip, Note"
     }
   ]
 }

@@ -248,6 +248,19 @@ The [second set of MAZ-291 cards](visual-acceptance.md#drafted-cards-the-purchas
 
 The cards' renderer turns animation off, so the cards show where each moment ends.
 
+## The web's Receipt, repeat, trip for a purchase (MAZ-291)
+
+The [web's Receipt, repeat, trip cards](visual-acceptance.md#drafted-cards-the-webs-receipt-repeat-trip-and-the-inbox-follow-ups-maz-291-2026-11-29) reuse the moments of [Purchase pages and the Add expense control](#purchase-pages-and-the-add-expense-control-maz-291) and the web dialog, with the same tokens. Nothing gets its own timing.
+
+| What | Motion | Token | Reduced |
+| --- | --- | --- | --- |
+| **Open "Receipt, repeat, trip"** from the purchase dialog | Desktop: as **Open Split** on the web: the dialog's right column swaps its content in place, the dialog doesn't move or resize, and the row's open fill crossfades onto "Receipt, repeat, trip" in the left column. Phone width: the page replaces the purchase sheet's content, fading in while sliding `shift` from the trailing edge; back (‹ or the check) is the reverse from the leading edge. | desktop `quick`; phone in `emphasized`, out `quick` + `exit` | Crossfade (`quick`), no slide. |
+| **Drop a receipt** (desktop) | While a file is dragged over the dialog, the drop zone's dashed border turns copper and its fill crossfades to the tint; dropping inserts the receipt row in its place with Lists › Insert, without the highlight. Removing it (×) is Lists › Delete. | border and fill `quick`; row `standard` | At once. |
+| **Attach an emailed receipt** (From Inbox) | Desktop: Attach turns the row into the attached receipt in place (crossfade), and the other Inbox rows stay. Phone width: From Inbox opens the emailed receipts as a sheet over the page (Web dialog, as a sheet), and Attach closes it and inserts the receipt row above the buttons, as on iOS. | crossfade `quick`; sheet as Web dialog; row `standard` | Crossfade (`quick`); the sheet fades; the row appears at once. |
+| **Repeat, Trip and Note** | As on iOS: Repeat is a segmented control (the selection slides, Switches, segmented controls), and Every and Next open below with the Disclosures height motion; the Trip checkmark moves; Note is a plain field. | `quick`; height `standard` | At once. |
+
+The browser and its file picker are platform chrome: Penny adds no motion to them.
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:

@@ -132,7 +132,7 @@ final class FixtureDecodingTests: XCTestCase {
     func testScenarioFixturesDecodeStrictlyAndAgree() throws {
         let seeds = try Fixtures.decode(SeedFixture.self, from: "full-stack-seeds.json")
         let states = try Fixtures.decode(RedesignStates.self, from: "redesign-states.json")
-        XCTAssertEqual(states.states.count, 263)
+        XCTAssertEqual(states.states.count, 264)
         XCTAssertEqual(states.palettes, ["light", "dark"])
         for state in states.states {
             guard let name = state.scenario else {

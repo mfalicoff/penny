@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "46379f48f9785580c3de04e85cbc8b1d506e11dc8ce5f425136daf43bc9c3d55"
+      "sha256": "ecab2914b1ad4e77c5a07ae80d7f4e4487735b89f515051dd7d0647804a4ca91"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -131,7 +131,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "0a4ba8214211c164953775a327a684b172bb0776db4ff2e1a343d361d7cec210"
+      "sha256": "86edd0708d151209aad81300f2c61a2eaebded313b8e37bdc886e87bef5f2e4d"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "62a8227d8851d7b2fa18354df8606ddfd6342667d1db1279e5efe2afc03e2660"
+      "sha256": "384772da4c7bbd5cd1a6a5002637e7a04d1b3f26df68e340407d676ebc166f30"
     }
   ],
   "tokens": {
@@ -1685,7 +1685,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/edit-entry.html",
-      "sha256": "de0e8edda5ec273a0856042cae925c263415836f99c3471c9044f8995dd69c4b",
+      "sha256": "641a05b53181bb738d44a186be312cafef2ccb671bf811e3780f3e05e3e48918",
       "nativeIssue": "MAZ-73",
       "webIssue": "MAZ-88",
       "route": "/entries/new",
@@ -3666,7 +3666,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/ipad/add-entry-currency.html",
-      "sha256": "932c989def13268be85742b3c3ed92344a1dc200ae72f7280ea162ec70833297",
+      "sha256": "7fb8954e7cda551f15970074940d35794d27c9439d12a105c63ee4daf2162e61",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/entries/new",
@@ -4244,7 +4244,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/edit-entry.html",
-      "sha256": "bd29d3a2b758723c516ae07536f4910711f4e52cd1fa406206aa5aa57a90dbdb",
+      "sha256": "933cbdee9f3d0b6dea28bcfeec1979be5215ad83991bb3962f2b3f7ca24d926a",
       "nativeIssue": "MAZ-73",
       "webIssue": "MAZ-88",
       "route": "/entries/new",
@@ -5187,7 +5187,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/add-entry-currency.html",
-      "sha256": "4f8c1002e3f9e2e827b247e63778f347c8c8a6491a8d69e22d37d2bab6f8d9ed",
+      "sha256": "42b24f9d7e2ccdb865569d4ff0b9823712f8d0efb1d1145a3e49450e4cc13557",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/entries/new",
@@ -5210,7 +5210,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/entry-rate-provisional.html",
-      "sha256": "e864ee6b02feb5eb53505d979c61ea777d7162a99ecadd66cfd5c3a14e159fb0",
+      "sha256": "d2cec39b4e89e04cfcc27a30eb324b2f7571e83b3a3e86eac4322a241dee6440",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/entries/new",
@@ -5233,7 +5233,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/entry-rate-edited.html",
-      "sha256": "3af947b63f642104b03814008dcd91271b9cf7b4a1b011b565e0acdac036db70",
+      "sha256": "a1bf0cf44186e9f370a693fdd454b7a3402a4f2e50d2ca730562c8cb1f624076",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/entries/new",
@@ -5256,7 +5256,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/entry-rate-manual.html",
-      "sha256": "251e95b18482fff1a7d44a877c378dbd898bd23c80133d56e34d1d8b85822cc0",
+      "sha256": "6eb5d94f419bdcd0f00f6ee730300c4e77c2087d9a180f084bd1d498b4fff069",
       "nativeIssue": "MAZ-151",
       "webIssue": "MAZ-151",
       "route": "/entries/new",
@@ -5900,30 +5900,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/capture-add.html",
-      "sha256": "2975c9903ac8fd2517aad947c7f135ddac770ed5d07ecebb0aa20f499d75170a",
-      "nativeIssue": "MAZ-291",
-      "webIssue": "MAZ-291",
-      "route": "/receipts",
-      "acceptance": {
-        "native": "MAZ-82",
-        "web": "MAZ-96",
-        "scenario": "captured purchases triaged in the shared Inbox (add, split, match, discard, add all), the Inbox count and evening reminder, card-to-account mapping, Siri results and refusals"
-      },
-      "status": "planned"
-    },
-    {
-      "id": "web-capture-split",
-      "name": "Inbox · Split a purchase",
-      "group": "Web",
-      "platform": "Web",
-      "category": "Web",
-      "viewport": {
-        "w": 1520,
-        "h": 980
-      },
-      "theme": "light",
-      "sourcePath": "docs/design/penny-ios/web/capture-split.html",
-      "sha256": "9339aa9f8af5c2e778698fd71c47a906b95c1568883c5ed47672d465eaba7bba",
+      "sha256": "81993420f6058f0a778ef123972fad97e1db96b2203c4070797ba80811b48016",
       "nativeIssue": "MAZ-291",
       "webIssue": "MAZ-291",
       "route": "/receipts",
@@ -6383,7 +6360,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/capture-added.html",
-      "sha256": "ff69c5e4fafc1e0368ef37eae80b560f6623c07c686327ed1176773114b2c305",
+      "sha256": "7bc342b468652fab8e3304ddd046cee2b0fb0b6387688f59fbf32b6192297325",
       "nativeIssue": "MAZ-291",
       "webIssue": "MAZ-291",
       "route": "/receipts",
@@ -6476,6 +6453,52 @@
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/capture-split-personal.html",
       "sha256": "20aa06f675b3b11a8f9ef02d17263336e1b5d6dd837a9f86fd784248c392445b",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-capture-details",
+      "name": "Inbox · Receipt, repeat, trip for a purchase",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/capture-details.html",
+      "sha256": "b546b2ce6d513423c0bab08632ab98ee70a562acf9948acac68b21fb78a3973c",
+      "nativeIssue": "MAZ-291",
+      "webIssue": "MAZ-291",
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "the purchase sheet's Split page (where it goes with each one's currency, who paid, equally, by amount or by percent, shares that don't add up) and Receipt, repeat, trip page (a photo, a file or an emailed receipt, the repeat schedule, a trip, a note), where each purchase went, the Add expense control (Control Center, Lock Screen, Action button, quick add), Spotlight and the App Shortcut tile"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-capture-details-phone",
+      "name": "Inbox · Receipt, repeat, trip for a purchase (phone width)",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/capture-details-phone.html",
+      "sha256": "a9b046fece55cfb391c56feeae5a5634d49989ae0e0f70e5019d83a49826adbe",
       "nativeIssue": "MAZ-291",
       "webIssue": "MAZ-291",
       "route": "/receipts",
