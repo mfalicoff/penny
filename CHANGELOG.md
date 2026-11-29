@@ -1,5 +1,51 @@
 # Changelog
 
+## [3.3.0](https://github.com/mfalicoff/penny/compare/v3.2.0...v3.3.0) (2026-11-29)
+
+
+### Features
+
+* **api:** accept recurring rules in another currency (contract 2.8.0) ([34cb61e](https://github.com/mfalicoff/penny/commit/34cb61e1c094a053e793c91c0ebfea09ba6b2e76))
+* **api:** shared expenses and trips in any currency, with each member's home amounts ([83c8866](https://github.com/mfalicoff/penny/commit/83c88666befb9cae68d6f10b71333de17b3bbb82))
+* **api:** store and validate the ledger's dismissed suggestions (contract 2.3.0) ([fcc9698](https://github.com/mfalicoff/penny/commit/fcc9698d038d398c3cd918a89e16a3de12b53d9c))
+* **api:** store captured purchases in the Inbox, with triage and the card mapping (contract 2.5.0) ([c49ba4b](https://github.com/mfalicoff/penny/commit/c49ba4b56713d01a0cc89fa6ef2b8eab593ba323))
+* build the purchase sheet's Split and Receipt, repeat, trip pages, the Done list, and the Add expense control ([49fa602](https://github.com/mfalicoff/penny/commit/49fa602a3c5069f74ce49b9ceb4c5ffc3bc3c28b))
+* **domain:** add the monthly recap rule and its golden fixture ([5dbad78](https://github.com/mfalicoff/penny/commit/5dbad78d8d3e6812c433ef5e402eff666f5f0b6c))
+* **domain:** recurring rules in another currency (contract 2.8.0) ([5d2bb3b](https://github.com/mfalicoff/penny/commit/5d2bb3bd2659e7c2d03943fc64da5f80ca4a80f6))
+* **domain:** shared expenses in any currency: member amounts, settle-in and contract 2.5.0 ([ad5f3c4](https://github.com/mfalicoff/penny/commit/ad5f3c4db4a1cd0b2e6306c90395a26d0fbb0aff))
+* **domain:** suggest schedules for entries that repeat, with dismissals in the ledger ([dabf9fe](https://github.com/mfalicoff/penny/commit/dabf9fe833809c540d93ced694fda7872e92f79f))
+* **ios:** capture Apple Pay purchases to the Inbox, triage them on iPhone and iPad, and add expenses with Siri ([#262](https://github.com/mfalicoff/penny/issues/262)) ([be3b747](https://github.com/mfalicoff/penny/commit/be3b747e02249dec18b527711f92e7ab6ffb3d08))
+* **ios:** recurring rules in another currency in the Swift domain (contract 2.8.0) ([2c8e016](https://github.com/mfalicoff/penny/commit/2c8e016473de8f5403eb6fcdd17c9292079036a8))
+* **ios:** schedules in another currency on the schedule form and Recurring ([7a3cd9b](https://github.com/mfalicoff/penny/commit/7a3cd9be449e1c18fbfd352ea513552287066696))
+* **ios:** show the monthly recap, its banner and an opt-in recap notification ([92194d6](https://github.com/mfalicoff/penny/commit/92194d60a4302fcc34dab20f3dc4fb94caf19bc9))
+* **ios:** suggest schedules on Recurring, with the shared rule in Swift and dismiss with Undo ([89f8d54](https://github.com/mfalicoff/penny/commit/89f8d54ed2ca58e5b4ef9a0d11bb6d2d7b5a1538))
+* **ios:** trips and shared expenses in any currency, with balances in a chosen currency ([239494e](https://github.com/mfalicoff/penny/commit/239494eacdf2345bc4c4678678fb2b0fcc32a314))
+* match the purchase pages to their cards and record the phase 3 verdicts ([df9082c](https://github.com/mfalicoff/penny/commit/df9082c02836ac22c6678f7934df699790e44e69))
+* **recap:** add the year in review and its share card on iPhone and the web ([#253](https://github.com/mfalicoff/penny/issues/253)) ([eb07f63](https://github.com/mfalicoff/penny/commit/eb07f63f774d6ab64e2d38de09822200f76b2332))
+* record personal entries in other currencies, with daily exchange rates ([#254](https://github.com/mfalicoff/penny/issues/254)) ([25efcb2](https://github.com/mfalicoff/penny/commit/25efcb255dc34a68b8fd15f4cf7db39319b450a1))
+* **recurring:** remind before yearly renewals and mark them Renews soon ([#257](https://github.com/mfalicoff/penny/issues/257)) ([aceb316](https://github.com/mfalicoff/penny/commit/aceb316a84c812a14184c1cd30b2d8a9b0ddcc00))
+* settle shared trips as a whole, list trip expenses newest first, and allow any home currency ([#266](https://github.com/mfalicoff/penny/issues/266)) ([46f1618](https://github.com/mfalicoff/penny/commit/46f1618bef953b299b95f67cde502fe1618ebdd7))
+* **web:** schedules in another currency on the schedule form and Recurring ([ddd58bb](https://github.com/mfalicoff/penny/commit/ddd58bb18adfee296685d7aa36ce8494c1485388))
+* **web:** show the monthly recap, its empty state and the recap banner ([2b3aaa9](https://github.com/mfalicoff/penny/commit/2b3aaa956c23fd3e35782132ca7595b36dfed6e8))
+* **web:** suggest schedules on Recurring, with a filled-in form and dismiss with Undo ([a353487](https://github.com/mfalicoff/penny/commit/a353487c6329f5525b50945c05a3cf395fcdd297))
+* **web:** triage captured purchases in the Inbox beside emailed receipts ([f6e1e1c](https://github.com/mfalicoff/penny/commit/f6e1e1ca3abfb284c08ac35d95bb980370dfeed0))
+* **web:** trips and shared expenses in any currency, with balances in a chosen currency ([c20055d](https://github.com/mfalicoff/penny/commit/c20055d43c1a8ecd0de229dbbba993299082a70c))
+
+
+### Bug Fixes
+
+* **ios:** capture the join-code card, with the help in view and a clear button ([8673a18](https://github.com/mfalicoff/penny/commit/8673a181f9fa03457e0a1e6072e9c22886d6e092))
+* **ios:** draw the year share image again without the glow when it comes back blank ([35af8da](https://github.com/mfalicoff/penny/commit/35af8dacc157ede8aea43251fa7e37bbf47ac2d8))
+* **ios:** give the locked home currency row its own identifier and check it in the smoke journey ([99827b8](https://github.com/mfalicoff/penny/commit/99827b898516d7803fb1598fcd2e746e6eac920c))
+* **ios:** show the share only on your own balance row, and document PENNY_STACK_RATES ([1e7cc9b](https://github.com/mfalicoff/penny/commit/1e7cc9b000f0ec8a27f3c695d7fed66a6009fffa))
+* **recap:** name a missing month the same way on the web and iOS ([4376c70](https://github.com/mfalicoff/penny/commit/4376c705bd43f69411c8d90b2163f0a40aab1b48))
+* **web:** animate the height of inserted Recurring rows only, so later reflows don't overlap rows ([6fbf8b4](https://github.com/mfalicoff/penny/commit/6fbf8b452605794bc5c58c2a3eabfe2a5f15cb7e))
+
+
+### Performance Improvements
+
+* **web:** parse the stored ledger once, and reuse number formatters ([e3f7974](https://github.com/mfalicoff/penny/commit/e3f7974a54807218984cd57ff6986107d8e789f7))
+
 ## [3.2.0](https://github.com/mfalicoff/penny/compare/v3.1.0...v3.2.0) (2026-11-26)
 
 
