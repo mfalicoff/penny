@@ -295,6 +295,51 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         XCTAssertEqual(expenses.first?["splitMode"] as? String, "exact")
     }
 
+    /// The Wallet Transaction automation's own values (MAZ-291): the Amount as text with its currency
+    /// ("CA$18.40", "12,34 €"), an empty merchant and an empty card. Each runs through the Capture
+    /// purchase intent's call, saves a draft that uploads and shows in the Inbox, and an amount Penny
+    /// can't read saves nothing but is told in Settings › Shortcuts.
+    @MainActor
+    func test_whenTheWalletAutomationCapturesItsText_Inbox_ShouldShowTheDraftsAndSettingsTheRefusal() async throws {
+        let account = try await makeAccount("purchase-automation")
+        var options = LaunchOptions()
+        options.captures = """
+            [{"merchant":"","amount":"CA$18.40","card":"","at":"2026-10-15T11:00:00Z"},\
+            {"merchant":"\(station)","amount":"12,34\u{00A0}€","card":"Visa ··4412","at":"2026-10-15T11:05:00Z"},\
+            {"merchant":"\(bakery)","amount":"not an amount","card":"Visa ··4412","at":"2026-10-15T11:10:00Z"}]
+            """
+        let penny = try await launch(options)
+        try penny.signIn(email: account.email, password: account.password)
+
+        // Both drafts reach the server; the unreadable one never does.
+        var waiting: [[String: Any]] = []
+        for _ in 0..<30 {
+            waiting = try await purchases(account)
+            if waiting.count >= 2 { break }
+            try await Task.sleep(for: .seconds(1))
+        }
+        XCTAssertEqual(waiting.count, 2)
+        let applePay = try XCTUnwrap(waiting.first { $0["merchant"] as? String == "Apple Pay" })
+        XCTAssertEqual(applePay["amount"] as? Int, 1840)
+        XCTAssertEqual(applePay["currency"] as? String, "CAD")
+        XCTAssertTrue(applePay["card"] == nil || applePay["card"] is NSNull)
+        let euro = try XCTUnwrap(waiting.first { $0["merchant"] as? String == station })
+        XCTAssertEqual(euro["amount"] as? Int, 1234)
+        XCTAssertEqual(euro["currency"] as? String, "EUR")
+
+        try openInbox(penny)
+        try penny.wait(for: Purchases.row(try XCTUnwrap(applePay["id"] as? String)), timeout: 30)
+        try penny.wait(for: Purchases.row(try XCTUnwrap(euro["id"] as? String)), timeout: 30)
+        screenshot("inbox-automation-captures")
+
+        try penny.openSettingsPage("shortcuts", screen: Purchases.shortcutsScreen)
+        let note = try penny.wait(for: Purchases.captureProblem, timeout: 10)
+        XCTAssertTrue(
+            note.label.contains("Penny couldn't read the purchase's amount."),
+            "Settings tells the refusal: \(note.label)")
+        screenshot("shortcuts-capture-problem")
+    }
+
     /// Settings › Shortcuts: Set up a card seen in a purchase, pick its account and save; the server
     /// holds the mapping. Removing it empties the mapping again.
     @MainActor

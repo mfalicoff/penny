@@ -55,7 +55,9 @@
         /// reliably reach a freshly launched app).
         static let systemAppearanceVariable = "PENNY_TEST_SYSTEM_APPEARANCE"
         /// Apple Pay captures (MAZ-291) to run through the real Capture purchase action once signed in:
-        /// a JSON array of `{merchant, amount, currency, card, at}` (`amount` a decimal string, `at` ISO 8601).
+        /// a JSON array of `{merchant, amount, currency, card, at}`, every field optional. `amount` is
+        /// the text the Transaction automation gives ("CA$62.30", "12,34 €"); `currency`, when
+        /// present, is written before it ("CAD 62.30"); `at` is ISO 8601.
         static let capturesVariable = "PENNY_TEST_CAPTURES"
 
         var serverURL: ServerURL?
@@ -193,8 +195,8 @@
         }
     }
 
-    /// Runs the captures TestControls carries (MAZ-291) through `PennyRuntime.actions`, the Capture
-    /// purchase intent's own work, once an account is signed in: each capture is kept on this device
+    /// Runs the captures TestControls carries (MAZ-291) through `PennyRuntime.capturePurchase`, the
+    /// Capture purchase intent's own call with the automation's text, once an account is signed in: each capture is kept on this device
     /// and uploads as the automation's would.
     struct TestCaptures: ViewModifier {
         let controls: TestControls
@@ -202,9 +204,9 @@
         @State private var done = false
 
         private struct Capture: Decodable {
-            var merchant: String
-            var amount: String
-            var currency: String
+            var merchant: String?
+            var amount: String?
+            var currency: String?
             var card: String?
             var at: String?
         }
@@ -217,9 +219,9 @@
                 done = true
                 Task {
                     for capture in captures {
-                        guard let amount = Decimal(string: capture.amount) else { continue }
-                        _ = try? await runtime.actions.capture(
-                            merchant: capture.merchant, amount: amount, currency: capture.currency, card: capture.card,
+                        let amount = capture.currency.map { "\($0) \(capture.amount ?? "")" } ?? capture.amount
+                        try? await runtime.capturePurchase(
+                            merchant: capture.merchant, amount: amount, card: capture.card,
                             at: capture.at.flatMap { try? Date($0, strategy: .iso8601) })
                     }
                 }

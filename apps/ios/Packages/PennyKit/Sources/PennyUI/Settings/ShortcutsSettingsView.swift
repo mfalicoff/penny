@@ -11,6 +11,9 @@ import SwiftUI
 struct ShortcutsSettingsView: View {
     @Environment(ShellModel.self) private var shell
     @Environment(\.openURL) private var openURL
+    @Environment(\.pennyRuntime) private var runtime
+    /// The newest capture that saved nothing since the last one Penny kept (MAZ-291).
+    @State private var captureProblem: CaptureProblem?
     @State private var editing: CardRequest?
     @State private var choosingCategory = false
     @State private var categoryId = ""
@@ -41,6 +44,10 @@ struct ShortcutsSettingsView: View {
                 .padding(.vertical, 8)
             } footer: {
                 Text("Each tap saves a purchase to your Inbox without asking anything. You review it later.")
+                if let captureProblem {
+                    Self.problemText(captureProblem)
+                        .accessibilityIdentifier("shortcuts.captureProblem")
+                }
             }
             CardSection("Cards") {
                 ForEach(inbox.cards, id: \.card) { card in
@@ -134,6 +141,7 @@ struct ShortcutsSettingsView: View {
         .navigationTitle("Shortcuts")
         .toolbarTitleDisplayModeInline()
         .task {
+            captureProblem = runtime?.shortcuts.problems.unresolved.first
             await inbox.reloadLocal()
             await inbox.refreshCards()
             if inbox.list(.toReview).isEmpty { await inbox.refresh(.toReview) }
@@ -177,6 +185,12 @@ struct ShortcutsSettingsView: View {
                 .accessibilityHidden(true)
             Text(text).font(.body).foregroundStyle(PennyColor.label).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// Capture purchase is silent while paying, so a capture that saved nothing is told here.
+    static func problemText(_ problem: CaptureProblem) -> Text {
+        let when = problem.at.formatted(date: .abbreviated, time: .shortened)
+        return Text("\n**The last capture saved nothing** (\(when)). \(problem.message)")
     }
 
     /// An identifier for a card name: its letters and digits, lower case.

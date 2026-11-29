@@ -23,6 +23,8 @@ public enum ShortcutRefusal: Error, Equatable, Sendable {
     case notPositive
     /// The ledger has not been downloaded to this device yet (signed in on a new device, offline).
     case notLoaded
+    /// Capture purchase couldn't read the automation's amount (empty, or not an amount).
+    case unreadableAmount
     /// Anything else: the save's own message.
     case failed(String)
 
@@ -35,14 +37,29 @@ public enum ShortcutRefusal: Error, Equatable, Sendable {
         case .duplicate: "You added this a minute ago."
         case .notPositive: "Say an amount above $0."
         case .notLoaded: "Open Penny once to download your entries, then try again."
+        case .unreadableAmount: "Penny couldn't read the purchase's amount."
         case .failed(let message): message
+        }
+    }
+
+    /// A stable name for logs and telemetry; never the words, which may quote a save error.
+    public var code: String {
+        switch self {
+        case .signedOut: "signed_out"
+        case .demo: "demo"
+        case .lockedStorage: "locked_storage"
+        case .duplicate: "duplicate"
+        case .notPositive: "not_positive"
+        case .notLoaded: "not_loaded"
+        case .unreadableAmount: "unreadable_amount"
+        case .failed: "failed"
         }
     }
 
     /// The second line.
     public var detail: String {
         switch self {
-        case .signedOut, .notLoaded, .failed: "Nothing was added."
+        case .signedOut, .notLoaded, .unreadableAmount, .failed: "Nothing was added."
         case .demo: "Sign in to add your own expenses. Nothing was added."
         case .lockedStorage: "Penny can't open your entries until then. Nothing was added."
         case .duplicate: "Penny kept the first one."
@@ -126,12 +143,16 @@ public struct ShortcutActions: Sendable {
     let makeID: @Sendable () -> String
     /// After a save: ask the app to sync (and upload captures) when it can.
     let saved: @Sendable (AccountScope) async -> Void
+    /// After every capture, kept or refused: the log and Settings › Shortcuts, because the
+    /// automation shows nothing while paying.
+    let reported: @Sendable (CaptureReport) async -> Void
 
     public init(
         account: @escaping @Sendable () async -> ShortcutAccount, ledgers: OfflineLedgerStore,
         shortcuts: ShortcutsStore, now: @escaping @Sendable () -> Date = { Date() }, calendar: Calendar = .current,
         makeID: @escaping @Sendable () -> String = { UUID().uuidString.lowercased() },
-        saved: @escaping @Sendable (AccountScope) async -> Void = { _ in }
+        saved: @escaping @Sendable (AccountScope) async -> Void = { _ in },
+        reported: @escaping @Sendable (CaptureReport) async -> Void = { _ in }
     ) {
         self.account = account
         self.ledgers = ledgers
@@ -140,6 +161,7 @@ public struct ShortcutActions: Sendable {
         self.calendar = calendar
         self.makeID = makeID
         self.saved = saved
+        self.reported = reported
     }
 
     private func scope() async throws(ShortcutRefusal) -> AccountScope {
@@ -153,17 +175,64 @@ public struct ShortcutActions: Sendable {
 
     // MARK: Capture purchase (the Apple Pay automation)
 
+    /// Capture purchase as the automation runs it: the Transaction's Amount as text ("$12.34",
+    /// "12,34 €", "ARS 23,400.00"), and a merchant or card that may be empty. A bare number or a
+    /// shared symbol ("$", "¥", "kr") reads as the ledger's currency when it's one of them, else
+    /// `regionCurrency` (the iPhone's region, which formats the amount).
+    @discardableResult
+    public func capture(
+        merchant: String?, amountText: String?, card: String?, regionCurrency: String?, at date: Date? = nil
+    ) async throws(ShortcutRefusal) -> CapturedPurchase {
+        try await reporting { () async throws(ShortcutRefusal) -> CapturedPurchase in
+            let scope = try await scope()
+            var preferred: [String] = []
+            let engine = await ledgers.engine(for: scope)
+            if await engine.load() == .ready, let ledger = await engine.state.snapshot?.local {
+                preferred.append(ledger.currency.rawValue)
+            }
+            if let regionCurrency { preferred.append(regionCurrency) }
+            guard let amountText, let parsed = CaptureAmountText.parse(amountText, preferred: preferred) else {
+                throw .unreadableAmount
+            }
+            return try await queue(
+                merchant: merchant ?? "", amount: parsed.amount, currency: parsed.currency, card: card, at: date,
+                for: scope)
+        }
+    }
+
     /// Keeps the purchase on this device for the Inbox, silently. It uploads on the next sync.
     @discardableResult
     public func capture(merchant: String, amount: Decimal, currency: String, card: String?, at date: Date? = nil)
         async throws(ShortcutRefusal) -> CapturedPurchase
     {
-        let scope = try await scope()
+        try await reporting { () async throws(ShortcutRefusal) -> CapturedPurchase in
+            let scope = try await scope()
+            return try await queue(
+                merchant: merchant, amount: amount, currency: currency, card: card, at: date, for: scope)
+        }
+    }
+
+    private func reporting(_ work: () async throws(ShortcutRefusal) -> CapturedPurchase)
+        async throws(ShortcutRefusal) -> CapturedPurchase
+    {
+        do {
+            let purchase = try await work()
+            await reported(.saved)
+            return purchase
+        } catch {
+            await reported(.refused(error))
+            throw error
+        }
+    }
+
+    private func queue(
+        merchant: String, amount: Decimal, currency: String, card: String?, at date: Date?, for scope: AccountScope
+    ) async throws(ShortcutRefusal) -> CapturedPurchase {
         let code = currency.uppercased()
         guard amount > 0 else { throw .notPositive }
         guard Currencies.isCurrency(code), let minor = PurchaseCaptureRules.minorUnits(amount, currency: code),
             minor > 0
-        else { throw amount > 0 ? .failed("Penny doesn't know this currency. Nothing was added.") : .notPositive }
+        else { throw amount > 0 ? .failed("Penny doesn't know this currency.") : .notPositive }
         let purchase = CapturedPurchase(
             idempotencyKey: PurchaseCaptureRules.newKey(),
             merchant: PurchaseCaptureRules.merchant(merchant) ?? "Apple Pay", amount: minor, currency: code,

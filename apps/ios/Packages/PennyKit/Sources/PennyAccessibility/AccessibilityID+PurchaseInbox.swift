@@ -80,6 +80,8 @@ extension AccessibilityID {
         public static let openShortcuts = "shortcuts.open"
         public static let addCard = "shortcuts.addCard"
         public static let defaultCategory = "shortcuts.defaultCategory"
+        /// The Apple Pay footer's note about a capture that saved nothing.
+        public static let captureProblem = "shortcuts.captureProblem"
         public static let cardName = "cardSheet.name"
         public static let cardError = "cardSheet.error"
         public static let cardRemove = "cardSheet.remove"
@@ -119,7 +121,8 @@ extension AccessibilityID {
             detailsDone, detailsReceipt, detailsRemoveReceipt, detailsReceiptPhoto, detailsReceiptFile,
             detailsReceiptInbox, detailsReceiptHint, detailsDrop, detailsRepeat, detailsNext, detailsNoTrip,
             detailsNote, receiptInboxScreen, receiptInboxClose, doneDestination, addAllTotal,
-            addAllAdd, addAllClose, openShortcuts, addCard, defaultCategory, cardName, cardError, cardRemove,
+            addAllAdd, addAllClose, openShortcuts, addCard, defaultCategory, captureProblem, cardName, cardError,
+            cardRemove,
             cardConfirmRemove, cardCancel, cardSave, nudge, nudgeDetails,
         ]
         static let prefixes = [

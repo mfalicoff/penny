@@ -28,11 +28,16 @@ struct CapturePurchaseIntent: AppIntent {
         categoryName: "Inbox")
     static let openAppWhenRun = false
 
+    // Every parameter is optional text. The Transaction automation gives its Amount as text with
+    // the currency ("$12.34", "12,34 €") and may leave Merchant or Card empty. A required or typed
+    // parameter it can't fill stays unset, and Run Immediately can't ask for it, so the action
+    // ended before `perform` and saved nothing, with no error anywhere (MAZ-291). Penny reads
+    // the text itself (`CaptureAmountText`) and reports what it can't use.
     @Parameter(title: "Merchant")
-    var merchant: String
+    var merchant: String?
 
     @Parameter(title: "Amount")
-    var amount: IntentCurrencyAmount
+    var amount: String?
 
     @Parameter(title: "Card")
     var card: String?
@@ -50,8 +55,7 @@ struct CapturePurchaseIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult {
         do throws(ShortcutRefusal) {
-            try await runtime.actions.capture(
-                merchant: merchant, amount: amount.amount, currency: amount.currencyCode, card: card)
+            try await runtime.capturePurchase(merchant: merchant, amount: amount, card: card)
         } catch {
             throw ShortcutIntentError(refusal: error)
         }
