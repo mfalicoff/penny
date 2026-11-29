@@ -423,6 +423,44 @@ Open questions for the owner:
 5. **Add all** skips purchases that match a receipt or an entry (as drawn). Should it attach them to their match instead?
 6. **Phase 2 of the original issue** (the Control Center and Action button control, Spotlight) isn't drawn here.
 
+## Drafted cards: the purchase sheet's pages and the Add expense control (MAZ-291, 2026-11-28)
+
+The owner decided on 2026-11-28 to draw what the purchase sheet's **Split › Equally** and **Receipt, repeat, trip** rows open (`iphone-capture-split` and `iphone-capture-add` draw the rows with a chevron, but nothing behind them), the **Add expense control** and its **Spotlight** entry, then build them on iOS. Adding a purchase to a household or a shared trip is first class: the Split page picks where it goes, with each one's currency, who paid and how it's split, and the Inbox's Done list says where each purchase went. These 21 cards draw it on iPhone, on iPad where the screen differs, and on the web for the split and Done, light and dark. **Drafts for the owner's review**; nothing is built. [Motion](motion.md#purchase-pages-and-the-add-expense-control-maz-291) covers how each new moment animates.
+
+The sample is the one above (Max, CAD, Monday Nov 9), with Metro $54.18 on Visa ··4412 from yesterday. **Apartment** is a household of you and Jo in CAD. **Lisbon** (Nov 12–19) is a shared trip of you, Jo, Mira and Sam that settles in EUR, at 1 EUR = 1.4612 CAD (the ECB rate for Friday Nov 6, as on the MAZ-270 cards). **Montréal weekend** (Dec 4–6) is a trip of your own.
+
+| State | Cards |
+| --- | --- |
+| **Split.** The page the Split row opens. **Add to**: Just me, your households and your shared trips, each with what it is, its people and its currency. **Paid by**: everyone in it, as pills. **Split**: Equally, Amounts or Percent, as the shared expense form (`iphone-shared-expense-add`), with each person's share and **Your share · in your spending**; the footer says who owes whom. iPhone pushes it inside the purchase sheet with a back button and Done; iPad opens it as a two-column form sheet over the Inbox; the web shows it in the triage dialog's right column. Under **Just me**, the split is the entry form's personal one: All mine, Equally, Amount or Percent, with **People, including you** ("split 3 ways", with people outside Penny) and your share | `iphone-capture-split-shares` (Apartment, equally), `iphone-capture-split-personal`, `ipad-capture-split-personal`, `web-capture-split-personal` (Just me, 3 ways), `iphone-capture-split-percent` (Lisbon, 40/20/20/20), `ipad-capture-split-shares` (Lisbon, by amount, adds up), `web-capture-split-shares` |
+| **Shares that don't add up.** Amounts must add up to the total and percents to 100%. Until they do, a red banner says what's left ("$4.18 left to assign"), with "Shares · $50.00 of $54.18" above it, and Done (iPhone, iPad) or **Add to Lisbon** (web) stays off. iPad shows the passing state: "$54.18 of $54.18 ✓ Adds up" | `iphone-capture-split-amounts`, `web-capture-split-shares`, `ipad-capture-split-shares` |
+| **Another currency.** The expense is recorded in the currency it was paid in. A shared trip that settles in another currency counts it at the date's rate in its balances, as on the MAZ-270 cards, and the footer says so: "In Lisbon's balances it counts as €37.08 (1 EUR = 1.4612 CAD, Nov 6)" | `iphone-capture-split-percent`, `ipad-capture-split-shares`, `web-capture-split-shares` |
+| **Where it went.** Done lists triaged purchases by day, each with a line saying where it went: **Added to Apartment · yours $27.09**, **Added to your spending**, **Added with its emailed receipt**, **Added to Lisbon · yours $103.15** (the trip's €282.37 under the amount), **Discarded** (struck through). Tapping one shows its entry, or puts it back in To review | `iphone-capture-added`, `web-capture-added` |
+| **Receipt, repeat, trip.** The page the row opens, after the entry form's More details (`iphone-entry-extras`). **Receipt**: Photo, File or PDF, and **From Inbox**; the iPad adds a drop zone and lists the Inbox's receipts in place. **Repeat**: Never, Weekly, Monthly or Yearly. **Trip**: No trip and your own trips; a footer says shared trips are under Split. **Note** | `iphone-capture-details`, `ipad-capture-details` |
+| **From Inbox** opens the emailed receipts as a stacked sheet, newest first, each with **Attach**; one that matches a purchase says so. An attached receipt leaves Emailed receipts when the expense is added, so closing the purchase without adding keeps it in the Inbox | `iphone-capture-receipt-inbox`, `ipad-capture-details` |
+| **Repeating.** Picking a cadence shows **Every** (Sunday) and **Next** (Sun, Nov 15) and the sentence "Penny adds Metro, $54.18, each Sunday from Nov 15"; the schedule appears in Recurring. With a receipt attached (receipt.jpg) and a note | `iphone-capture-repeat` |
+| **The Add expense control** in Control Center: a medium control with **Penny's symbol**, the title **Add expense** and the subtitle **Penny**; it's also offered small, glyph only | `iphone-control-center` |
+| **The symbol** `penny.add-expense`: Penny's leaf with a plus badge, a custom SF Symbol in one template color, so the system draws it light, dark, tinted or monochrome. Drawn from 17 to 66 pt; the source is `docs/design/penny-ios/symbols/penny-add-expense.svg`. The App Shortcut tile in Spotlight and Shortcuts keeps `plus.circle`, because App Shortcuts take a system symbol only | `iphone-control-symbol` |
+| **On the Lock Screen** it replaces one of the two quick controls, glyph only, as iOS draws them | `iphone-control-lock-screen` |
+| **On the Action button**: Settings › Action Button › Controls, set to **Add expense · Penny** | `iphone-control-action-button` |
+| **What it opens: quick add.** Penny opens on the expense form with the amount at $0 and the keypad up, Today, your default account and Just me, as `iphone-add-expense`. Save stays off until there's an amount. On a locked iPhone, iOS asks for Face ID first | `iphone-control-quick-add` |
+| **Spotlight.** Typing "add exp" shows Penny as the top hit with its **Add expense** App Shortcut tile, and the shortcut in the Shortcuts results. Running it asks "What did you buy?" and "How much was it?" in place, as Siri does, then shows the result snippet (`iphone-siri-added`) | `iphone-spotlight-add-expense` |
+| **The App Shortcut tile** in the Shortcuts app, on Penny's page: the **Add expense** tile, ready with no setup, and the actions Add expense, Capture purchase (for the Apple Pay automation) and Open in Penny | `iphone-shortcuts-app-tile` |
+
+Behavior the cards propose:
+
+- **Equally** splits the total among everyone in the household or trip; **Amounts** and **Percent** start from the equal split, so changing one share leaves the rest to fix. Only your share counts in your spending, as for any shared expense.
+- **Just me** keeps the purchase personal, and offers the entry form's personal split: a head count ("split 3 ways") with no one else in Penny, and only your share counting toward your spending.
+- **A trip** picked under Receipt, repeat, trip is one of your own trips; a shared trip is chosen under Split, because adding to it shares the expense.
+- **The control** is a new control kind in the widget extension. Its identifier is new, and the owner approves it when it's built; existing widget identifiers don't change. iPad has the same Control Center control and Spotlight entry but no Action button or Lock Screen controls, so it has no cards of its own. The web has neither.
+- Once these are approved, the follow-up deviations on `iphone-capture-split` and `iphone-capture-add` (chevrons that open nothing) are closed by building these pages.
+
+Owner decisions (2026-11-28):
+
+1. **Spotlight and the App Shortcut tile ask in place** (the title and the amount) and save without opening the app, as drawn.
+2. **The control uses a Penny symbol,** not `plus.circle`: `penny.add-expense` (`iphone-control-symbol`), in Control Center, on the Lock Screen and on the Action button.
+3. **Just me offers a head-count split** ("split N ways"), as the entry form does (`iphone-capture-split-personal`, `ipad-capture-split-personal`, `web-capture-split-personal`).
+4. **Quick add uses the default account,** changeable in the sheet, as drawn.
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:

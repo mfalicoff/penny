@@ -1,0 +1,53 @@
+<!-- @dsCard group="iPhone" name="The Add expense control's symbol" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · The Add expense control's Penny symbol at each size and rendering mode</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"penny-add":"<defs><mask id=\"penny-add-gap\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"512\" height=\"512\"><rect width=\"512\" height=\"512\" fill=\"#fff\"/><circle cx=\"384\" cy=\"384\" r=\"128\" fill=\"#000\"/></mask><mask id=\"penny-add-plus\" maskUnits=\"userSpaceOnUse\" x=\"0\" y=\"0\" width=\"512\" height=\"512\"><rect width=\"512\" height=\"512\" fill=\"#fff\"/><path d=\"M384 332v104M332 384h104\" fill=\"none\" stroke=\"#000\" stroke-width=\"34\" stroke-linecap=\"round\"/></mask></defs><g mask=\"url(#penny-add-gap)\"><g transform=\"translate(6 2) scale(.78)\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"50\"><path d=\"M321.89,171.42C233,114,141,155.22,56,65.22c-19.8-21-8.3,235.5,98.1,332.7C231.89,468.92,352,461,392.5,392S410.78,228.83,321.89,171.42Z\"/><path d=\"M173,253c86,81,175,129,292,147\"/></g></g><circle cx=\"384\" cy=\"384\" r=\"100\" fill=\"currentColor\" mask=\"url(#penny-add-plus)\"/>"});</script>
+<style>
+  .scr { position: absolute; inset: 0; background: var(--bg); padding: 110px 24px 0; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .sub { font-size: 14px; color: var(--label-2); margin-top: 4px; line-height: 1.4; }
+  .gh { margin: 22px 4px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .box { background: var(--surface); border-radius: 22px; padding: 18px; }
+  .sizes { display: flex; align-items: flex-end; justify-content: space-between; }
+  .sizes div { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--label-2); }
+  .modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .m { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; color: var(--label-2); }
+  .m .t { width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; }
+  .m .t [data-i] { width: 34px; height: 34px; }
+  .light { background: #F2F1EE; color: #16120F; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); }
+  .darkm { background: #1C1B1A; color: #F6F4F1; }
+  .tint { background: color-mix(in srgb, var(--tint) 22%, #1C1B1A); color: var(--tint); }
+  .mono { background: linear-gradient(170deg, #3A2F4A, #6B4540); color: rgba(255,255,255,.88); }
+  .grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0; margin-top: 12px; border-radius: 14px; overflow: hidden; }
+  .px { aspect-ratio: 1; display: grid; place-items: center; }
+  .note { font-size: 13px; color: var(--label-2); margin: 10px 4px 0; line-height: 1.4; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="scr">
+    <h1>penny.add-expense</h1>
+    <div class="sub">A custom SF Symbol: Penny's leaf with a plus badge. One template color, so the system draws it light, dark, tinted or monochrome.</div>
+    <div class="gh">Sizes</div>
+    <div class="box sizes">
+      <div><i data-i="penny-add" style="width:17px;height:17px"></i>17 pt</div>
+      <div><i data-i="penny-add" style="width:22px;height:22px"></i>22 pt</div>
+      <div><i data-i="penny-add" style="width:28px;height:28px"></i>28 pt</div>
+      <div><i data-i="penny-add" style="width:44px;height:44px"></i>44 pt</div>
+      <div><i data-i="penny-add" style="width:66px;height:66px"></i>66 pt</div>
+    </div>
+    <div class="gh">Rendering modes</div>
+    <div class="modes">
+      <div class="m"><div class="t light"><i data-i="penny-add"></i></div>Light</div>
+      <div class="m"><div class="t darkm"><i data-i="penny-add"></i></div>Dark</div>
+      <div class="m"><div class="t tint"><i data-i="penny-add"></i></div>Tinted</div>
+      <div class="m"><div class="t mono"><i data-i="penny-add"></i></div>Monochrome</div>
+    </div>
+    <div class="note">Used for the control in Control Center, on the Lock Screen and on the Action button. The App Shortcut tile in Spotlight and Shortcuts keeps <b>plus.circle</b>: App Shortcuts take a system symbol only.</div>
+  </div>
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

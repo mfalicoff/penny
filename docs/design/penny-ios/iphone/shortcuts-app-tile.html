@@ -1,0 +1,48 @@
+<!-- @dsCard group="iPhone" name="Add expense in the Shortcuts app" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Penny's App Shortcut tile and actions in the Shortcuts app</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"add-circle":"<path d=\"M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M256 176v160M336 256H176\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .head { padding: 112px 20px 0; display: flex; align-items: center; gap: 12px; }
+  .head .ic { width: 44px; height: 44px; border-radius: 11px; background: var(--tint); color: #fff; display: grid; place-items: center; }
+  .head .ic [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .gh { padding: 22px 32px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 16px; }
+  .tile { height: 110px; border-radius: 20px; background: linear-gradient(160deg, #EE7A55, #E4572E 60%, #C9431F); padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; color: #fff; }
+  .tile .tp { display: flex; justify-content: space-between; }
+  .tile [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .tile .more { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.25); display: grid; place-items: center; }
+  .tile .more [data-i] { width: 16px; height: 16px; }
+  .tile b { font-size: 16px; font-weight: 600; }
+  .gf { padding: 8px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .glist { background: var(--surface); border-radius: 22px; margin: 0 16px; overflow: hidden; }
+  .ar { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; position: relative; }
+  .ar + .ar::before { content: ""; position: absolute; top: 0; left: 60px; right: 0; border-top: .5px solid var(--separator); }
+  .ar .g { width: 32px; height: 32px; border-radius: 8px; background: var(--tint); color: #fff; display: grid; place-items: center; flex: none; }
+  .ar .g [data-i] { width: 19px; height: 19px; --sw: 40px; }
+  .ar b { display: block; font-size: 16px; font-weight: 600; } .ar span { font-size: 13px; color: var(--label-2); }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="scroll">
+    <div class="navbar"><div class="glass gbtn"><i data-i="chevron-back"></i></div><div></div></div>
+    <div class="head"><div class="ic"><i data-i="leaf"></i></div><div class="largetitle">Penny</div></div>
+    <div class="gh">Shortcuts</div>
+    <div class="tiles">
+      <div class="tile"><div class="tp"><i data-i="add-circle"></i><span class="more"><i data-i="ellipsis-horizontal"></i></span></div><b>Add expense</b></div>
+    </div>
+    <div class="gf">Ready to use, with no setup. Say “Add an expense in Penny”, or find it in Spotlight.</div>
+    <div class="gh">Actions</div>
+    <div class="glist">
+      <div class="ar"><div class="g"><i data-i="add-circle"></i></div><div><b>Add expense</b><span>A name, an amount and a category</span></div></div>
+      <div class="ar"><div class="g"><i data-i="card"></i></div><div><b>Capture purchase</b><span>Saves an Apple Pay purchase to the Inbox</span></div></div>
+      <div class="ar"><div class="g"><i data-i="leaf"></i></div><div><b>Open in Penny</b><span>Opens an entry</span></div></div>
+    </div>
+  </div>
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

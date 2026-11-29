@@ -1,0 +1,62 @@
+<!-- @dsCard group="iPhone" name="Add expense in Spotlight" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Add expense in Spotlight search</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"add-circle":"<path d=\"M448 256c0-106-86-192-192-192S64 150 64 256s86 192 192 192 192-86 192-192z\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M256 176v160M336 256H176\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>","mic":"<rect x=\"192\" y=\"48\" width=\"128\" height=\"256\" rx=\"64\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M400 240a144 144 0 01-288 0M256 384v80M192 464h128\" fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .wall { position: absolute; inset: 0; background: linear-gradient(170deg, #1E2036 0%, #3A2F4A 55%, #6B4540 100%); }
+  .home-ind { background: #fff; }
+  .wall { filter: blur(22px) brightness(.5); transform: scale(1.1); }
+  .scr { position: absolute; inset: 0; z-index: 5; color: #fff; }
+  .sec { padding: 0 30px 8px; font-size: 13px; font-weight: 600; color: rgba(255,255,255,.6); }
+  .panel2 { margin: 0 16px; border-radius: 24px; background: rgba(60,60,64,.55); backdrop-filter: blur(24px); padding: 14px; }
+  .top { display: flex; gap: 14px; align-items: flex-start; }
+  .app { width: 62px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; }
+  .app .ic { width: 62px; height: 62px; border-radius: 16px; background: var(--tint); display: grid; place-items: center; }
+  .app .ic [data-i] { width: 34px; height: 34px; --sw: 36px; color: #fff; }
+  .tile { width: 132px; height: 84px; border-radius: 18px; background: linear-gradient(160deg, #EE7A55, #E4572E 60%, #C9431F); padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile [data-i] { width: 24px; height: 24px; --sw: 36px; }
+  .tile b { font-size: 14px; font-weight: 600; }
+  .res { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 4px; position: relative; }
+  .res + .res::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: .5px solid rgba(255,255,255,.15); }
+  .res .g { width: 38px; height: 38px; border-radius: 10px; background: var(--tint); display: grid; place-items: center; flex: none; }
+  .res .g [data-i] { width: 22px; height: 22px; --sw: 36px; color: #fff; }
+  .res .g.gray { background: rgba(255,255,255,.16); }
+  .res b { display: block; font-size: 16px; font-weight: 600; } .res span { font-size: 13px; color: rgba(255,255,255,.6); }
+  .field { position: absolute; left: 16px; right: 16px; bottom: 322px; height: 48px; border-radius: 24px; background: rgba(60,60,64,.7); backdrop-filter: blur(24px); display: flex; align-items: center; gap: 10px; padding: 0 16px; font-size: 17px; z-index: 6; color: #fff; }
+  .field [data-i] { width: 18px; height: 18px; opacity: .6; }
+  .field .caret { width: 2px; height: 22px; background: #0A84FF; margin-left: -8px; }
+  .field .mic { margin-left: auto; }
+  .kbd { position: absolute; left: 0; right: 0; bottom: 0; height: 306px; background: rgba(40,40,44,.82); backdrop-filter: blur(24px); z-index: 6; padding: 10px 4px 0; display: flex; flex-direction: column; gap: 12px; }
+  .kbd .r { display: flex; gap: 6px; justify-content: center; }
+  .kbd .r i { width: 33px; height: 44px; border-radius: 7px; background: rgba(110,110,116,.75); display: grid; place-items: center; color: #fff; font-style: normal; font-size: 20px; }
+  .kbd .r i.w { width: 186px; font-size: 15px; } .kbd .r i.m { width: 88px; font-size: 15px; background: #0A84FF; } .kbd .r i.s { width: 44px; background: rgba(80,80,86,.75); font-size: 15px; }
+  .home-ind { z-index: 7; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="wall"></div>
+  <div class="scr" style="padding-top:110px">
+    <div class="sec">Top Hit</div>
+    <div class="panel2"><div class="top">
+      <div class="app"><div class="ic"><i data-i="leaf"></i></div>Penny</div>
+      <div class="tile"><i data-i="add-circle"></i><b>Add expense</b></div>
+    </div></div>
+    <div class="sec" style="margin-top:18px">Shortcuts</div>
+    <div class="panel2" style="padding:4px 12px">
+      <div class="res"><div class="g"><i data-i="add-circle"></i></div><div><b>Add expense</b><span>Penny</span></div></div>
+    </div>
+  </div>
+  <div class="field"><i data-i="search"></i>add exp<span class="caret"></span><i data-i="mic" class="mic"></i></div>
+  <div class="kbd">
+    <div class="r"><i>q</i><i>w</i><i>e</i><i>r</i><i>t</i><i>y</i><i>u</i><i>i</i><i>o</i><i>p</i></div>
+    <div class="r"><i>a</i><i>s</i><i>d</i><i>f</i><i>g</i><i>h</i><i>j</i><i>k</i><i>l</i></div>
+    <div class="r"><i class="s">⇧</i><i>z</i><i>x</i><i>c</i><i>v</i><i>b</i><i>n</i><i>m</i><i class="s">⌫</i></div>
+    <div class="r"><i class="s">123</i><i class="w">space</i><i class="m">go</i></div>
+  </div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>
