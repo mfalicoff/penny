@@ -281,7 +281,6 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `web-inbox-captured` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-inbox-captured`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-inbox-captured-empty` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-inbox-captured-empty`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-add` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-add`; the browser journeys are MAZ-96 | Not applicable to native |
-| `web-capture-split` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-split`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-match` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-match`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-add-all` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-add-all`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-discard` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-discard`; the browser journeys are MAZ-96 | Not applicable to native |
@@ -306,6 +305,8 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `iphone-control-symbol` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
 | `ipad-capture-split-personal` | — | Draft card (MAZ-291), waiting for the owner's review: the purchase sheet's pages and the Add expense control aren't built yet | Gap: draft card, not built yet |
 | `web-capture-split-personal` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-split-personal`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-capture-details` | — | Web-only draft reference (MAZ-291, 2026-11-29): native behavior is traced through `iphone-capture-details`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-capture-details-phone` | — | Web-only draft reference (MAZ-291, 2026-11-29): native behavior is traced through `iphone-capture-details`; the browser journeys are MAZ-96 | Not applicable to native |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 

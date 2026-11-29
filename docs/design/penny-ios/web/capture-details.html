@@ -1,6 +1,6 @@
-<!-- @dsCard group="Web" name="Inbox · Split a purchase" viewport="1520x980" -->
+<!-- @dsCard group="Web" name="Inbox · Receipt, repeat, trip for a purchase" viewport="1520x980" -->
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Penny · Web · Split a captured purchase</title>
+<html><head><meta charset="utf-8"><title>Penny · Web · Receipt, repeat, trip and note for a captured purchase</title>
 <link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/web.css">
 <script src="../assets/icons.js"></script>
 <script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js (Ionicons-style); drawn by its DOMContentLoaded pass. */
@@ -64,6 +64,58 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
   .menu .mi span { margin-left: auto; font-size: 12px; color: var(--label-2); }
   .menu .mi.on { background: var(--tint-soft); }
   .menu .mi.on [data-i].ck { color: var(--tint); }
+
+  .mono { background: linear-gradient(180deg, #A8A29E, #78716C); }
+  .avatar { width: 26px; height: 26px; font-size: 10px; border: 0; }
+  .sel { margin-left: auto; height: 32px; padding: 0 10px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 .5px var(--separator); display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+  .dark .sel { background: var(--surface-2); }
+  .sel small { font-weight: 500; color: var(--label-2); }
+  .sel [data-i] { width: 13px; height: 13px; color: var(--label-2); }
+  .mseg { display: flex; background: var(--fill); border-radius: 9px; padding: 3px; height: 32px; margin: 6px 0 10px; }
+  .mseg div { flex: 1; display: grid; place-items: center; font-size: 13px; font-weight: 600; border-radius: 7px; }
+  .mseg .on { background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .dark .mseg .on { background: var(--surface-2); }
+  .sh { display: flex; align-items: center; gap: 10px; height: 44px; border-top: .5px solid var(--separator); font-size: 14.5px; }
+  .sh .nm { flex: 1; }
+  .in { width: 104px; height: 32px; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 .5px var(--separator); display: flex; align-items: center; justify-content: flex-end; padding: 0 10px; font-size: 14.5px; font-weight: 600; }
+  .dark .in { background: var(--surface-2); }
+  .in.focus { box-shadow: inset 0 0 0 2px var(--tint); }
+  .sumr { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-2); padding: 8px 0 0; border-top: .5px solid var(--separator); }
+  .err { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); font-size: 13.5px; font-weight: 600; }
+  .err [data-i] { width: 16px; height: 16px; flex: none; }
+  .btn.primary.off { opacity: .4; }
+  .went { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin-top: 3px; }
+  .went [data-i] { width: 14px; height: 14px; --sw: 44px; color: var(--label-2); }
+  .went small { font-weight: 500; color: var(--label-2); font-size: 13px; }
+  .went.muted { color: var(--label-2); font-weight: 500; }
+  .prw .ci.gone { background: var(--fill); color: var(--label-3); }
+  .prw .am.x { color: var(--label-3); text-decoration: line-through; font-weight: 500; }
+  .wnote { max-width: 880px; font-size: 13px; color: var(--label-2); margin-top: 10px; }
+  .stepper { margin-left: auto; display: flex; align-items: center; height: 32px; border-radius: 8px; box-shadow: inset 0 0 0 .5px var(--separator); background: var(--surface); }
+  .dark .stepper { background: var(--surface-2); }
+  .stepper span { width: 34px; text-align: center; font-size: 17px; color: var(--label-2); } .stepper b { min-width: 26px; text-align: center; font-size: 15px; }
+  .ysh { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; } .ysh b { font-size: 18px; }
+  .drow.open { margin: 0 -10px; padding: 0 10px; border-radius: 9px; background: var(--tint-soft); border-top-color: transparent; }
+  .drow.open > [data-i] { color: var(--tint-text); }
+  .drop { height: 74px; border-radius: 12px; border: 1.5px dashed var(--label-3); display: grid; place-items: center; font-size: 13.5px; color: var(--label-2); }
+  .drop span { display: flex; gap: 6px; align-items: center; } .drop [data-i] { width: 16px; height: 16px; }
+  .drop small { display: block; text-align: center; font-size: 12px; color: var(--label-2); margin-top: 3px; }
+  .grp { border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 .5px var(--separator); padding: 0 12px; }
+  .dark .grp { background: var(--fill); box-shadow: none; }
+  .irow { display: flex; align-items: center; gap: 12px; min-height: 52px; }
+  .irow + .irow, .trow + .trow { border-top: .5px solid var(--separator); }
+  .irow .ri { width: 30px; height: 30px; border-radius: 8px; background: var(--fill); color: var(--label-2); display: grid; place-items: center; flex: none; }
+  .irow .ri [data-i] { width: 16px; height: 16px; }
+  .irow .t { flex: 1; min-width: 0; } .irow b { display: block; font-size: 14px; font-weight: 600; } .irow .t span { font-size: 12.5px; color: var(--label-2); }
+  .irow .btn { height: 30px; padding: 0 12px; font-size: 13px; }
+  .trow { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14.5px; }
+  .trow > [data-i] { width: 17px; height: 17px; color: var(--label-2); }
+  .trow small { display: block; font-size: 12px; color: var(--label-2); }
+  .trow .ck { margin-left: auto; color: var(--tint); --sw: 48px; }
+  .hint { font-size: 12.5px; color: var(--label-2); margin-top: 7px; line-height: 1.4; }
+  .notef { height: 52px; border-radius: 10px; background: var(--surface); box-shadow: inset 0 0 0 .5px var(--separator); padding: 10px 12px; font-size: 14.5px; color: var(--label-3); }
+  .dark .notef { background: var(--fill); box-shadow: none; }
+  .mb > div + div > .lab:first-child { margin-top: 0; }
 </style></head>
 <body class="canvas">
 <div class="browser" data-active="inbox" data-url="penny.example.com/inbox">
@@ -96,25 +148,34 @@ Object.assign(ICONS, {"tray":"<path d=\"M384 80H128L64 272v128a32 32 0 0032 32h3
         <div class="field">Metro</div>
         <div class="lab">Category<span>Suggested from your last Metro entry</span></div>
         <div class="chips"><span class="wchip" style="background:var(--c-groceries);color:#fff"><i data-i="basket"></i>Groceries</span><span class="wchip"><i data-i="cafe"></i>Food &amp; drinks</span><span class="wchip"><i data-i="home"></i>Home</span><span class="wchip">All…</span></div>
-        <div class="lab">In Apartment</div>
-        <div class="drow"><i data-i="person-add"></i>Paid by<span class="v">You</span></div>
-        <div class="drow"><i data-i="options"></i>Split<span class="v">Equally, 2 people</span></div>
-        <div class="drow"><i data-i="cash"></i>Your share<span class="v num" style="color:var(--label);font-weight:600">$27.09</span></div>
-      </div>
-      <div>
+        <div class="lab">Details</div>
         <div class="drow"><i data-i="calendar"></i>Date<span class="v">Sun, Nov 8 <i data-i="chevron-down" style="width:13px;height:13px"></i></span></div>
         <div class="drow"><i data-i="card"></i>Account<span class="v">Visa <i data-i="chevron-down" style="width:13px;height:13px"></i></span></div>
-        <div class="drow"><i data-i="people"></i>Split<span class="v on">Apartment <i data-i="chevron-down" style="width:13px;height:13px"></i></span></div>
+        <div class="drow"><i data-i="people"></i>Split<span class="v">Just me <i data-i="chevron-forward" style="width:13px;height:13px"></i></span></div>
+        <div class="drow open"><i data-i="ellipsis-horizontal"></i>Receipt, repeat, trip<span class="v on"><i data-i="chevron-forward" style="width:13px;height:13px"></i></span></div>
+      </div>
+      <div>
+        <div class="lab">Receipt</div>
+        <div class="drop"><div><span><i data-i="receipt"></i>Drop a receipt or <b style="color:var(--tint-text)">browse</b></span><small>A photo or PDF</small></div></div>
+        <div class="lab">From Inbox<span>Emailed to your Penny address</span></div>
+        <div class="grp">
+          <div class="irow"><span class="ri"><i data-i="receipt"></i></span><div class="t"><b>Acme Store</b><span>Nov 6 · Order 4412 · 2 files</span></div><span class="btn">Attach</span></div>
+          <div class="irow"><span class="ri"><i data-i="receipt"></i></span><div class="t"><b>Mill St. Coffee</b><span>Today, 8:06 AM · 1 file</span></div><span class="btn">Attach</span></div>
+        </div>
+        <div class="lab">Repeat</div>
+        <div class="mseg" style="margin:0"><div class="on">Never</div><div>Weekly</div><div>Monthly</div><div>Yearly</div></div>
+        <div class="hint">Repeating creates a schedule you can pause in Recurring.</div>
+        <div class="lab">Trip</div>
+        <div class="grp">
+          <div class="trow"><i data-i="close"></i>No trip<i data-i="checkmark" class="ck"></i></div>
+          <div class="trow"><i data-i="airplane"></i><div>Montréal weekend<small>Dec 4–6 · just you</small></div></div>
+        </div>
+        <div class="hint">Shared trips, like Lisbon, are under Split.</div>
+        <div class="lab">Note</div>
+        <div class="notef">Anything you'd like to remember</div>
       </div>
     </div>
-    <div class="mf"><span class="btn dq"><i data-i="trash"></i>Discard</span><span style="flex:1"></span><span class="btn">Cancel</span><span class="btn primary">Add to Apartment <kbd>⌘↵</kbd></span></div>
-  </div>
-  <div class="menu panel">
-    <div class="mi"><i data-i="person-add"></i>Just me</div>
-    <div class="mh2">Households</div>
-    <div class="mi on"><i data-i="people"></i>Apartment<span>You and Jo</span><i data-i="checkmark" class="ck"></i></div>
-    <div class="mh2">Trips</div>
-    <div class="mi"><i data-i="airplane"></i>Lisbon<span>Nov 12–19 · 4 people</span></div>
+    <div class="mf"><span class="btn dq"><i data-i="trash"></i>Discard</span><span style="flex:1"></span><span class="btn">Cancel</span><span class="btn primary">Add expense <kbd>⌘↵</kbd></span></div>
   </div>
 </div>
 </body></html>

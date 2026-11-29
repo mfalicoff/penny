@@ -420,7 +420,7 @@ The sample: Max's home currency is CAD and today is Monday, Nov 9, as on the MAZ
 | **The Inbox.** One list, two sections: **Purchases** (with **Add all**) above **Emailed receipts**, each newest first, with To review and Done. A purchase row shows its suggested category's icon, the merchant, the home amount (the original under it when converted), the category, the account from the card mapping (or the card's name when it isn't mapped) and the time. Tags: **Matches a receipt**, **Not synced yet** (a draft still only on this iPhone; iOS only), **No account for this card** | `iphone-inbox-captured`, `ipad-inbox-captured`, `web-inbox-captured` (row actions on hover: Discard, Review) |
 | **Nothing to review.** The tray, "Nothing to review", what lands here, and links to set up Apple Pay capture (iOS) and to the receipt address | `iphone-inbox-captured-empty`, `ipad-inbox-captured-empty`, `web-inbox-captured-empty` |
 | **Add.** The triage sheet is the entry form, prefilled: merchant as title, the amount in the card's currency with "≈ $48.08 CAD" and the Rate row as on the MAZ-270 cards, the suggested category ("Suggested from your last Steam entry"), the date of the purchase, and the account "From your Amex ··1008 card". A line under the amount says where it came from: "Apple Pay · Amex ··1008 · Sun, Nov 8, 9:14 PM". **Add expense** and **Discard** | `iphone-capture-add`, the detail pane of `ipad-inbox-captured`, `web-capture-add` |
-| **Split.** Split offers Just me, your households and your trips; picking Apartment shows Paid by, Split and your share, and the button becomes **Add to Apartment** | `iphone-capture-split`, `web-capture-split` (the menu) |
+| **Split.** Split offers Just me, your households and your trips; picking Apartment shows Paid by, Split and your share, and the button becomes **Add to Apartment** | `iphone-capture-split` (on the web, the split-page cards below replace `web-capture-split`, retired on 2026-11-29) |
 | **Match.** When an emailed receipt from the same merchant arrived close in time (receipts carry no amount; owner decision on MAZ-291, 2026-11-28) or an existing entry has the same amount, the sheet leads with **Looks like the same purchase** and **Attach to this** on each, then Add as a new expense and Discard. Attaching to a receipt adds one expense with that receipt; attaching to an entry adds nothing and clears the purchase | `iphone-capture-match`, `web-capture-match` |
 | **Add all** lists what it adds, with each suggested category and account, and the total. Purchases that match a receipt or an entry **stay in the Inbox**, and receipts are never added | `iphone-capture-add-all`, `web-capture-add-all` |
 | **Discard** acts at once, with **Undo** on the toast (as MAZ-290's dismiss, no confirmation) | `iphone-capture-discard`, `web-capture-discard` |
@@ -485,6 +485,28 @@ Owner decisions (2026-11-28):
 2. **The control uses a Penny symbol,** not `plus.circle`: `penny.add-expense` (`iphone-control-symbol`), in Control Center, on the Lock Screen and on the Action button.
 3. **Just me offers a head-count split** ("split N ways"), as the entry form does (`iphone-capture-split-personal`, `ipad-capture-split-personal`, `web-capture-split-personal`).
 4. **Quick add uses the default account,** changeable in the sheet, as drawn.
+
+## Drafted cards: the web's Receipt, repeat, trip, and the Inbox follow-ups (MAZ-291, 2026-11-29)
+
+The owner decided four Design decisions from the MAZ-291 phase 3 build on 2026-11-29. The cards change with them; **drafts for the owner's review**, and the build follows once they're approved. [Motion](motion.md#the-webs-receipt-repeat-trip-for-a-purchase-maz-291) covers what moves.
+
+1. **The web gets its own "Receipt, repeat, trip" page for a purchase,** reached from the purchase dialog as `iphone-capture-details` is from `iphone-capture-add`. On `web-capture-add` the Trip and Receipt rows become one **Receipt, repeat, trip ›** row. Two new cards, light and dark:
+
+   | State | Cards |
+   | --- | --- |
+   | **Desktop.** As on the split pages (`web-capture-split-shares`, `web-capture-split-personal`), the dialog's right column becomes the page, and the left column keeps the amount, title, category and Details, now with **Split** (Just me ›) and **Receipt, repeat, trip** filled to show it's open. **Receipt**: the drop zone ("Drop a receipt or browse", a photo or PDF), then **From Inbox**, the emailed receipts with **Attach**, as `ipad-capture-details` lists them in place. **Repeat**: Never, Weekly, Monthly or Yearly. **Trip**: No trip and your own trips; shared trips are under Split. **Note**. The footer keeps Discard, Cancel and **Add expense** | `web-capture-details` |
+   | **Phone width.** The page replaces the purchase sheet's content, as on iPhone (`iphone-capture-details`): ‹, "Receipt, repeat, trip" over "Metro · $54.18", and the copper check. **Receipt** has two buttons, **Photo or file** (the browser's own picker offers the camera, the library and files) and **From Inbox**. Repeat, Trip and Note as on iPhone. The browser's address bar is platform chrome | `web-capture-details-phone` |
+
+   An attached emailed receipt leaves Emailed receipts when the expense is added, as on iOS.
+
+2. **"Just me" everywhere.** An unsplit entry's Split value reads **Just me** on the entry forms, as in the Inbox and quick add: `iphone-edit-entry` (was "All mine"), `web-edit-entry` (was "Only you"), and the iPad and web currency forms `ipad-add-entry-currency`, `web-add-entry-currency`, `web-entry-rate-provisional`, `web-entry-rate-edited` and `web-entry-rate-manual` (were "None"). The apps still say "All mine" until the build; each card's verdict records it.
+3. **`web-capture-split` is retired.** Its menu on Apartment no longer describes the app: the split-page cards `web-capture-split-shares` and `web-capture-split-personal` replace it. It is gone from the baseline, `redesign-states.json` and `visual-comparisons.json`.
+4. **`web-capture-added`** draws a discarded purchase's struck-through amount in `--pk-label-2`, the accessible color the web already uses, instead of `--pk-label-3`. The web, captured in phase 3, now matches it, and its follow-up deviation is dropped.
+
+Open questions for the owner:
+
+1. **The split pages' left column.** `web-capture-split-shares` and `web-capture-split-personal` list only Date and Account on the left, so Receipt, repeat, trip can't be opened while Split is. Drawn on `web-capture-details`: Split and Receipt, repeat, trip both listed, the open one filled. Should the split cards list them the same way?
+2. **The Split page's "All mine" segment.** Under Just me, the personal split's segmented control still starts with **All mine** (`iphone-split`, `iphone-capture-split-personal`, `ipad-capture-split-personal`, `web-capture-split-personal`). Kept, because "Just me · Just me" would repeat; say if it should change too.
 
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 

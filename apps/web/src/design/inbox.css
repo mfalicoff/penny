@@ -550,7 +550,7 @@ button.purchase-row__main {
   }
 }
 
-/* The purchase sheet (web-capture-add, web-capture-split). */
+/* The purchase sheet (web-capture-add, web-capture-split-shares). */
 
 .purchase-sheet__source {
   display: flex;
