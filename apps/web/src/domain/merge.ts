@@ -104,7 +104,11 @@ function canonical(value: unknown): string {
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b);
 const ruleOf = (ledger: Ledger, id: string) => ledger.recurring.find((rule) => rule.id === id);
 
-/** What `materialize` records for `rule` on `date` (src/domain/ledger.ts). */
+/**
+ * What `materialize` records for `rule` on `date` (src/domain/ledger.ts). For a rule in another
+ * currency, the amounts at the rule's own rate: the entry's rate depends on the ledger, so
+ * `untouchedOccurrenceDate` doesn't compare them.
+ */
 export function occurrenceOf(rule: Recurring, date: string): Transaction {
   return {
     id: `${rule.id}:${date}`,
@@ -118,7 +122,25 @@ export function occurrenceOf(rule: Recurring, date: string): Transaction {
     date,
     note: rule.note,
     recurringId: rule.id,
+    ...(rule.originalCurrency !== undefined && rule.originalAmount !== undefined && rule.rate !== undefined
+      ? { originalAmount: rule.originalAmount, originalCurrency: rule.originalCurrency, rate: rule.rate, rateStatus: "provisional" as const, rateDate: date }
+      : {}),
   };
+}
+
+// A rate nobody edited (provisional, or made final on sync) doesn't make an occurrence touched.
+const rateGroup = ["total", "share", "rate", "rateStatus", "rateDate"] as const;
+function withoutUneditedRate(entry: Transaction): Partial<Transaction> {
+  if (entry.originalCurrency === undefined || entry.rateStatus === "edited") return entry;
+  const rest: Partial<Transaction> = { ...entry };
+  for (const key of rateGroup) Reflect.deleteProperty(rest, key);
+  return rest;
+}
+
+function isOccurrence(rule: Recurring, date: string, entry: Transaction): boolean {
+  const generated = occurrenceOf(rule, date);
+  if (rule.originalCurrency === undefined) return same(generated, entry);
+  return same(withoutUneditedRate(generated), withoutUneditedRate(entry)) && entry.rateStatus !== "edited";
 }
 
 /** The occurrence date when `entry` is exactly what its rule (stored locally or in the base) generates for it; otherwise null. */
@@ -128,7 +150,7 @@ export function untouchedOccurrenceDate(entry: Transaction, base: Ledger, local:
   const date = entry.id.slice(ruleId.length + 1);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   const generators = [ruleOf(local, ruleId), ruleOf(base, ruleId)].filter((rule): rule is Recurring => rule !== undefined);
-  return generators.some((rule) => same(occurrenceOf(rule, date), entry)) ? date : null;
+  return generators.some((rule) => isOccurrence(rule, date, entry)) ? date : null;
 }
 
 /**

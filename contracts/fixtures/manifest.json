@@ -4,7 +4,7 @@
   "fixtures": [
     {
       "file": "currency.json",
-      "sha256": "f8d8b4a73a0ce1c23ee714095b12bbb816e9d9646bfb4d498ab4e18b60130604",
+      "sha256": "9776f125fafefc8ec5c3845c99f58bc9630194766f0c933b41d25da9bc3cbdc8",
       "generatedBy": "apps/web/scripts/fixtures/generate-golden.ts",
       "consumers": {
         "typescript": [
@@ -52,7 +52,7 @@
     },
     {
       "file": "merge-conflicts.json",
-      "sha256": "fab86637e7af11a564c3b9fbf1d5da0ae7dbbb61c87bbf151ed6461d105bdf3b",
+      "sha256": "088082c0f93ba0c67a844b3b9a6750e87454a250b0349233bdbd398bce5e9c38",
       "generatedBy": "apps/web/scripts/fixtures/generate-golden.ts",
       "consumers": {
         "typescript": [
@@ -145,7 +145,7 @@
     },
     {
       "file": "recurring-suggestions.json",
-      "sha256": "78d6436fc85a04f6fc8bedadb0d2826c57ed47428d4edea4d3f6c58dabc9d29c",
+      "sha256": "4023f77e66d911a4ef1d18d1f910e67744fb372f768dbcf83cb2761579889f19",
       "generatedBy": "apps/web/scripts/fixtures/generate-golden.ts",
       "consumers": {
         "typescript": [
