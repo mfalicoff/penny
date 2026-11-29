@@ -50,67 +50,81 @@ struct HouseholdStartSheet: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                if let failure {
-                    Section {
-                        StatusBanner(
-                            tone: failure.kind == .offline ? .offline : .error,
-                            title: HouseholdFailureBanner.title(failure.kind), message: failure.message)
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                    .accessibilityIdentifier("householdStart.error")
-                }
-
-                switch mode {
-                case .create: createSection
-                case .join: joinSection
-                }
-            }
-            .scrollContentBackground(.hidden)
-            // `iphone-join-code` is drawn on the sheet's surface, with the code in a raised group.
-            .background(mode == .join ? PennyColor.surface : PennyColor.background)
-            .safeAreaInset(edge: .bottom) {
-                if mode == .create {
-                    createButton
-                } else if otherServer == nil {
-                    joinButton
-                }
-            }
-            .navigationTitle(joinsTrip ? "Join a trip" : mode == .create ? "New household" : "Join a household")
-            .inlineNavigationTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
-                        .neutralToolbarGlyph()
-                        .accessibilityIdentifier("householdStart.close")
-                }
-                if !joinsTrip {
-                    // Create or Join in the bar, as on the card; the header below names the mode.
-                    ToolbarItem(placement: .principal) {
-                        Picker("Create or join", selection: $mode) {
-                            Text("Create").tag(Mode.create)
-                            Text("Join").tag(Mode.join)
+            ScrollViewReader { proxy in
+                Form {
+                    if let failure {
+                        Section {
+                            StatusBanner(
+                                tone: failure.kind == .offline ? .offline : .error,
+                                title: HouseholdFailureBanner.title(failure.kind), message: failure.message)
                         }
-                        .pickerStyle(.segmented)
-                        .frame(maxWidth: 220)
-                        .accessibilityIdentifier("householdStart.mode")
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
+                        .accessibilityIdentifier("householdStart.error")
+                    }
+
+                    switch mode {
+                    case .create: createSection
+                    case .join: joinSection
                     }
                 }
+                .scrollContentBackground(.hidden)
+                // The key tile sits right under the bar, as on the card.
+                .contentMargins(.top, mode == .join ? 0 : nil, for: .scrollContent)
+                // With the keyboard up, the key tile goes to the top so the code's help stays in view
+                // above the pinned Join household (`iphone-join-code` shows it in full).
+                .onChange(of: focused) {
+                    guard focused else { return }
+                    // After the keyboard's inset is in place; before it there's nothing to scroll.
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(350))
+                        withAnimation(.snappy) { proxy.scrollTo(Self.introRow, anchor: .top) }
+                    }
+                }
+                // `iphone-join-code` is drawn on the sheet's surface, with the code in a raised group.
+                .background(mode == .join ? PennyColor.surface : PennyColor.background)
+                .safeAreaInset(edge: .bottom) {
+                    if mode == .create {
+                        createButton
+                    } else if otherServer == nil {
+                        joinButton
+                    }
+                }
+                .navigationTitle(joinsTrip ? "Join a trip" : mode == .create ? "New household" : "Join a household")
+                .inlineNavigationTitle()
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Close", systemImage: "xmark") { dismiss() }
+                            .neutralToolbarGlyph()
+                            .accessibilityIdentifier("householdStart.close")
+                    }
+                    if !joinsTrip {
+                        // Create or Join in the bar, as on the card; the header below names the mode.
+                        ToolbarItem(placement: .principal) {
+                            Picker("Create or join", selection: $mode) {
+                                Text("Create").tag(Mode.create)
+                                Text("Join").tag(Mode.join)
+                            }
+                            .pickerStyle(.segmented)
+                            .frame(maxWidth: 220)
+                            .accessibilityIdentifier("householdStart.mode")
+                        }
+                    }
+                }
+                .sheet(isPresented: $scanning) {
+                    InviteScannerView(
+                        allowsLoopbackHTTP: allowsLoopbackHTTP,
+                        onScan: { link in
+                            scanning = false
+                            use(link)
+                        },
+                        onTypeCode: {
+                            scanning = false
+                            focused = true
+                        })
+                }
+                .pennySolidBars()
             }
-            .sheet(isPresented: $scanning) {
-                InviteScannerView(
-                    allowsLoopbackHTTP: allowsLoopbackHTTP,
-                    onScan: { link in
-                        scanning = false
-                        use(link)
-                    },
-                    onTypeCode: {
-                        scanning = false
-                        focused = true
-                    })
-            }
-            .pennySolidBars()
         }
         .onAppear {
             // On screen: the invite that asked for this sheet is used up (`InviteHandoff`).
@@ -120,6 +134,8 @@ struct HouseholdStartSheet: View {
         .interactiveDismissDisabled(working)
         .accessibilityIdentifier("screen.householdStart")
     }
+
+    private static let introRow = "householdStart.introRow"
 
     private var allowsLoopbackHTTP: Bool { handoff?.allowsLoopbackHTTP ?? false }
     private var currentServer: ServerURL? { shell.account?.server }
@@ -286,22 +302,35 @@ struct HouseholdStartSheet: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.top, 14)
                 .accessibilityIdentifier("householdStart.intro")
+                .id(Self.introRow)
             }
             .listRowBackground(Color.clear)
             .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0))
             Section {
-                TextField("10-character code", text: $codeText)
-                    .font(.title2.weight(.semibold).monospacedDigit())
-                    .tracking(3)
-                    .codeEntry()
-                    .focused($focused)
-                    .submitLabel(.join)
-                    .onSubmit { Task { await join() } }
-                    .frame(minHeight: 54)
-                    .listRowBackground(PennyColor.secondarySurface)
-                    .accessibilityIdentifier("householdStart.code")
+                HStack(spacing: 8) {
+                    TextField("10-character code", text: $codeText)
+                        .font(.title2.weight(.semibold).monospacedDigit())
+                        .tracking(3)
+                        .codeEntry()
+                        .focused($focused)
+                        .submitLabel(.join)
+                        .onSubmit { Task { await join() } }
+                        .accessibilityIdentifier("householdStart.code")
+                    // The card's clear button, while there's a code to clear.
+                    if !codeText.isEmpty {
+                        Button("Clear code", systemImage: "xmark.circle.fill") {
+                            codeText = ""
+                            focused = true
+                        }
+                        .labelStyle(.iconOnly)
+                        .font(.title3)
+                        .foregroundStyle(PennyColor.tertiaryLabel)
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("householdStart.clearCode")
+                    }
+                }
+                .listRowBackground(PennyColor.secondarySurface)
                 Button {
                     scanning = true
                 } label: {

@@ -1662,9 +1662,13 @@
       "id": "iphone-join-code",
       "view": "join a household with an invite code",
       "native": {
-        "status": "blocked",
+        "status": "matches",
         "owner": "MAZ-75",
-        "note": "The redrawn card (MAZ-151, 2026-11-28) only drops the currency line, and the app's join footer now reads the same. Not recaptured: in this card's seed the app shows Shared with Join with a code, then returns to Home a few seconds later, before the capture taps it (four runs on 2026-11-28)"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       },
       "web": {
         "status": "deviates",
@@ -3235,10 +3239,13 @@
       "id": "iphone-schedule-form-currency",
       "view": "new schedule form in US dollars: monthly Music, US$10.99 ≈ $15.10 CAD, rate on each entry's date",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-151",
-        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
-        "followUp": "MAZ-151"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       },
       "web": {
         "status": "deviates",
@@ -3281,10 +3288,20 @@
       "id": "iphone-recurring-currencies",
       "view": "recurring with a monthly Music schedule in US dollars, −US$10.99 ≈ $15.10 today",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-151",
-        "note": "Drafted for the owner's review (2026-11-28): recurring rules stay in the home currency until this card is approved and built.",
-        "followUp": "MAZ-151"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The subtitle sits about 20 points further below the large title than on the card: iOS keeps the system large title (the adaptation approved for iphone-recurring, not yet for this card)",
+            "kind": "follow-up",
+            "ref": "MAZ-151"
+          }
+        ]
       },
       "web": {
         "status": "deviates",
