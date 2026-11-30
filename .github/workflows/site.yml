@@ -1,17 +1,23 @@
 name: Product page checks
 
 on:
+  # The build also inlines the app's icons (design-kit/src/icons.ts) and renders the published
+  # documents listed in apps/site/scripts/docs/pages.ts, so those paths are the site's too.
   pull_request:
     paths:
       - 'apps/site/**'
       - 'design-kit/src/icons.ts'
+      - 'docs/self-hosting/**'
+      - 'docs/product/app-guide.md'
       - '.github/workflows/site.yml'
   push:
+    # A merge runs the checks and deploys only when the site itself changed.
     branches: [master]
     paths:
       - 'apps/site/**'
       - 'design-kit/src/icons.ts'
-      - '.github/workflows/site.yml'
+      - 'docs/self-hosting/**'
+      - 'docs/product/app-guide.md'
   workflow_dispatch:
 
 permissions:
@@ -19,12 +25,14 @@ permissions:
 
 concurrency:
   group: site-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push cancels a superseded pull request run. Runs on master are never cancelled, so a
+  # deploy in progress always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   site:
-    # The static product page. Deploying is manual (`npm run deploy` by the operator, see
-    # apps/site/README.md); CI never holds Cloudflare credentials.
+    # The static product page. The checks never see Cloudflare credentials; the deploy job below
+    # deploys after a merge to master.
     name: Product page lint, types, tests and build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -81,3 +89,42 @@ jobs:
         run: npm run lint
       - name: Check types
         run: npm run typecheck
+
+  deploy:
+    # Deploys the page after a merge to master, or on a manual run from master, once both check
+    # jobs above passed in this run. Only this job gets the Cloudflare API token, from the
+    # `production` environment's secrets. `npm run deploy` builds, then runs `wrangler deploy`
+    # with apps/site/wrangler.toml. A manual `npm run deploy` stays the fallback
+    # (apps/site/README.md).
+    name: Deploy product page
+    needs: [site, video]
+    if: >-
+      github.repository == 'mfalicoff/penny' &&
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: site-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: apps/site
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/site/package-lock.json
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build and deploy
+        run: npm run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'

@@ -1,6 +1,8 @@
 # Cloudflare Email Worker for emailed receipts (MAZ-184, docs/plans/email-receipts.md).
 # Email Routing on the receipts-only subdomain sends every address (catch-all) here.
-# Secrets are never in this file:
+# PENNY_ORIGIN and RECEIPT_DOMAIN below are placeholders: CI deploys pass the real ones with
+# `--var` from the production environment's variables (README.md#deploy).
+# Secrets are never in this file or in CI:
 #   wrangler secret put PENNY_WEBHOOK_SECRET      # = Penny's InboundMail__WebhookSecret
 #   wrangler secret put CF_ACCESS_CLIENT_ID       # only when Penny sits behind Cloudflare Access
 #   wrangler secret put CF_ACCESS_CLIENT_SECRET
