@@ -14,8 +14,8 @@ public static class ObservabilityImages
     public static readonly PinnedImage Loki = new(
         "docker.io",
         "grafana/loki",
-        "3.7.10",
-        "b43c257ccfc925d4a50b8717cac61a3b51df8c48d01847936057e5c4075a24a7"
+        "3.7.11",
+        "4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e"
     );
 
     public static readonly PinnedImage Tempo = new(
@@ -35,7 +35,7 @@ public static class ObservabilityImages
     public static readonly PinnedImage Grafana = new(
         "docker.io",
         "grafana/grafana",
-        "13.3.1",
-        "0615ec4fbd4072004b7d86b46ded63013a74b7d6eb1119273dd89e8fa25c13cf"
+        "13.3.2",
+        "81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101"
     );
 }

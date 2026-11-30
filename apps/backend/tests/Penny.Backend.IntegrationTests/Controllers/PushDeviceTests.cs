@@ -60,7 +60,10 @@ public sealed class PushDeviceTests(ApiFixture fixture) : PushTestBase(fixture)
                     extra = "ignored",
                 }
             )
-        ).GetProperty("ok").GetBoolean().ShouldBeTrue();
+        )
+            .GetProperty("ok")
+            .GetBoolean()
+            .ShouldBeTrue();
         await RegisterApnsAsync(token, ApnsToken(2), "production");
 
         (

@@ -6,10 +6,10 @@ on:
       - 'apps/email-worker/**'
       - '.github/workflows/email-worker.yml'
   push:
+    # A merge runs the checks and deploys only when the Worker itself changed.
     branches: [master]
     paths:
       - 'apps/email-worker/**'
-      - '.github/workflows/email-worker.yml'
   workflow_dispatch:
 
 permissions:
@@ -17,13 +17,14 @@ permissions:
 
 concurrency:
   group: email-worker-${{ github.ref }}
-  cancel-in-progress: true
+  # A newer push cancels a superseded pull request run. Runs on master are never cancelled, so a
+  # deploy in progress always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   worker:
-    # The Cloudflare Email Worker for emailed receipts (MAZ-184). Deploying is manual
-    # (`wrangler deploy` by the operator, see apps/email-worker/README.md); CI never
-    # holds Cloudflare credentials.
+    # The Cloudflare Email Worker for emailed receipts (MAZ-184). The checks never see Cloudflare
+    # credentials; the deploy job below deploys after a merge to master.
     name: Email Worker lint, types, tests and bundle
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -50,4 +51,55 @@ jobs:
       - name: Bundle without deploying
         run: npx wrangler deploy --dry-run --outdir dist
         env:
+          WRANGLER_SEND_METRICS: 'false'
+
+  deploy:
+    # Deploys the Worker after a merge to master, or on a manual run from master, once the checks
+    # above passed in this run. Only this job gets the Cloudflare API token, from the
+    # `production` environment's secrets. The Worker's own runtime secrets (PENNY_WEBHOOK_SECRET,
+    # and the Cloudflare Access pair when used) are set once with `wrangler secret put` and kept
+    # across deploys; CI never holds them. A manual `wrangler deploy` stays the fallback
+    # (apps/email-worker/README.md).
+    name: Deploy Email Worker
+    needs: worker
+    if: >-
+      github.repository == 'mfalicoff/penny' &&
+      github.ref == 'refs/heads/master' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: email-worker-deploy
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: apps/email-worker
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: apps/email-worker/package-lock.json
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Deploy
+        # `wrangler deploy` with apps/email-worker/wrangler.toml. Its PENNY_ORIGIN and
+        # RECEIPT_DOMAIN are example.com placeholders, so the real hostnames come from the
+        # `production` environment's variables, passed with `--var` (Wrangler doesn't print
+        # those). Without them the deploy stops rather than ship the placeholders.
+        run: |
+          if [ -z "$PENNY_ORIGIN" ] || [ -z "$RECEIPT_DOMAIN" ]; then
+            echo "::error::Set the PENNY_ORIGIN and RECEIPT_DOMAIN variables on the production environment."
+            exit 1
+          fi
+          npm run deploy -- --var "PENNY_ORIGIN:$PENNY_ORIGIN" --var "RECEIPT_DOMAIN:$RECEIPT_DOMAIN"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PENNY_ORIGIN: ${{ vars.PENNY_ORIGIN }}
+          RECEIPT_DOMAIN: ${{ vars.RECEIPT_DOMAIN }}
           WRANGLER_SEND_METRICS: 'false'

@@ -107,10 +107,14 @@ A replacement scene can have any splat count. It needs the same fields as a gene
 
 ## Deploy
 
+Merging a change to the site to `master` deploys it from CI: the deploy job in `.github/workflows/site.yml` runs `npm run deploy` once both check jobs in the same run pass, in the `production` GitHub environment. The site's paths are `apps/site/`, the app icons (`design-kit/src/icons.ts`) and the published documents (`docs/self-hosting/`, `docs/product/app-guide.md`), so a docs change republishes `/docs`. Only that job holds Cloudflare credentials (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`); the pull request checks build and dry-run the deploy without them. A run of the workflow on `master` from the Actions tab redeploys without a change.
+
+By hand, as a fallback:
+
 ```bash
 cd apps/site
 npx wrangler login         # or CLOUDFLARE_API_TOKEN scoped to Workers for this account
 npm run deploy             # vite build, then wrangler deploy of ./dist
 ```
 
-`wrangler.toml` has no routes: attach a custom domain in the Cloudflare dashboard (Workers & Pages → `penny-site` → Domains & Routes) or add a `routes` entry. `public/_headers` sets a strict Content-Security-Policy and long-lived caching for the hashed `/assets/*`. CI builds and dry-runs the deploy but never holds Cloudflare credentials.
+`wrangler.toml` has no routes: attach a custom domain in the Cloudflare dashboard (Workers & Pages → `penny-site` → Domains & Routes) or add a `routes` entry (CI's token then also needs Zone › Workers Routes: Edit on that zone). `public/_headers` sets a strict Content-Security-Policy and long-lived caching for the hashed `/assets/*`.
