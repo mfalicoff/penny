@@ -190,7 +190,10 @@ struct ShortcutsSettingsView: View {
     /// Capture purchase is silent while paying, so a capture that saved nothing is told here.
     static func problemText(_ problem: CaptureProblem) -> Text {
         let when = problem.at.formatted(date: .abbreviated, time: .shortened)
-        return Text("**The last capture saved nothing** (\(when)). \(problem.message)")
+        let text = Text("**The last capture saved nothing** (\(when)). \(problem.message)")
+        // What the automation gave for the amount, so the owner can tell us the exact text (MAZ-291).
+        guard let received = problem.received else { return text }
+        return Text("\(text)\nReceived: \(received.description)")
     }
 
     /// An identifier for a card name: its letters and digits, lower case.

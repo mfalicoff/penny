@@ -59,13 +59,15 @@ public final class PennyRuntime {
     }
 
     /// Capture purchase as the intent runs it (and the UI tests' hook): the automation's text,
-    /// with the iPhone's region currency for a bare "$" when the ledger's isn't on this device yet.
-    public func capturePurchase(merchant: String?, amount: String?, card: String?, at date: Date? = nil)
-        async throws(ShortcutRefusal)
-    {
+    /// with the iPhone's region currency for a bare "$" when the ledger's isn't on this device yet,
+    /// and the Currency parameter's value when Shortcuts filled it.
+    public func capturePurchase(
+        merchant: String?, amount: String?, amountValue: Decimal? = nil, valueCurrency: String? = nil,
+        card: String?, at date: Date? = nil
+    ) async throws(ShortcutRefusal) {
         try await actions.capture(
-            merchant: merchant, amountText: amount, card: card, regionCurrency: Locale.current.currency?.identifier,
-            at: date)
+            merchant: merchant, amountText: amount, amountValue: amountValue, valueCurrency: valueCurrency,
+            card: card, regionCurrency: Locale.current.currency?.identifier, at: date)
     }
 
     /// Capture purchase says nothing while paying, so what it did goes to the unified log, to
@@ -78,7 +80,8 @@ public final class PennyRuntime {
         switch report {
         case .saved:
             log.info("Capture purchase kept a purchase for the Inbox")
-        case .refused(let refusal):
+        case .refused(let refusal, _):
+            // Only the code: what the automation gave for the amount stays in Settings › Shortcuts.
             log.error("Capture purchase saved nothing: \(refusal.code, privacy: .public)")
             telemetry.record(
                 TelemetryLog(
