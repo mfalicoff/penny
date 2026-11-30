@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Penny API",
-    "version": "2.8.0",
+    "version": "2.9.0",
     "description": "The HTTP API that the .NET backend serves and the iOS and web apps call. See docs/reference/.",
     "license": {
       "name": "MIT",
@@ -7755,7 +7755,7 @@
       },
       "post": {
         "summary": "Capture a purchase to the Inbox",
-        "description": "Stores one captured purchase. The idempotency key is the device's own id for the tap: uploading the same key again returns the stored item with 200 and changes nothing. Done items older than 30 days are deleted on the way. 409 once 1,000 purchases wait in To review.",
+        "description": "Stores one captured purchase. The idempotency key is the device's own id for the tap or notification: uploading a key already stored for this user, as any source of any item, returns that item with 200 and changes nothing. Since 2.9.0 a capture of a purchase already waiting from another source merges into that item (201 with the merged item): same amount, currency and merchant (ignoring case), captured within 10 minutes of one of its sources, and no source of the same kind yet; items produced by a split never take a capture. Done items older than 30 days are deleted on the way. 409 once 1,000 purchases wait in To review (a merge is never refused).",
         "operationId": "postApiPurchaseInbox",
         "requestBody": {
           "required": true,
@@ -7769,7 +7769,7 @@
         },
         "responses": {
           "200": {
-            "description": "This key was already captured: the stored item, unchanged.",
+            "description": "This key was already captured: the item it made or joined, unchanged.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7779,7 +7779,7 @@
             }
           },
           "201": {
-            "description": "Captured.",
+            "description": "Captured: a new item, or the item it merged into.",
             "content": {
               "application/json": {
                 "schema": {
@@ -8030,6 +8030,96 @@
           },
           "404": {
             "description": "Purchase not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/purchase-inbox/{id}/split": {
+      "post": {
+        "summary": "Split a merged purchase into one item per source",
+        "description": "Contract 2.9.0. Turns a To review purchase back into one item per source: the original keeps its oldest source (merchant, card and capturedAt reset to that source's), each other source becomes a new To review item with a new id, its own merchant, card and capturedAt, and the same amount and currency. No item produced by a split is merged into again. A single-source purchase answers 200 with just itself. Not limited by the 1,000 To review purchases. Takes no body.",
+        "operationId": "postApiPurchaseInboxIdSplit",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The items, the original first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseInboxSplit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden or untrusted origin.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Purchase not found.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "This purchase was already handled on another device.",
             "content": {
               "application/json": {
                 "schema": {
@@ -12023,7 +12113,7 @@
       },
       "PurchaseCapture": {
         "type": "object",
-        "description": "A purchase captured on a device (contract 2.5.0). amount is in minor units of currency (any ISO 4217 code an entry may use). merchant is trimmed, 1–100 characters; card is trimmed, at most 50 (empty or null for none). capturedAt is Unix milliseconds, from 2020 to a day ahead of the server's clock.",
+        "description": "A purchase captured on a device (contract 2.5.0). amount is in minor units of currency (any ISO 4217 code an entry may use). merchant is trimmed, 1–100 characters; card is trimmed, at most 50 (empty or null for none). capturedAt is Unix milliseconds, from 2020 to a day ahead of the server's clock. Since 2.9.0 source says where it came from (absent or null: apple_pay, a tap from an older client), and sourceApp names the other app for source other only: trimmed, at most 30 characters, no control characters (empty is none); with any other source it must be absent or null.",
         "additionalProperties": false,
         "properties": {
           "idempotencyKey": {
@@ -12055,6 +12145,28 @@
           },
           "capturedAt": {
             "type": "integer"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "apple_pay",
+              "wallet",
+              "wealthsimple",
+              "other",
+              null
+            ],
+            "description": "Contract 2.9.0. apple_pay: the Apple Pay Transaction automation (a tap). wallet, wealthsimple: a notification from that app. other: a notification from another app, named in sourceApp. Servers before 2.9.0 refuse the field."
+          },
+          "sourceApp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 30,
+            "description": "Contract 2.9.0. The other app's name (for example a bank's), for source other only."
           }
         },
         "required": [
@@ -12067,7 +12179,7 @@
       },
       "PurchaseInboxItem": {
         "type": "object",
-        "description": "One captured purchase in its owner's Inbox (contract 2.5.0). merchant and card are plain text: never interpret them as HTML or Markdown. amount is in minor units of currency. Times are Unix milliseconds. outcome, entryId, householdId and resolvedAt are null while status is to_review.",
+        "description": "One captured purchase in its owner's Inbox (contract 2.5.0). merchant and card are plain text: never interpret them as HTML or Markdown. amount is in minor units of currency. Times are Unix milliseconds. outcome, entryId, householdId and resolvedAt are null while status is to_review. Since 2.9.0 sources lists every capture merged into the item, oldest capturedAt first; merchant, card and capturedAt are the item's merged details (the earliest capture time).",
         "properties": {
           "id": {
             "type": "string"
@@ -12131,6 +12243,14 @@
               "integer",
               "null"
             ]
+          },
+          "sources": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/PurchaseInboxSource"
+            },
+            "description": "Contract 2.9.0: always sent, at least one. Items stored before 2.9.0 read back with one apple_pay source made from the item. Absent from servers before 2.9.0; clients read that as no source information."
           }
         },
         "required": [
@@ -12146,6 +12266,51 @@
           "entryId",
           "householdId",
           "resolvedAt"
+        ]
+      },
+      "PurchaseInboxSource": {
+        "type": "object",
+        "description": "Contract 2.9.0. One capture an Inbox item was made from, with what it said. merchant, card and sourceApp are plain text: never interpret them as HTML or Markdown. capturedAt is Unix milliseconds.",
+        "properties": {
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "apple_pay",
+              "wallet",
+              "wealthsimple",
+              "other"
+            ]
+          },
+          "sourceApp": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The other app's name for source other; otherwise null."
+          },
+          "merchant": {
+            "type": "string"
+          },
+          "card": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "capturedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "source",
+          "sourceApp",
+          "merchant",
+          "card",
+          "capturedAt"
         ]
       },
       "PurchaseInboxPage": {
@@ -12168,6 +12333,22 @@
         "required": [
           "items",
           "next"
+        ]
+      },
+      "PurchaseInboxSplit": {
+        "type": "object",
+        "description": "Contract 2.9.0. The items a split produced, one per source, the original first.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/components/schemas/PurchaseInboxItem"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "PurchaseResolution": {

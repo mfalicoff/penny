@@ -10,10 +10,11 @@ import SwiftUI
 /// device and the web read it); editing it needs a connection.
 struct ShortcutsSettingsView: View {
     @Environment(ShellModel.self) private var shell
-    @Environment(\.openURL) private var openURL
     @State private var editing: CardRequest?
     @State private var choosingCategory = false
     @State private var categoryId = ""
+    @State private var skipped: [SkippedNotification] = []
+    @State private var apps: [String] = []
 
     struct CardRequest: Identifiable {
         /// The card being edited; nil for a new one.
@@ -27,28 +28,12 @@ struct ShortcutsSettingsView: View {
         let inbox = shell.purchaseInbox
         let ledger = shell.workspace.load.ledger
         List {
-            CardSection("Apple Pay") {
-                VStack(alignment: .leading, spacing: 14) {
-                    step(1, "In Shortcuts, open **Automation** and tap **New Automation**.")
-                    step(2, "Choose **Transaction**, pick your cards and **Run Immediately**.")
-                    step(3, "Add Penny's **Capture purchase** action. It fills in the merchant, amount and card.")
-                    PennyButton("Open Shortcuts", systemImage: "square.2.layers.3d", role: .secondary) {
-                        if let url = URL(string: "shortcuts://") { openURL(url) }
-                    }
-                    .accessibilityIdentifier("shortcuts.open")
-                    .padding(.top, 4)
-                }
-                .padding(.vertical, 8)
-            } footer: {
-                // A stack, so the note stays its own element (a footer's texts read as one).
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Each tap saves a purchase to your Inbox without asking anything. You review it later.")
-                    if let captureProblem = inbox.captureProblem {
-                        Self.problemText(captureProblem)
-                            .accessibilityElement(children: .combine)
-                            .accessibilityIdentifier("shortcuts.captureProblem")
-                    }
-                }
+            // iOS 27's App Notification automation (MAZ-297): notifications first, then the taps,
+            // whose steps move to their own page. Before iOS 27, the page stays as MAZ-291 drew it.
+            if #available(iOS 27, *) {
+                NotificationShortcutsSections(skipped: skipped, apps: apps)
+            } else {
+                ApplePayStepsSection()
             }
             CardSection("Cards") {
                 ForEach(inbox.cards, id: \.card) { card in
@@ -74,7 +59,7 @@ struct ShortcutsSettingsView: View {
                     .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("shortcuts.card.\(Self.cardID(card.card))")
                 }
-                ForEach(inbox.unmappedCards, id: \.self) { name in
+                ForEach(inbox.unmappedCards(ledger: ledger), id: \.self) { name in
                     Button {
                         editing = CardRequest(original: nil, suggested: name)
                     } label: {
@@ -143,6 +128,8 @@ struct ShortcutsSettingsView: View {
         .toolbarTitleDisplayModeInline()
         .task {
             await inbox.reloadLocal()
+            skipped = inbox.notifications.skippedList(now: shell.now())
+            apps = inbox.notifications.otherApps(now: shell.now())
             await inbox.refreshCards()
             if inbox.list(.toReview).isEmpty { await inbox.refresh(.toReview) }
         }
@@ -174,17 +161,6 @@ struct ShortcutsSettingsView: View {
             return category.name
         }
         return ledger.categories.first { $0.kind == .expense }?.name ?? "None"
-    }
-
-    private func step(_ number: Int, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text("\(number)")
-                .font(.subheadline.weight(.semibold))
-                .frame(width: 28, height: 28)
-                .background(PennyColor.fill, in: Circle())
-                .accessibilityHidden(true)
-            Text(text).font(.body).foregroundStyle(PennyColor.label).fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     /// Capture purchase is silent while paying, so a capture that saved nothing is told here.
@@ -237,7 +213,7 @@ struct CardSheet: View {
     private var isNew: Bool { request.original == nil }
 
     var body: some View {
-        let seen = shell.purchaseInbox.unmappedCards
+        let seen = shell.purchaseInbox.unmappedCards(ledger: ledger)
         NavigationStack {
             List {
                 Section {

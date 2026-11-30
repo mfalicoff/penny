@@ -69,7 +69,11 @@ public enum PurchaseInboxRules {
     public static func account(forCard card: String?, cards: [WireCardAccount], ledger: Ledger) -> PaymentAccount? {
         guard let card else { return nil }
         let name = normalized(card)
-        guard let mapped = cards.first(where: { normalized($0.card) == name }) else { return nil }
+        // A card named like one of your accounts uses it (MAZ-297: another app's purchases carry the
+        // app's name, "Amex", as their card).
+        guard let mapped = cards.first(where: { normalized($0.card) == name }) else {
+            return ledger.accounts.first { normalized($0.name) == name }
+        }
         return ledger.accounts.first { $0.id == mapped.accountId }
     }
 

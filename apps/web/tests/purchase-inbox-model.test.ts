@@ -1,7 +1,24 @@
 import type { Ledger, Transaction } from "@domain/ledger.ts";
 import { describe, expect, it } from "vitest";
-import type { PurchaseInboxItem, ReceiptInboxItem } from "../src/api/schemas";
-import { accountForCard, addAllPlan, apartText, capturedText, homeAmount, orderText, purchaseCountLabel, purchaseMatches, shortWhen, suggestCategory, tripDetail, whenText } from "../src/features/purchaseInbox/model";
+import type { PurchaseInboxItem, PurchaseInboxSource, ReceiptInboxItem } from "../src/api/schemas";
+import {
+  accountForCard,
+  addAllPlan,
+  apartText,
+  capturedText,
+  homeAmount,
+  mergedText,
+  orderText,
+  purchaseCountLabel,
+  purchaseMatches,
+  sheetSourceText,
+  shortWhen,
+  sourceName,
+  sourcesText,
+  suggestCategory,
+  tripDetail,
+  whenText,
+} from "../src/features/purchaseInbox/model";
 
 /** Captured purchases (MAZ-291): the category and account rules, matching, Add all and the words. Synthetic data only. */
 
@@ -40,6 +57,7 @@ const purchase = (extra: Partial<PurchaseInboxItem> = {}): PurchaseInboxItem => 
   entryId: null,
   householdId: null,
   resolvedAt: null,
+  sources: [],
   ...extra,
 });
 
@@ -155,5 +173,58 @@ describe("Receipt, repeat, trip words", () => {
     expect(tripDetail({ startDate: "2026-12-04", endDate: "2026-12-06" })).toBe("Dec 4–6 · just you");
     expect(tripDetail({ startDate: "2026-12-04", endDate: "2026-12-04" })).toBe("Dec 4 · just you");
     expect(tripDetail({ startDate: "2026-11-28", endDate: "2026-12-02" })).toBe("Nov 28 – Dec 2 · just you");
+  });
+});
+
+describe("where a purchase came from (contract 2.9.0, MAZ-297)", () => {
+  const source = (kind: PurchaseInboxSource["source"], extra: Partial<PurchaseInboxSource> = {}): PurchaseInboxSource => ({
+    idempotencyKey: `key-${kind}`,
+    source: kind,
+    sourceApp: null,
+    merchant: "Sample Cafe",
+    card: null,
+    capturedAt: at("2026-11-12", 8, 5),
+    ...extra,
+  });
+
+  it("names each source, and another app by its name", () => {
+    expect(sourceName(source("apple_pay"))).toBe("Apple Pay");
+    expect(sourceName(source("wallet"))).toBe("Wallet");
+    expect(sourceName(source("wealthsimple"))).toBe("Wealthsimple");
+    expect(sourceName(source("other", { sourceApp: "Amex" }))).toBe("Amex");
+    expect(sourceName(source("other"))).toBe("Other app");
+    expect(sourceName(source("other", { sourceApp: "  " }))).toBe("Other app");
+  });
+
+  it("says nothing more for a lone tap, or an API that sends no sources", () => {
+    expect(sourcesText(purchase())).toBeNull();
+    expect(sourcesText(purchase({ sources: [source("apple_pay")] }))).toBeNull();
+    expect(sheetSourceText(purchase({ sources: [source("apple_pay")] }))).toBe("Apple Pay");
+    expect(sheetSourceText(purchase())).toBe("Apple Pay");
+    expect(mergedText(purchase({ sources: [source("apple_pay")] }))).toBeNull();
+  });
+
+  it("lists a notification's source, and every source of a merged purchase, oldest first", () => {
+    expect(sourcesText(purchase({ sources: [source("wealthsimple")] }))).toBe("Wealthsimple");
+    expect(mergedText(purchase({ sources: [source("wealthsimple")] }))).toBeNull();
+    const merged = purchase({ sources: [source("wallet"), source("wealthsimple")] });
+    expect(sourcesText(merged)).toBe("Wallet · Wealthsimple");
+    expect(sheetSourceText(merged)).toBe("Wallet · Wealthsimple");
+    expect(mergedText(merged)).toBe("Merged from 2 notifications");
+  });
+
+  it("counts a tap among merged sources as Apple Pay", () => {
+    const tapped = purchase({ sources: [source("apple_pay"), source("other", { sourceApp: "Amex" })] });
+    expect(sourcesText(tapped)).toBe("Apple Pay · Amex");
+    expect(mergedText(tapped)).toBe("Merged from Apple Pay and 1 notification");
+    expect(mergedText(purchase({ sources: [source("apple_pay"), source("wallet"), source("wealthsimple")] }))).toBe("Merged from Apple Pay and 2 notifications");
+  });
+});
+
+describe("accountForCard by account name (MAZ-297)", () => {
+  it("whenACardIsNamedLikeAnAccount_AccountForCard_ShouldUseThatAccount", () => {
+    const ledger = { accounts: [{ id: "amex", name: "Amex", type: "credit" as const }] };
+    expect(accountForCard([], "AMEX", ledger)).toBe("amex");
+    expect(accountForCard([], "Visa", ledger)).toBeNull();
   });
 });

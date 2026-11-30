@@ -168,6 +168,7 @@ public sealed class DocumentationTests(ApiFixture fixture) : IntegrationTestBase
                 ("/api/purchase-inbox", "post"),
                 ("/api/purchase-inbox/{id}/resolve", "post"),
                 ("/api/purchase-inbox/{id}/reopen", "post"),
+                ("/api/purchase-inbox/{id}/split", "post"),
                 ("/api/purchase-inbox/cards", "get"),
                 ("/api/purchase-inbox/cards", "put"),
             }

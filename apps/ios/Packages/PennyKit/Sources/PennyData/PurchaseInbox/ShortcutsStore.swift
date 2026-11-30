@@ -15,11 +15,17 @@ public struct CapturedPurchase: Codable, Equatable, Hashable, Sendable, Identifi
     public var card: String?
     /// Unix milliseconds.
     public var capturedAt: Int64
+    /// Where it came from (MAZ-297); nil for an Apple Pay tap (and captures kept before 2.9.0).
+    public var source: PurchaseSourceKind?
+    /// The other app's name, with `source` `other`.
+    public var sourceApp: String?
 
     public var id: String { idempotencyKey }
+    public var sourceKind: PurchaseSourceKind { source ?? .applePay }
 
     public init(
-        idempotencyKey: String, merchant: String, amount: Int64, currency: String, card: String?, capturedAt: Int64
+        idempotencyKey: String, merchant: String, amount: Int64, currency: String, card: String?, capturedAt: Int64,
+        source: PurchaseSourceKind? = nil, sourceApp: String? = nil
     ) {
         self.idempotencyKey = idempotencyKey
         self.merchant = merchant
@@ -27,11 +33,20 @@ public struct CapturedPurchase: Codable, Equatable, Hashable, Sendable, Identifi
         self.currency = currency
         self.card = card
         self.capturedAt = capturedAt
+        self.source = source == .applePay ? nil : source
+        self.sourceApp = source == .other ? sourceApp : nil
     }
 
     public var upload: WirePurchaseCapture {
         WirePurchaseCapture(
             idempotencyKey: idempotencyKey, merchant: merchant, amount: amount, currency: currency, card: card,
+            capturedAt: capturedAt, source: source, sourceApp: sourceApp)
+    }
+
+    /// This report as one source of an Inbox item.
+    public var reportSource: WirePurchaseSource {
+        WirePurchaseSource(
+            idempotencyKey: idempotencyKey, source: sourceKind, sourceApp: sourceApp, merchant: merchant, card: card,
             capturedAt: capturedAt)
     }
 
@@ -39,7 +54,7 @@ public struct CapturedPurchase: Codable, Equatable, Hashable, Sendable, Identifi
     public var item: WirePurchaseInboxItem {
         WirePurchaseInboxItem(
             id: Self.localPrefix + idempotencyKey, merchant: merchant, amount: amount, currency: currency, card: card,
-            capturedAt: capturedAt, createdAt: capturedAt)
+            capturedAt: capturedAt, createdAt: capturedAt, sources: [reportSource])
     }
 
     /// Ids of purchases still on this device start with this; the server's never do.
@@ -101,10 +116,12 @@ public enum PurchaseCaptureRules {
         return NSDecimalNumber(decimal: rounded).int64Value
     }
 
-    /// Two reports of the same tap: same merchant (ignoring case), amount, currency and card,
-    /// captured within `duplicateWindow` of each other.
+    /// Two reports of the same tap or notification: the same source, merchant (ignoring case),
+    /// amount, currency and card, captured within `duplicateWindow` of each other. Reports from two
+    /// different sources are both kept, and merge in the Inbox instead (`PurchaseSources`).
     public static func isSameTap(_ a: CapturedPurchase, _ b: CapturedPurchase) -> Bool {
-        a.amount == b.amount && a.currency == b.currency
+        a.reportSource.isSameSource(as: b.reportSource)
+            && a.amount == b.amount && a.currency == b.currency
             && a.merchant.lowercased() == b.merchant.lowercased()
             && (a.card ?? "").lowercased() == (b.card ?? "").lowercased()
             && abs(a.capturedAt - b.capturedAt) <= duplicateWindow
@@ -189,6 +206,8 @@ public protocol PurchaseInboxService: Sendable {
     func purchases(_ filter: PurchaseInboxFilter, before: String?) async throws -> WirePurchaseInboxPage
     func resolve(id: String, _ resolution: WirePurchaseResolution) async throws -> WirePurchaseInboxItem
     func reopen(id: String) async throws -> WirePurchaseInboxItem
+    /// Split into two (contract 2.9.0): one item per source, the original first.
+    func split(id: String) async throws -> [WirePurchaseInboxItem]
     func cards() async throws -> WireCardAccounts
     func replaceCards(_ cards: [WireCardAccount]) async throws -> WireCardAccounts
 }
@@ -217,6 +236,9 @@ public struct APIPurchaseInboxService: PurchaseInboxService {
     }
     public func reopen(id: String) async throws -> WirePurchaseInboxItem {
         try await call { try await client.reopenPurchase(id: id) }
+    }
+    public func split(id: String) async throws -> [WirePurchaseInboxItem] {
+        try await call { try await client.splitPurchase(id: id).items }
     }
     public func cards() async throws -> WireCardAccounts { try await call { try await client.purchaseCards() } }
     public func replaceCards(_ cards: [WireCardAccount]) async throws -> WireCardAccounts {
@@ -247,13 +269,17 @@ public actor ShortcutsStore {
     private var continuations: [UUID: AsyncStream<AccountScope>.Continuation] = [:]
     /// The captures that saved nothing, for Settings › Shortcuts.
     public nonisolated let problems: CaptureProblemLog
+    /// Skipped notifications, the text of captured ones and each source's last capture (MAZ-297).
+    public nonisolated let notifications: NotificationCaptureLog
 
     public init(
-        files: LedgerFileStore, now: @escaping @Sendable () -> Date = { Date() }, problems: CaptureProblemLog = .none
+        files: LedgerFileStore, now: @escaping @Sendable () -> Date = { Date() }, problems: CaptureProblemLog = .none,
+        notifications: NotificationCaptureLog = .none
     ) {
         self.files = files
         self.now = now
         self.problems = problems
+        self.notifications = notifications
     }
 
     /// Wording for a capture the server refused on upload (it can never succeed).

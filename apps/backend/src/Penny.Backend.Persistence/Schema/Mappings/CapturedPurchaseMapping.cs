@@ -25,10 +25,6 @@ internal sealed class CapturedPurchaseMapping : IEntityTypeConfiguration<Capture
             table.HasCheckConstraint("ck_captured_purchases_amount", Checks.Cents("amount", 1));
             table.HasCheckConstraint("ck_captured_purchases_currency", "currency ~ '^[A-Z]{3}$'");
             table.HasCheckConstraint(
-                "ck_captured_purchases_idempotency_key",
-                Checks.Length("idempotency_key", 1, 64)
-            );
-            table.HasCheckConstraint(
                 "ck_captured_purchases_merchant",
                 Checks.Length("merchant", 1, 100)
             );
@@ -46,7 +42,12 @@ internal sealed class CapturedPurchaseMapping : IEntityTypeConfiguration<Capture
             );
         });
         builder.HasKey(item => item.Id);
-        builder.HasIndex(item => new { item.UserId, item.IdempotencyKey }).IsUnique();
+        // The captures it was made from (MAZ-297), deleted with it.
+        builder
+            .HasMany(item => item.Sources)
+            .WithOne()
+            .HasForeignKey(source => source.PurchaseId)
+            .OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(item => new
         {
             item.UserId,

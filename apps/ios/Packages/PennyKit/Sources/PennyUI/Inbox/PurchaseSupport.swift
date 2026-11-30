@@ -44,9 +44,11 @@ enum PurchaseText {
         return "\(short), \(time(millis))"
     }
 
-    /// "Apple Pay · Amex ··1008 · Sun, Nov 8, 9:14 PM".
+    /// "Apple Pay · Amex ··1008 · Sun, Nov 8, 9:14 PM", or the notification's app ("Wallet · …", MAZ-297).
     static func source(_ item: WirePurchaseInboxItem, now: Date = Date()) -> String {
-        ["Apple Pay", item.card, capturedWhen(item.capturedAt, now: now)].compactMap { $0 }.joined(separator: " · ")
+        [PurchaseSources.sources(of: item)[0].name, item.card, capturedWhen(item.capturedAt, now: now)].compactMap {
+            $0
+        }.joined(separator: " · ")
     }
 
     /// The row's line: "Food & drinks · Visa · 8:05 AM" (the card's account, else the card).
@@ -375,6 +377,10 @@ struct PurchaseRow: View {
     let facts: PurchaseFacts
     let home: String
     var showsOutcome = false
+    /// Each purchase's source badges (MAZ-297): when any in the list came from a notification.
+    var showsSources = false
+    /// Beside the iPad pane: "Merged" sits after the badges instead of on its own line.
+    var inPane = false
 
     var body: some View {
         let item = facts.item
@@ -411,10 +417,24 @@ struct PurchaseRow: View {
     }
 
     @ViewBuilder private var chips: some View {
-        let list = Self.chips(facts, showsOutcome: showsOutcome)
-        if !list.isEmpty {
-            ChipFlow(spacing: 6) { ForEach(list, id: \.title) { $0 } }
-                .padding(.top, 4)
+        // With source badges, the card drops "No account for this card": the sheet says it instead.
+        let list = Self.chips(facts, showsOutcome: showsOutcome).filter {
+            !(showsSources && $0.title == "No account for this card")
+        }
+        let sources = showsSources && !showsOutcome ? PurchaseSources.sources(of: facts.item) : []
+        let merged = sources.count > 1
+        if !list.isEmpty || !sources.isEmpty {
+            ChipFlow(spacing: 6) {
+                ForEach(sources, id: \.idempotencyKey) { SourceBadge($0) }
+                if merged, inPane { MergedLabel(count: sources.count, short: true).padding(.leading, 2) }
+                ForEach(list, id: \.title) { $0 }
+            }
+            .padding(.top, 4)
+        }
+        if merged, !inPane {
+            MergedLabel(count: sources.count)
+                .padding(.top, 6)
+                .accessibilityIdentifier("purchase.merged")
         }
     }
 

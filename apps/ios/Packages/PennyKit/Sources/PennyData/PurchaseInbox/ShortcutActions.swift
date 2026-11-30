@@ -242,19 +242,87 @@ public struct ShortcutActions: Sendable {
         }
     }
 
+    // MARK: Capture from notification (iOS 27's App Notification automation, MAZ-297)
+
+    /// What Capture from notification did. A skip isn't an error: the automation runs silently,
+    /// so it's recorded on this device (Settings › Shortcuts › Skipped notifications) instead.
+    public enum NotificationOutcome: Equatable, Sendable {
+        case captured(CapturedPurchase)
+        case skipped(NotificationSkipReason)
+    }
+
+    /// Capture from notification as the automation runs it: the notification's Title, Subtitle
+    /// and Body and the app it came from (`app`: the other app's name). It reads them with the
+    /// source's rules (`NotificationCaptureRules`) and keeps the purchase on this device for the
+    /// Inbox, like Capture purchase: no question, offline, the same notification kept once. A
+    /// refusal keeps the received text with it, on this device only.
+    @discardableResult
+    public func captureNotification(
+        title: String?, subtitle: String?, body: String?, source: NotificationSource, app: String? = nil,
+        regionCurrency: String?, locale: Locale = .current, at date: Date? = nil
+    ) async throws(ShortcutRefusal) -> NotificationOutcome {
+        let received = ReceivedNotification(title: title, subtitle: subtitle, body: body)
+        let app =
+            source == .other ? PurchaseCaptureRules.card(app).map { PurchaseCaptureRules.truncated($0, to: 30) } : nil
+        let when = date ?? now()
+        let input = CaptureInput(text: Self.describe(received))
+        do {
+            let scope = try await scope()
+            var preferred: [String] = []
+            let engine = await ledgers.engine(for: scope)
+            if await engine.load() == .ready, let ledger = await engine.state.snapshot?.local {
+                preferred.append(ledger.currency.rawValue)
+            }
+            if let regionCurrency { preferred.append(regionCurrency) }
+            switch NotificationCaptureRules.read(received, from: source, app: app, preferred: preferred, locale: locale)
+            {
+            case .skip(let reason):
+                shortcuts.notifications.skipped(
+                    SkippedNotification(at: when, source: source, app: app, reason: reason, received: received))
+                return .skipped(reason)
+            case .purchase(let merchant, let amount, let currency, let card):
+                let millis = Int64((when.timeIntervalSince1970 * 1000).rounded())
+                let key = NotificationCaptureRules.key(received, from: source, app: app, at: millis)
+                let purchase = try await queue(
+                    merchant: merchant, amount: amount, currency: currency, card: card, at: when, for: scope,
+                    key: key, source: source.kind, sourceApp: app)
+                shortcuts.notifications.captured(
+                    key: purchase.idempotencyKey, source: source.kind, app: app, text: received, at: when)
+                await reported(.saved)
+                return .captured(purchase)
+            }
+        } catch {
+            await reported(.refused(error, received: input))
+            throw error
+        }
+    }
+
+    /// The received text as the refusal keeps it: "Title: …, Subtitle: …, Body: …".
+    static func describe(_ received: ReceivedNotification) -> String? {
+        let parts = [("Title", received.title), ("Subtitle", received.subtitle), ("Body", received.body)]
+            .compactMap { label, text in text.map { "\(label): \($0)" } }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+    }
+
     private func queue(
-        merchant: String, amount: Decimal, currency: String, card: String?, at date: Date?, for scope: AccountScope
+        merchant: String, amount: Decimal, currency: String, card: String?, at date: Date?, for scope: AccountScope,
+        key: String? = nil, source: PurchaseSourceKind = .applePay, sourceApp: String? = nil
     ) async throws(ShortcutRefusal) -> CapturedPurchase {
         let code = currency.uppercased()
         guard amount > 0 else { throw .notPositive }
         guard Currencies.isCurrency(code), let minor = PurchaseCaptureRules.minorUnits(amount, currency: code),
             minor > 0
         else { throw amount > 0 ? .failed("Penny doesn't know this currency.") : .notPositive }
+        let at = date ?? now()
         let purchase = CapturedPurchase(
-            idempotencyKey: PurchaseCaptureRules.newKey(),
-            merchant: PurchaseCaptureRules.merchant(merchant) ?? "Apple Pay", amount: minor, currency: code,
-            card: PurchaseCaptureRules.card(card),
-            capturedAt: Int64(((date ?? now()).timeIntervalSince1970 * 1000).rounded()))
+            idempotencyKey: key ?? PurchaseCaptureRules.newKey(),
+            merchant: PurchaseCaptureRules.merchant(merchant) ?? PurchaseSources.name(source, app: sourceApp),
+            amount: minor, currency: code, card: PurchaseCaptureRules.card(card),
+            capturedAt: Int64((at.timeIntervalSince1970 * 1000).rounded()), source: source, sourceApp: sourceApp)
+        if source == .applePay {
+            shortcuts.notifications.captured(
+                key: purchase.idempotencyKey, source: .applePay, app: nil, text: nil, at: at)
+        }
         let outcome: ShortcutsStore.CaptureOutcome
         do {
             outcome = try await shortcuts.capture(purchase, for: scope)

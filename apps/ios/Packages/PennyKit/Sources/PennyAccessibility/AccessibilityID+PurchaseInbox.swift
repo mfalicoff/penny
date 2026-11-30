@@ -89,6 +89,19 @@ extension AccessibilityID {
         public static let cardCancel = "cardSheet.cancel"
         public static let cardSave = "cardSheet.save"
 
+        // Purchases from notifications (MAZ-297): the purchase sheet's Sources, Settings ›
+        // Shortcuts' Notifications, each source's setup page, Apple Pay taps and Skipped notifications.
+        public static let splitSources = "purchase.splitSources"
+        public static let merged = "purchase.merged"
+        public static let notificationSetupScreen = "screen.notificationSetup"
+        public static let skippedScreen = "screen.skippedNotifications"
+        public static let tapsScreen = "screen.applePayTaps"
+        public static let skipped = "shortcuts.skipped"
+        public static let taps = "shortcuts.taps"
+        public static let clearSkipped = "skipped.clearAll"
+        public static let setupStatus = "notificationSetup.status"
+        public static let setupReads = "notificationSetup.reads"
+
         // Settings › Preferences.
         public static let nudge = "settings.purchaseNudge"
         public static let nudgeDetails = "settings.purchaseNudgeDetails"
@@ -111,6 +124,12 @@ extension AccessibilityID {
         public static func seenCard(_ key: String) -> String { "shortcuts.seen.\(key)" }
         public static func cardAccount(_ id: String) -> String { "cardSheet.account.\(id)" }
         public static func cardSuggestion(_ key: String) -> String { "cardSheet.seen.\(key)" }
+        /// A report of a merged purchase in its Sources, by its idempotency key.
+        public static func source(_ key: String) -> String { "purchase.source.\(key)" }
+        /// A notification source in Settings › Shortcuts: `wallet`, `wealthsimple`, `other`.
+        public static func notificationSource(_ source: String) -> String { "shortcuts.notification.\(source)" }
+        /// A skipped notification, by its id.
+        public static func skippedRow(_ id: String) -> String { "skipped.row.\(id)" }
 
         static let all = [
             purchaseScreen, addAllScreen, shortcutsScreen, cardScreen, addAll, purchasesMore, setUpCapture,
@@ -123,12 +142,15 @@ extension AccessibilityID {
             detailsNote, receiptInboxScreen, receiptInboxClose, doneDestination, addAllTotal,
             addAllAdd, addAllClose, openShortcuts, addCard, defaultCategory, captureProblem, cardName, cardError,
             cardRemove,
-            cardConfirmRemove, cardCancel, cardSave, nudge, nudgeDetails,
+            cardConfirmRemove, cardCancel, cardSave, nudge, nudgeDetails, splitSources, merged, notificationSetupScreen,
+            skippedScreen, tapsScreen, skipped, taps, clearSkipped, setupStatus, setupReads,
         ]
         static let prefixes = [
             "inboxPurchase.", "purchase.match.", "purchaseSplit.household.", "addAll.purchase.", "shortcuts.card.",
             "shortcuts.seen.", "cardSheet.account.", "cardSheet.seen.", "purchaseSplit.paidBy.",
             "purchaseSplit.member.", "purchaseSplit.field.", "purchaseDetails.trip.", "purchaseReceiptInbox.attach.",
+            "purchase.source.",
+            "shortcuts.notification.", "skipped.row.",
         ]
     }
 }

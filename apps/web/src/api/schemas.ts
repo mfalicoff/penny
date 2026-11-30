@@ -555,8 +555,27 @@ export const purchaseCaptureSchema = z.strictObject({
   currency: z.string().regex(/^[A-Z]{3}$/),
   card: z.string().max(50).nullable().optional(),
   capturedAt: instant,
+  /** Contract 2.9.0 (MAZ-297): absent or null is an Apple Pay tap. */
+  source: z.literal(["apple_pay", "wallet", "wealthsimple", "other", null]).optional(),
+  /** Contract 2.9.0: the other app's name, for `other` only. */
+  sourceApp: z.string().max(30).nullable().optional(),
 });
 export type PurchaseCapture = z.input<typeof purchaseCaptureSchema>;
+
+/** Where a capture came from (contract 2.9.0): a tap, or a Wallet, Wealthsimple or other app notification. */
+export const purchaseSourceKindSchema = z.enum(["apple_pay", "wallet", "wealthsimple", "other"]);
+export type PurchaseSourceKind = z.infer<typeof purchaseSourceKindSchema>;
+
+/** One capture an Inbox item was made from (contract 2.9.0). Merchant, card and app name are untrusted text. */
+export const purchaseInboxSourceSchema = z.object({
+  idempotencyKey: z.string(),
+  source: purchaseSourceKindSchema,
+  sourceApp: z.string().nullable(),
+  merchant: z.string(),
+  card: z.string().nullable(),
+  capturedAt: instant,
+});
+export type PurchaseInboxSource = z.infer<typeof purchaseInboxSourceSchema>;
 
 /** One captured purchase in the Inbox. Merchant and card are untrusted text: render them as text only. */
 export const purchaseInboxItemSchema = z.object({
@@ -572,6 +591,8 @@ export const purchaseInboxItemSchema = z.object({
   entryId: z.string().nullable(),
   householdId: z.string().nullable(),
   resolvedAt: instant.nullable(),
+  /** Every capture merged into the item, oldest first (contract 2.9.0). An older API sends none. */
+  sources: z.array(purchaseInboxSourceSchema).default([]),
 });
 export type PurchaseInboxItem = z.infer<typeof purchaseInboxItemSchema>;
 
@@ -580,6 +601,10 @@ export const purchaseInboxPageSchema = z.object({
   next: z.string().nullable(),
 });
 export type PurchaseInboxPage = z.infer<typeof purchaseInboxPageSchema>;
+
+/** A split's items, one per source, the original first (contract 2.9.0). */
+export const purchaseInboxSplitSchema = z.object({ items: z.array(purchaseInboxItemSchema).min(1) });
+export type PurchaseInboxSplit = z.infer<typeof purchaseInboxSplitSchema>;
 
 /** How a purchase left To review. `entryId` names the entry it became (added) or joined (attached). */
 export const purchaseResolutionSchema = z.strictObject({

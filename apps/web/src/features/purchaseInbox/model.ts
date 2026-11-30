@@ -1,6 +1,6 @@
 import { convertAmount } from "@domain/currency.ts";
 import { dateKey, parseDate, type Category, type Ledger, type Transaction, type Trip } from "@domain/ledger.ts";
-import type { CardAccount, ExchangeRates, PurchaseInboxItem, ReceiptInboxItem } from "../../api/schemas";
+import type { CardAccount, ExchangeRates, PurchaseInboxItem, PurchaseInboxSource, PurchaseSourceKind, ReceiptInboxItem } from "../../api/schemas";
 import { frequentCategories } from "../entries/model";
 import { dayText, receivedDay, senderName } from "../receiptInbox/model";
 
@@ -54,7 +54,9 @@ export function accountForCard(cards: readonly CardAccount[], card: string | nul
   if (!card) return null;
   const name = normalized(card);
   const mapped = cards.find((item) => normalized(item.card) === name);
-  return mapped && ledger.accounts.some((account) => account.id === mapped.accountId) ? mapped.accountId : null;
+  // A card named like one of your accounts uses it (MAZ-297: another app's purchases carry its name, "Amex").
+  if (!mapped) return ledger.accounts.find((account) => normalized(account.name) === name)?.id ?? null;
+  return ledger.accounts.some((account) => account.id === mapped.accountId) ? mapped.accountId : null;
 }
 
 /* ---------- conversion ---------- */
@@ -193,4 +195,41 @@ export function tripDetail(trip: Pick<Trip, "startDate" | "endDate">): string {
 /** When an emailed receipt arrived, under Receipt, repeat, trip: "Today, 8:06 AM", else "Nov 6". */
 export function receivedText(at: number, now = Date.now()): string {
   return receivedDay(at) === receivedDay(now) ? whenText(at, now) : dayText(receivedDay(at), receivedDay(now));
+}
+
+/* ---------- sources (contract 2.9.0, MAZ-297) ---------- */
+
+const SOURCE_NAMES: Record<Exclude<PurchaseSourceKind, "other">, string> = { apple_pay: "Apple Pay", wallet: "Wallet", wealthsimple: "Wealthsimple" };
+
+/** "Apple Pay" for a tap, "Wallet", "Wealthsimple", or the other app's name ("Other app" without one). */
+export function sourceName(source: Pick<PurchaseInboxSource, "source" | "sourceApp">): string {
+  return source.source === "other" ? source.sourceApp?.trim() || "Other app" : SOURCE_NAMES[source.source];
+}
+
+const onlyTap = (sources: readonly Pick<PurchaseInboxSource, "source">[]) => sources.length === 0 || (sources.length === 1 && sources[0]?.source === "apple_pay");
+
+/**
+ * Where the purchase came from, for the list's line: "Wallet · Wealthsimple", oldest capture first.
+ * Null for a lone Apple Pay tap (and for an API before contract 2.9.0, which sends no sources), so
+ * those rows read as before.
+ */
+export function sourcesText(item: Pick<PurchaseInboxItem, "sources">): string | null {
+  return onlyTap(item.sources) ? null : [...new Set(item.sources.map(sourceName))].join(" · ");
+}
+
+/** The sheet's source: "Apple Pay" for a tap (or no sources), else as `sourcesText`. */
+export const sheetSourceText = (item: Pick<PurchaseInboxItem, "sources">) => sourcesText(item) ?? "Apple Pay";
+
+/**
+ * "Merged from 2 notifications" when the server merged several captures of the purchase; a tap
+ * among them is named: "Merged from Apple Pay and 1 notification". Null for a single source.
+ */
+export function mergedText(item: Pick<PurchaseInboxItem, "sources">): string | null {
+  if (item.sources.length < 2) return null;
+  const notifications = item.sources.filter((source) => source.source !== "apple_pay").length;
+  const taps = item.sources.length - notifications;
+  const counted = `${String(notifications)} ${notifications === 1 ? "notification" : "notifications"}`;
+  if (taps === 0) return `Merged from ${counted}`;
+  const tapped = taps === 1 ? "Apple Pay" : `${String(taps)} Apple Pay taps`;
+  return notifications === 0 ? `Merged from ${tapped}` : `Merged from ${tapped} and ${counted}`;
 }

@@ -37,7 +37,8 @@ public sealed class PurchaseInboxController(PurchaseInboxService purchases) : Co
         );
     }
 
-    // 201 with the new item; 200 with the existing one when the key was already used.
+    // 201 with the new item, or the item the capture merged into (MAZ-297); 200 with the
+    // existing one when the key was already used.
     [HttpPost(Name = "postApiPurchaseInbox")]
     [ProducesResponseType<PurchaseInboxItemResponse>(200)]
     [ProducesResponseType<PurchaseInboxItemResponse>(201)]
@@ -78,6 +79,21 @@ public sealed class PurchaseInboxController(PurchaseInboxService purchases) : Co
             cancellationToken
         );
         return Ok(PurchaseInboxItemResponse.Of(item));
+    }
+
+    // One item per source again (contract 2.9.0, MAZ-297), the original first. Like Undo it
+    // takes no body.
+    [HttpPost("{id}/split", Name = "postApiPurchaseInboxIdSplit")]
+    [ProducesResponseType<PurchaseInboxSplitResponse>(200)]
+    [ProducesResponseType<ApiError>(404)]
+    [ProducesResponseType<ApiError>(409)]
+    public async Task<ActionResult<PurchaseInboxSplitResponse>> Split(
+        string id,
+        CancellationToken cancellationToken
+    )
+    {
+        var items = await purchases.SplitAsync(User.Session().UserId, id, cancellationToken);
+        return Ok(new PurchaseInboxSplitResponse([.. items.Select(PurchaseInboxItemResponse.Of)]));
     }
 
     // Undo: moves a done purchase back to To review.

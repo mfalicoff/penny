@@ -66,12 +66,6 @@ namespace Penny.Backend.Persistence.Migrations
                         .HasColumnName("household_id")
                         .UseCollation("C");
 
-                    b.Property<string>("IdempotencyKey")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("idempotency_key")
-                        .UseCollation("C");
-
                     b.Property<string>("Merchant")
                         .IsRequired()
                         .HasColumnType("text")
@@ -87,6 +81,10 @@ namespace Penny.Backend.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("resolved_at");
 
+                    b.Property<bool>("Split")
+                        .HasColumnType("boolean")
+                        .HasColumnName("split");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")
@@ -101,9 +99,6 @@ namespace Penny.Backend.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "IdempotencyKey")
-                        .IsUnique();
-
                     b.HasIndex("UserId", "Status", "CapturedAt");
 
                     b.ToTable("captured_purchases", "penny", t =>
@@ -114,8 +109,6 @@ namespace Penny.Backend.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_captured_purchases_currency", "currency ~ '^[A-Z]{3}$'");
 
-                            t.HasCheckConstraint("ck_captured_purchases_idempotency_key", "length(idempotency_key) BETWEEN 1 AND 64");
-
                             t.HasCheckConstraint("ck_captured_purchases_merchant", "length(merchant) BETWEEN 1 AND 100");
 
                             t.HasCheckConstraint("ck_captured_purchases_outcome", "(status = 'to_review' AND outcome IS NULL AND resolved_at IS NULL AND entry_id IS NULL AND household_id IS NULL) OR (status = 'done' AND resolved_at IS NOT NULL AND ((outcome IN ('added','attached') AND entry_id IS NOT NULL) OR (outcome = 'discarded' AND entry_id IS NULL AND household_id IS NULL)))");
@@ -123,6 +116,68 @@ namespace Penny.Backend.Persistence.Migrations
                             t.HasCheckConstraint("ck_captured_purchases_references", "(entry_id IS NULL OR length(entry_id) BETWEEN 1 AND 100) AND (household_id IS NULL OR length(household_id) BETWEEN 1 AND 100)");
 
                             t.HasCheckConstraint("ck_captured_purchases_status", "status IN ('to_review','done')");
+                        });
+                });
+
+            modelBuilder.Entity("Penny.Backend.Persistence.Schema.Entities.CapturedPurchaseSource", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("text")
+                        .HasColumnName("user_id")
+                        .UseCollation("C");
+
+                    b.Property<string>("IdempotencyKey")
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key")
+                        .UseCollation("C");
+
+                    b.Property<DateTimeOffset>("CapturedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("captured_at");
+
+                    b.Property<string>("Card")
+                        .HasColumnType("text")
+                        .HasColumnName("card")
+                        .UseCollation("C");
+
+                    b.Property<string>("Merchant")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("merchant")
+                        .UseCollation("C");
+
+                    b.Property<string>("PurchaseId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("purchase_id")
+                        .UseCollation("C");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source")
+                        .UseCollation("C");
+
+                    b.Property<string>("SourceApp")
+                        .HasColumnType("text")
+                        .HasColumnName("source_app")
+                        .UseCollation("C");
+
+                    b.HasKey("UserId", "IdempotencyKey");
+
+                    b.HasIndex("PurchaseId");
+
+                    b.ToTable("captured_purchase_sources", "penny", t =>
+                        {
+                            t.HasCheckConstraint("ck_captured_purchase_sources_card", "card IS NULL OR length(card) BETWEEN 1 AND 50");
+
+                            t.HasCheckConstraint("ck_captured_purchase_sources_idempotency_key", "length(idempotency_key) BETWEEN 1 AND 64");
+
+                            t.HasCheckConstraint("ck_captured_purchase_sources_merchant", "length(merchant) BETWEEN 1 AND 100");
+
+                            t.HasCheckConstraint("ck_captured_purchase_sources_source", "source IN ('apple_pay','wallet','wealthsimple','other')");
+
+                            t.HasCheckConstraint("ck_captured_purchase_sources_source_app", "source_app IS NULL OR (source = 'other' AND length(source_app) BETWEEN 1 AND 30)");
                         });
                 });
 
@@ -2814,6 +2869,20 @@ namespace Penny.Backend.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Penny.Backend.Persistence.Schema.Entities.CapturedPurchaseSource", b =>
+                {
+                    b.HasOne("Penny.Backend.Persistence.Schema.Entities.CapturedPurchase", null)
+                        .WithMany("Sources")
+                        .HasForeignKey("PurchaseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Penny.Backend.Persistence.Schema.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Penny.Backend.Persistence.Schema.Entities.CardAccount", b =>
                 {
                     b.HasOne("Penny.Backend.Persistence.Schema.Entities.User", null)
@@ -3243,6 +3312,11 @@ namespace Penny.Backend.Persistence.Migrations
                         .HasForeignKey("Penny.Backend.Persistence.Schema.Entities.UserAvatar", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Penny.Backend.Persistence.Schema.Entities.CapturedPurchase", b =>
+                {
+                    b.Navigation("Sources");
                 });
 #pragma warning restore 612, 618
         }

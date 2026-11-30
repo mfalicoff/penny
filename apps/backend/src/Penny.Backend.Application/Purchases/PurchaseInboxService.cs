@@ -6,7 +6,10 @@ using Penny.Backend.Domain.Ledgers;
 namespace Penny.Backend.Application.Purchases;
 
 // Captured purchases in the Inbox (MAZ-291, contract 2.5.0): a device uploads each Apple
-// Pay tap once (idempotency key), and any device triages it. Triage itself saves through
+// Pay tap once (idempotency key), and any device triages it. Since contract 2.9.0
+// (MAZ-297) a capture may also come from a Wallet, Wealthsimple or other app notification,
+// and captures of one purchase from several sources merge into one item
+// (`PurchaseMerging`), which the person can split again. Triage itself saves through
 // the normal ledger or shared expense save; this service only records how the item left
 // To review, so every device stops offering it. Items are private to their owner; another
 // user's item is "not found". Unlike emailed receipts, this needs no server setting.
@@ -116,6 +119,28 @@ public sealed class PurchaseInboxService(IPurchaseInboxRepository purchases, Tim
         return item;
     }
 
+    // One item per source again (MAZ-297): only for To review; a done item is 409. Splitting
+    // a single-source item returns it unchanged.
+    public async Task<IReadOnlyList<StoredPurchase>> SplitAsync(
+        string userId,
+        string id,
+        CancellationToken cancellationToken
+    )
+    {
+        var items = (
+            IsId(id)
+                ? await purchases.SplitAsync(userId, id, clock.GetUtcNow(), cancellationToken)
+                : null
+        ) ?? throw MissingItem();
+        return items[0].Status == "done"
+            ? throw new BackendFailure(
+                FailureKind.Conflict,
+                ErrorCodes.PurchaseInboxAlreadyDone,
+                AlreadyDone
+            )
+            : items;
+    }
+
     // Undo: back to To review. Idempotent.
     public async Task<StoredPurchase> ReopenAsync(
         string userId,
@@ -153,7 +178,9 @@ public sealed class PurchaseInboxService(IPurchaseInboxRepository purchases, Tim
                 "amount",
                 "currency",
                 "card",
-                "capturedAt"
+                "capturedAt",
+                "source",
+                "sourceApp"
             )
         )
             return null;
@@ -206,13 +233,47 @@ public sealed class PurchaseInboxService(IPurchaseInboxRepository purchases, Tim
             || at > (now + TimeSpan.FromDays(1)).ToUnixTimeMilliseconds()
         )
             return null;
+        // Absent or null: an Apple Pay tap from a client before contract 2.9.0.
+        string source;
+        switch (Field(root, "source"))
+        {
+            case null or { ValueKind: JsonValueKind.Null }:
+                source = PurchaseSources.ApplePay;
+                break;
+            case { ValueKind: JsonValueKind.String } sourceValue
+                when PurchaseSources.All.Contains(sourceValue.GetString() ?? ""):
+                source = sourceValue.GetString()!;
+                break;
+            default:
+                return null;
+        }
+        // The other app's name, for `other` only; empty is none.
+        string? sourceApp = null;
+        switch (Field(root, "sourceApp"))
+        {
+            case null or { ValueKind: JsonValueKind.Null }:
+                break;
+            case { ValueKind: JsonValueKind.String } appValue when source == PurchaseSources.Other:
+                var app = Text(appValue);
+                if (app is null)
+                    return null;
+                app = LedgerText.TrimLikeJavaScript(app);
+                if (app.Length > PurchaseSources.MaxAppLength || HasControl(app))
+                    return null;
+                sourceApp = app.Length == 0 ? null : app;
+                break;
+            default:
+                return null;
+        }
         return new(
             key,
             merchant,
             amount,
             currency,
             card,
-            DateTimeOffset.FromUnixTimeMilliseconds(at)
+            DateTimeOffset.FromUnixTimeMilliseconds(at),
+            source,
+            sourceApp
         );
     }
 

@@ -540,6 +540,32 @@ final class FakePurchaseService: PurchaseInboxService {
         }
     }
 
+    /// As the server splits (contract 2.9.0): the original keeps its oldest source, each other
+    /// source becomes its own item.
+    func split(id: String) async throws -> [WirePurchaseInboxItem] {
+        try items.withLock { items in
+            guard var item = items[id] else { throw APIError.notFound(message: nil, code: .purchaseInboxNotFound) }
+            guard !item.isDone else { throw APIError.conflict(message: nil, code: .purchaseInboxAlreadyDone) }
+            let sources = PurchaseSources.sources(of: item)
+            let first = sources[0]
+            item.merchant = first.merchant
+            item.card = first.card
+            item.capturedAt = first.capturedAt
+            item.sources = [first]
+            items[id] = item
+            var parts = [item]
+            for source in sources.dropFirst() {
+                let part = WirePurchaseInboxItem(
+                    id: "srv-\(source.idempotencyKey)", merchant: source.merchant, amount: item.amount,
+                    currency: item.currency, card: source.card, capturedAt: source.capturedAt,
+                    createdAt: source.capturedAt, sources: [source])
+                items[part.id] = part
+                parts.append(part)
+            }
+            return parts
+        }
+    }
+
     func cards() async throws -> WireCardAccounts { WireCardAccounts(cards: mapping.withLock { $0 }) }
 
     func replaceCards(_ cards: [WireCardAccount]) async throws -> WireCardAccounts {

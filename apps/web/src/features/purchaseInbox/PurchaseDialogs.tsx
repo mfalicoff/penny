@@ -14,7 +14,7 @@ import { currencySymbolFor, formatMinor } from "../entries/currency";
 import { categoryIcon } from "../entries/model";
 import type { LedgerWriter } from "../entries/writer";
 import { asReceipt, preselectFile, senderName } from "../receiptInbox/model";
-import { addAllPlan, addCountLabel, apartText, capturedText, homeAmount, purchaseDay, shortWhen, suggestCategory, whenText, type PurchaseMatch } from "./model";
+import { addAllPlan, addCountLabel, apartText, capturedText, homeAmount, mergedText, purchaseDay, sheetSourceText, shortWhen, suggestCategory, whenText, type PurchaseMatch } from "./model";
 import { failureText } from "./PurchaseSheet";
 import { addPersonal, afterTriage, attachToEntry, discardPurchase, lookUpRate, purchaseDraft, undoDiscard, withReceipt } from "./triage";
 import { useCardAccounts } from "./usePurchases";
@@ -152,7 +152,7 @@ export function MatchDialog({
         </span>
         <span className="purchase-sheet__source">
           <Icon name="card" size={14} />
-          <span>{["Apple Pay", item.card, capturedText(item.capturedAt)].filter(Boolean).join(" · ")}</span>
+          <span>{[sheetSourceText(item), item.card, capturedText(item.capturedAt), mergedText(item)].filter(Boolean).join(" · ")}</span>
         </span>
       </div>
       {failure ? (

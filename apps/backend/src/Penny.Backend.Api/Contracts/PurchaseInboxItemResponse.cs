@@ -2,9 +2,10 @@ using Penny.Backend.Application.Abstractions.Persistence;
 
 namespace Penny.Backend.Api.Contracts;
 
-// Contract schema `PurchaseInboxItem` (2.5.0, MAZ-291). `merchant` and `card` are plain
-// text to display as text only. `amount` is in minor units of `currency`. Times are Unix
+// Contract schema `PurchaseInboxItem` (2.5.0, MAZ-291). `merchant` and `card` are plain text
+// to display as text only. `amount` is in minor units of `currency`. Times are Unix
 // milliseconds. `outcome`, `entryId`, `householdId` and `resolvedAt` are null until done.
+// `sources` (2.9.0, MAZ-297) lists every capture merged into the item, oldest first.
 public sealed record PurchaseInboxItemResponse(
     string Id,
     string Merchant,
@@ -17,7 +18,8 @@ public sealed record PurchaseInboxItemResponse(
     string? Outcome,
     string? EntryId,
     string? HouseholdId,
-    long? ResolvedAt
+    long? ResolvedAt,
+    IReadOnlyList<PurchaseInboxSourceResponse> Sources
 )
 {
     public static PurchaseInboxItemResponse Of(StoredPurchase item) =>
@@ -33,6 +35,7 @@ public sealed record PurchaseInboxItemResponse(
             item.Outcome,
             item.EntryId,
             item.HouseholdId,
-            item.ResolvedAt?.ToUnixTimeMilliseconds()
+            item.ResolvedAt?.ToUnixTimeMilliseconds(),
+            [.. item.Sources.Select(PurchaseInboxSourceResponse.Of)]
         );
 }
