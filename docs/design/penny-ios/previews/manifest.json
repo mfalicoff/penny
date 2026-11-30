@@ -2,7 +2,7 @@
   "version": 1,
   "description": "Visual acceptance baselines for the redesign cards (MAZ-122). Regenerate with `node docs/design/penny-ios/render.mjs 2`; see docs/design/visual-acceptance.md.",
   "scale": 2,
-  "font": "Inter (assets/Inter.ttf) in place of SF Pro and of monospace (tabular figures); Ionicons in place of SF Symbols",
+  "font": "Inter (assets/Inter.ttf) in place of SF Pro and of monospace (tabular figures); JetBrains Mono (assets/JetBrainsMono-*.woff2) in place of SF Mono on the receipt cards; Ionicons in place of SF Symbols",
   "assets": [
     {
       "path": "assets/Inter-OFL.txt",
@@ -11,6 +11,18 @@
     {
       "path": "assets/Inter.ttf",
       "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "path": "assets/JetBrainsMono-400.woff2",
+      "sha256": "14425ba9c695763c1547f48a206b7aa60350a33ae23de09f0407877f3fcd89eb"
+    },
+    {
+      "path": "assets/JetBrainsMono-700.woff2",
+      "sha256": "d0d4e818808f2a0ba39b2b09d1989366f63494e295f003c7ef436697378507e8"
+    },
+    {
+      "path": "assets/JetBrainsMono-OFL.txt",
+      "sha256": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b"
     },
     {
       "path": "assets/icons.js",
@@ -23,6 +35,14 @@
     {
       "path": "assets/penny.css",
       "sha256": "958bd18415c576fa5c6e4ff05fcafaf8ddbbfa660a3cce19267614d227bb8879"
+    },
+    {
+      "path": "assets/receipt.css",
+      "sha256": "6a7d08e72945cb814b0f7fc4242131390dfe8463576a621d2e8e1a21ca184d21"
+    },
+    {
+      "path": "assets/receipt.js",
+      "sha256": "ae9cff5fec2cfe1d5c1feba2572e8ff378a5272a56c661ff9ea59b7f886e0698"
     },
     {
       "path": "assets/sankey.js",
@@ -1441,6 +1461,132 @@
       ]
     },
     {
+      "id": "iphone-household-receipt-button",
+      "source": "docs/design/penny-ios/iphone/household-receipt-button.html",
+      "sourceSha256": "e709d530b290b1705891f643837deb51c00d6aa173db0a76c3df6aec36cd907f",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-household-receipt-button.light.png",
+          "sha256": "6d15013208b659f9da66d24e3d8980afeff6782da95afca33fef9878cb26f916"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-household-receipt-button.dark.png",
+          "sha256": "a181e49daaccb6394c39fd09c8157e52f972c5849f89646d465b34e1d75a7d18"
+        }
+      ]
+    },
+    {
+      "id": "iphone-household-receipt-empty",
+      "source": "docs/design/penny-ios/iphone/household-receipt-empty.html",
+      "sourceSha256": "aec4cecb301a103f90805c0c4581a374e1f55f3fea96b9ca75e385af80bbba01",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-household-receipt-empty.light.png",
+          "sha256": "33fbeaac0fe79bef641ddf6650c28284b22019f3e0f7610bcb5dfda32108b0c7"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-household-receipt-empty.dark.png",
+          "sha256": "c51fa8fd275ee4a689dc301c1a16b1a4a964031daf0e5cb5f9c388cc0ee31c1a"
+        }
+      ]
+    },
+    {
+      "id": "iphone-household-receipt-end",
+      "source": "docs/design/penny-ios/iphone/household-receipt-end.html",
+      "sourceSha256": "ff2e61330ef2b94d547e207b8d6c0c1a1c661894177c2fc869dd37da33c41e91",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-household-receipt-end.light.png",
+          "sha256": "b9fc9d6a4812ceff0dc93b3482ae5e0b30201afe809f901de70059c9f5b97601"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-household-receipt-end.dark.png",
+          "sha256": "883e9e799e87b1e598c10dd7853f1a760ada04ad8d3023b289e4c3e0129bb825"
+        }
+      ]
+    },
+    {
+      "id": "iphone-household-receipt-months",
+      "source": "docs/design/penny-ios/iphone/household-receipt-months.html",
+      "sourceSha256": "8c860fbcf603fea4bdb614b5cd84b2fdaf168d039d333c02fe888aaa5c1fd49d",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-household-receipt-months.light.png",
+          "sha256": "029b6ff0f39bdd1dc880102c2bad9d5cfbfb8022acf3fbc858dfc30a75d0f9b1"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-household-receipt-months.dark.png",
+          "sha256": "639cbc040a009e59a98f16bce8aa949acba850894d929254bc31defb407fb104"
+        }
+      ]
+    },
+    {
+      "id": "iphone-household-receipt-subtotals",
+      "source": "docs/design/penny-ios/iphone/household-receipt-subtotals.html",
+      "sourceSha256": "fa0bc70499ee5d3aa0af5caabcac58d636cb097e7a317c1a7dc6887791941874",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-household-receipt-subtotals.light.png",
+          "sha256": "d74b3c35a94bf92890313660d2e6df46294aece45a4bcbd31305357710a6836c"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-household-receipt-subtotals.dark.png",
+          "sha256": "560dabf2bd4462305de906c62074837ba07aa444a24200bdc04f68e314fbd743"
+        }
+      ]
+    },
+    {
+      "id": "iphone-household-receipt",
+      "source": "docs/design/penny-ios/iphone/household-receipt.html",
+      "sourceSha256": "ade4ea3709f4d17e7b3e5a61c99b9f7ff5136198484ebb995960e899a1677873",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-household-receipt.light.png",
+          "sha256": "5a67a1cb431a3a54e6c78d48554491ce7d02e9e2fa3cae047b6f525b2accf9b6"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-household-receipt.dark.png",
+          "sha256": "eff1ea202259183054313bb2fa9ab05922a3b050e2b124820b4c34c27730a82b"
+        }
+      ]
+    },
+    {
       "id": "iphone-inbox-captured-empty",
       "source": "docs/design/penny-ios/iphone/inbox-captured-empty.html",
       "sourceSha256": "54f19a5e90faaf63aec60b7bd682ed8e2dc92bdc06a3b9ffccf0d807b250ec73",
@@ -2088,6 +2234,48 @@
           "appearance": "dark",
           "file": "previews/iphone-receipt-inbox.dark.png",
           "sha256": "411178be7a7a3b23709a7f79620e9706e2c2d2ca6fe280120879078b8489f801"
+        }
+      ]
+    },
+    {
+      "id": "iphone-receipt-printing",
+      "source": "docs/design/penny-ios/iphone/receipt-printing.html",
+      "sourceSha256": "470db5d0e6430653714d1a05366feb4846700ef7ba7dddf762a715682264913f",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-receipt-printing.light.png",
+          "sha256": "09483ee067fa2884a483dc0777970b73728a1a4fcd24f449e0b18c8369bb2dfa"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-receipt-printing.dark.png",
+          "sha256": "1252b2e3f64612a8f9403c4d6c8bb2d0cd4e14eab944c2ba9db2c2cd49967c34"
+        }
+      ]
+    },
+    {
+      "id": "iphone-receipt-share-sheet",
+      "source": "docs/design/penny-ios/iphone/receipt-share-sheet.html",
+      "sourceSha256": "4a4ef7da099fdf336db97a7ae12fecdb9e920b325dd8f3c4a98602498ca7e526",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-receipt-share-sheet.light.png",
+          "sha256": "e30d148b423345357def2484c2d14e1facab44cf59cd2704afcab7ff515cede9"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-receipt-share-sheet.dark.png",
+          "sha256": "4cf8ab9ee568dc98778ef77fccb0e8fc008b41275965d55bc67b5c226508b2e9"
         }
       ]
     },
@@ -3032,6 +3220,48 @@
       ]
     },
     {
+      "id": "iphone-trip-receipt-button",
+      "source": "docs/design/penny-ios/iphone/trip-receipt-button.html",
+      "sourceSha256": "c091e75101c56682bb52bdd30f9084feb582b3597e54afd380cf5964206877b4",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-trip-receipt-button.light.png",
+          "sha256": "afeb5c886697713a81df8d680ec86601bb3ed4f2abccfbc5d916eb0858808356"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-trip-receipt-button.dark.png",
+          "sha256": "3c72b8fb8aee2429af859b73d5b6fa496c6c301bcf974cf691a3d8cc43909bfc"
+        }
+      ]
+    },
+    {
+      "id": "iphone-trip-receipt",
+      "source": "docs/design/penny-ios/iphone/trip-receipt.html",
+      "sourceSha256": "5762891445fa5e7d76eb516c68b106194082c2db042ffa6432af06a9909e3898",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-trip-receipt.light.png",
+          "sha256": "b5eb7534197ab0497bc4698e870d81de6a03c7599304f39f972c88a8ff0d5651"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-trip-receipt.dark.png",
+          "sha256": "fc1d5550b58864a29dcb9aad0f677350acfe47abb9169bc9193f832a2cfc7f32"
+        }
+      ]
+    },
+    {
       "id": "iphone-trip-share",
       "source": "docs/design/penny-ios/iphone/trip-share.html",
       "sourceSha256": "f2e239c39e1b17b31603d75c71e87bad91201c036640534f9644c7a9bc3d1676",
@@ -3452,6 +3682,48 @@
       ]
     },
     {
+      "id": "ipad-household-receipt-button",
+      "source": "docs/design/penny-ios/ipad/household-receipt-button.html",
+      "sourceSha256": "3b56e07c9ce0f4fa4c8215ffd60c15212197b37863e212168f85611364c951d7",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-household-receipt-button.light.png",
+          "sha256": "fc96d0555ffffdb54bdd2814de103c5e86d96a015e8296444930a54cfe6b90b1"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-household-receipt-button.dark.png",
+          "sha256": "7fa6345882fbeb67a128155433e6379721a223caeb01638833c51f43a3eb6724"
+        }
+      ]
+    },
+    {
+      "id": "ipad-household-receipt",
+      "source": "docs/design/penny-ios/ipad/household-receipt.html",
+      "sourceSha256": "00f0b2554a851ba818429363f48db9fb19d9a4678b9aeb3bd2effb515045efe9",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-household-receipt.light.png",
+          "sha256": "e6f6773856a40841be52b5df02261b5de310d18c1420eee4e3f547f20a224672"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-household-receipt.dark.png",
+          "sha256": "31f1385d3573d610b3601c0933e4c31d9c6effee486e24addd5ec6a42d891bc3"
+        }
+      ]
+    },
+    {
       "id": "ipad-inbox-captured-empty",
       "source": "docs/design/penny-ios/ipad/inbox-captured-empty.html",
       "sourceSha256": "c892543747133d618d6e86387e241cfacb0ffc67721d6d24eff97b8568469f2f",
@@ -3784,6 +4056,48 @@
           "appearance": "dark",
           "file": "previews/ipad-trip-currencies.dark.png",
           "sha256": "5c1cd18fdd848ade47940fb3ed97d173bf8e1372b42f542582a6ce71d109ab25"
+        }
+      ]
+    },
+    {
+      "id": "ipad-trip-receipt-button",
+      "source": "docs/design/penny-ios/ipad/trip-receipt-button.html",
+      "sourceSha256": "3ebd289f41092ae0e9edf9572024fb51dc143f237471bbaa9d8933de6344c09a",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-trip-receipt-button.light.png",
+          "sha256": "de3db8882d5d233784103f15f8ef4a80ae5d4f1000f14ac6434925a4a6225ff1"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-trip-receipt-button.dark.png",
+          "sha256": "16d13af30661a3e2c0bd75c3145010f4051dc2459c4bdc13905bb1f06ddf3989"
+        }
+      ]
+    },
+    {
+      "id": "ipad-trip-receipt",
+      "source": "docs/design/penny-ios/ipad/trip-receipt.html",
+      "sourceSha256": "467b44017c69a151263867d4d4ede70aaf5beec5890fdb3df97e4c32bbe69255",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-trip-receipt.light.png",
+          "sha256": "53e71867601ba780b1931d9cef6c257b8fddaab8c71ec16ea2376cb2ec30237e"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-trip-receipt.dark.png",
+          "sha256": "cf3f42c07dccb9691a6f3ba527ec23e8ac5dd270c90909dd2256513a919f28e8"
         }
       ]
     },
@@ -4607,6 +4921,69 @@
       ]
     },
     {
+      "id": "web-household-receipt-button",
+      "source": "docs/design/penny-ios/web/household-receipt-button.html",
+      "sourceSha256": "e9d0a172ed9697a5118745a82171b23741deeb98bca5dd2012761f1ac19b847e",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-household-receipt-button.light.png",
+          "sha256": "9dea0e69de897f0e751bff5b939fa0d40d42238a0ffb3859f41516595aecd17c"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-household-receipt-button.dark.png",
+          "sha256": "d7db9b4b636144ebefaec3ebe9441569c35c7b0b772b4cb1f402540de5e61e8b"
+        }
+      ]
+    },
+    {
+      "id": "web-household-receipt-empty",
+      "source": "docs/design/penny-ios/web/household-receipt-empty.html",
+      "sourceSha256": "49a0730d202b97a1ab94f3a0355aa368e2e4213d7575547e85ab0b48cacbf51c",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-household-receipt-empty.light.png",
+          "sha256": "93f16a66436fd3dc324596b38041091649c48c123aa1ad2327d3552a9b90cf7f"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-household-receipt-empty.dark.png",
+          "sha256": "37dbb6514ec90203e197599ca6c32d60c9acb1e802af0b704276069a3cc194fa"
+        }
+      ]
+    },
+    {
+      "id": "web-household-receipt",
+      "source": "docs/design/penny-ios/web/household-receipt.html",
+      "sourceSha256": "4916de4d8748f923a8072fbf6cfa2e1aadca10834b51cf789cf57cb5fc55db22",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-household-receipt.light.png",
+          "sha256": "84780e72631e21e85686cfb2a7763a25ec84098f8d5320909c657c79598ba42e"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-household-receipt.dark.png",
+          "sha256": "91715e51297a9e9264153aab472b8b3581779f13c1b06fdcfad34f12a189e77a"
+        }
+      ]
+    },
+    {
       "id": "web-household",
       "source": "docs/design/penny-ios/web/household.html",
       "sourceSha256": "3f74ae3bc52e7a6e6eb477c6922f7b754b92529f80dd7a6d9457f6c45d1a4842",
@@ -5090,6 +5467,27 @@
       ]
     },
     {
+      "id": "web-receipt-print",
+      "source": "docs/design/penny-ios/web/receipt-print.html",
+      "sourceSha256": "7c96abdebc28902cd584c4d604b799d187ad6091c1569fc8f0e754f2e2906d83",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-receipt-print.light.png",
+          "sha256": "296178176222cb1ba1e98091d24f0b3fa9e09ab3f61588acaaa17c78beaa2f8f"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-receipt-print.dark.png",
+          "sha256": "8c513c1441bd80328818af3bf2cf02b204059d5229e6539d40953291fdd010a0"
+        }
+      ]
+    },
+    {
       "id": "web-recurring-currencies",
       "source": "docs/design/penny-ios/web/recurring-currencies.html",
       "sourceSha256": "344cd0be18b66c48dc741a3cd0994130ef135cf5490f03cd894c821ac828538c",
@@ -5443,6 +5841,48 @@
           "appearance": "dark",
           "file": "previews/web-trip-form-currency.dark.png",
           "sha256": "312dd6e0384ece508d829cef5f1d6673fd3dfc8fdac5c75c5d03975f7b51b5d6"
+        }
+      ]
+    },
+    {
+      "id": "web-trip-receipt-button",
+      "source": "docs/design/penny-ios/web/trip-receipt-button.html",
+      "sourceSha256": "9c1e1c644bfb7c390985b98f9127b84ba05411ac0be1b6a569b22377e0f6993a",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-trip-receipt-button.light.png",
+          "sha256": "19a181e7cebb061be2d680fdee17fd91ca2e5d4b5b92b3454defc75155a1c831"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-trip-receipt-button.dark.png",
+          "sha256": "a6db86f38151440e1c6826a1f333a347aebc3cbff86b587f58dbbbe8cb1879a7"
+        }
+      ]
+    },
+    {
+      "id": "web-trip-receipt",
+      "source": "docs/design/penny-ios/web/trip-receipt.html",
+      "sourceSha256": "8c7ba0831cff4343f3e8d3ac8f965898163598539a9ca47365b9f899668068d0",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-trip-receipt.light.png",
+          "sha256": "d7d6bd9fb992f1ea18c09407085273247c66efe9aa5e8ca506b57b4ec81a0aa8"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-trip-receipt.dark.png",
+          "sha256": "1cf96c5186f8de79046dd4720cc40b5a7986ffc5fd2f4b439696f8de8aa8a8ce"
         }
       ]
     },

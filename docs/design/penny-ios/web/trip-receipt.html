@@ -1,0 +1,66 @@
+<!-- @dsCard group="Web" name="Trip receipt: Subtotals" viewport="1520x980" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · Web · Trip receipt: Subtotals</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/web.css"><link rel="stylesheet" href="../assets/receipt.css">
+<script src="../assets/icons.js"></script><script src="../assets/receipt.js"></script>
+<style>
+  body { width: 1520px; height: 980px; position: relative; overflow: hidden; }
+  .behind { position: absolute; left: 0; top: 0; width: 1520px; height: 980px; border: 0; pointer-events: none; }
+  .dimw { position: absolute; left: 40px; top: 80px; width: 1440px; height: 860px; border-radius: 0 0 14px 14px; background: var(--dim); }
+  .modal { left: 310px; top: 112px; width: 1080px; height: 800px; display: flex; flex-direction: column; }
+  .mh small { font-size: 13px; color: var(--label-2); font-weight: 500; margin-left: 8px; }
+  .btn.q { background: transparent; box-shadow: none; }
+  .mb { flex: 1; display: grid; grid-template-columns: 560px 1fr; min-height: 0; }
+  .left { position: relative; background: var(--surface-2); border-right: .5px solid var(--separator); --pw: 340px; --rfade: var(--surface-2); }
+  .left .wchips { justify-content: center; padding: 16px 0 0; }
+  .left .stg { position: absolute; left: 0; right: 0; top: 66px; bottom: 0; }
+  .left .rview { height: calc(100% - 8px); }
+  .right { padding: 20px 24px; display: flex; flex-direction: column; gap: 6px; }
+  .lab { font-size: 12px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .04em; margin: 14px 0 6px; }
+  .lab:first-child { margin-top: 0; }
+  .month { margin: 0; width: max-content; }
+  .whole { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--fill); font-size: 14px; font-weight: 600; color: var(--label-2); width: max-content; }
+  .whole [data-i] { width: 16px; height: 16px; }
+  .inc { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.35; }
+  .inc small { display: block; color: var(--label-2); font-size: 12.5px; }
+  .acts { display: flex; flex-direction: column; gap: 8px; }
+  .acts .btn { justify-content: flex-start; height: 40px; }
+  .acts .btn kbd, .acts .btn .f { margin-left: auto; font-family: inherit; font-size: 12px; color: var(--label-2); font-weight: 500; }
+  .acts .btn.primary kbd { color: rgba(255,255,255,.8); }
+  .off { opacity: .4; }
+  .note { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 14px; color: var(--label-2); line-height: 1.4; }
+  .note b { display: block; color: var(--label); font-size: 16px; }
+  .fine { font-size: 12.5px; color: var(--label-2); line-height: 1.45; margin-top: auto; }
+</style></head>
+<body class="canvas">
+  <iframe class="behind" src="trip-receipt-button.html" scrolling="no"></iframe>
+  <div class="dimw"></div>
+  <div class="modal">
+    <div class="mh"><h3>Receipt<small>Lisbon</small></h3><div class="btn icon q"><i data-i="close"></i></div></div>
+    <div class="mb">
+      <div class="left">
+        <div class="wchips"><span class="wchip">Receipt</span><span class="wchip on">Subtotals</span></div>
+        <div class="stg"><div class="rslot"></div><div class="rview fade"><div class="rmove"><div class="rcpt" data-receipt="lisbon" data-part="breakdown"></div></div></div></div>
+        
+      </div>
+      <div class="right">
+        <div class="lab">Period</div>
+        <div class="whole"><i data-i="airplane"></i>Whole trip · Nov 12–19, 2026</div>
+        <div class="lab">Subtotals page</div>
+        <div class="inc"><span class="chk on" style="margin-top:2px;flex:none"></span><span>Add the Subtotals page to the PDF and print<small>By category and by person, on a page of its own</small></span></div>
+        <div class="lab">Receipt</div>
+        <div class="acts">
+          <div class="btn primary"><i data-i="print"></i>Print<kbd>⌘P</kbd></div>
+          <div class="btn"><i data-i="document-text"></i>Download PDF<span class="f">lisbon.pdf</span></div>
+          <div class="btn"><i data-i="image"></i>Download image<span class="f">lisbon.png</span></div>
+          <div class="btn"><i data-i="copy"></i>Copy image</div>
+        </div>
+        <div class="lab">Spreadsheet</div>
+        <div class="acts">
+          <div class="btn"><i data-i="grid-sheet"></i>Download for Excel<span class="f">lisbon.csv</span></div>
+        </div>
+        <div class="fine">Every shared expense with who paid and each member's share, in the same CSV format as Settings › Export data.<br><br>Only shared expenses. Penny leaves out notes, receipt files, accounts and Only you entries.</div>
+      </div>
+    </div>
+  </div>
+</body></html>

@@ -188,7 +188,7 @@ const manifest = {
   version: 1,
   description: "Visual acceptance baselines for the redesign cards (MAZ-122). Regenerate with `node docs/design/penny-ios/render.mjs 2`; see docs/design/visual-acceptance.md.",
   scale,
-  font: "Inter (assets/Inter.ttf) in place of SF Pro and of monospace (tabular figures); Ionicons in place of SF Symbols",
+  font: "Inter (assets/Inter.ttf) in place of SF Pro and of monospace (tabular figures); JetBrains Mono (assets/JetBrainsMono-*.woff2) in place of SF Mono on the receipt cards; Ionicons in place of SF Symbols",
   assets,
   cards: cards.map((card) => {
     const old = previous.find((p) => p.id === card.id) ?? {};

@@ -523,6 +523,41 @@ Open questions for the owner:
 
 The three cards now match, recaptured at 1440×900 and 402×874, light and dark, and their follow-up deviations are dropped.
 
+## Drafted cards: print a receipt of a household's month or a trip (MAZ-296, 2026-11-29)
+
+A small, fun feature: a **Print receipt** button on every household and trip makes a till receipt of everything spent, to read in one familiar format and to share. MAZ-296 draws 20 cards (10 `iphone/`, 4 `ipad/`, 6 `web/`), light and dark, **drafts for the owner's review**; nothing is built yet, so every new card is `not-built` (`not-applicable` on the other platform, which has its own card). [Motion](motion.md#the-household-and-trip-receipt-maz-296) covers the printing moment.
+
+Owner decisions on the issue's open questions (2026-11-29), drawn on the cards:
+
+1. **Period:** any month for a household, with a month picker; a trip prints the whole trip.
+2. **No private mode.** The receipt is for the people who share the expenses, so it shows the amounts and names they already see.
+3. **Subtotals by category and by person, both,** on a separate, optional **Subtotals** page, not on the receipt itself.
+4. **Actions:** Print, **Save PDF** and share, plus an **Excel** export of the same expenses.
+
+| State | Cards |
+| --- | --- |
+| **The button.** A receipt button sits in the household's and the trip's navigation bar on iPhone and in the toolbar on iPad, so it stays reachable while the list scrolls; the web's top bar has **Print receipt** beside Invite | `iphone-household-receipt-button`, `iphone-trip-receipt-button`, `ipad-household-receipt-button`, `ipad-trip-receipt-button`, `web-household-receipt-button`, `web-trip-receipt-button` |
+| **The receipt.** A sheet (iPhone), a form sheet (iPad) or a dialog (web) with the paper hanging from a printer's slot. Thermal paper in a monospaced type (SF Mono on iOS, the system monospace on the web): the Penny mark, the household or trip name, "Household receipt" or "Trip receipt", the period, and the date and time it was printed with the members and the currency. One line per expense, oldest first: the date, the title and the amount in the household's or trip's currency, with who paid (and the split when it isn't equal) under it, and the original amount when it was paid in another currency ("US$29.99 · Jo paid", "€18.40 · Jo paid"). Then the item count, the **total**, each member's share, **Settle up** (the suggested payments: "Mira pays Max 755.05"; the month's settlement date for a household, the whole trip for a trip, "Nothing to settle" when even) and the footer: "\*\*\* Thank you for splitting with Penny \*\*\*", a barcode, the receipt's code and "Penny records who paid. It never moves money." A torn edge at the bottom | `iphone-household-receipt`, `ipad-household-receipt`, `web-household-receipt` |
+| **A long receipt** scrolls under the slot, with a scroll indicator; the end shows the total, the shares, Settle up and the footer | `iphone-household-receipt-end`, `web-household-receipt` (scrolled into the lines) |
+| **A household's month.** The month picker lists every month since the household started, newest first, with "This month" on the current one; the receipt opens on the current month. The web steps months with ‹ › as the household page does | `iphone-household-receipt-months`, `web-household-receipt` |
+| **A trip.** No picker: "Whole trip" with its dates. Expenses booked before the trip (flights, the apartment) are on it | `iphone-trip-receipt`, `ipad-trip-receipt`, `web-trip-receipt` |
+| **An empty month** prints an empty receipt ("No shared expenses", 0 items, $0.00, Nothing to settle), says "No shared expenses in June · Pick another month to print its receipt." and turns Share, Print, Save PDF, Excel and Subtotals off | `iphone-household-receipt-empty`, `web-household-receipt-empty` |
+| **Subtotals.** A second slip with the same header: **By category** (amount and a dotted bar) and **By person** (paid, share and net, where net is paid minus share), then the total. **Add to PDF and print** (off by default) adds it as a second page; the shared image stays the one receipt | `iphone-household-receipt-subtotals`, `ipad-trip-receipt`, `web-trip-receipt` (on) |
+| **Printing.** Each time the receipt opens or the month changes, the paper feeds out of the slot and tears off. The card shows it halfway; the actions work throughout | `iphone-receipt-printing` |
+| **Share, print and save.** iOS: the share button opens the system share sheet with the receipt as one long PNG (Copy, Save Image, Print, and the apps); **Print** opens AirPrint; **Save PDF** opens the system's file exporter (`apartment-2026-11.pdf`); **Excel** exports a CSV. iPad lists the same actions beside the receipt. Web: **Print** (⌘P), **Download PDF**, **Download image**, **Copy image** and **Download for Excel** | `iphone-receipt-share-sheet`, `ipad-household-receipt`, `web-household-receipt` |
+| **The print-friendly web view.** What the browser prints: black on white, no app chrome, the receipt at a till's 80 mm width centered at the top of each Letter or A4 page, carrying on to the next page without splitting a line, and Subtotals on a page of its own when added. It also prints straight onto an 80 mm receipt printer | `web-receipt-print` |
+
+**What the receipt never includes:** notes, receipt files, accounts, or anyone's Only you entries on a trip. The iPad sheet and the web dialog say so beside the actions.
+
+**The sample.** The receipts use their own sample, which adds up: Apartment (Max, Mira, Jo; CAD) in November 2026, 14 expenses for $3,926.15 with rent split by rent share, and the whole Lisbon trip (Max, Sam, Mira, Jo; CAD, paid partly in euros), 9 expenses for $1,737.68 split four ways. Printed on Sun Nov 29, 2026 at 9:41 PM. The household and trip screens behind them are the approved `iphone-shared`, `iphone-trip-detail`, `ipad-shared`, `ipad-trip`, `web-household` and `web-trip` cards with the button added, so their own numbers are those cards'. A receipt names people (Max), never "You", because it's made to be shared.
+
+**The Excel export, and what already exists.** Settings › Export data and the Activity page download the entries CSV (`GET /api/export/entries`, `EntriesCsv`, MAZ-152; MAZ-276 bulk actions use the same Activity page), and the full export's ZIP has the same `entries.csv`. It's the person's own ledger: personal entries and **their share** of shared expenses. It has no household or trip view: no other member's payments or shares. The build reuses its format (RFC 4180, CRLF, a UTF-8 byte order mark, formula-safe text, the currency's decimals, Original amount, Original currency and Exchange rate) for a household-month or whole-trip file with one row per expense: Date, Title, Category, Paid by, Amount, Currency, the original amount, currency and rate, and one share column per member. Excel opens it as is, as it does the entries CSV. It's made on the device from the expenses the apps already have, as the receipt is; no `.xlsx` (that needs a new dependency) and no new endpoint unless the build prefers one beside `/api/export/entries`.
+
+Open questions for the owner:
+
+1. **A printing haptic.** The cards play one `.impact(weight: .light)` as the sheet opens, as any sheet does. A "printer rattle" (three light ticks while the paper feeds) would be fun, but breaks Haptics' one-haptic-per-action rule. Drawn without it.
+2. **The paper in dark mode** stays paper (a touch dimmer), because it's the image that's shared. Say if it should turn dark instead.
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:

@@ -261,6 +261,21 @@ The [web's Receipt, repeat, trip cards](visual-acceptance.md#drafted-cards-the-w
 
 The browser and its file picker are platform chrome: Penny adds no motion to them.
 
+## The household and trip receipt (MAZ-296)
+
+The [receipt cards](visual-acceptance.md#drafted-cards-print-a-receipt-of-a-households-month-or-a-trip-maz-296-2026-11-29) add one moment of their own, **printing**, built from the tokens above; everything else reuses a moment from this page. The Haptic column follows [Haptics](#haptics-ios).
+
+| What | Motion | Token | Reduced | Haptic (iOS) |
+| --- | --- | --- | --- | --- |
+| **Open the receipt** (the receipt button; Print receipt on the web) | iPhone: the system sheet. iPad: the system form sheet. Web: the Web dialog. Printing starts as it opens. | system; web `standard` | System; the dialog fades (`quick`). | `.impact(weight: .light)`, as any sheet |
+| **Printing** (each time the receipt opens, and after another month is picked) | The paper feeds out of the slot: it starts hidden behind the slot and moves down to its place, the header first, while the part below the slot is clipped, so it looks printed line by line. Then it **tears off**: the straight bottom edge becomes the torn edge and the paper drops `nudge` and settles. A receipt longer than the sheet feeds only what fits; the rest is already there when you scroll. The actions, the month and Subtotals work from the start: nothing waits for the paper. | feed `emphasized`, `standard` easing; tear and drop `quick` | The whole receipt fades in (`quick`): no feed, no drop. | None of its own: the sheet's opening already played one, and one action plays one haptic. A three-tick "rattle" is an open question for the owner |
+| **Pick another month** | The month menu is Sheets and menus. The current paper slides back up into the slot, then the new month's receipt prints as above. The web's ‹ › step the same way. | out `quick` + `exit`; in as Printing | Crossfade (`quick`). | `.selection`, as any month change |
+| **Receipt and Subtotals** | The segmented control is the system's (the web's chips crossfade). The other slip crossfades in place under the slot; it doesn't print again. **Add to PDF and print** is a switch (a checkbox on the web). | `quick` | Crossfade (`quick`). | `.selection` (the control's own) |
+| **Scroll a long receipt** | The system's scrolling: the paper moves under the slot and the scroll indicator shows. | system | System. | None |
+| **Print, Save PDF, Excel and share** | iOS: AirPrint, the file exporter and the share sheet are the system's, with their own motion. Web: Print is the browser's print, the downloads are the browser's own, and Copy image shows the saved toast "Image copied". | system; toast as Saving | System; toast as reduced Saving. | `.impact(weight: .light)` when a system sheet opens; `.success` when a print, save or share completes (not when it's cancelled) |
+
+The print-friendly web view and the PDF have no motion. The cards' renderer turns animation off, so they show the paper where it ends, except `iphone-receipt-printing`, which draws the feed halfway.
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:
@@ -300,6 +315,8 @@ On iOS, **every action the person takes that animates also plays a haptic**, so 
 | Page to the next or previous page of the year in review | `.selection` |
 | Open Share your year, or the system share sheet from it | `.impact(weight: .light)` |
 | The share completes (not when it's cancelled) | `.success` |
+| **Receipt (MAZ-296):** open the receipt, or the system share sheet, AirPrint or the file exporter from it | `.impact(weight: .light)` |
+| A receipt's print, save or share completes (not when it's cancelled) | `.success` |
 
 Tabs switch with no animation, so they play no haptic either.
 
