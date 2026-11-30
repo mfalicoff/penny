@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "1a74c355b9268ca1d6809d73e57c671c0186853376fd32f8c164aaf99bd565fb"
+      "sha256": "c16bd1ba49fb6f24512332b84deeb6dc1f871c68afdf652eb1419def7ba04cf0"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "b62bbd1804bd439a528a3ad3df6cafbef111151be6b017867fd00f6a714fc2ae"
+      "sha256": "83ba65f162607e034749c02754e087e81b3bb3d03438e65b72dd3030ff8f5fdc"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "cbaffe2c3f16bee963f1407f115fefe05a8ffe6b4f1645b04e6631caf5c5c75b"
+      "sha256": "72e6e90509fcff92b3cfaa661eba5a74b6566ef8194f22a4c1476c7ae92ddef2"
     }
   ],
   "tokens": {
@@ -6978,6 +6978,236 @@
         "native": "MAZ-82",
         "web": "MAZ-96",
         "scenario": "the Print receipt button on a household and a trip, the till receipt (a household's month with a month picker, a whole trip, a long receipt, an empty month), the optional Subtotals page by category and by person, Print, Save PDF, Excel (CSV) and share, the printing moment, and the web's print-friendly view"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-notification-settings",
+      "name": "Settings · Shortcuts · Notifications",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/notification-settings.html",
+      "sha256": "16ee2c125579a29780f6836a853cbe51ee09190b97092e5176b27c928ffb10b8",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-notification-setup-wallet",
+      "name": "Settings · Shortcuts · Wallet notifications",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/notification-setup-wallet.html",
+      "sha256": "52fdf235fef32329b3e8c24c22c220af5121f2439c96f9bf5e0260b3720f388a",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-notification-setup-wealthsimple",
+      "name": "Settings · Shortcuts · Wealthsimple notifications",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/notification-setup-wealthsimple.html",
+      "sha256": "ef15800b790f61510d6ab019028169caafe875e1cefe351cbc4757a558e1c0b0",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-notification-setup-other",
+      "name": "Settings · Shortcuts · Other apps (Amex)",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/notification-setup-other.html",
+      "sha256": "d172cb69fcfb49b14099b6db29a8a82c4e6a1db7d82d2d34d2eab7675b9858ec",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-notification-inbox",
+      "name": "Inbox · Where each purchase came from",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/notification-inbox.html",
+      "sha256": "2ce26bd108339697fadfea5f49738d125f022eac531d8f09b948b3c0f7a219eb",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-notification-merged",
+      "name": "Inbox · Merged from 2 notifications",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Receipts",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/notification-merged.html",
+      "sha256": "702b2a95500434dbad5baaa20f44cb240dbf6e4772ea8ca0fc3cbc391e65e2a9",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-notification-skipped",
+      "name": "Settings · Shortcuts · Skipped notifications",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/notification-skipped.html",
+      "sha256": "0f97a0beb6fed5028156fe424046db5293f325f7a4db4bc8a727aaaff466670c",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-notification-settings",
+      "name": "Settings · Shortcuts · Notifications",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/notification-settings.html",
+      "sha256": "dfc93235dac66f1cd0b6832d2119d74464b57e741da91eb995b02326c1c093b2",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-notification-inbox",
+      "name": "Inbox · Where each purchase came from",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/notification-inbox.html",
+      "sha256": "a19db519dd613db4bbbaf66d026739b357cd444020658d53a714d4825ca6f9a3",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/receipts",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-notification-skipped",
+      "name": "Settings · Shortcuts · Skipped notifications",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/notification-skipped.html",
+      "sha256": "2027475360b6ef2e5242b0d1cce6ba517f2231db75e94de96c1ee971f0a399d5",
+      "nativeIssue": "MAZ-297",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
       },
       "status": "planned"
     }

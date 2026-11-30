@@ -3328,6 +3328,116 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "the browser's printed pages for Apartment's November receipt: black on white at 80 mm, carrying on to page 2"
+    },
+    {
+      "specimen": "iphone-notification-settings",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "settings › shortcuts on iOS 27: Notifications (Wallet, Wealthsimple, Other apps with Amex, each with its last capture), Skipped notifications (4), Apple Pay taps, cards with Sample Card to set up"
+    },
+    {
+      "specimen": "iphone-notification-setup-wallet",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "wallet notification setup: the App Notification automation, Capture from notification with Source Wallet and Title, Subtitle, Body, and what Penny reads from Sample Card / Sample Cafe / $12.34"
+    },
+    {
+      "specimen": "iphone-notification-setup-wealthsimple",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "wealthsimple notification setup: Source Wealthsimple, and what Penny reads from SAMPLE CAFE / You spent $12.34 with your credit card."
+    },
+    {
+      "specimen": "iphone-notification-setup-other",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "other app notification setup for Amex on the general rules: the first amount, the merchant from the title, an example Northside Books $23.50"
+    },
+    {
+      "specimen": "iphone-notification-inbox",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "inbox with source badges: Sample Cafe merged from Wallet and Wealthsimple, Northside Books from Amex, Corner Market from Wallet, Mill St. Coffee from an Apple Pay tap"
+    },
+    {
+      "specimen": "iphone-notification-merged",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "purchase sheet for Sample Cafe $12.34 merged from a Wallet and a Wealthsimple notification, with each one's text and Split into two"
+    },
+    {
+      "specimen": "iphone-notification-skipped",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "skipped notifications kept on the device: a Wealthsimple refund, a Wallet decline, an Amex payment, and an Amex statement with no amount, with Clear all"
+    },
+    {
+      "specimen": "ipad-notification-settings",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "settings › shortcuts on iPad: Notifications (Wallet, Wealthsimple, Other apps), Skipped notifications, Apple Pay taps and cards"
+    },
+    {
+      "specimen": "ipad-notification-inbox",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "inbox with source badges beside the merged Sample Cafe draft, its two notifications and Split into two"
+    },
+    {
+      "specimen": "ipad-notification-skipped",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "skipped notifications on iPad: a refund, a decline, a payment and one with no amount, kept on the device"
     }
   ]
 }

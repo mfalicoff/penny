@@ -1520,6 +1520,16 @@ const cards: Record<string, Card> = {
   "web-trip-receipt": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
   "web-household-receipt-empty": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
   "web-receipt-print": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
+  "iphone-notification-settings": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "iphone-notification-setup-wallet": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "iphone-notification-setup-wealthsimple": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "iphone-notification-setup-other": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "iphone-notification-inbox": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "iphone-notification-merged": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "iphone-notification-skipped": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "ipad-notification-settings": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "ipad-notification-inbox": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "ipad-notification-skipped": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
 };
 
 /**
