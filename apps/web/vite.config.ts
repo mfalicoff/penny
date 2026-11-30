@@ -91,7 +91,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     assetsInlineLimit: 0,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
         // src/app/zodConfig.ts must run before Zod loads, so it gets a chunk of its own, which
         // the entry imports first (a module inlined into the entry would run after its imports).
