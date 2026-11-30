@@ -1,0 +1,44 @@
+<!-- @dsCard group="iPhone" name="Receipt: share sheet" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Receipt: share sheet</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/receipt.css">
+<script src="../assets/icons.js"></script><script src="../assets/receipt.js"></script>
+<style>
+  .behind { position: absolute; border: 0; width: 482px; height: 954px; left: -40px; top: -40px; pointer-events: none; }
+  .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 5; }
+  .ss { position: absolute; left: 6px; right: 6px; top: 400px; bottom: 6px; border-radius: 40px; background: var(--surface-2); z-index: 10; overflow: hidden; }
+  .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--label-3); opacity: .5; margin: 7px auto 0; }
+  .hd { display: flex; align-items: center; gap: 12px; padding: 14px 18px 14px; border-bottom: .5px solid var(--separator); }
+  .thumb { width: 42px; height: 64px; border-radius: 4px; background: var(--paper); box-shadow: 0 0 0 .5px var(--separator); flex: none; padding: 7px 6px; display: flex; flex-direction: column; gap: 3px; }
+  .thumb i { display: block; height: 2px; background: #1F1D1A; opacity: .5; border-radius: 1px; }
+  .hd .t { flex: 1; } .hd b { display: block; font-size: 15px; font-weight: 600; } .hd span { font-size: 13px; color: var(--label-2); }
+  .hd .x { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--label-2); }
+  .hd .x [data-i] { width: 14px; height: 14px; --sw: 52px; }
+  .apps { display: flex; gap: 18px; padding: 18px 20px 6px; }
+  .apps div { width: 62px; text-align: center; font-size: 11.5px; color: var(--label); }
+  .apps i { display: block; width: 62px; height: 62px; border-radius: 16px; background: var(--fill); margin-bottom: 6px; }
+  .apps .air i { border-radius: 50%; }
+  .acts { margin: 14px 16px 0; background: var(--surface); border-radius: 14px; overflow: hidden; }
+  .acts div { display: flex; justify-content: space-between; align-items: center; height: 48px; padding: 0 16px; font-size: 16px; }
+  .acts div + div { border-top: .5px solid var(--separator); }
+  .acts [data-i] { width: 20px; height: 20px; color: var(--label); }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <iframe class="behind" src="household-receipt.html" scrolling="no"></iframe>
+  <div class="scrim"></div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="ss">
+    <div class="grabber"></div>
+    <div class="hd"><div class="thumb"><i style="width:60%;margin:0 auto"></i><i></i><i></i><i style="width:70%"></i><i></i><i style="width:80%"></i><i></i></div><div class="t"><b>Apartment · November 2026</b><span>Receipt · PNG image</span></div><div class="x"><i data-i="close"></i></div></div>
+    <div class="apps"><div class="air"><i></i>AirDrop</div><div><i></i>Messages</div><div><i></i>Mail</div><div><i></i>Notes</div><div><i></i>More</div></div>
+    <div class="acts">
+      <div>Copy<i data-i="copy"></i></div>
+      <div>Save Image<i data-i="download"></i></div>
+      <div>Print<i data-i="print"></i></div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

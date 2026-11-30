@@ -6175,6 +6175,306 @@
         "note": "Draft card (MAZ-291, 2026-11-29) for the owner's review. The web purchase dialog's Receipt, repeat, trip page isn't built yet.",
         "followUp": "MAZ-291"
       }
+    },
+    {
+      "id": "iphone-household-receipt-button",
+      "view": "household Apartment with the Print receipt button in the navigation bar",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt-button."
+      }
+    },
+    {
+      "id": "iphone-trip-receipt-button",
+      "view": "shared trip Lisbon with the Print receipt button in the navigation bar",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-trip-receipt-button."
+      }
+    },
+    {
+      "id": "iphone-household-receipt",
+      "view": "receipt sheet for Apartment, November 2026: the top of the till receipt, the month picker, Receipt and Subtotals, Print, Save PDF, Excel",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt."
+      }
+    },
+    {
+      "id": "iphone-household-receipt-end",
+      "view": "Apartment's November receipt scrolled to the end: 14 items, the total, each member's share, settle up, the footer and barcode",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt."
+      }
+    },
+    {
+      "id": "iphone-household-receipt-subtotals",
+      "view": "Apartment's November Subtotals page: by category and by person, Add to PDF and print off",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-trip-receipt."
+      }
+    },
+    {
+      "id": "iphone-household-receipt-months",
+      "view": "Apartment's receipt with the month menu open: November 2026 back to March 2026",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt."
+      }
+    },
+    {
+      "id": "iphone-household-receipt-empty",
+      "view": "Apartment's receipt for June 2026, with no shared expenses: the empty receipt, the actions off",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt-empty."
+      }
+    },
+    {
+      "id": "iphone-trip-receipt",
+      "view": "receipt sheet for the whole Lisbon trip: lines in euros with their CAD amounts",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-trip-receipt."
+      }
+    },
+    {
+      "id": "iphone-receipt-printing",
+      "view": "the printing moment: November's receipt halfway out of the slot, the actions off until it's printed",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt."
+      }
+    },
+    {
+      "id": "iphone-receipt-share-sheet",
+      "view": "the system share sheet with Apartment's November receipt as a PNG: Copy, Save Image, Print",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt."
+      }
+    },
+    {
+      "id": "ipad-household-receipt-button",
+      "view": "iPad household Apartment with the Print receipt button in the toolbar",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt-button."
+      }
+    },
+    {
+      "id": "ipad-trip-receipt-button",
+      "view": "iPad shared trip Lisbon with the Print receipt button in the toolbar",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-trip-receipt-button."
+      }
+    },
+    {
+      "id": "ipad-household-receipt",
+      "view": "iPad receipt form sheet for Apartment, November 2026: the receipt beside the month, the Subtotals page switch, Print, Save PDF, Share image and Export for Excel",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-household-receipt."
+      }
+    },
+    {
+      "id": "ipad-trip-receipt",
+      "view": "iPad receipt form sheet for the whole Lisbon trip on Subtotals, added to the PDF and print",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "The web counterpart is web-trip-receipt."
+      }
+    },
+    {
+      "id": "web-household-receipt-button",
+      "view": "web household Apartment with Print receipt in the top bar",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "Desktop browser card; the native counterpart is iphone-household-receipt-button."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      }
+    },
+    {
+      "id": "web-trip-receipt-button",
+      "view": "web trip Lisbon with Print receipt in the top bar",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "Desktop browser card; the native counterpart is iphone-trip-receipt-button."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      }
+    },
+    {
+      "id": "web-household-receipt",
+      "view": "web receipt dialog for Apartment, November 2026, scrolled into the lines: month switcher, the Subtotals page checkbox, Print, Download PDF, image, Copy image, Download for Excel",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "Desktop browser card; the native counterpart is iphone-household-receipt."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      }
+    },
+    {
+      "id": "web-trip-receipt",
+      "view": "web receipt dialog for the whole Lisbon trip on Subtotals, added to the PDF and print",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "Desktop browser card; the native counterpart is iphone-trip-receipt."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      }
+    },
+    {
+      "id": "web-household-receipt-empty",
+      "view": "web receipt dialog for Apartment, June 2026, with no shared expenses: the actions off",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "Desktop browser card; the native counterpart is iphone-household-receipt-empty."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      }
+    },
+    {
+      "id": "web-receipt-print",
+      "view": "the browser's printed pages for Apartment's November receipt: black on white at 80 mm, carrying on to page 2",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-296",
+        "note": "Desktop browser card; the native counterpart is iphone-household-receipt."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-296",
+        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
+        "followUp": "MAZ-296"
+      }
     }
   ]
 }
