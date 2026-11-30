@@ -84,6 +84,7 @@ struct MotionTests {
         (.open, .selection), (.dismissRecap, .impact(weight: .light)), (.openRecap, .selection),
         (.dismissSuggestion, .impact(weight: .light)), (.pageYearReview, .selection),
         (.openShare, .impact(weight: .light)), (.shareCompleted, .success),
+        (.printFeed, .impact(flexibility: .rigid, intensity: 0.5)),
     ]
 
     @Test("whenHapticsListed_EveryCase_ShouldMapToTheTablesFeedback")

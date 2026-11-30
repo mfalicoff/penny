@@ -47,6 +47,8 @@ struct PrintedReceiptSheet: View {
     @State private var opens = 0
     @State private var completions = 0
     @State private var monthChanges = 0
+    /// The light tick as the paper feeds (iPhone only; none under Reduce Motion).
+    @State private var feedTicks = 0
 
     /// What was made for the period on screen.
     struct Made: Equatable {
@@ -104,6 +106,7 @@ struct PrintedReceiptSheet: View {
         .pennyHaptic(.openShare, trigger: opens)
         .pennyHaptic(.shareCompleted, trigger: completions)
         .pennyHaptic(.stepPeriod, trigger: monthChanges)
+        .pennyHaptic(.printFeed, trigger: feedTicks)
         .task(id: month) { await make() }
         .fileExporter(
             isPresented: Binding(get: { exporting != nil }, set: { if !$0 { exporting = nil } }),
@@ -594,6 +597,7 @@ struct PrintedReceiptSheet: View {
         }
         let run = printing
         fade = 1
+        if Self.ticksAsItFeeds { feedTicks += 1 }
         dropped = false
         feed = 0
         withAnimation(Motion.Easing.standard.animation(.emphasized)) {
@@ -684,5 +688,18 @@ struct PrintedReceiptButton: View {
         Button("Print receipt", systemImage: "receipt") { showing = true }
             .neutralToolbarGlyph()
             .accessibilityIdentifier("household.receipt")
+    }
+}
+
+extension PrintedReceiptSheet {
+    /// The paper's feed plays a light tick on iPhone (MAZ-296, owner decision 2026-11-30); iPads
+    /// mostly have no Taptic Engine. Under Reduce Motion there's no feed, so no tick, and the
+    /// system's System Haptics switch turns it off with every other haptic.
+    @MainActor static var ticksAsItFeeds: Bool {
+        #if canImport(UIKit)
+            UIDevice.current.userInterfaceIdiom == .phone
+        #else
+            false
+        #endif
     }
 }
