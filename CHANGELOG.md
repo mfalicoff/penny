@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.4.0](https://github.com/mfalicoff/penny/compare/v3.3.0...v3.4.0) (2026-11-30)
+
+
+### Features
+
+* print a receipt of a household's month or a whole trip ([#284](https://github.com/mfalicoff/penny/issues/284)) ([6985925](https://github.com/mfalicoff/penny/commit/6985925932ea3647f91e1d647963c6b7a727e5c0))
+* Receipt, repeat, trip for web purchases, Just me on the entry form, and reliable share-image tests ([#275](https://github.com/mfalicoff/penny/issues/275)) ([067b9cf](https://github.com/mfalicoff/penny/commit/067b9cfee4e16960691382ccf1f62bf77ab603cf))
+
+
+### Bug Fixes
+
+* centre the web receipt dialog cards in the window, and capture the iOS printing moment halfway ([709d39c](https://github.com/mfalicoff/penny/commit/709d39cce4dfd679927cc70351b30fc8343e3fea))
+* **ios:** drop the device name from Capture purchase's description ([#272](https://github.com/mfalicoff/penny/issues/272)) ([25b7f62](https://github.com/mfalicoff/penny/commit/25b7f62a956c5a2838c068eea1c5f01c7850b0c7))
+* **ios:** save Wallet automation captures that pass the amount as text ([#274](https://github.com/mfalicoff/penny/issues/274)) ([2a2db6b](https://github.com/mfalicoff/penny/commit/2a2db6b3f0f74156e402de5d1f38f93a54158122))
+* **ios:** settle provisional rates to newer provisional ones, and record the approved currency recurring adaptations ([#271](https://github.com/mfalicoff/penny/issues/271)) ([9cef4e6](https://github.com/mfalicoff/penny/commit/9cef4e61a26c2fa3cb0316cb9d454043dc9360e4))
+
 ## [3.3.0](https://github.com/mfalicoff/penny/compare/v3.2.0...v3.3.0) (2026-11-29)
 
 
