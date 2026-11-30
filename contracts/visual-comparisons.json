@@ -6274,9 +6274,14 @@
       "id": "iphone-receipt-printing",
       "view": "the printing moment: November's receipt halfway out of the slot, the actions off until it's printed",
       "native": {
-        "status": "blocked",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "The printing feed is built (motion.md, The household and trip receipt), but card captures run with animations off, so the half-fed paper can't be caught on the simulator. Holding the feed halfway needs a test control (follow-up on MAZ-296)."
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured with the feed held halfway by the Debug-only PENNY_TEST_RECEIPT_FEED_HOLD test control (0.5): the header out of the slot, the bottom edge still straight. The receipt’s text comes from the full-stack seed’s Maison household, as on the other receipt cards."
       },
       "web": {
         "status": "not-applicable",
@@ -6424,21 +6429,14 @@
         "note": "Desktop browser card; the native counterpart is iphone-household-receipt."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-296",
         "capture": "1440x860",
         "appearances": [
           "light",
           "dark"
         ],
-        "note": "The receipt's own text (names, amounts, the code from the name's first letters, the split note) comes from the data, as the card's sample does.",
-        "deviations": [
-          {
-            "summary": "The dialog is centred in the window, as every web dialog is; the card draws it centred in the content area beside the sidebar (Design decision follow-up on MAZ-296)",
-            "kind": "follow-up",
-            "ref": "MAZ-296"
-          }
-        ]
+        "note": "Redrawn with the dialog centred in the window, as every web dialog is (owner decision, 2026-11-30). The receipt’s own text (names, amounts, the code from the name’s first letters, the split note) comes from the data, as the card’s sample does."
       }
     },
     {
@@ -6450,21 +6448,14 @@
         "note": "Desktop browser card; the native counterpart is iphone-trip-receipt."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-296",
         "capture": "1440x860",
         "appearances": [
           "light",
           "dark"
         ],
-        "note": "The receipt's own text (names, amounts, the code from the name's first letters, the split note) comes from the data, as the card's sample does.",
-        "deviations": [
-          {
-            "summary": "The dialog is centred in the window, as every web dialog is; the card draws it centred in the content area beside the sidebar (Design decision follow-up on MAZ-296)",
-            "kind": "follow-up",
-            "ref": "MAZ-296"
-          }
-        ]
+        "note": "Redrawn with the dialog centred in the window, as every web dialog is (owner decision, 2026-11-30). The receipt’s own text (names, amounts, the code from the name’s first letters, the split note) comes from the data, as the card’s sample does."
       }
     },
     {
@@ -6476,20 +6467,14 @@
         "note": "Desktop browser card; the native counterpart is iphone-household-receipt-empty."
       },
       "web": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-296",
         "capture": "1440x860",
         "appearances": [
           "light",
           "dark"
         ],
-        "deviations": [
-          {
-            "summary": "The dialog is centred in the window, as every web dialog is; the card draws it centred in the content area beside the sidebar (Design decision follow-up on MAZ-296)",
-            "kind": "follow-up",
-            "ref": "MAZ-296"
-          }
-        ]
+        "note": "Redrawn with the dialog centred in the window, as every web dialog is (owner decision, 2026-11-30). The receipt’s own text (names, amounts, the code from the name’s first letters, the split note) comes from the data, as the card’s sample does."
       }
     },
     {

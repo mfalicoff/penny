@@ -130,12 +130,14 @@ class CardTestCase: PennyUITestCase {
     /// `defaults` adds preferences to the launch, such as the crash report choices (MAZ-129).
     /// `today` moves the app's day (the recap cards are drawn in the first days of November,
     /// MAZ-292), and `notification` opens a notification payload as if tapped, the first time Penny
-    /// returns from the background (so sign-in finishes on Home first).
+    /// returns from the background (so sign-in finishes on Home first). `receiptFeedHold` stops the
+    /// printed receipt's feed partway (`iphone-receipt-printing`).
     @MainActor
     func card(
         _ id: String, freshSeedPerAppearance: Bool = false, followsSystem: Bool = false,
         standInFaceID: Bool = false, portrait: Bool = false, note: String? = nil, defaults: [String: Any] = [:],
         today: String? = nil, notification: String? = nil, now: String? = nil, captures: String? = nil,
+        receiptFeedHold: Double? = nil,
         prepare: ((Stack, SeedContext?) async throws -> Void)? = nil,
         open: (CardContext) async throws -> Void
     ) async throws {
@@ -168,6 +170,7 @@ class CardTestCase: PennyUITestCase {
             if let today { options.today = today }
             if let now { options.now = now }
             options.captures = signsIn ? captures : nil
+            options.receiptFeedHold = receiptFeedHold
             options.notificationOnResume = notification
             // A card that shows System selected is drawn in each appearance: System shows it.
             if followsSystem { options.systemAppearance = appearance }
