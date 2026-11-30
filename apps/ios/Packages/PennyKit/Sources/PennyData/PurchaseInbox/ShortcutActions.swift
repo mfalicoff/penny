@@ -179,11 +179,18 @@ public struct ShortcutActions: Sendable {
     /// "12,34 €", "ARS 23,400.00"), and a merchant or card that may be empty. A bare number or a
     /// shared symbol ("$", "¥", "kr") reads as the ledger's currency when it's one of them, else
     /// `regionCurrency` (the iPhone's region, which formats the amount).
+    ///
+    /// `amountValue` is the optional Currency parameter: when Shortcuts fills it with a non-zero
+    /// amount, Penny uses it before the text. Its currency falls back to the text's, then to the
+    /// preferred ones. When the amount is the problem, the refusal carries what came in
+    /// (`CaptureInput`) for Settings › Shortcuts.
     @discardableResult
     public func capture(
-        merchant: String?, amountText: String?, card: String?, regionCurrency: String?, at date: Date? = nil
+        merchant: String?, amountText: String?, amountValue: Decimal? = nil, valueCurrency: String? = nil,
+        card: String?, regionCurrency: String?, locale: Locale = .current, at date: Date? = nil
     ) async throws(ShortcutRefusal) -> CapturedPurchase {
-        try await reporting { () async throws(ShortcutRefusal) -> CapturedPurchase in
+        let input = CaptureInput(text: amountText, value: amountValue, valueCurrency: valueCurrency)
+        return try await reporting(input) { () async throws(ShortcutRefusal) -> CapturedPurchase in
             let scope = try await scope()
             var preferred: [String] = []
             let engine = await ledgers.engine(for: scope)
@@ -191,9 +198,15 @@ public struct ShortcutActions: Sendable {
                 preferred.append(ledger.currency.rawValue)
             }
             if let regionCurrency { preferred.append(regionCurrency) }
-            guard let amountText, let parsed = CaptureAmountText.parse(amountText, preferred: preferred) else {
-                throw .unreadableAmount
+            let parsed = amountText.flatMap { CaptureAmountText.parse($0, preferred: preferred, locale: locale) }
+            if let amountValue, amountValue != 0 {
+                let code =
+                    [valueCurrency?.uppercased(), parsed?.currency, preferred.first].lazy
+                    .compactMap(\.self).first(where: Currencies.isCurrency) ?? "USD"
+                return try await queue(
+                    merchant: merchant ?? "", amount: amountValue, currency: code, card: card, at: date, for: scope)
             }
+            guard let parsed else { throw .unreadableAmount }
             return try await queue(
                 merchant: merchant ?? "", amount: parsed.amount, currency: parsed.currency, card: card, at: date,
                 for: scope)
@@ -212,15 +225,19 @@ public struct ShortcutActions: Sendable {
         }
     }
 
-    private func reporting(_ work: () async throws(ShortcutRefusal) -> CapturedPurchase)
-        async throws(ShortcutRefusal) -> CapturedPurchase
-    {
+    /// `input`: what the automation gave for the amount, kept with an amount refusal.
+    private func reporting(
+        _ input: CaptureInput? = nil, _ work: () async throws(ShortcutRefusal) -> CapturedPurchase
+    ) async throws(ShortcutRefusal) -> CapturedPurchase {
         do {
             let purchase = try await work()
             await reported(.saved)
             return purchase
         } catch {
-            await reported(.refused(error))
+            switch error {
+            case .unreadableAmount, .notPositive: await reported(.refused(error, received: input))
+            default: await reported(.refused(error))
+            }
             throw error
         }
     }
