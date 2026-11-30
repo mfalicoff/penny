@@ -328,16 +328,16 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `web-trip-receipt` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-trip-receipt`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-household-receipt-empty` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt-empty`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-receipt-print` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt`; the browser journeys are MAZ-96 | Not applicable to native |
-| `iphone-notification-settings` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `iphone-notification-setup-wallet` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `iphone-notification-setup-wealthsimple` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `iphone-notification-setup-other` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `iphone-notification-inbox` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `iphone-notification-merged` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `iphone-notification-skipped` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Matches |
-| `ipad-notification-settings` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `ipad-notification-inbox` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
-| `ipad-notification-skipped` | `NotificationCardTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Matches |
+| `iphone-notification-settings` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `iphone-notification-setup-wallet` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `iphone-notification-setup-wealthsimple` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `iphone-notification-setup-other` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `iphone-notification-inbox` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `iphone-notification-merged` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `iphone-notification-skipped` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Matches |
+| `ipad-notification-settings` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `ipad-notification-inbox` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
+| `ipad-notification-skipped` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Matches |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 
