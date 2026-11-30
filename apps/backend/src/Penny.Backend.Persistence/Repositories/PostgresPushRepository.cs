@@ -293,7 +293,15 @@ public sealed class PostgresPushRepository(NpgsqlDataSource source) : IPushRepos
                 .OrderBy(row => row.Token)
                 .Take(limit)
                 .ToListAsync(cancellationToken)
-        ).Select(row => new PushDispatch(outboxId, row.Token, row.Provider, row.Environment, row.Attempts + 1)).ToList();
+        )
+            .Select(row => new PushDispatch(
+                outboxId,
+                row.Token,
+                row.Provider,
+                row.Environment,
+                row.Attempts + 1
+            ))
+            .ToList();
         if (dispatches.Count == 0)
             await SettleAsync(context, outboxId, leaseToken, now, cancellationToken);
         else
