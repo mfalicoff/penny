@@ -22,19 +22,25 @@ The tests run the handler on Node with fake messages and a fake Penny. The signa
 
 ## Deploy
 
+Merging a change under `apps/email-worker/` to `master` deploys the Worker from CI: the deploy job in `.github/workflows/email-worker.yml` runs `npm run deploy` once the checks in the same run pass, in the `production` GitHub environment. That job is the only place CI holds Cloudflare credentials (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`). `wrangler.toml` keeps `example.com` placeholders, so CI passes the real `PENNY_ORIGIN` and `RECEIPT_DOMAIN` from the environment's variables of the same names with `--var`, and refuses to deploy without them. The Worker's secrets are never in CI: set them once with `wrangler secret put` (they survive deploys). A run of the workflow on `master` from the Actions tab redeploys without a change.
+
+First setup, and the manual fallback:
+
 1. Put the receipts subdomain (for example `receipts.example.com`) on Cloudflare, enable **Email Routing** for it and let it create the MX records. Use a subdomain that receives nothing else.
 2. Make Penny's `/api/inbound-mail` reachable from the Worker without exposing it on the public web hostname. Recommended: a Cloudflare Tunnel (`cloudflared`) to a separate internal hostname that routes only to the API. Alternatively, a hostname protected by Cloudflare Access with a service token (set `CF_ACCESS_CLIENT_ID` and `CF_ACCESS_CLIENT_SECRET`).
 3. On Penny, set `InboundMail__Enabled=true`, `InboundMail__Domain` and `InboundMail__WebhookSecret` (`openssl rand -base64 32`).
-4. Edit `wrangler.toml` (`PENNY_ORIGIN`, `RECEIPT_DOMAIN`), then:
+4. Set the Worker's secret, then deploy, either from CI (set `PENNY_ORIGIN` and `RECEIPT_DOMAIN` on the `production` environment and merge or run the workflow) or by hand:
 
    ```bash
    cd apps/email-worker
    npx wrangler secret put PENNY_WEBHOOK_SECRET   # the same value as InboundMail__WebhookSecret
-   npx wrangler deploy
+   npx wrangler deploy --var PENNY_ORIGIN:https://penny-inbound.example.com --var RECEIPT_DOMAIN:receipts.example.com
    ```
 
+   (Editing `PENNY_ORIGIN` and `RECEIPT_DOMAIN` in your local `wrangler.toml` instead of `--var` works too; don't commit them.)
+
 5. In Email Routing, add a **catch-all** rule that sends to the `penny-receipt-email` Worker.
-6. Keep Workers observability off (it is off in `wrangler.toml`), use an API token scoped to this Worker and zone, turn on 2FA, and set a usage or billing alert for the Worker.
+6. Keep Workers observability off (it is off in `wrangler.toml`), use an API token scoped to Workers Scripts on this account, turn on 2FA, and set a usage or billing alert for the Worker.
 
 Rotating the secret: set the new value on Penny and the Worker at about the same time; mail in between is retried by the sender.
 
