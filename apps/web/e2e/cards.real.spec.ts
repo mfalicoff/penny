@@ -1514,12 +1514,12 @@ const cards: Record<string, Card> = {
   "ipad-trip-receipt-button": { skip: { status: "not-applicable", note: "Native draft card (MAZ-296, 2026-11-29), for the owner's review; the web's is web-trip-receipt-button." } },
   "ipad-household-receipt": { skip: { status: "not-applicable", note: "Native draft card (MAZ-296, 2026-11-29), for the owner's review; the web's is web-household-receipt." } },
   "ipad-trip-receipt": { skip: { status: "not-applicable", note: "Native draft card (MAZ-296, 2026-11-29), for the owner's review; the web's is web-trip-receipt." } },
-  "web-household-receipt-button": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-296, 2026-11-29): the household and trip receipt isn't built yet." } },
-  "web-trip-receipt-button": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-296, 2026-11-29): the household and trip receipt isn't built yet." } },
-  "web-household-receipt": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-296, 2026-11-29): the household and trip receipt isn't built yet." } },
-  "web-trip-receipt": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-296, 2026-11-29): the household and trip receipt isn't built yet." } },
-  "web-household-receipt-empty": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-296, 2026-11-29): the household and trip receipt isn't built yet." } },
-  "web-receipt-print": { skip: { status: "not-built", note: "Drafted for the owner's review (MAZ-296, 2026-11-29): the household and trip receipt isn't built yet." } },
+  "web-household-receipt-button": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
+  "web-trip-receipt-button": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
+  "web-household-receipt": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
+  "web-trip-receipt": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
+  "web-household-receipt-empty": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
+  "web-receipt-print": { skip: { status: "blocked", note: "Built (MAZ-296). The seeded scenarios have no household or trip with the receipt cards' sample, so the card is captured against that sample by e2e/household-receipt.spec.ts (PENNY_MAZ296_CAPTURES=<dir>)." } },
 };
 
 /**

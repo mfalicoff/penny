@@ -129,7 +129,7 @@
     },
     {
       "file": "receipt.json",
-      "sha256": "c35c00de1f2d164b18675c7a189bc75879c6efbb42824ecfb1f10ff96d6f4723",
+      "sha256": "5cee054fdd8255b89dc8344e515d452a842e034491573c4fc57b0ec44d2f4497",
       "generatedBy": "apps/web/scripts/fixtures/generate-golden.ts",
       "consumers": {
         "typescript": [

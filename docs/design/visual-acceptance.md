@@ -558,6 +558,10 @@ Open questions for the owner:
 1. **A printing haptic.** The cards play one `.impact(weight: .light)` as the sheet opens, as any sheet does. A "printer rattle" (three light ticks while the paper feeds) would be fun, but breaks Haptics' one-haptic-per-action rule. Drawn without it.
 2. **The paper in dark mode** stays paper (a touch dimmer), because it's the image that's shared. Say if it should turn dark instead.
 
+**Built (MAZ-296, 2026-11-30).** The owner approved the cards (#278), and the receipt is built on iOS and the web as drawn, without the rattle and with the paper staying paper in dark. Both apps compute it with the shared rule `householdReceipt` (apps/web/src/domain/receipt.ts, golden cases in `contracts/fixtures/receipt.json`, Swift `HouseholdReceipt`). The Excel file is `receiptCsv` from the same rule, in the entries CSV's format, made on the device with no new endpoint. iOS draws the image and the PDF on the CPU, as the year-in-review image does. The web's PDF is written in the browser with no new dependency.
+- **iOS:** captured on the iPhone 18 Pro and iPad Pro 11-inch (M5) simulators (iOS 27, iPad in landscape), light and dark, on the full-stack seed's Maison household and Lisbon trip. Thirteen cards match. `iphone-receipt-printing` stays blocked: captures run with animations off, so the half-fed paper can't be caught (follow-up on MAZ-296).
+- **Web:** captured at 1440×860, light and dark. The two button cards and `web-receipt-print` match. The three dialog cards deviate only in where the dialog sits: centred in the window, as every web dialog is, not in the content area (a Design decision follow-up on MAZ-296).
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:

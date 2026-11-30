@@ -215,6 +215,37 @@ final class HouseholdJourneyTests: PennyUITestCase {
         try penny.wait(for: IDs.startError, timeout: 20)
         screenshot("invite-expired")
     }
+    /// The household receipt (MAZ-296): the receipt button opens this month's till receipt with the
+    /// expense, its total and Settle up; Subtotals shows the other slip; the actions are enabled.
+    @MainActor
+    func test_whenAHouseholdHasExpenses_Receipt_ShouldPrintTheMonth() async throws {
+        let stack = try await stack()
+        let alex = try await makeAccount("receipt")
+        let household = try await stack.createHousehold(token: alex.token, name: "Receipt \(Device.name)")
+        // Dated on the app's today (the stack's pinned clock), so the receipt opens on its month.
+        _ = try await stack.createExpense(
+            token: alex.token, household: household, payer: alex.userID, title: "Groceries", cents: 4200,
+            date: Stack.defaultToday)
+        let penny = try await launch()
+        try penny.signIn(email: alex.email, password: alex.password)
+
+        try penny.openShared()
+        try penny.waitAfterRefresh(for: IDs.row(household), on: AccessibilityID.Screen.shared)
+        try penny.tap(IDs.row(household), opening: AccessibilityID.Screen.household)
+        try penny.tap(AccessibilityID.HouseholdReceipt.button, opening: AccessibilityID.HouseholdReceipt.screen)
+        let paper = try penny.wait(for: AccessibilityID.HouseholdReceipt.paper, timeout: 20)
+        let value = paper.value as? String ?? ""
+        XCTAssertTrue(value.contains("1 items"), value)
+        XCTAssertTrue(value.contains("42.00"), value)
+        XCTAssertTrue(penny.element(AccessibilityID.HouseholdReceipt.savePDF).isEnabled)
+        screenshot("household-receipt")
+        try penny.selectSegment("Subtotals", in: AccessibilityID.HouseholdReceipt.slip)
+        try penny.wait(for: AccessibilityID.HouseholdReceipt.subtotalsPage)
+        XCTAssertEqual(try penny.wait(for: AccessibilityID.HouseholdReceipt.paper).label, "Subtotals")
+        screenshot("household-receipt-subtotals")
+        try penny.tap(AccessibilityID.HouseholdReceipt.close)
+        try penny.waitForAbsence(of: AccessibilityID.HouseholdReceipt.screen)
+    }
 }
 
 @MainActor

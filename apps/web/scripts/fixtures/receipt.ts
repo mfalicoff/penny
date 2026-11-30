@@ -48,10 +48,10 @@ export function receipts(generator: string) {
     expense("2026-10-08", "Apartment in Alfama", 36800, "u-max", stay, lisbon),
     expense("2026-11-03", "Travel insurance", 2240, "u-mira", health, lisbon),
     expense("2026-11-14", "Tram 28 day passes", 4224, "u-mira", transport, lisbon, { originalAmount: 2760, originalCurrency: "EUR", rate: "1.5304" }),
-    expense("2026-11-15", "Dinner in Bairro Alto", 21728, "u-max", food, lisbon, { originalAmount: 14200, originalCurrency: "EUR", rate: "1.5301" }),
+    expense("2026-11-15", "Dinner in Bairro Alto", 21728, "u-max", food, lisbon, { originalAmount: 14200, originalCurrency: "EUR", rate: "1.53015" }),
     expense("2026-11-16", "Sintra train", 2940, "u-sam", transport, lisbon, { originalAmount: 1920, originalCurrency: "EUR", rate: "1.5313" }),
-    expense("2026-11-17", "Fado night", 14688, "u-jo", fun, lisbon, { originalAmount: 9600, originalCurrency: "EUR", rate: "1.5300" }),
-    expense("2026-11-18", "Pingo Doce", 5932, "u-mira", groceries, lisbon, { originalAmount: 3877, originalCurrency: "EUR", rate: "1.5300" }),
+    expense("2026-11-17", "Fado night", 14688, "u-jo", fun, lisbon, { originalAmount: 9600, originalCurrency: "EUR", rate: "1.53" }),
+    expense("2026-11-18", "Pingo Doce", 5932, "u-mira", groceries, lisbon, { originalAmount: 3877, originalCurrency: "EUR", rate: "1.53" }),
   ];
   const lisbonMembers = [{ userId: "u-max", name: "Max" }, { userId: "u-sam", name: "Sam" }, { userId: "u-mira", name: "Mira" }, { userId: "u-jo", name: "Jo" }];
   const inputs: { name: string; input: ReceiptInput }[] = [

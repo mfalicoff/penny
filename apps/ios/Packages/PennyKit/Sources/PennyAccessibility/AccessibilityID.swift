@@ -493,6 +493,7 @@ public enum AccessibilityID {
         + Monitoring.all
         + Recap.all
         + YearReview.all
+        + HouseholdReceipt.all
         + Currencies.all
         + SharedCurrencies.all
         + PurchaseInbox.all

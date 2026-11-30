@@ -796,3 +796,106 @@ public struct SharedCurrencyFixture: Codable, Equatable, Sendable {
         public var expected: [ViewRow]
     }
 }
+
+/// receipt.json (MAZ-296): the household and trip receipt and its CSV (`householdReceipt` and
+/// `receiptCsv` in apps/web/src/domain/receipt.ts).
+public struct ReceiptFixture: Codable, Equatable, Sendable {
+    public var generator: String
+    public var description: String
+    public var cases: [Case]
+
+    public struct Case: Codable, Equatable, Sendable {
+        public var name: String
+        public var input: Input
+        public var expected: Receipt
+        public var csv: String
+    }
+
+    public struct Member: Codable, Equatable, Sendable {
+        public var userId: String
+        public var name: String
+    }
+
+    public struct Split: Codable, Equatable, Sendable {
+        public var userId: String
+        public var amountCents: Int64
+    }
+
+    public struct Category: Codable, Equatable, Sendable {
+        public var name: String
+    }
+
+    public struct Expense: Codable, Equatable, Sendable {
+        public var id: String
+        public var date: String
+        public var title: String
+        public var totalCents: Int64
+        public var payerUserId: String
+        public var splits: [Split]
+        public var category: Category
+        public var deletedAt: String?
+        public var originalAmount: Int64?
+        public var originalCurrency: String?
+        public var rate: String?
+    }
+
+    public struct Transfer: Codable, Equatable, Sendable {
+        public var fromUserId: String
+        public var toUserId: String
+        public var amountCents: Int64
+        public var month: String?
+    }
+
+    public struct Input: Codable, Equatable, Sendable {
+        public var currency: String
+        public var members: [Member]
+        public var expenses: [Expense]
+        public var reimbursements: [Transfer]
+        public var month: String?
+    }
+
+    public struct Original: Codable, Equatable, Sendable {
+        public var amount: Int64
+        public var currency: String
+    }
+
+    public struct Line: Codable, Equatable, Sendable {
+        public var expenseId: String
+        public var date: String
+        public var title: String
+        public var amountCents: Int64
+        public var payerUserId: String
+        public var evenSplit: Bool
+        public var original: Original?
+    }
+
+    public struct Subtotal: Codable, Equatable, Sendable {
+        public var name: String
+        public var amountCents: Int64
+        public var percent: Int
+    }
+
+    public struct Person: Codable, Equatable, Sendable {
+        public var userId: String
+        public var paidCents: Int64
+        public var shareCents: Int64
+        public var netCents: Int64
+    }
+
+    public struct Payment: Codable, Equatable, Sendable {
+        public var fromUserId: String
+        public var toUserId: String
+        public var amountCents: Int64
+    }
+
+    public struct Receipt: Codable, Equatable, Sendable {
+        public var currency: String
+        public var month: String?
+        public var lines: [Line]
+        public var totalCents: Int64
+        public var shares: [Split]
+        public var settle: [Payment]
+        public var categories: [Subtotal]
+        public var people: [Person]
+    }
+}

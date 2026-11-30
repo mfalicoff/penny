@@ -93,6 +93,7 @@ struct HouseholdPage: View {
     @State private var form: SharedFormRequest?
     @State private var payment: PaymentRequest?
     @State private var inviting = false
+    @State private var printingReceipt = false
     @State private var renaming = false
     @State private var newName = ""
     @State private var confirm: Confirmation?
@@ -296,6 +297,11 @@ struct HouseholdPage: View {
                     ToolbarItem(placement: .besideBack) { HouseholdMonthPicker(model: model) }
                 }
             }
+            // MAZ-296: the receipt button, always there once the household has loaded
+            // (`*-household-receipt-button`, `*-trip-receipt-button`).
+            if model.household != nil {
+                ToolbarItem(placement: .primaryAction) { PrintedReceiptButton(showing: $printingReceipt) }
+            }
             if showsHistoryButton {
                 ToolbarItem(placement: .primaryAction) {
                     NavigationLink(value: DetailRoute.householdHistory(householdID: model.id)) {
@@ -344,6 +350,11 @@ struct HouseholdPage: View {
         }
         .sheet(isPresented: $inviting, onDismiss: { Task { await model.refresh() } }) {
             InviteEntrySheet(model: model).environment(shell)
+        }
+        .sheet(isPresented: $printingReceipt) {
+            PrintedReceiptSheet(model: model, month: MonthKey(shell.today))
+                .environment(shell)
+                .presentationSizing(.page)
         }
         .alert("Rename household", isPresented: $renaming) {
             TextField("Name", text: $newName)

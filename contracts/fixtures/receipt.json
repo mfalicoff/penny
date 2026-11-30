@@ -1834,7 +1834,7 @@
             ],
             "originalAmount": 14200,
             "originalCurrency": "EUR",
-            "rate": "1.5301"
+            "rate": "1.53015"
           },
           {
             "id": "e23",
@@ -1896,7 +1896,7 @@
             ],
             "originalAmount": 9600,
             "originalCurrency": "EUR",
-            "rate": "1.5300"
+            "rate": "1.53"
           },
           {
             "id": "e25",
@@ -1927,7 +1927,7 @@
             ],
             "originalAmount": 3877,
             "originalCurrency": "EUR",
-            "rate": "1.5300"
+            "rate": "1.53"
           }
         ],
         "reimbursements": [
@@ -2135,7 +2135,7 @@
           }
         ]
       },
-      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate,Max share,Sam share,Mira share,Jo share\r\n2026-10-02,Flights,Transport,Sam,824.00,CAD,,,,206.00,206.00,206.00,206.00\r\n2026-10-08,Apartment in Alfama,Stay,Max,368.00,CAD,,,,92.00,92.00,92.00,92.00\r\n2026-11-03,Travel insurance,Health,Mira,22.40,CAD,,,,5.60,5.60,5.60,5.60\r\n2026-11-13,Past\u00e9is de Bel\u00e9m,Food & drinks,Jo,28.16,CAD,18.40,EUR,1.5304,7.04,7.04,7.04,7.04\r\n2026-11-14,Tram 28 day passes,Transport,Mira,42.24,CAD,27.60,EUR,1.5304,10.56,10.56,10.56,10.56\r\n2026-11-15,Dinner in Bairro Alto,Food & drinks,Max,217.28,CAD,142.00,EUR,1.5301,54.32,54.32,54.32,54.32\r\n2026-11-16,Sintra train,Transport,Sam,29.40,CAD,19.20,EUR,1.5313,7.35,7.35,7.35,7.35\r\n2026-11-17,Fado night,Fun,Jo,146.88,CAD,96.00,EUR,1.5300,36.72,36.72,36.72,36.72\r\n2026-11-18,Pingo Doce,Groceries,Mira,59.32,CAD,38.77,EUR,1.5300,14.83,14.83,14.83,14.83\r\n"
+      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate,Max share,Sam share,Mira share,Jo share\r\n2026-10-02,Flights,Transport,Sam,824.00,CAD,,,,206.00,206.00,206.00,206.00\r\n2026-10-08,Apartment in Alfama,Stay,Max,368.00,CAD,,,,92.00,92.00,92.00,92.00\r\n2026-11-03,Travel insurance,Health,Mira,22.40,CAD,,,,5.60,5.60,5.60,5.60\r\n2026-11-13,Past\u00e9is de Bel\u00e9m,Food & drinks,Jo,28.16,CAD,18.40,EUR,1.5304,7.04,7.04,7.04,7.04\r\n2026-11-14,Tram 28 day passes,Transport,Mira,42.24,CAD,27.60,EUR,1.5304,10.56,10.56,10.56,10.56\r\n2026-11-15,Dinner in Bairro Alto,Food & drinks,Max,217.28,CAD,142.00,EUR,1.53015,54.32,54.32,54.32,54.32\r\n2026-11-16,Sintra train,Transport,Sam,29.40,CAD,19.20,EUR,1.5313,7.35,7.35,7.35,7.35\r\n2026-11-17,Fado night,Fun,Jo,146.88,CAD,96.00,EUR,1.53,36.72,36.72,36.72,36.72\r\n2026-11-18,Pingo Doce,Groceries,Mira,59.32,CAD,38.77,EUR,1.53,14.83,14.83,14.83,14.83\r\n"
     },
     {
       "name": "a settled trip has nothing to settle",
