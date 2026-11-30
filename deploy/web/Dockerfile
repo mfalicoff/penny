@@ -5,7 +5,7 @@
 # Build context: the repository root (apps/web imports ../../design-kit).
 #   docker buildx build --platform linux/amd64,linux/arm64 -f deploy/web/Dockerfile -t penny-web .
 
-ARG NODE_IMAGE=docker.io/library/node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1
+ARG NODE_IMAGE=docker.io/library/node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
 ARG NGINX_IMAGE=docker.io/nginxinc/nginx-unprivileged:1.31.7-alpine@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
 
 # Static assets are architecture independent: build them once, natively.

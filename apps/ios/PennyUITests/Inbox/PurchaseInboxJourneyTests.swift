@@ -337,6 +337,8 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         XCTAssertTrue(
             note.label.contains("Penny couldn't read the purchase's amount."),
             "Settings tells the refusal: \(note.label)")
+        // And what the automation gave, so the owner can report the exact text.
+        XCTAssertTrue(note.label.contains("Received: «not an amount»"), "Settings shows the text: \(note.label)")
         screenshot("shortcuts-capture-problem")
     }
 

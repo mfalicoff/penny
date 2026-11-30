@@ -42,8 +42,13 @@ async function scan(page: Page, label: string) {
     .filter((item) => item.scan === label && item.projects.includes(layout) && !item.except?.includes(test.info().project.name))
     .map((item) => item.rule)
     .sort();
+  // What axe flagged, so a CI failure names the elements without a rerun under PENNY_A11Y_REPORT.
+  const flagged = result.violations
+    .filter((violation) => !expected.includes(violation.id))
+    .flatMap((violation) => violation.nodes.map((node) => `\n  ${violation.id} ${node.target.join(" ")}: ${(node.failureSummary ?? "").replace(/\s+/g, " ")}`))
+    .join("");
   // Soft, so one scan reports every page.
-  expect.soft(found, `${label}: axe violations (known: ${expected.join(", ") || "none"})`).toEqual(expected);
+  expect.soft(found, `${label}: axe violations (known: ${expected.join(", ") || "none"})${flagged}`).toEqual(expected);
   expect(result.passes.length, `${label}: axe ran its checks`).toBeGreaterThan(10);
 }
 

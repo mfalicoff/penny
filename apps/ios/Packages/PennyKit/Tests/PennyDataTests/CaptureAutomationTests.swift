@@ -55,9 +55,113 @@ struct CaptureAutomationTests {
         #expect(parsed.currency == currency)
     }
 
+    /// The forms a Transaction's Amount takes as text on a Canadian iPhone (the bug of 2026-11-30)
+    /// and in the other languages Penny's people use: symbols or codes on either side, "$ CA" and
+    /// "$US" as French writes them, no-break, narrow no-break and thin spaces, direction marks, a
+    /// Unicode minus and parentheses.
+    @Test(
+        "whenTheAutomationGivesItsAmountInAnyLanguage_CaptureAmountText_ShouldReadTheAmountAndCurrency",
+        arguments: [
+            // en-CA: a bare "$" is the Canadian dollar on a CAD ledger.
+            ("$12.34", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("CA$12.34", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("$12.34 CAD", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("US$5.00", ["CAD"], "en_CA", "5", "USD"),
+            ("$1,234.56", ["CAD"], "en_CA", "1234.56", "CAD"),
+            ("C$ 12.34", ["USD"], "en_CA", "12.34", "CAD"),
+            ("\u{200E}$12.34\u{200E}", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("\u{2212}$12.34", ["CAD"], "en_CA", "-12.34", "CAD"),
+            ("($12.34)", ["CAD"], "en_CA", "-12.34", "CAD"),
+            ("12.34", ["CAD"], "en_CA", "12.34", "CAD"),
+            // fr-CA: the symbol after, "," for decimals, no-break spaces group.
+            ("12,34 $", ["CAD"], "fr_CA", "12.34", "CAD"),
+            ("12,34\u{00A0}$", ["CAD"], "fr_CA", "12.34", "CAD"),
+            ("1\u{00A0}234,56\u{00A0}$", ["CAD"], "fr_CA", "1234.56", "CAD"),
+            ("1 234,56 $", ["CAD"], "fr_CA", "1234.56", "CAD"),
+            ("12,34 $ CA", ["USD"], "fr_CA", "12.34", "CAD"),
+            ("12,34\u{00A0}$\u{00A0}CA", ["USD"], "fr_CA", "12.34", "CAD"),
+            ("5,00\u{00A0}$\u{00A0}US", ["CAD"], "fr_CA", "5", "USD"),
+            ("-12,34\u{00A0}$", ["CAD"], "fr_CA", "-12.34", "CAD"),
+            ("\u{2212}12,34\u{00A0}$", ["CAD"], "fr_CA", "-12.34", "CAD"),
+            ("12,34", ["CAD"], "fr_CA", "12.34", "CAD"),
+            // en-US: a Canadian card abroad.
+            ("CA$12.34", ["USD"], "en_US", "12.34", "CAD"),
+            ("$12.34", ["USD"], "en_US", "12.34", "USD"),
+            ("$1,234.56", [], "en_US", "1234.56", "USD"),
+            ("-$5.00", ["USD"], "en_US", "-5", "USD"),
+            // fr-FR: narrow no-break spaces group, "$CA" after the number.
+            ("12,34\u{00A0}$CA", ["EUR"], "fr_FR", "12.34", "CAD"),
+            ("1\u{202F}234,56\u{00A0}$CA", ["EUR"], "fr_FR", "1234.56", "CAD"),
+            ("1\u{202F}234,56\u{00A0}$US", ["EUR"], "fr_FR", "1234.56", "USD"),
+            ("1\u{202F}234,56\u{00A0}€", ["CAD"], "fr_FR", "1234.56", "EUR"),
+            ("12,34\u{2009}€", ["CAD"], "fr_FR", "12.34", "EUR"),
+            // de-DE: "." groups, the symbol after.
+            ("1.234,56\u{00A0}CA$", ["EUR"], "de_DE", "1234.56", "CAD"),
+            ("1.234,56\u{00A0}€", ["CAD"], "de_DE", "1234.56", "EUR"),
+            ("12,34 $", ["CAD"], "de_DE", "12.34", "CAD"),
+            ("-1.234,56\u{00A0}€", [], "de_DE", "-1234.56", "EUR"),
+            ("EUR 12,34", ["CAD"], "de_DE", "12.34", "EUR"),
+            ("£5.00", ["CAD"], "en_CA", "5", "GBP"),
+        ] as [(String, [String], String, String, String)])
+    func readsEveryLanguage(text: String, preferred: [String], locale: String, amount: String, currency: String)
+        throws
+    {
+        let parsed = try #require(
+            CaptureAmountText.parse(text, preferred: preferred, locale: Locale(identifier: locale)))
+        #expect(parsed.amount == Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX")))
+        #expect(parsed.currency == currency)
+    }
+
+    /// The iOS 27 notification automation passes a notification's Body: a wallet's is just the
+    /// amount ("$12.34"); a bank app's is a sentence. Made-up amounts.
+    @Test(
+        "whenTheAmountIsANotificationsBody_CaptureAmountText_ShouldReadTheFirstAmountInIt",
+        arguments: [
+            ("$12.34", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("You spent $12.34 with your credit card.", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("You paid $12.34 at Café Olimpico", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("$12.34 with Apple Pay", ["CAD"], "en_CA", "12.34", "CAD"),
+            ("Purchase of CA$12.34 approved", ["USD"], "en_US", "12.34", "CAD"),
+            ("Visa 4412: $1,234.56 at Esso", ["CAD"], "en_CA", "1234.56", "CAD"),
+            ("Card ··4412 · US$5.00 at a store", ["CAD"], "en_CA", "5", "USD"),
+            ("Refund of ($12.34) to your card", ["CAD"], "en_CA", "-12.34", "CAD"),
+            ("Achat de 12,34 $ chez Boulangerie", ["CAD"], "fr_CA", "12.34", "CAD"),
+            ("Vous avez dépensé 1\u{00A0}234,56\u{00A0}$ avec votre carte.", ["CAD"], "fr_CA", "1234.56", "CAD"),
+            ("Paiement de 5,00 $ US chez Amazon", ["CAD"], "fr_CA", "5", "USD"),
+            ("Paiement de 12,34\u{00A0}€ chez Monoprix", ["CAD"], "fr_FR", "12.34", "EUR"),
+            ("Zahlung über 1.234,56\u{00A0}€ bei Rewe", ["EUR"], "de_DE", "1234.56", "EUR"),
+            ("Total 12.34 at Esso", ["CAD"], "en_CA", "12.34", "CAD"),
+        ] as [(String, [String], String, String, String)])
+    func readsSentences(text: String, preferred: [String], locale: String, amount: String, currency: String)
+        throws
+    {
+        let parsed = try #require(
+            CaptureAmountText.parse(text, preferred: preferred, locale: Locale(identifier: locale)))
+        #expect(parsed.amount == Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX")))
+        #expect(parsed.currency == currency)
+    }
+
+    /// Whatever the system's own currency format writes, in each language and currency, reads back.
+    @Test(
+        "whenTheTextIsTheSystemsOwnCurrencyFormat_CaptureAmountText_ShouldReadItBack",
+        arguments: ["en_CA", "fr_CA", "en_US", "fr_FR", "de_DE"])
+    func readsSystemFormats(locale identifier: String) throws {
+        let locale = Locale(identifier: identifier)
+        for code in ["CAD", "USD", "EUR", "GBP"] {
+            for value in ["0.99", "12.34", "1234.56", "1234567.8", "-12.34"] {
+                let amount = try #require(Decimal(string: value, locale: Locale(identifier: "en_US_POSIX")))
+                let text = amount.formatted(.currency(code: code).locale(locale))
+                // The ledger's currency is the region's, as on the iPhone that wrote the text.
+                let preferred = [locale.currency?.identifier ?? "USD"]
+                let parsed = CaptureAmountText.parse(text, preferred: preferred, locale: locale)
+                #expect(parsed == .init(amount: amount, currency: code), "\(identifier) \(code) «\(text)»")
+            }
+        }
+    }
+
     @Test(
         "whenTheTextIsNotAnAmount_CaptureAmountText_ShouldReadNothing",
-        arguments: ["", "   ", "$", "€", "twelve dollars", "12.34 dollars", "Mill St. Coffee"])
+        arguments: ["", "   ", "\u{200E}\u{00A0}", "$", "€", "twelve dollars", "Mill St. Coffee", "Card ··ABCD"])
     func readsNothing(text: String) {
         #expect(CaptureAmountText.parse(text, preferred: ["CAD"]) == nil)
     }
@@ -180,6 +284,76 @@ struct CaptureAutomationTests {
         #expect(problems.unresolved.count == 5)
         #expect(
             ShortcutRefusal.unreadableAmount.dialog == "Penny couldn't read the purchase's amount. Nothing was added.")
+    }
+
+    @Test("whenPennyCantReadTheAmount_ProblemLog_ShouldKeepWhatItReceivedForTheNewestThree")
+    func keepsWhatItReceived() async throws {
+        let suite = "penny-tests-\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suite) }
+        let problems = CaptureProblemLog(suiteName: suite)
+        let (setup, reports) = try setup(problems: problems)
+        await #expect(throws: ShortcutRefusal.unreadableAmount) {
+            try await setup.actions.capture(
+                merchant: "Esso", amountText: "douze\u{00A0}$", card: "Visa", regionCurrency: "CAD")
+        }
+        #expect(reports.all == [.refused(.unreadableAmount, received: CaptureInput(text: "douze\u{00A0}$"))])
+        let problem = try #require(problems.unresolved.first)
+        #expect(problem.received == CaptureInput(text: "douze\u{00A0}$"))
+        // Invisible characters are spelled out, so the owner can tell us the exact text.
+        #expect(problem.received?.description == "«douze‹U+00A0›$»")
+        #expect(CaptureInput(text: nil).description == "no text")
+        #expect(CaptureInput(text: "", value: 0, valueCurrency: "CAD").description == "«», currency 0 CAD")
+        #expect(CaptureInput(text: "\u{200E}$1").description == "«‹U+200E›$1»")
+
+        // A refusal that isn't about the amount keeps no text; only the newest three keep it.
+        for minute in 1...4 {
+            problems.record(
+                .refused(.unreadableAmount, received: CaptureInput(text: "#\(minute)")),
+                at: Self.noonDate.addingTimeInterval(60 * Double(minute)))
+        }
+        problems.record(.refused(.signedOut), at: Self.noonDate.addingTimeInterval(600))
+        #expect(
+            problems.unresolved.map(\.received?.text) == [nil, "#4", "#3", "#2", nil])
+    }
+
+    @Test(
+        "whenShortcutsFillsTheCurrencyParameter_Capture_ShouldPreferItToTheText",
+        arguments: [
+            // value, its currency, text → minor units, currency
+            ("12.34", "CAD", "garbled", 1234, "CAD"),
+            ("12.34", "EUR", "$12.34", 1234, "EUR"),
+            // No currency on the value: the text's, then the ledger's.
+            ("5", "", "US$5.00", 500, "USD"),
+            ("5", "", "", 500, "CAD"),
+        ] as [(String, String, String, Int64, String)])
+    func prefersTheCurrencyValue(value: String, valueCurrency: String, text: String, minor: Int64, currency: String)
+        async throws
+    {
+        let (setup, _) = try setup()
+        let kept = try await setup.actions.capture(
+            merchant: "Esso", amountText: text, amountValue: Decimal(string: value), valueCurrency: valueCurrency,
+            card: nil, regionCurrency: "CAD")
+        #expect(kept.amount == minor)
+        #expect(kept.currency == currency)
+    }
+
+    @Test("whenTheCurrencyParameterIsZero_Capture_ShouldReadTheTextInstead")
+    func ignoresAZeroCurrencyValue() async throws {
+        let (first, _) = try setup()
+        let kept = try await first.actions.capture(
+            merchant: "Esso", amountText: "12,34 $", amountValue: 0, valueCurrency: "CAD", card: nil,
+            regionCurrency: "CAD")
+        #expect(kept.amount == 1234)
+        let (unread, reports) = try setup()
+        await #expect(throws: ShortcutRefusal.unreadableAmount) {
+            try await unread.actions.capture(
+                merchant: "Esso", amountText: nil, amountValue: 0, valueCurrency: "CAD", card: nil,
+                regionCurrency: "CAD")
+        }
+        #expect(
+            reports.all == [
+                .refused(.unreadableAmount, received: CaptureInput(text: nil, value: 0, valueCurrency: "CAD"))
+            ])
     }
 
     @Test("whenTheAutomationRunsSignedOutOrInTheDemo_Capture_ShouldReportTheRefusal")

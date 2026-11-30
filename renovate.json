@@ -77,6 +77,11 @@
       "groupName": "github-actions (major)"
     },
     {
+      "description": "Browser-test tooling gets a PR of its own, so it never holds back the rest of the web updates. Playwright moves its browsers and the design-baseline render image with it (Firefox 1.65 crashes pages in the browser smoke); axe 4.14.1 changes which phone scans report the tab bar's contrast, so e2e/a11y-known.json moves with it.",
+      "matchPackageNames": ["@playwright/test", "@axe-core/playwright"],
+      "groupName": "browser tests"
+    },
+    {
       "description": "Majors often need a migration (.NET, TypeScript, Tempo, Gotenberg): approve each app's major PR from the dependency dashboard.",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
