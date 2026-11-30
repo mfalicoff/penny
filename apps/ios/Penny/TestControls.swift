@@ -59,6 +59,9 @@
         /// the text the Transaction automation gives ("CA$62.30", "12,34 €"); `currency`, when
         /// present, is written before it ("CAD 62.30"); `at` is ISO 8601.
         static let capturesVariable = "PENNY_TEST_CAPTURES"
+        /// Environment variable (a fraction, `0.5`) that holds the printed receipt's paper feed there,
+        /// not torn yet, so `iphone-receipt-printing` can be captured with animations off (MAZ-296).
+        static let receiptFeedHoldVariable = "PENNY_TEST_RECEIPT_FEED_HOLD"
 
         var serverURL: ServerURL?
         var startsInDemo = false
@@ -75,6 +78,7 @@
         var lockMinute: Duration?
         var systemAppearance: String?
         var captures: String?
+        var receiptFeedHold: CGFloat?
 
         static func fromProcess(_ environment: [String: String] = ProcessInfo.processInfo.environment) -> TestControls {
             TestControls(
@@ -93,7 +97,10 @@
                 lockMinute: environment[lockMinuteVariable].flatMap { Double($0) }.flatMap {
                     $0 > 0 ? Duration.milliseconds(Int($0 * 1000)) : nil
                 },
-                systemAppearance: environment[systemAppearanceVariable], captures: environment[capturesVariable])
+                systemAppearance: environment[systemAppearanceVariable], captures: environment[capturesVariable],
+                receiptFeedHold: environment[receiptFeedHoldVariable].flatMap { Double($0) }.map {
+                    CGFloat(min(1, max(0, $0)))
+                })
         }
 
         /// Runs before the app reads any stored state: the reset, then the seed.
@@ -244,6 +251,7 @@
                 .transaction { transaction in
                     if controls.disablesAnimations { transaction.disablesAnimations = true }
                 }
+                .environment(\.pennyReceiptFeedHold, controls.receiptFeedHold)
                 .onAppear {
                     if controls.disablesAnimations { UIView.setAnimationsEnabled(false) }
                 }

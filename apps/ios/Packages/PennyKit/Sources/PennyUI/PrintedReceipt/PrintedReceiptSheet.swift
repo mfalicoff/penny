@@ -17,9 +17,10 @@ import UniformTypeIdentifiers
 /// the left and the period, the Subtotals page, the files and what's left out on the right.
 ///
 /// Motion (docs/design/motion.md, the household and trip receipt): each time the receipt opens or
-/// the month changes, the paper feeds out of the printer's slot (`emphasized`, standard easing),
-/// then tears off and drops `nudge` (`quick`). Another month first slides the old paper back up
-/// (`quick`, exit easing). Under Reduce Motion the receipt fades in (`quick`). Nothing waits for
+/// the month changes, the paper feeds out of the printer's slot (`emphasized`, standard easing):
+/// it's revealed from the slot down, header first, with a straight bottom edge, so it looks printed
+/// line by line. Then it tears off (the torn edge) and drops `nudge` and settles (`quick`).
+/// Another month first pulls the old paper back up into the slot (`quick`, exit easing). Under Reduce Motion the receipt fades in (`quick`). Nothing waits for
 /// the paper: the actions work throughout.
 struct PrintedReceiptSheet: View {
     @Environment(ShellModel.self) private var shell
@@ -35,10 +36,13 @@ struct PrintedReceiptSheet: View {
     @State private var made: Made?
     @State private var failure: String?
     @State private var reads: [MonthKey: WireMonthRecap] = [:]
-    /// The printing moment: how far the paper has fed (0 behind the slot, 1 out), and whether it
-    /// has torn off and dropped.
+    /// The printing moment: how far the paper has fed out of the slot (0 none, 1 all that fits the
+    /// stage), whether it has torn off, and its drop as it tears.
     @State private var feed: CGFloat = 1
-    @State private var dropped = true
+    @State private var torn = true
+    @State private var drop: CGFloat = 0
+    /// Test captures only (`pennyReceiptFeedHold`): the feed stops here.
+    @Environment(\.pennyReceiptFeedHold) private var feedHold
     @State private var fade: Double = 1
     @State private var stageHeight: CGFloat = 520
     @State private var printing = 0
@@ -270,12 +274,16 @@ struct PrintedReceiptSheet: View {
                     if let content {
                         PrintedReceiptPaper(
                             content: content, slip: isEmpty ? .receipt : slip, dimmed: colorScheme == .dark,
-                            torn: dropped
+                            torn: torn
                         )
                         .id(slip)
                         .transition(.opacity.animation(Motion.Easing.standard.animation(.quick)))
                         .shadow(color: Color(red: 0.16, green: 0.12, blue: 0.08).opacity(0.16), radius: 11, y: 10)
-                        .offset(y: -(1 - feed) * stageHeight - (dropped ? 0 : Motion.Distance.nudge))
+                        // What has fed out so far: from the slot down, header first.
+                        .mask(alignment: .top) {
+                            Rectangle().frame(height: feed >= 1 ? nil : max(0, feed * stageHeight))
+                        }
+                        .offset(y: drop)
                         .opacity(fade)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(slip == .subtotals ? "Subtotals" : "Receipt")
@@ -584,13 +592,22 @@ struct PrintedReceiptSheet: View {
         return recap
     }
 
-    /// The printing moment: the paper feeds out, then tears off and drops. Under Reduce Motion it
-    /// fades in.
+    /// The printing moment: the paper feeds out, then tears off, drops and settles. Under Reduce
+    /// Motion it fades in.
     private func printPaper() {
         printing += 1
+        if let feedHold {
+            // A card capture of the moment halfway: fed this far, not torn yet.
+            fade = 1
+            torn = false
+            drop = 0
+            feed = feedHold
+            return
+        }
         if reduceMotion {
             feed = 1
-            dropped = true
+            torn = true
+            drop = 0
             fade = 0
             withAnimation(Motion.Easing.standard.animation(.quick)) { fade = 1 }
             return
@@ -598,13 +615,20 @@ struct PrintedReceiptSheet: View {
         let run = printing
         fade = 1
         if Self.ticksAsItFeeds { feedTicks += 1 }
-        dropped = false
+        torn = false
+        drop = 0
         feed = 0
         withAnimation(Motion.Easing.standard.animation(.emphasized)) {
             feed = 1
         } completion: {
             guard run == printing else { return }
-            withAnimation(Motion.Easing.standard.animation(.quick)) { dropped = true }
+            torn = true
+            withAnimation(Motion.Easing.standard.animation(.quick)) {
+                drop = Motion.Distance.nudge
+            } completion: {
+                guard run == printing else { return }
+                withAnimation(Motion.Easing.standard.animation(.quick)) { drop = 0 }
+            }
         }
     }
 

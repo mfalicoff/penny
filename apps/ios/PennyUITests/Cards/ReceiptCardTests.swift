@@ -81,13 +81,11 @@ extension CardCaptureTests {
     }
 
     @MainActor
-    func test_whenSeeded_IphoneReceiptPrinting_ShouldBeRecorded() async throws {
-        guard !Device.isPad else { throw XCTSkip("iphone-receipt-printing is recorded on the iPhone run") }
-        try blocked(
-            "iphone-receipt-printing",
-            note:
-                "Captures run with animation off (MAZ-287), so the feed can't be caught halfway; the motion is "
-                + "covered by docs/design/motion.md and a device check")
+    func test_whenSeeded_IphoneReceiptPrinting_ShouldBeCaptured() async throws {
+        // Captures run with animation off (MAZ-287): the Debug-only hold stops the feed halfway.
+        try await card("iphone-receipt-printing", receiptFeedHold: 0.5) { card in
+            try card.openReceipt(household: true)
+        }
     }
 
     @MainActor

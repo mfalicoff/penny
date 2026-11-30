@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "f485a22a1d4829ef6f7c7f34e26190276d235ce4d4e3fbb9c90062a0424e6d4c"
+      "sha256": "cbaffe2c3f16bee963f1407f115fefe05a8ffe6b4f1645b04e6631caf5c5c75b"
     }
   ],
   "tokens": {
@@ -6901,7 +6901,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/household-receipt.html",
-      "sha256": "4916de4d8748f923a8072fbf6cfa2e1aadca10834b51cf789cf57cb5fc55db22",
+      "sha256": "37e61eaeb286ba2cf2b9c65637a142058981b4a5fd1cb85917a8b43ad5f5d533",
       "nativeIssue": "MAZ-296",
       "webIssue": "MAZ-296",
       "route": "/households",
@@ -6924,7 +6924,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/trip-receipt.html",
-      "sha256": "8c7ba0831cff4343f3e8d3ac8f965898163598539a9ca47365b9f899668068d0",
+      "sha256": "c19a44c111738bc5e6535a83b182c40b9517e0485a39b559860588db7c1775a8",
       "nativeIssue": "MAZ-296",
       "webIssue": "MAZ-296",
       "route": "/trips",
@@ -6947,7 +6947,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/web/household-receipt-empty.html",
-      "sha256": "49a0730d202b97a1ab94f3a0355aa368e2e4213d7575547e85ab0b48cacbf51c",
+      "sha256": "24b54c14a7a195869edb67da84f74e1960af01018134d29ce2bede36a3927b62",
       "nativeIssue": "MAZ-296",
       "webIssue": "MAZ-296",
       "route": "/households",

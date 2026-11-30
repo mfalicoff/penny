@@ -44,6 +44,9 @@ struct LaunchOptions {
     /// Apple Pay captures run through the real Capture purchase action once signed in (MAZ-291,
     /// `PENNY_TEST_CAPTURES`): a JSON array of `{merchant, amount, currency, card, at}`.
     var captures: String?
+    /// Holds the printed receipt's paper feed at this fraction, not torn yet (MAZ-296,
+    /// `PENNY_TEST_RECEIPT_FEED_HOLD`), for the printing card.
+    var receiptFeedHold: Double?
 
     /// A card capture: Reduce Motion and no animation, so every view is at rest when it is captured
     /// (docs/design/motion.md, Tests and captures).
@@ -152,6 +155,7 @@ class PennyUITestCase: XCTestCase {
         if let minute = options.lockMinute { environment["PENNY_TEST_LOCK_MINUTE"] = String(minute) }
         if let system = options.systemAppearance { environment["PENNY_TEST_SYSTEM_APPEARANCE"] = system }
         if let captures = options.captures { environment["PENNY_TEST_CAPTURES"] = captures }
+        if let hold = options.receiptFeedHold { environment["PENNY_TEST_RECEIPT_FEED_HOLD"] = String(hold) }
         if let seed = options.seed { environment["PENNY_TEST_CONTAINER_SEED"] = try seed.write().path() }
         app.launchEnvironment = environment
         app.launchArguments = options.contentSize.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []
