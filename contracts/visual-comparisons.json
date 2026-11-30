@@ -6122,10 +6122,14 @@
       "id": "iphone-household-receipt-button",
       "view": "household Apartment with the Print receipt button in the navigation bar",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6137,10 +6141,14 @@
       "id": "iphone-trip-receipt-button",
       "view": "shared trip Lisbon with the Print receipt button in the navigation bar",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6152,10 +6160,14 @@
       "id": "iphone-household-receipt",
       "view": "receipt sheet for Apartment, November 2026: the top of the till receipt, the month picker, Receipt and Subtotals, Print, Save PDF, Excel",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6167,10 +6179,14 @@
       "id": "iphone-household-receipt-end",
       "view": "Apartment's November receipt scrolled to the end: 14 items, the total, each member's share, settle up, the footer and barcode",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data. The seed's month has one expense, so the scroll to the end is short."
       },
       "web": {
         "status": "not-applicable",
@@ -6182,10 +6198,14 @@
       "id": "iphone-household-receipt-subtotals",
       "view": "Apartment's November Subtotals page: by category and by person, Add to PDF and print off",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6197,10 +6217,14 @@
       "id": "iphone-household-receipt-months",
       "view": "Apartment's receipt with the month menu open: November 2026 back to March 2026",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data. The month menu is the system's: \"This month\" is the current month's subtitle. Maison started in September, so it lists October and September."
       },
       "web": {
         "status": "not-applicable",
@@ -6212,10 +6236,14 @@
       "id": "iphone-household-receipt-empty",
       "view": "Apartment's receipt for June 2026, with no shared expenses: the empty receipt, the actions off",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6227,10 +6255,14 @@
       "id": "iphone-trip-receipt",
       "view": "receipt sheet for the whole Lisbon trip: lines in euros with their CAD amounts",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data. The seed's trip has no lines paid in euros."
       },
       "web": {
         "status": "not-applicable",
@@ -6242,10 +6274,9 @@
       "id": "iphone-receipt-printing",
       "view": "the printing moment: November's receipt halfway out of the slot, the actions off until it's printed",
       "native": {
-        "status": "not-built",
+        "status": "blocked",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "note": "The printing feed is built (motion.md, The household and trip receipt), but card captures run with animations off, so the half-fed paper can't be caught on the simulator. Holding the feed halfway needs a test control (follow-up on MAZ-296)."
       },
       "web": {
         "status": "not-applicable",
@@ -6257,10 +6288,14 @@
       "id": "iphone-receipt-share-sheet",
       "view": "the system share sheet with Apartment's November receipt as a PNG: Copy, Save Image, Print",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data. The share sheet itself is platform chrome."
       },
       "web": {
         "status": "not-applicable",
@@ -6272,10 +6307,14 @@
       "id": "ipad-household-receipt-button",
       "view": "iPad household Apartment with the Print receipt button in the toolbar",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6287,10 +6326,14 @@
       "id": "ipad-trip-receipt-button",
       "view": "iPad shared trip Lisbon with the Print receipt button in the toolbar",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6302,10 +6345,14 @@
       "id": "ipad-household-receipt",
       "view": "iPad receipt form sheet for Apartment, November 2026: the receipt beside the month, the Subtotals page switch, Print, Save PDF, Share image and Export for Excel",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6317,10 +6364,14 @@
       "id": "ipad-trip-receipt",
       "view": "iPad receipt form sheet for the whole Lisbon trip on Subtotals, added to the PDF and print",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27, landscape",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured on the full-stack seed's Maison household and Lisbon trip, which stand in for the card's sample; the receipt's names, amounts and code come from that data."
       },
       "web": {
         "status": "not-applicable",
@@ -6337,10 +6388,13 @@
         "note": "Desktop browser card; the native counterpart is iphone-household-receipt-button."
       },
       "web": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "1440x860",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       }
     },
     {
@@ -6352,10 +6406,13 @@
         "note": "Desktop browser card; the native counterpart is iphone-trip-receipt-button."
       },
       "web": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "1440x860",
+        "appearances": [
+          "light",
+          "dark"
+        ]
       }
     },
     {
@@ -6367,10 +6424,21 @@
         "note": "Desktop browser card; the native counterpart is iphone-household-receipt."
       },
       "web": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "1440x860",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "The receipt's own text (names, amounts, the code from the name's first letters, the split note) comes from the data, as the card's sample does.",
+        "deviations": [
+          {
+            "summary": "The dialog is centred in the window, as every web dialog is; the card draws it centred in the content area beside the sidebar (Design decision follow-up on MAZ-296)",
+            "kind": "follow-up",
+            "ref": "MAZ-296"
+          }
+        ]
       }
     },
     {
@@ -6382,10 +6450,21 @@
         "note": "Desktop browser card; the native counterpart is iphone-trip-receipt."
       },
       "web": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "1440x860",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "The receipt's own text (names, amounts, the code from the name's first letters, the split note) comes from the data, as the card's sample does.",
+        "deviations": [
+          {
+            "summary": "The dialog is centred in the window, as every web dialog is; the card draws it centred in the content area beside the sidebar (Design decision follow-up on MAZ-296)",
+            "kind": "follow-up",
+            "ref": "MAZ-296"
+          }
+        ]
       }
     },
     {
@@ -6397,10 +6476,20 @@
         "note": "Desktop browser card; the native counterpart is iphone-household-receipt-empty."
       },
       "web": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "1440x860",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The dialog is centred in the window, as every web dialog is; the card draws it centred in the content area beside the sidebar (Design decision follow-up on MAZ-296)",
+            "kind": "follow-up",
+            "ref": "MAZ-296"
+          }
+        ]
       }
     },
     {
@@ -6412,10 +6501,14 @@
         "note": "Desktop browser card; the native counterpart is iphone-household-receipt."
       },
       "web": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-296",
-        "note": "Draft card (MAZ-296, 2026-11-29) for the owner's review. The household and trip receipt isn't built yet.",
-        "followUp": "MAZ-296"
+        "capture": "1440x860",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured from the PDF Chromium prints on Letter from a 1440x860 window. Pages break where the lines run out, as the card's \"carries on\" allows."
       }
     }
   ]

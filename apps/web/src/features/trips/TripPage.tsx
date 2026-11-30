@@ -36,7 +36,7 @@ import { formatMinor } from "../entries/currency";
 import { OnlineNotice } from "../households/OnlineNotice";
 import { PeopleTab } from "../households/PeopleTab";
 import { RuleDialog } from "../households/RuleDialog";
-import { TOUCH_TABLET, useMediaQuery, WIDE } from "../../app/useMediaQuery";
+import { TABLET, TOUCH_TABLET, useMediaQuery, WIDE } from "../../app/useMediaQuery";
 import type { HouseholdTab } from "../households/search";
 import { useLedgerWorkspace } from "../organize/workspace";
 import { homeTripTotals, isSharedTrip, outsideRange, peopleCount, phaseLabel, privateExpenses, shareByCategory, sharedTripTotals, tripMonth, tripOverview, tripRange, type CategoryShare } from "./model";
@@ -44,6 +44,7 @@ import type { TripSearch } from "./search";
 import { TripExpenses } from "./TripExpenses";
 import { useTripRecap } from "./useSharedTrip";
 import { ShareTripDialog, TripFormDialog } from "./TripForm";
+import { ReceiptDialog } from "../receipt/ReceiptDialog";
 
 /**
  * `/trips/$id`: a personal trip by its ledger id, or a shared trip by its household id. Personal
@@ -260,6 +261,10 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
   const [editing, setEditing] = useState(false);
   const emailEnabled = useEmailEnabled();
   const [inviting, setInviting] = useState(false);
+  // MAZ-296: Print receipt, always in the bar (`web-trip-receipt-button`), named on the desktop.
+  // Phones list it in the … menu, where the bar has no room.
+  const [printing, setPrinting] = useState(false);
+  const tablet = useMediaQuery(TABLET);
   const [openPrivate, setOpenPrivate] = useState<Transaction | null>(null);
   const wide = useMediaQuery(WIDE);
   // The desktop (`web-trip`); a touch tablet from 1100px keeps the iPad card (`ipad-trip`).
@@ -320,6 +325,7 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
   const go = (next: Partial<GroupSearch>) => void navigate({ to: "/trips/$id", params: { id: householdId }, search: linkSearch(next) });
   const closeRule = () => void navigate({ to: ".", search: linkSearch({}), replace: true });
   const more: MoreItem[] = [
+    ...(tablet ? [] : [{ label: "Print receipt", icon: "receipt" as const, onSelect: () => { setPrinting(true); } }]),
     ...(view.canWrite && !wide ? [{ label: "Trip expense", icon: "add" as const, onSelect: () => { setForm({ kind: "new" }); } }] : []),
     ...(view.canWrite && view.creator ? [{ label: "Edit trip", icon: "create" as const, onSelect: () => { setEditing(true); } }] : []),
     { label: "History", icon: "time", onSelect: () => { go({ tab: "history" }); } },
@@ -328,6 +334,7 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
   return (
     <div className="page trips">
       <GroupToolbar ownAdd>
+        {tablet ? <ToolButton icon="receipt" label="Print receipt" labelled={desktop} onClick={() => { setPrinting(true); }} /> : null}
         {view.canWrite && view.creator && emailEnabled ? (
           // MAZ-124: with email on the server, Invite opens Invite by email, titled with the trip.
           <ToolButton icon="person-add" label="Invite" labelled={desktop} onClick={() => { setInviting(true); }} />
@@ -498,6 +505,7 @@ function SharedTripPage({ householdId, search }: { householdId: string; search: 
       ) : null}
       {editing ? <TripFormDialog target={{ kind: "shared", household }} onClose={() => { setEditing(false); }} /> : null}
       {inviting && emailEnabled ? <InviteEmailDialog view={view} onClose={() => { setInviting(false); }} /> : null}
+      {printing ? <ReceiptDialog detail={detail.data} onClose={() => { setPrinting(false); }} /> : null}
       {openPrivate ? <EntryDetailDialog entry={openPrivate} onClose={() => { setOpenPrivate(null); }} /> : null}
       {recording ? <RecordMonthlyDialog view={view} month={null} transfer={recording} onClose={() => { setRecording(null); }} /> : null}
     </div>

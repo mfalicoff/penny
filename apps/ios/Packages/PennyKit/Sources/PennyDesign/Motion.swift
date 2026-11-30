@@ -185,6 +185,9 @@ extension Motion {
         case shareCompleted
         /// Dismiss a schedule suggestion on Recurring (MAZ-290).
         case dismissSuggestion
+        /// The receipt's paper starts feeding out of the slot, on iPhone and never under Reduce Motion
+        /// (MAZ-296, owner decision 2026-11-30).
+        case printFeed
 
         public var feedback: SensoryFeedback {
             switch self {
@@ -195,6 +198,7 @@ extension Motion {
                 .selection
             case .delete, .bulkChange: .impact(weight: .medium)
             case .destructiveConfirmation: .warning
+            case .printFeed: .impact(flexibility: .rigid, intensity: 0.5)
             }
         }
     }

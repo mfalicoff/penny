@@ -1,0 +1,2432 @@
+{
+  "generator": "apps/web/scripts/fixtures/generate-golden.ts",
+  "description": "The household and trip receipt (MAZ-296, `householdReceipt` and `receiptCsv` in apps/web/src/domain/receipt.ts). A household's receipt is one month (`month`); a trip's has no month and covers every expense and reimbursement of the trip. Deleted expenses and other months are left out. Lines are oldest first (then by title, then id); `evenSplit` is true when every share is within one minor unit of the others; `original` is the amount paid in another currency (absent when it's the receipt's own). Shares and people follow the members' order, then former members by id; members with no share leave `shares`. Settle up is the suggested payments (calculateMonthlyBalances or calculateTripBalances, then suggestReimbursements) after recorded reimbursements, ordered by the payer's then the payee's place in that order. Categories are largest first, ties by name, with whole percentages rounded half away from zero. The CSV is the entries CSV's format: a UTF-8 BOM, CRLF, RFC 4180 quoting, an apostrophe before text starting with = + - @ tab or CR, the currency's decimals, then one share column per person (\"<name> share\"); a former member is \"Former member\". Amounts are integer minor units.",
+  "cases": [
+    {
+      "name": "a household's month, oldest first, with a rent share and a line paid in US dollars",
+      "input": {
+        "currency": "CAD",
+        "members": [
+          {
+            "userId": "u-max",
+            "name": "Max"
+          },
+          {
+            "userId": "u-mira",
+            "name": "Mira"
+          },
+          {
+            "userId": "u-jo",
+            "name": "Jo"
+          }
+        ],
+        "expenses": [
+          {
+            "id": "e01",
+            "date": "2026-11-01",
+            "title": "Rent",
+            "totalCents": 290000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 72500
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 145000
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 72500
+              }
+            ]
+          },
+          {
+            "id": "e02",
+            "date": "2026-11-02",
+            "title": "Internet",
+            "totalCents": 6510,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 2170
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 2170
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 2170
+              }
+            ]
+          },
+          {
+            "id": "e03",
+            "date": "2026-11-03",
+            "title": "Costco run",
+            "totalCents": 18420,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 6140
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 6140
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 6140
+              }
+            ]
+          },
+          {
+            "id": "e04",
+            "date": "2026-11-04",
+            "title": "Hydro",
+            "totalCents": 9630,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3210
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3210
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3210
+              }
+            ]
+          },
+          {
+            "id": "e05",
+            "date": "2026-11-06",
+            "title": "Cleaning supplies",
+            "totalCents": 4170,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1390
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1390
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1390
+              }
+            ]
+          },
+          {
+            "id": "e06",
+            "date": "2026-11-08",
+            "title": "Pizza night",
+            "totalCents": 5460,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1820
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1820
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1820
+              }
+            ]
+          },
+          {
+            "id": "e07",
+            "date": "2026-11-10",
+            "title": "Amazon.com",
+            "totalCents": 4200,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1400
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1400
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1400
+              }
+            ],
+            "originalAmount": 2999,
+            "originalCurrency": "USD",
+            "rate": "1.4004"
+          },
+          {
+            "id": "e08",
+            "date": "2026-11-12",
+            "title": "Metro",
+            "totalCents": 13245,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 4415
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 4415
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 4415
+              }
+            ]
+          },
+          {
+            "id": "e09",
+            "date": "2026-11-15",
+            "title": "Hardware store",
+            "totalCents": 3840,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1280
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1280
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1280
+              }
+            ]
+          },
+          {
+            "id": "e10",
+            "date": "2026-11-18",
+            "title": "Gas bill",
+            "totalCents": 7290,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 2430
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 2430
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 2430
+              }
+            ]
+          },
+          {
+            "id": "e11",
+            "date": "2026-11-21",
+            "title": "IGA",
+            "totalCents": 11820,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3940
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3940
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3940
+              }
+            ]
+          },
+          {
+            "id": "e12",
+            "date": "2026-11-24",
+            "title": "Plants",
+            "totalCents": 4770,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1590
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1590
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1590
+              }
+            ]
+          },
+          {
+            "id": "e13",
+            "date": "2026-11-26",
+            "title": "Housewarming wine",
+            "totalCents": 3600,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1200
+              }
+            ]
+          },
+          {
+            "id": "e14",
+            "date": "2026-11-28",
+            "title": "Metro",
+            "totalCents": 9660,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3220
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3220
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3220
+              }
+            ]
+          },
+          {
+            "id": "e15",
+            "date": "2026-10-30",
+            "title": "October rent",
+            "totalCents": 290000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 96667
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 96667
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 96666
+              }
+            ]
+          },
+          {
+            "id": "e16",
+            "date": "2026-11-20",
+            "title": "Deleted takeout",
+            "totalCents": 4000,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1334
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1333
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1333
+              }
+            ],
+            "deletedAt": "2026-11-21T10:00:00Z"
+          }
+        ],
+        "reimbursements": [],
+        "month": "2026-11"
+      },
+      "expected": {
+        "currency": "CAD",
+        "month": "2026-11",
+        "lines": [
+          {
+            "expenseId": "e01",
+            "date": "2026-11-01",
+            "title": "Rent",
+            "amountCents": 290000,
+            "payerUserId": "u-max",
+            "evenSplit": false
+          },
+          {
+            "expenseId": "e02",
+            "date": "2026-11-02",
+            "title": "Internet",
+            "amountCents": 6510,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e03",
+            "date": "2026-11-03",
+            "title": "Costco run",
+            "amountCents": 18420,
+            "payerUserId": "u-jo",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e04",
+            "date": "2026-11-04",
+            "title": "Hydro",
+            "amountCents": 9630,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e05",
+            "date": "2026-11-06",
+            "title": "Cleaning supplies",
+            "amountCents": 4170,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e06",
+            "date": "2026-11-08",
+            "title": "Pizza night",
+            "amountCents": 5460,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e07",
+            "date": "2026-11-10",
+            "title": "Amazon.com",
+            "amountCents": 4200,
+            "payerUserId": "u-jo",
+            "evenSplit": true,
+            "original": {
+              "amount": 2999,
+              "currency": "USD"
+            }
+          },
+          {
+            "expenseId": "e08",
+            "date": "2026-11-12",
+            "title": "Metro",
+            "amountCents": 13245,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e09",
+            "date": "2026-11-15",
+            "title": "Hardware store",
+            "amountCents": 3840,
+            "payerUserId": "u-jo",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e10",
+            "date": "2026-11-18",
+            "title": "Gas bill",
+            "amountCents": 7290,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e11",
+            "date": "2026-11-21",
+            "title": "IGA",
+            "amountCents": 11820,
+            "payerUserId": "u-jo",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e12",
+            "date": "2026-11-24",
+            "title": "Plants",
+            "amountCents": 4770,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e13",
+            "date": "2026-11-26",
+            "title": "Housewarming wine",
+            "amountCents": 3600,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e14",
+            "date": "2026-11-28",
+            "title": "Metro",
+            "amountCents": 9660,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          }
+        ],
+        "totalCents": 392615,
+        "shares": [
+          {
+            "userId": "u-max",
+            "amountCents": 179205
+          },
+          {
+            "userId": "u-mira",
+            "amountCents": 106705
+          },
+          {
+            "userId": "u-jo",
+            "amountCents": 106705
+          }
+        ],
+        "settle": [
+          {
+            "fromUserId": "u-mira",
+            "toUserId": "u-max",
+            "amountCents": 75505
+          },
+          {
+            "fromUserId": "u-jo",
+            "toUserId": "u-max",
+            "amountCents": 68425
+          }
+        ],
+        "categories": [
+          {
+            "name": "Home",
+            "amountCents": 330410,
+            "percent": 84
+          },
+          {
+            "name": "Groceries",
+            "amountCents": 53145,
+            "percent": 14
+          },
+          {
+            "name": "Food & drinks",
+            "amountCents": 9060,
+            "percent": 2
+          }
+        ],
+        "people": [
+          {
+            "userId": "u-max",
+            "paidCents": 323135,
+            "shareCents": 179205,
+            "netCents": 143930
+          },
+          {
+            "userId": "u-mira",
+            "paidCents": 31200,
+            "shareCents": 106705,
+            "netCents": -75505
+          },
+          {
+            "userId": "u-jo",
+            "paidCents": 38280,
+            "shareCents": 106705,
+            "netCents": -68425
+          }
+        ]
+      },
+      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate,Max share,Mira share,Jo share\r\n2026-11-01,Rent,Home,Max,2900.00,CAD,,,,1450.00,725.00,725.00\r\n2026-11-02,Internet,Home,Mira,65.10,CAD,,,,21.70,21.70,21.70\r\n2026-11-03,Costco run,Groceries,Jo,184.20,CAD,,,,61.40,61.40,61.40\r\n2026-11-04,Hydro,Home,Mira,96.30,CAD,,,,32.10,32.10,32.10\r\n2026-11-06,Cleaning supplies,Home,Mira,41.70,CAD,,,,13.90,13.90,13.90\r\n2026-11-08,Pizza night,Food & drinks,Max,54.60,CAD,,,,18.20,18.20,18.20\r\n2026-11-10,Amazon.com,Home,Jo,42.00,CAD,29.99,USD,1.4004,14.00,14.00,14.00\r\n2026-11-12,Metro,Groceries,Max,132.45,CAD,,,,44.15,44.15,44.15\r\n2026-11-15,Hardware store,Home,Jo,38.40,CAD,,,,12.80,12.80,12.80\r\n2026-11-18,Gas bill,Home,Mira,72.90,CAD,,,,24.30,24.30,24.30\r\n2026-11-21,IGA,Groceries,Jo,118.20,CAD,,,,39.40,39.40,39.40\r\n2026-11-24,Plants,Home,Max,47.70,CAD,,,,15.90,15.90,15.90\r\n2026-11-26,Housewarming wine,Food & drinks,Mira,36.00,CAD,,,,12.00,12.00,12.00\r\n2026-11-28,Metro,Groceries,Max,96.60,CAD,,,,32.20,32.20,32.20\r\n"
+    },
+    {
+      "name": "a household's month with a recorded reimbursement settles only what's left",
+      "input": {
+        "currency": "CAD",
+        "members": [
+          {
+            "userId": "u-max",
+            "name": "Max"
+          },
+          {
+            "userId": "u-mira",
+            "name": "Mira"
+          },
+          {
+            "userId": "u-jo",
+            "name": "Jo"
+          }
+        ],
+        "expenses": [
+          {
+            "id": "e01",
+            "date": "2026-11-01",
+            "title": "Rent",
+            "totalCents": 290000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 72500
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 145000
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 72500
+              }
+            ]
+          },
+          {
+            "id": "e02",
+            "date": "2026-11-02",
+            "title": "Internet",
+            "totalCents": 6510,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 2170
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 2170
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 2170
+              }
+            ]
+          },
+          {
+            "id": "e03",
+            "date": "2026-11-03",
+            "title": "Costco run",
+            "totalCents": 18420,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 6140
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 6140
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 6140
+              }
+            ]
+          },
+          {
+            "id": "e04",
+            "date": "2026-11-04",
+            "title": "Hydro",
+            "totalCents": 9630,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3210
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3210
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3210
+              }
+            ]
+          },
+          {
+            "id": "e05",
+            "date": "2026-11-06",
+            "title": "Cleaning supplies",
+            "totalCents": 4170,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1390
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1390
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1390
+              }
+            ]
+          },
+          {
+            "id": "e06",
+            "date": "2026-11-08",
+            "title": "Pizza night",
+            "totalCents": 5460,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1820
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1820
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1820
+              }
+            ]
+          },
+          {
+            "id": "e07",
+            "date": "2026-11-10",
+            "title": "Amazon.com",
+            "totalCents": 4200,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1400
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1400
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1400
+              }
+            ],
+            "originalAmount": 2999,
+            "originalCurrency": "USD",
+            "rate": "1.4004"
+          },
+          {
+            "id": "e08",
+            "date": "2026-11-12",
+            "title": "Metro",
+            "totalCents": 13245,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 4415
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 4415
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 4415
+              }
+            ]
+          },
+          {
+            "id": "e09",
+            "date": "2026-11-15",
+            "title": "Hardware store",
+            "totalCents": 3840,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1280
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1280
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1280
+              }
+            ]
+          },
+          {
+            "id": "e10",
+            "date": "2026-11-18",
+            "title": "Gas bill",
+            "totalCents": 7290,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 2430
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 2430
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 2430
+              }
+            ]
+          },
+          {
+            "id": "e11",
+            "date": "2026-11-21",
+            "title": "IGA",
+            "totalCents": 11820,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3940
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3940
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3940
+              }
+            ]
+          },
+          {
+            "id": "e12",
+            "date": "2026-11-24",
+            "title": "Plants",
+            "totalCents": 4770,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1590
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1590
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1590
+              }
+            ]
+          },
+          {
+            "id": "e13",
+            "date": "2026-11-26",
+            "title": "Housewarming wine",
+            "totalCents": 3600,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1200
+              }
+            ]
+          },
+          {
+            "id": "e14",
+            "date": "2026-11-28",
+            "title": "Metro",
+            "totalCents": 9660,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3220
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3220
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3220
+              }
+            ]
+          },
+          {
+            "id": "e15",
+            "date": "2026-10-30",
+            "title": "October rent",
+            "totalCents": 290000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 96667
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 96667
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 96666
+              }
+            ]
+          },
+          {
+            "id": "e16",
+            "date": "2026-11-20",
+            "title": "Deleted takeout",
+            "totalCents": 4000,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1334
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1333
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1333
+              }
+            ],
+            "deletedAt": "2026-11-21T10:00:00Z"
+          }
+        ],
+        "month": "2026-11",
+        "reimbursements": [
+          {
+            "fromUserId": "u-mira",
+            "toUserId": "u-max",
+            "amountCents": 50000,
+            "month": "2026-11"
+          },
+          {
+            "fromUserId": "u-jo",
+            "toUserId": "u-max",
+            "amountCents": 10000,
+            "month": "2026-10"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "CAD",
+        "month": "2026-11",
+        "lines": [
+          {
+            "expenseId": "e01",
+            "date": "2026-11-01",
+            "title": "Rent",
+            "amountCents": 290000,
+            "payerUserId": "u-max",
+            "evenSplit": false
+          },
+          {
+            "expenseId": "e02",
+            "date": "2026-11-02",
+            "title": "Internet",
+            "amountCents": 6510,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e03",
+            "date": "2026-11-03",
+            "title": "Costco run",
+            "amountCents": 18420,
+            "payerUserId": "u-jo",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e04",
+            "date": "2026-11-04",
+            "title": "Hydro",
+            "amountCents": 9630,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e05",
+            "date": "2026-11-06",
+            "title": "Cleaning supplies",
+            "amountCents": 4170,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e06",
+            "date": "2026-11-08",
+            "title": "Pizza night",
+            "amountCents": 5460,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e07",
+            "date": "2026-11-10",
+            "title": "Amazon.com",
+            "amountCents": 4200,
+            "payerUserId": "u-jo",
+            "evenSplit": true,
+            "original": {
+              "amount": 2999,
+              "currency": "USD"
+            }
+          },
+          {
+            "expenseId": "e08",
+            "date": "2026-11-12",
+            "title": "Metro",
+            "amountCents": 13245,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e09",
+            "date": "2026-11-15",
+            "title": "Hardware store",
+            "amountCents": 3840,
+            "payerUserId": "u-jo",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e10",
+            "date": "2026-11-18",
+            "title": "Gas bill",
+            "amountCents": 7290,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e11",
+            "date": "2026-11-21",
+            "title": "IGA",
+            "amountCents": 11820,
+            "payerUserId": "u-jo",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e12",
+            "date": "2026-11-24",
+            "title": "Plants",
+            "amountCents": 4770,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e13",
+            "date": "2026-11-26",
+            "title": "Housewarming wine",
+            "amountCents": 3600,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e14",
+            "date": "2026-11-28",
+            "title": "Metro",
+            "amountCents": 9660,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          }
+        ],
+        "totalCents": 392615,
+        "shares": [
+          {
+            "userId": "u-max",
+            "amountCents": 179205
+          },
+          {
+            "userId": "u-mira",
+            "amountCents": 106705
+          },
+          {
+            "userId": "u-jo",
+            "amountCents": 106705
+          }
+        ],
+        "settle": [
+          {
+            "fromUserId": "u-mira",
+            "toUserId": "u-max",
+            "amountCents": 25505
+          },
+          {
+            "fromUserId": "u-jo",
+            "toUserId": "u-max",
+            "amountCents": 68425
+          }
+        ],
+        "categories": [
+          {
+            "name": "Home",
+            "amountCents": 330410,
+            "percent": 84
+          },
+          {
+            "name": "Groceries",
+            "amountCents": 53145,
+            "percent": 14
+          },
+          {
+            "name": "Food & drinks",
+            "amountCents": 9060,
+            "percent": 2
+          }
+        ],
+        "people": [
+          {
+            "userId": "u-max",
+            "paidCents": 323135,
+            "shareCents": 179205,
+            "netCents": 143930
+          },
+          {
+            "userId": "u-mira",
+            "paidCents": 31200,
+            "shareCents": 106705,
+            "netCents": -75505
+          },
+          {
+            "userId": "u-jo",
+            "paidCents": 38280,
+            "shareCents": 106705,
+            "netCents": -68425
+          }
+        ]
+      },
+      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate,Max share,Mira share,Jo share\r\n2026-11-01,Rent,Home,Max,2900.00,CAD,,,,1450.00,725.00,725.00\r\n2026-11-02,Internet,Home,Mira,65.10,CAD,,,,21.70,21.70,21.70\r\n2026-11-03,Costco run,Groceries,Jo,184.20,CAD,,,,61.40,61.40,61.40\r\n2026-11-04,Hydro,Home,Mira,96.30,CAD,,,,32.10,32.10,32.10\r\n2026-11-06,Cleaning supplies,Home,Mira,41.70,CAD,,,,13.90,13.90,13.90\r\n2026-11-08,Pizza night,Food & drinks,Max,54.60,CAD,,,,18.20,18.20,18.20\r\n2026-11-10,Amazon.com,Home,Jo,42.00,CAD,29.99,USD,1.4004,14.00,14.00,14.00\r\n2026-11-12,Metro,Groceries,Max,132.45,CAD,,,,44.15,44.15,44.15\r\n2026-11-15,Hardware store,Home,Jo,38.40,CAD,,,,12.80,12.80,12.80\r\n2026-11-18,Gas bill,Home,Mira,72.90,CAD,,,,24.30,24.30,24.30\r\n2026-11-21,IGA,Groceries,Jo,118.20,CAD,,,,39.40,39.40,39.40\r\n2026-11-24,Plants,Home,Max,47.70,CAD,,,,15.90,15.90,15.90\r\n2026-11-26,Housewarming wine,Food & drinks,Mira,36.00,CAD,,,,12.00,12.00,12.00\r\n2026-11-28,Metro,Groceries,Max,96.60,CAD,,,,32.20,32.20,32.20\r\n"
+    },
+    {
+      "name": "an empty month prints no lines, no shares and nothing to settle",
+      "input": {
+        "currency": "CAD",
+        "members": [
+          {
+            "userId": "u-max",
+            "name": "Max"
+          },
+          {
+            "userId": "u-mira",
+            "name": "Mira"
+          },
+          {
+            "userId": "u-jo",
+            "name": "Jo"
+          }
+        ],
+        "expenses": [
+          {
+            "id": "e01",
+            "date": "2026-11-01",
+            "title": "Rent",
+            "totalCents": 290000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 72500
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 145000
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 72500
+              }
+            ]
+          },
+          {
+            "id": "e02",
+            "date": "2026-11-02",
+            "title": "Internet",
+            "totalCents": 6510,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 2170
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 2170
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 2170
+              }
+            ]
+          },
+          {
+            "id": "e03",
+            "date": "2026-11-03",
+            "title": "Costco run",
+            "totalCents": 18420,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 6140
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 6140
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 6140
+              }
+            ]
+          },
+          {
+            "id": "e04",
+            "date": "2026-11-04",
+            "title": "Hydro",
+            "totalCents": 9630,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3210
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3210
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3210
+              }
+            ]
+          },
+          {
+            "id": "e05",
+            "date": "2026-11-06",
+            "title": "Cleaning supplies",
+            "totalCents": 4170,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1390
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1390
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1390
+              }
+            ]
+          },
+          {
+            "id": "e06",
+            "date": "2026-11-08",
+            "title": "Pizza night",
+            "totalCents": 5460,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1820
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1820
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1820
+              }
+            ]
+          },
+          {
+            "id": "e07",
+            "date": "2026-11-10",
+            "title": "Amazon.com",
+            "totalCents": 4200,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1400
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1400
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1400
+              }
+            ],
+            "originalAmount": 2999,
+            "originalCurrency": "USD",
+            "rate": "1.4004"
+          },
+          {
+            "id": "e08",
+            "date": "2026-11-12",
+            "title": "Metro",
+            "totalCents": 13245,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 4415
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 4415
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 4415
+              }
+            ]
+          },
+          {
+            "id": "e09",
+            "date": "2026-11-15",
+            "title": "Hardware store",
+            "totalCents": 3840,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1280
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1280
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1280
+              }
+            ]
+          },
+          {
+            "id": "e10",
+            "date": "2026-11-18",
+            "title": "Gas bill",
+            "totalCents": 7290,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 2430
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 2430
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 2430
+              }
+            ]
+          },
+          {
+            "id": "e11",
+            "date": "2026-11-21",
+            "title": "IGA",
+            "totalCents": 11820,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3940
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3940
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3940
+              }
+            ]
+          },
+          {
+            "id": "e12",
+            "date": "2026-11-24",
+            "title": "Plants",
+            "totalCents": 4770,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1590
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1590
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1590
+              }
+            ]
+          },
+          {
+            "id": "e13",
+            "date": "2026-11-26",
+            "title": "Housewarming wine",
+            "totalCents": 3600,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1200
+              }
+            ]
+          },
+          {
+            "id": "e14",
+            "date": "2026-11-28",
+            "title": "Metro",
+            "totalCents": 9660,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3220
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3220
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3220
+              }
+            ]
+          },
+          {
+            "id": "e15",
+            "date": "2026-10-30",
+            "title": "October rent",
+            "totalCents": 290000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Home"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 96667
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 96667
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 96666
+              }
+            ]
+          },
+          {
+            "id": "e16",
+            "date": "2026-11-20",
+            "title": "Deleted takeout",
+            "totalCents": 4000,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1334
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1333
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1333
+              }
+            ],
+            "deletedAt": "2026-11-21T10:00:00Z"
+          }
+        ],
+        "reimbursements": [],
+        "month": "2026-06"
+      },
+      "expected": {
+        "currency": "CAD",
+        "month": "2026-06",
+        "lines": [],
+        "totalCents": 0,
+        "shares": [],
+        "settle": [],
+        "categories": [],
+        "people": []
+      },
+      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate\r\n"
+    },
+    {
+      "name": "a whole trip, in every month, with euros and the trip's currency",
+      "input": {
+        "currency": "CAD",
+        "members": [
+          {
+            "userId": "u-max",
+            "name": "Max"
+          },
+          {
+            "userId": "u-sam",
+            "name": "Sam"
+          },
+          {
+            "userId": "u-mira",
+            "name": "Mira"
+          },
+          {
+            "userId": "u-jo",
+            "name": "Jo"
+          }
+        ],
+        "expenses": [
+          {
+            "id": "e17",
+            "date": "2026-11-13",
+            "title": "Past\u00e9is de Bel\u00e9m",
+            "totalCents": 2816,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 704
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 704
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 704
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 704
+              }
+            ],
+            "originalAmount": 1840,
+            "originalCurrency": "EUR",
+            "rate": "1.5304"
+          },
+          {
+            "id": "e18",
+            "date": "2026-10-02",
+            "title": "Flights",
+            "totalCents": 82400,
+            "payerUserId": "u-sam",
+            "category": {
+              "name": "Transport"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 20600
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 20600
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 20600
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 20600
+              }
+            ]
+          },
+          {
+            "id": "e19",
+            "date": "2026-10-08",
+            "title": "Apartment in Alfama",
+            "totalCents": 36800,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Stay"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 9200
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 9200
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 9200
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 9200
+              }
+            ]
+          },
+          {
+            "id": "e20",
+            "date": "2026-11-03",
+            "title": "Travel insurance",
+            "totalCents": 2240,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Health"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 560
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 560
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 560
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 560
+              }
+            ]
+          },
+          {
+            "id": "e21",
+            "date": "2026-11-14",
+            "title": "Tram 28 day passes",
+            "totalCents": 4224,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Transport"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1056
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1056
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1056
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 1056
+              }
+            ],
+            "originalAmount": 2760,
+            "originalCurrency": "EUR",
+            "rate": "1.5304"
+          },
+          {
+            "id": "e22",
+            "date": "2026-11-15",
+            "title": "Dinner in Bairro Alto",
+            "totalCents": 21728,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 5432
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 5432
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 5432
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 5432
+              }
+            ],
+            "originalAmount": 14200,
+            "originalCurrency": "EUR",
+            "rate": "1.53015"
+          },
+          {
+            "id": "e23",
+            "date": "2026-11-16",
+            "title": "Sintra train",
+            "totalCents": 2940,
+            "payerUserId": "u-sam",
+            "category": {
+              "name": "Transport"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 735
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 735
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 735
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 735
+              }
+            ],
+            "originalAmount": 1920,
+            "originalCurrency": "EUR",
+            "rate": "1.5313"
+          },
+          {
+            "id": "e24",
+            "date": "2026-11-17",
+            "title": "Fado night",
+            "totalCents": 14688,
+            "payerUserId": "u-jo",
+            "category": {
+              "name": "Fun"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 3672
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 3672
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 3672
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 3672
+              }
+            ],
+            "originalAmount": 9600,
+            "originalCurrency": "EUR",
+            "rate": "1.53"
+          },
+          {
+            "id": "e25",
+            "date": "2026-11-18",
+            "title": "Pingo Doce",
+            "totalCents": 5932,
+            "payerUserId": "u-mira",
+            "category": {
+              "name": "Groceries"
+            },
+            "splits": [
+              {
+                "userId": "u-jo",
+                "amountCents": 1483
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1483
+              },
+              {
+                "userId": "u-mira",
+                "amountCents": 1483
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 1483
+              }
+            ],
+            "originalAmount": 3877,
+            "originalCurrency": "EUR",
+            "rate": "1.53"
+          }
+        ],
+        "reimbursements": [
+          {
+            "fromUserId": "u-jo",
+            "toUserId": "u-sam",
+            "amountCents": 15000,
+            "month": "2026-11"
+          }
+        ]
+      },
+      "expected": {
+        "currency": "CAD",
+        "month": null,
+        "lines": [
+          {
+            "expenseId": "e18",
+            "date": "2026-10-02",
+            "title": "Flights",
+            "amountCents": 82400,
+            "payerUserId": "u-sam",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e19",
+            "date": "2026-10-08",
+            "title": "Apartment in Alfama",
+            "amountCents": 36800,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e20",
+            "date": "2026-11-03",
+            "title": "Travel insurance",
+            "amountCents": 2240,
+            "payerUserId": "u-mira",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e17",
+            "date": "2026-11-13",
+            "title": "Past\u00e9is de Bel\u00e9m",
+            "amountCents": 2816,
+            "payerUserId": "u-jo",
+            "evenSplit": true,
+            "original": {
+              "amount": 1840,
+              "currency": "EUR"
+            }
+          },
+          {
+            "expenseId": "e21",
+            "date": "2026-11-14",
+            "title": "Tram 28 day passes",
+            "amountCents": 4224,
+            "payerUserId": "u-mira",
+            "evenSplit": true,
+            "original": {
+              "amount": 2760,
+              "currency": "EUR"
+            }
+          },
+          {
+            "expenseId": "e22",
+            "date": "2026-11-15",
+            "title": "Dinner in Bairro Alto",
+            "amountCents": 21728,
+            "payerUserId": "u-max",
+            "evenSplit": true,
+            "original": {
+              "amount": 14200,
+              "currency": "EUR"
+            }
+          },
+          {
+            "expenseId": "e23",
+            "date": "2026-11-16",
+            "title": "Sintra train",
+            "amountCents": 2940,
+            "payerUserId": "u-sam",
+            "evenSplit": true,
+            "original": {
+              "amount": 1920,
+              "currency": "EUR"
+            }
+          },
+          {
+            "expenseId": "e24",
+            "date": "2026-11-17",
+            "title": "Fado night",
+            "amountCents": 14688,
+            "payerUserId": "u-jo",
+            "evenSplit": true,
+            "original": {
+              "amount": 9600,
+              "currency": "EUR"
+            }
+          },
+          {
+            "expenseId": "e25",
+            "date": "2026-11-18",
+            "title": "Pingo Doce",
+            "amountCents": 5932,
+            "payerUserId": "u-mira",
+            "evenSplit": true,
+            "original": {
+              "amount": 3877,
+              "currency": "EUR"
+            }
+          }
+        ],
+        "totalCents": 173768,
+        "shares": [
+          {
+            "userId": "u-max",
+            "amountCents": 43442
+          },
+          {
+            "userId": "u-sam",
+            "amountCents": 43442
+          },
+          {
+            "userId": "u-mira",
+            "amountCents": 43442
+          },
+          {
+            "userId": "u-jo",
+            "amountCents": 43442
+          }
+        ],
+        "settle": [
+          {
+            "fromUserId": "u-mira",
+            "toUserId": "u-max",
+            "amountCents": 4148
+          },
+          {
+            "fromUserId": "u-mira",
+            "toUserId": "u-sam",
+            "amountCents": 26898
+          },
+          {
+            "fromUserId": "u-jo",
+            "toUserId": "u-max",
+            "amountCents": 10938
+          }
+        ],
+        "categories": [
+          {
+            "name": "Transport",
+            "amountCents": 89564,
+            "percent": 52
+          },
+          {
+            "name": "Stay",
+            "amountCents": 36800,
+            "percent": 21
+          },
+          {
+            "name": "Food & drinks",
+            "amountCents": 24544,
+            "percent": 14
+          },
+          {
+            "name": "Fun",
+            "amountCents": 14688,
+            "percent": 8
+          },
+          {
+            "name": "Groceries",
+            "amountCents": 5932,
+            "percent": 3
+          },
+          {
+            "name": "Health",
+            "amountCents": 2240,
+            "percent": 1
+          }
+        ],
+        "people": [
+          {
+            "userId": "u-max",
+            "paidCents": 58528,
+            "shareCents": 43442,
+            "netCents": 15086
+          },
+          {
+            "userId": "u-sam",
+            "paidCents": 85340,
+            "shareCents": 43442,
+            "netCents": 41898
+          },
+          {
+            "userId": "u-mira",
+            "paidCents": 12396,
+            "shareCents": 43442,
+            "netCents": -31046
+          },
+          {
+            "userId": "u-jo",
+            "paidCents": 17504,
+            "shareCents": 43442,
+            "netCents": -25938
+          }
+        ]
+      },
+      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate,Max share,Sam share,Mira share,Jo share\r\n2026-10-02,Flights,Transport,Sam,824.00,CAD,,,,206.00,206.00,206.00,206.00\r\n2026-10-08,Apartment in Alfama,Stay,Max,368.00,CAD,,,,92.00,92.00,92.00,92.00\r\n2026-11-03,Travel insurance,Health,Mira,22.40,CAD,,,,5.60,5.60,5.60,5.60\r\n2026-11-13,Past\u00e9is de Bel\u00e9m,Food & drinks,Jo,28.16,CAD,18.40,EUR,1.5304,7.04,7.04,7.04,7.04\r\n2026-11-14,Tram 28 day passes,Transport,Mira,42.24,CAD,27.60,EUR,1.5304,10.56,10.56,10.56,10.56\r\n2026-11-15,Dinner in Bairro Alto,Food & drinks,Max,217.28,CAD,142.00,EUR,1.53015,54.32,54.32,54.32,54.32\r\n2026-11-16,Sintra train,Transport,Sam,29.40,CAD,19.20,EUR,1.5313,7.35,7.35,7.35,7.35\r\n2026-11-17,Fado night,Fun,Jo,146.88,CAD,96.00,EUR,1.53,36.72,36.72,36.72,36.72\r\n2026-11-18,Pingo Doce,Groceries,Mira,59.32,CAD,38.77,EUR,1.53,14.83,14.83,14.83,14.83\r\n"
+    },
+    {
+      "name": "a settled trip has nothing to settle",
+      "input": {
+        "currency": "EUR",
+        "members": [
+          {
+            "userId": "u-max",
+            "name": "Max"
+          },
+          {
+            "userId": "u-sam",
+            "name": "Sam"
+          }
+        ],
+        "expenses": [
+          {
+            "id": "e26",
+            "date": "2026-07-01",
+            "title": "Ferry",
+            "totalCents": 4000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Transport"
+            },
+            "splits": [
+              {
+                "userId": "u-max",
+                "amountCents": 2000
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 2000
+              }
+            ]
+          },
+          {
+            "id": "e27",
+            "date": "2026-07-02",
+            "title": "Lunch",
+            "totalCents": 4000,
+            "payerUserId": "u-sam",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-max",
+                "amountCents": 2000
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 2000
+              }
+            ]
+          }
+        ],
+        "reimbursements": []
+      },
+      "expected": {
+        "currency": "EUR",
+        "month": null,
+        "lines": [
+          {
+            "expenseId": "e26",
+            "date": "2026-07-01",
+            "title": "Ferry",
+            "amountCents": 4000,
+            "payerUserId": "u-max",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e27",
+            "date": "2026-07-02",
+            "title": "Lunch",
+            "amountCents": 4000,
+            "payerUserId": "u-sam",
+            "evenSplit": true
+          }
+        ],
+        "totalCents": 8000,
+        "shares": [
+          {
+            "userId": "u-max",
+            "amountCents": 4000
+          },
+          {
+            "userId": "u-sam",
+            "amountCents": 4000
+          }
+        ],
+        "settle": [],
+        "categories": [
+          {
+            "name": "Food & drinks",
+            "amountCents": 4000,
+            "percent": 50
+          },
+          {
+            "name": "Transport",
+            "amountCents": 4000,
+            "percent": 50
+          }
+        ],
+        "people": [
+          {
+            "userId": "u-max",
+            "paidCents": 4000,
+            "shareCents": 4000,
+            "netCents": 0
+          },
+          {
+            "userId": "u-sam",
+            "paidCents": 4000,
+            "shareCents": 4000,
+            "netCents": 0
+          }
+        ]
+      },
+      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate,Max share,Sam share\r\n2026-07-01,Ferry,Transport,Max,40.00,EUR,,,,20.00,20.00\r\n2026-07-02,Lunch,Food & drinks,Sam,40.00,EUR,,,,20.00,20.00\r\n"
+    },
+    {
+      "name": "a yen trip with a former member, a zero share and text a spreadsheet would read as a formula",
+      "input": {
+        "currency": "JPY",
+        "members": [
+          {
+            "userId": "u-max",
+            "name": "Max"
+          },
+          {
+            "userId": "u-sam",
+            "name": "Sam, \"the planner\""
+          }
+        ],
+        "expenses": [
+          {
+            "id": "e28",
+            "date": "2026-04-02",
+            "title": "=Ramen",
+            "totalCents": 3600,
+            "payerUserId": "u-gone",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-gone",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-max",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 1200
+              }
+            ]
+          },
+          {
+            "id": "e29",
+            "date": "2026-04-03",
+            "title": "Temple, entry",
+            "totalCents": 1000,
+            "payerUserId": "u-max",
+            "category": {
+              "name": "Fun"
+            },
+            "splits": [
+              {
+                "userId": "u-max",
+                "amountCents": 1000
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 0
+              }
+            ]
+          },
+          {
+            "id": "e30",
+            "date": "2026-04-03",
+            "title": "Bento",
+            "totalCents": 2400,
+            "payerUserId": "u-sam",
+            "category": {
+              "name": "Food & drinks"
+            },
+            "splits": [
+              {
+                "userId": "u-max",
+                "amountCents": 1200
+              },
+              {
+                "userId": "u-sam",
+                "amountCents": 1200
+              }
+            ],
+            "originalAmount": 2400,
+            "originalCurrency": "JPY",
+            "rate": "1"
+          }
+        ],
+        "reimbursements": []
+      },
+      "expected": {
+        "currency": "JPY",
+        "month": null,
+        "lines": [
+          {
+            "expenseId": "e28",
+            "date": "2026-04-02",
+            "title": "=Ramen",
+            "amountCents": 3600,
+            "payerUserId": "u-gone",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e30",
+            "date": "2026-04-03",
+            "title": "Bento",
+            "amountCents": 2400,
+            "payerUserId": "u-sam",
+            "evenSplit": true
+          },
+          {
+            "expenseId": "e29",
+            "date": "2026-04-03",
+            "title": "Temple, entry",
+            "amountCents": 1000,
+            "payerUserId": "u-max",
+            "evenSplit": false
+          }
+        ],
+        "totalCents": 7000,
+        "shares": [
+          {
+            "userId": "u-max",
+            "amountCents": 3400
+          },
+          {
+            "userId": "u-sam",
+            "amountCents": 2400
+          },
+          {
+            "userId": "u-gone",
+            "amountCents": 1200
+          }
+        ],
+        "settle": [
+          {
+            "fromUserId": "u-max",
+            "toUserId": "u-gone",
+            "amountCents": 2400
+          }
+        ],
+        "categories": [
+          {
+            "name": "Food & drinks",
+            "amountCents": 6000,
+            "percent": 86
+          },
+          {
+            "name": "Fun",
+            "amountCents": 1000,
+            "percent": 14
+          }
+        ],
+        "people": [
+          {
+            "userId": "u-max",
+            "paidCents": 1000,
+            "shareCents": 3400,
+            "netCents": -2400
+          },
+          {
+            "userId": "u-sam",
+            "paidCents": 2400,
+            "shareCents": 2400,
+            "netCents": 0
+          },
+          {
+            "userId": "u-gone",
+            "paidCents": 3600,
+            "shareCents": 1200,
+            "netCents": 2400
+          }
+        ]
+      },
+      "csv": "\ufeffDate,Title,Category,Paid by,Amount,Currency,Original amount,Original currency,Exchange rate,Max share,\"Sam, \"\"the planner\"\" share\",Former member share\r\n2026-04-02,'=Ramen,Food & drinks,Former member,3600,JPY,,,,1200,1200,1200\r\n2026-04-03,Bento,Food & drinks,\"Sam, \"\"the planner\"\"\",2400,JPY,,,,1200,1200,0\r\n2026-04-03,\"Temple, entry\",Fun,Max,1000,JPY,,,,1000,0,0\r\n"
+    }
+  ]
+}

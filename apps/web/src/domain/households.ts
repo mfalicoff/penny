@@ -117,6 +117,9 @@ export type HouseholdTransactionProjection = {
   payerAccountId?: string;
 };
 
+/** What the balance rules read from an expense. */
+export type BalanceExpense = Pick<SharedExpense, "id" | "date" | "totalCents" | "payerUserId" | "splits" | "deletedAt">;
+
 export type HouseholdBalance = { userId: string; balanceCents: number };
 export type SuggestedReimbursement = {
   fromUserId: string;
@@ -212,7 +215,7 @@ export function calculateRecurringSplits(rule: HouseholdRecurring, members: Hous
 /** Positive balance means the household owes the member. Months are independent. */
 export function calculateMonthlyBalances(
   month: string,
-  expenses: SharedExpense[],
+  expenses: BalanceExpense[],
   reimbursements: HouseholdReimbursement[],
 ): HouseholdBalance[] {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new Error("Use a YYYY-MM month.");
@@ -224,7 +227,7 @@ export function calculateMonthlyBalances(
  * trip counts, whatever its month. Positive balance means the trip owes the member.
  */
 export function calculateTripBalances(
-  expenses: SharedExpense[],
+  expenses: BalanceExpense[],
   reimbursements: HouseholdReimbursement[],
 ): HouseholdBalance[] {
   return balancesOf(expenses, reimbursements, null);
@@ -232,7 +235,7 @@ export function calculateTripBalances(
 
 /** One month's balances, or every month's together when `month` is null. */
 function balancesOf(
-  expenses: SharedExpense[],
+  expenses: BalanceExpense[],
   reimbursements: HouseholdReimbursement[],
   month: string | null,
 ): HouseholdBalance[] {

@@ -128,6 +128,21 @@
       }
     },
     {
+      "file": "receipt.json",
+      "sha256": "5cee054fdd8255b89dc8344e515d452a842e034491573c4fc57b0ec44d2f4497",
+      "generatedBy": "apps/web/scripts/fixtures/generate-golden.ts",
+      "consumers": {
+        "typescript": [
+          "apps/web/tests/domain/receipt.test.ts"
+        ],
+        "csharp": "not applicable: client calculation; the receipt and its CSV are made on the device",
+        "swift": [
+          "contracts/swift/Tests/PennyContractsTests/FixtureDecodingTests.swift",
+          "apps/ios/Packages/PennyKit/Tests/PennyDomainTests/HouseholdReceiptTests.swift"
+        ]
+      }
+    },
+    {
       "file": "recurrence.json",
       "sha256": "f790714cdf18aa143277db815c9dcffcbb9e98b398d1584624a58f72713e2499",
       "generatedBy": "apps/web/scripts/fixtures/generate-golden.ts",

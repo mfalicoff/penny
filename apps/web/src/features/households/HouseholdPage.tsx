@@ -7,7 +7,7 @@ import { useEmailEnabled } from "../../api/info";
 import type { HouseholdDetail, MonthRecap } from "../../api/schemas";
 import { useAccountEmail } from "../../auth/account";
 import { usePageTitle, usePageTitleStyle } from "../../app/shell/pageTitle";
-import { TOUCH_TABLET, useMediaQuery, WIDE } from "../../app/useMediaQuery";
+import { TABLET, TOUCH_TABLET, useMediaQuery, WIDE } from "../../app/useMediaQuery";
 import { Avatar, Badge, cx } from "../../design/controls";
 import { Money } from "../../design/Money";
 import { Icon } from "../../design/Icon";
@@ -27,6 +27,7 @@ import { OnlineNotice } from "./OnlineNotice";
 import { PeopleTab, useManageActions } from "./PeopleTab";
 import { RuleDialog } from "./RuleDialog";
 import { useSettleIn } from "./SettleIn";
+import { ReceiptDialog } from "../receipt/ReceiptDialog";
 import { useLedgerWorkspace } from "../organize/workspace";
 import { usePeriodSlide } from "../../design/motion";
 import type { HouseholdSearch, HouseholdTab } from "./search";
@@ -100,6 +101,10 @@ function HouseholdScreen({ householdId, expenseId, search, detail, archived, rec
   const [form, setForm] = useState<FormTarget | null>(null);
   const emailEnabled = useEmailEnabled();
   const [inviting, setInviting] = useState(false);
+  // MAZ-296: Print receipt in the bar (`web-household-receipt-button`), named from 1100px.
+  // Phones list it in the … menu, where the bar has no room.
+  const [printing, setPrinting] = useState(false);
+  const tablet = useMediaQuery(TABLET);
   const recordHintId = useId();
   // docs/design/motion.md, Month and period changes.
   const content = useRef<HTMLDivElement>(null);
@@ -170,7 +175,11 @@ function HouseholdScreen({ householdId, expenseId, search, detail, archived, rec
   // `iphone-shared-balances`, `iphone-shared-people`); the rest is in the … menu.
   const historyInBar = wide || tab !== "expenses";
   const inviteInBar = view.canWrite && view.creator && (wide || tab === "expenses");
-  const more: MoreItem[] = [...(historyInBar ? [] : [{ label: "History", icon: "time" as const, onSelect: () => { go({ tab: "history" }); } }]), ...manage.items];
+  const more: MoreItem[] = [
+    ...(tablet ? [] : [{ label: "Print receipt", icon: "receipt" as const, onSelect: () => { setPrinting(true); } }]),
+    ...(historyInBar ? [] : [{ label: "History", icon: "time" as const, onSelect: () => { go({ tab: "history" }); } }]),
+    ...manage.items,
+  ];
 
   const sections = (
     <nav className="section-tabs" aria-label="Household sections">
@@ -197,6 +206,7 @@ function HouseholdScreen({ householdId, expenseId, search, detail, archived, rec
             <ToolContent icon="time" label="History" />
           </Link>
         ) : null}
+        {tablet ? <ToolButton icon="receipt" label="Print receipt" labelled={wide} onClick={() => { setPrinting(true); }} /> : null}
         {inviteInBar && emailEnabled ? (
           // MAZ-124: with email on the server, Invite opens Invite by email (card `web-invite-email`).
           <ToolButton icon="person-add" label="Invite" labelled onClick={() => { setInviting(true); }} />
@@ -314,6 +324,7 @@ function HouseholdScreen({ householdId, expenseId, search, detail, archived, rec
 
       {wide ? null : manage.dialogs}
       {inviting && emailEnabled ? <InviteEmailDialog view={view} onClose={() => { setInviting(false); }} /> : null}
+      {printing ? <ReceiptDialog detail={detail} onClose={() => { setPrinting(false); }} /> : null}
       {inlineExpense ? null : expenseDetail}
       {search.rule && !form ? <RuleDialog view={view} ruleId={search.rule} onEdit={(rule) => { setForm({ kind: "rule", rule }); }} onClose={closeRule} /> : null}
       {form?.kind === "new" ? (
