@@ -21,6 +21,7 @@ import {
 import { monthReview, reviewBannerMonth } from "../../src/domain/monthReview.ts";
 import { recurringSuggestions, suggestionKey } from "../../src/domain/suggestions.ts";
 import { yearReviews } from "./year-review.ts";
+import { receipts } from "./receipt.ts";
 import { ledgerWriteSchema } from "../../src/validation/ledger.ts";
 import {
   convertAmount, crossRate, currencies, entryAmounts, homeCurrencies, normalizeRate, parseAmount, publishedRateDate, reconvertEntry,
@@ -824,6 +825,7 @@ const consumers: Record<string, Record<string, string[] | string>> = {
   "month-totals.json": { typescript: ["apps/web/tests/domain/golden-fixtures.test.ts"], csharp: "not applicable: Left to spend and Projected are client calculations; the seeded server's ledger is checked against redesign-states.json totals (FullStackSeedTests)", swift: ["contracts/swift/Tests/PennyContractsTests/FixtureDecodingTests.swift", "apps/ios/Packages/PennyKit/Tests/PennyDomainTests/ReportTests.swift"] },
   "month-review.json": { typescript: ["apps/web/tests/domain/golden-fixtures.test.ts"], csharp: "not applicable: client calculation; the recap is computed on the device", swift: ["contracts/swift/Tests/PennyContractsTests/FixtureDecodingTests.swift", "apps/ios/Packages/PennyKit/Tests/PennyDomainTests/MonthReviewTests.swift"] },
   "year-review.json": { typescript: ["apps/web/tests/domain/year-review.test.ts"], csharp: "not applicable: client calculation; the year in review is computed on the device", swift: ["contracts/swift/Tests/PennyContractsTests/FixtureDecodingTests.swift", "apps/ios/Packages/PennyKit/Tests/PennyDomainTests/YearReviewTests.swift"] },
+  "receipt.json": { typescript: ["apps/web/tests/domain/receipt.test.ts"], csharp: "not applicable: client calculation; the receipt and its CSV are made on the device", swift: ["contracts/swift/Tests/PennyContractsTests/FixtureDecodingTests.swift", "apps/ios/Packages/PennyKit/Tests/PennyDomainTests/HouseholdReceiptTests.swift"] },
   "shared-categories.json": { typescript: ["apps/web/tests/domain/golden-fixtures.test.ts"], csharp: "not applicable: shared expenses join the personal view on the client", swift: ["contracts/swift/Tests/PennyContractsTests/FixtureDecodingTests.swift", "apps/ios/Packages/PennyKit/Tests/PennyDomainTests/ReportTests.swift"] },
   "currency.json": { typescript: ["apps/web/tests/domain/golden-fixtures.test.ts"], csharp: ["apps/backend/tests/Penny.Backend.UnitTests/Contracts/CurrencyFixtureTests.cs"], swift: ["contracts/swift/Tests/PennyContractsTests/FixtureDecodingTests.swift", "apps/ios/Packages/PennyKit/Tests/PennyDomainTests/CurrencyTests.swift"] },
   "shared-currency.json": { typescript: ["apps/web/tests/domain/golden-fixtures.test.ts"], csharp: ["apps/backend/tests/Penny.Backend.UnitTests/Contracts/SharedCurrencyFixtureTests.cs"], swift: ["apps/ios/Packages/PennyKit/Tests/PennyDomainTests/SharedCurrencyTests.swift"] },
@@ -858,6 +860,7 @@ export function generated(): Record<string, string> {
     "month-review.json": serialize(monthReviews()),
     "recurring-suggestions.json": serialize(recurringSuggestionCases()),
     "year-review.json": serialize(yearReviews(generator)),
+    "receipt.json": serialize(receipts(generator)),
   };
 }
 
