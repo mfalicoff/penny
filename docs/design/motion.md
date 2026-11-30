@@ -276,6 +276,21 @@ The [receipt cards](visual-acceptance.md#drafted-cards-print-a-receipt-of-a-hous
 
 The paper stays light in dark mode, like real paper and the share card (owner decision, 2026-11-30): only the sheet around it turns dark. The print-friendly web view and the PDF have no motion. The cards' renderer turns animation off, so they show the paper where it ends, except `iphone-receipt-printing`, which draws the feed halfway.
 
+## Purchases from notifications (MAZ-297)
+
+The [MAZ-297 cards](visual-acceptance.md#drafted-cards-purchases-from-notifications-maz-297-2026-11-30) reuse the moments of [Apple Pay purchases in the Inbox](#apple-pay-purchases-in-the-inbox-maz-291), with the same tokens; nothing gets its own timing. A capture is never felt or seen at the moment it happens: the person isn't in Penny, and a draft that arrives on its own plays no haptic.
+
+| What | Motion | Token | Reduced | Haptic (iOS) |
+| --- | --- | --- | --- | --- |
+| **A notification is captured** | Nothing of Penny's: the automation runs in the background with Run Immediately, and the only motion is the system's own notification and, if any, the Shortcuts banner. | system | System. | None |
+| **A draft arrives while the Inbox is open** | The row inserts at its place with Lists › Insert, without the highlight (the person didn't add it). The count changes as above. | `standard` | The row appears at once. | None |
+| **A second source merges into a draft** (the Inbox is open) | No second row ever appears. The new source badge inserts into the row's tags (the tags reflow with Lists › Insert timing), and "Merged from 2 notifications" crossfades in. On the open purchase sheet, the new source inserts at the end of Sources with Lists › Insert. | tags `standard`; text `quick` | Badge and text appear at once. | None |
+| **Split into two** | The purchase sheet stays on the first source's draft: the other source's card leaves Sources with Lists › Delete, and the "Merged…" line crossfades to the source's own line. In the Inbox, the other draft's row inserts below with Lists › Insert, and the first row's extra badge leaves. | `standard`; text `quick` | Rows and badges change at once. | `.impact(weight: .light)` |
+| **Set up a source** (Settings › Shortcuts › Wallet, Wealthsimple, Other apps) | Settings navigation is the system's push; **Open Shortcuts** opens the Shortcuts app (the system's app switch). When the first capture arrives, "Not set up" crossfades to the green check and its time. | system; status `quick` | System; status at once. | `.selection`, as opening any pushed screen |
+| **Skipped notifications** | The list is a pushed screen. **Clear all** removes every row with Lists › Delete, together, no stagger, and the page shows its empty text; Settings' count updates. It asks nothing: the list only helps diagnose, and new skips fill it again. | `standard` | Rows go at once. | `.impact(weight: .medium)`, as removing |
+
+The cards' renderer turns animation off, so the cards show where each moment ends.
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:
@@ -297,6 +312,8 @@ On iOS, **every action the person takes that animates also plays a haptic**, so 
 | Discard a captured purchase from the Inbox (MAZ-291) | `.impact(weight: .light)` |
 | Add a captured purchase, attach it to its match, or Add all (MAZ-291) | One `.success` |
 | Pick where a purchase goes, who paid, the split method or the head count, a trip, or attach or remove a receipt on its pages (MAZ-291) | `.selection` |
+| Split a merged purchase into two (MAZ-297) | `.impact(weight: .light)` |
+| Clear skipped notifications (MAZ-297) | `.impact(weight: .medium)` |
 | **Month and period:** step to another month or period, pick one in the calendar | `.selection` |
 | Focus a chart element (a Sankey band or label, a category in Insights) | `.selection` |
 | **Lists:** delete an entry (after its confirmation, or a full swipe) | `.impact(weight: .medium)`; the system's own on a full swipe |

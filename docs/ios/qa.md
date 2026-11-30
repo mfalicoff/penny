@@ -327,6 +327,16 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `web-trip-receipt` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-trip-receipt`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-household-receipt-empty` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt-empty`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-receipt-print` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt`; the browser journeys are MAZ-96 | Not applicable to native |
+| `iphone-notification-settings` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `iphone-notification-setup-wallet` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `iphone-notification-setup-wealthsimple` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `iphone-notification-setup-other` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `iphone-notification-inbox` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `iphone-notification-merged` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `iphone-notification-skipped` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `ipad-notification-settings` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `ipad-notification-inbox` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
+| `ipad-notification-skipped` | — | Draft card (MAZ-297), waiting for the owner's review: notification capture isn't built yet | Gap: draft card, not built yet |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 

@@ -6495,6 +6495,156 @@
         ],
         "note": "Captured from the PDF Chromium prints on Letter from a 1440x860 window. Pages break where the lines run out, as the card's \"carries on\" allows."
       }
+    },
+    {
+      "id": "iphone-notification-settings",
+      "view": "settings › shortcuts on iOS 27: Notifications (Wallet, Wealthsimple, Other apps with Amex, each with its last capture), Skipped notifications (4), Apple Pay taps, cards with Sample Card to set up",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-notification-setup-wallet",
+      "view": "wallet notification setup: the App Notification automation, Capture from notification with Source Wallet and Title, Subtitle, Body, and what Penny reads from Sample Card / Sample Cafe / $12.34",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-notification-setup-wealthsimple",
+      "view": "wealthsimple notification setup: Source Wealthsimple, and what Penny reads from SAMPLE CAFE / You spent $12.34 with your credit card.",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-notification-setup-other",
+      "view": "other app notification setup for Amex on the general rules: the first amount, the merchant from the title, an example Northside Books $23.50",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-notification-inbox",
+      "view": "inbox with source badges: Sample Cafe merged from Wallet and Wealthsimple, Northside Books from Amex, Corner Market from Wallet, Mill St. Coffee from an Apple Pay tap",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-notification-merged",
+      "view": "purchase sheet for Sample Cafe $12.34 merged from a Wallet and a Wealthsimple notification, with each one's text and Split into two",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-notification-skipped",
+      "view": "skipped notifications kept on the device: a Wealthsimple refund, a Wallet decline, an Amex payment, and an Amex statement with no amount, with Clear all",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-notification-settings",
+      "view": "settings › shortcuts on iPad: Notifications (Wallet, Wealthsimple, Other apps), Skipped notifications, Apple Pay taps and cards",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-notification-inbox",
+      "view": "inbox with source badges beside the merged Sample Cafe draft, its two notifications and Split into two",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-notification-skipped",
+      "view": "skipped notifications on iPad: a refund, a decline, a payment and one with no amount, kept on the device",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-297",
+        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
+        "followUp": "MAZ-297"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Notification capture, its setup and the skipped list are iOS only. The card has no web owner."
+      }
     }
   ]
 }
