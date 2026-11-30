@@ -246,7 +246,14 @@ public sealed class LedgerTests(ApiFixture fixture) : IntegrationTestBase(fixtur
                     entry.RateDate,
                 })
                 .ToListAsync(Ct)
-        ).Select(row => (row.Id, row.OriginalCurrency, row.Rate, row.RateStatus, row.RateDate)).ShouldBe([("class", "EUR", "1.4612", "published", new DateOnly(2026, 11, 3)), ("lunch", null, null, null, null), ("noodles", "JPY", "0.00906283", "provisional", new DateOnly(2026, 11, 2)), ("tea", "KWD", "4.48", "edited", (DateOnly?)null)]);
+        )
+            .Select(row => (row.Id, row.OriginalCurrency, row.Rate, row.RateStatus, row.RateDate))
+            .ShouldBe([
+                ("class", "EUR", "1.4612", "published", new DateOnly(2026, 11, 3)),
+                ("lunch", null, null, null, null),
+                ("noodles", "JPY", "0.00906283", "provisional", new DateOnly(2026, 11, 2)),
+                ("tea", "KWD", "4.48", "edited", (DateOnly?)null),
+            ]);
     }
 
     [Fact]
