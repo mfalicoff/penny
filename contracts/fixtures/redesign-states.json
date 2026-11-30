@@ -3108,6 +3108,226 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "web at phone width: the Receipt, repeat, trip page for Metro: Photo or file, From Inbox, Repeat Never, No trip, Note"
+    },
+    {
+      "specimen": "iphone-household-receipt-button",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "household Apartment with the Print receipt button in the navigation bar"
+    },
+    {
+      "specimen": "iphone-trip-receipt-button",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "shared trip Lisbon with the Print receipt button in the navigation bar"
+    },
+    {
+      "specimen": "iphone-household-receipt",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "receipt sheet for Apartment, November 2026: the top of the till receipt, the month picker, Receipt and Subtotals, Print, Save PDF, Excel"
+    },
+    {
+      "specimen": "iphone-household-receipt-end",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Apartment's November receipt scrolled to the end: 14 items, the total, each member's share, settle up, the footer and barcode"
+    },
+    {
+      "specimen": "iphone-household-receipt-subtotals",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Apartment's November Subtotals page: by category and by person, Add to PDF and print off"
+    },
+    {
+      "specimen": "iphone-household-receipt-months",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Apartment's receipt with the month menu open: November 2026 back to March 2026"
+    },
+    {
+      "specimen": "iphone-household-receipt-empty",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Apartment's receipt for June 2026, with no shared expenses: the empty receipt, the actions off"
+    },
+    {
+      "specimen": "iphone-trip-receipt",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "receipt sheet for the whole Lisbon trip: lines in euros with their CAD amounts"
+    },
+    {
+      "specimen": "iphone-receipt-printing",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "the printing moment: November's receipt halfway out of the slot, the actions off until it's printed"
+    },
+    {
+      "specimen": "iphone-receipt-share-sheet",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "the system share sheet with Apartment's November receipt as a PNG: Copy, Save Image, Print"
+    },
+    {
+      "specimen": "ipad-household-receipt-button",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad household Apartment with the Print receipt button in the toolbar"
+    },
+    {
+      "specimen": "ipad-trip-receipt-button",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad shared trip Lisbon with the Print receipt button in the toolbar"
+    },
+    {
+      "specimen": "ipad-household-receipt",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad receipt form sheet for Apartment, November 2026: the receipt beside the month, the Subtotals page switch, Print, Save PDF, Share image and Export for Excel"
+    },
+    {
+      "specimen": "ipad-trip-receipt",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad receipt form sheet for the whole Lisbon trip on Subtotals, added to the PDF and print"
+    },
+    {
+      "specimen": "web-household-receipt-button",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web household Apartment with Print receipt in the top bar"
+    },
+    {
+      "specimen": "web-trip-receipt-button",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web trip Lisbon with Print receipt in the top bar"
+    },
+    {
+      "specimen": "web-household-receipt",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web receipt dialog for Apartment, November 2026, scrolled into the lines: month switcher, the Subtotals page checkbox, Print, Download PDF, image, Copy image, Download for Excel"
+    },
+    {
+      "specimen": "web-trip-receipt",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web receipt dialog for the whole Lisbon trip on Subtotals, added to the PDF and print"
+    },
+    {
+      "specimen": "web-household-receipt-empty",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web receipt dialog for Apartment, June 2026, with no shared expenses: the actions off"
+    },
+    {
+      "specimen": "web-receipt-print",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "the browser's printed pages for Apartment's November receipt: black on white at 80 mm, carrying on to page 2"
     }
   ]
 }

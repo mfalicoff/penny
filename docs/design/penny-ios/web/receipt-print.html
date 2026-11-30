@@ -1,0 +1,26 @@
+<!-- @dsCard group="Web" name="Receipt: print-friendly view" viewport="1520x980" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · Web · Receipt: print-friendly view</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/receipt.css">
+<script src="../assets/icons.js"></script><script src="../assets/receipt.js"></script>
+<style>
+  /* What the browser prints (its print dialog is platform chrome): US Letter pages, black on white,
+     the receipt at a till's 80 mm width, centred at the top. The Subtotals page, when added, starts
+     a new page. A receipt longer than a page carries on to the next, never splitting a line. Shown at 72 dpi. */
+  .pages { display: flex; gap: 40px; margin: 0 auto; }
+  .cap { font-size: 13px; color: var(--label-2); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .page { width: 612px; height: 792px; background: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.12); padding: 36px 0 0; position: relative; overflow: hidden; }
+  .page .rcpt { --pw: 227px; --pfs: 8.4px; filter: none; }
+  .page .paper { background: #fff; color: #000; --ink: #000; --ink-2: #444; -webkit-mask: none; mask: none; padding: 0; }
+  .page .paper .logo i { background: #000; color: #fff; }
+  .page .clip { overflow: hidden; }
+  .page .foot { position: absolute; left: 36px; right: 36px; bottom: 22px; font-size: 9px; color: #555; display: flex; justify-content: space-between; font-family: var(--font); }
+</style></head>
+<body class="canvas">
+<div class="pages">
+  <div><div class="cap"><span>Page 1 · the receipt</span><span>Letter · portrait</span></div>
+    <div class="page"><div class="clip" style="height:628px"><div class="rcpt" data-receipt="apartment-2026-11" data-part="receipt"></div></div><div class="foot"><span>Apartment · November 2026</span><span>1 of 3</span></div></div></div>
+  <div><div class="cap"><span>Page 2 · the receipt carries on</span><span>Page 3 is Subtotals, when added</span></div>
+    <div class="page"><div class="clip" style="height:700px"><div class="rcpt" data-receipt="apartment-2026-11" data-part="receipt" style="margin-top:-628px"></div></div><div class="foot"><span>Apartment · November 2026</span><span>2 of 3</span></div></div></div>
+</div>
+</body></html>

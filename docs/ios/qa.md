@@ -307,6 +307,26 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `web-capture-split-personal` | — | Web-only draft reference (MAZ-291): native behavior is traced through `iphone-capture-split-personal`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-details` | — | Web-only draft reference (MAZ-291, 2026-11-29): native behavior is traced through `iphone-capture-details`; the browser journeys are MAZ-96 | Not applicable to native |
 | `web-capture-details-phone` | — | Web-only draft reference (MAZ-291, 2026-11-29): native behavior is traced through `iphone-capture-details`; the browser journeys are MAZ-96 | Not applicable to native |
+| `iphone-household-receipt-button` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-trip-receipt-button` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-household-receipt` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-household-receipt-end` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-household-receipt-subtotals` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-household-receipt-months` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-household-receipt-empty` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-trip-receipt` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-receipt-printing` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `iphone-receipt-share-sheet` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `ipad-household-receipt-button` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `ipad-trip-receipt-button` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `ipad-household-receipt` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `ipad-trip-receipt` | — | Draft card (MAZ-296), waiting for the owner's review: the household and trip receipt isn't built yet | Gap: draft card, not built yet |
+| `web-household-receipt-button` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt-button`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-trip-receipt-button` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-trip-receipt-button`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-household-receipt` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-trip-receipt` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-trip-receipt`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-household-receipt-empty` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt-empty`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-receipt-print` | — | Web-only draft reference (MAZ-296, 2026-11-29): native behavior is traced through `iphone-household-receipt`; the browser journeys are MAZ-96 | Not applicable to native |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 

@@ -1,0 +1,84 @@
+/* Penny — the household and trip receipt (MAZ-296): a till receipt on thermal paper.
+   Production typefaces: SF Mono on iOS (`.monospaced`), the system monospace stack on the web.
+   JetBrains Mono (OFL, JetBrainsMono-OFL.txt) is bundled only so the previews render the same
+   everywhere: the family list never names the generic `monospace`, so render.mjs keeps it. */
+@font-face { font-family: "PennyReceipt"; src: url("JetBrainsMono-400.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "PennyReceipt"; src: url("JetBrainsMono-700.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --paper: #FBFAF6;          /* thermal paper: the same in light and dark, as the shared image is */
+  --ink: #1F1D1A;
+  --ink-2: #6A655E;
+  --paper-shadow: drop-shadow(0 10px 22px rgba(40, 30, 20, .16)) drop-shadow(0 1px 2px rgba(40, 30, 20, .10));
+}
+.dark {
+  --paper: #EFEBE3;          /* a touch dimmer at night, still paper */
+  --paper-shadow: drop-shadow(0 12px 28px rgba(0, 0, 0, .55));
+}
+
+/* The printer's slot the paper feeds out of (iPhone, iPad and the web dialog). */
+.rslot { position: relative; z-index: 2; height: 16px; border-radius: 8px; margin: 0 auto; width: calc(var(--pw, 300px) + 28px);
+  background: linear-gradient(180deg, #3A3734, #1E1C1A); box-shadow: inset 0 -2px 0 rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.25); }
+.dark .rslot { background: linear-gradient(180deg, #4A4744, #2A2826); }
+.rslot::after { content: ""; position: absolute; left: 12px; right: 12px; top: 7px; height: 3px; border-radius: 2px; background: #0C0B0A; }
+
+/* A viewport onto a long receipt: the paper hangs from the slot and scrolls under it. */
+.rview { position: relative; overflow: hidden; margin-top: -8px; }
+.rview .rmove { will-change: transform; }
+.rview.fade::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: linear-gradient(180deg, transparent, var(--rfade, var(--bg))); pointer-events: none; }
+.rbar { position: absolute; right: 6px; width: 3px; border-radius: 2px; background: var(--label-3); opacity: .7; }
+
+.rcpt { filter: var(--paper-shadow); width: var(--pw, 300px); margin: 0 auto; }
+.paper { background: var(--paper); color: var(--ink); font-family: "PennyReceipt", "SF Mono", Menlo, Consolas;
+  font-size: var(--pfs, 12px); line-height: 1.55; padding: 22px 18px 30px; font-variant-numeric: tabular-nums; letter-spacing: 0;
+  /* the torn bottom edge */
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%; }
+.paper.torn-top { -webkit-mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 12px 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 12px 51% repeat-x;
+  padding-top: 30px; }
+.paper b { font-weight: 700; }
+.paper .c { text-align: center; }
+.paper .logo { display: flex; justify-content: center; align-items: center; gap: 6px; font-weight: 700; letter-spacing: .18em; }
+.paper .logo i { width: 18px; height: 18px; border-radius: 5px; background: var(--ink); color: var(--paper); display: grid; place-items: center; }
+.paper .logo [data-i] { width: 11px; height: 11px; --sw: 44px; }
+.paper .name { font-size: 1.75em; font-weight: 700; letter-spacing: .06em; text-align: center; line-height: 1.15; margin-top: 10px; text-transform: uppercase; }
+.paper .kind { text-align: center; letter-spacing: .12em; margin-top: 2px; }
+.paper .period { text-align: center; font-weight: 700; margin-top: 6px; }
+.paper .meta { text-align: center; color: var(--ink-2); }
+.paper hr { border: 0; border-top: 1.5px dashed var(--ink); opacity: .55; margin: 10px 0; }
+.paper hr.dbl { border-top: 4px double var(--ink); opacity: .9; }
+.paper .ln { display: flex; gap: 10px; }
+.paper .ln .d { flex: none; width: 6ch; }
+.paper .ln .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.paper .ln .a { flex: none; text-align: right; }
+.paper .sub { padding-left: calc(6ch + 10px); color: var(--ink-2); font-size: .92em; line-height: 1.35; margin-bottom: 4px; }
+.paper .hd { font-weight: 700; letter-spacing: .08em; margin-top: 2px; }
+.paper .kv { display: flex; justify-content: space-between; gap: 10px; }
+.paper .kv.in { padding-left: 2ch; }
+.paper .tot { display: flex; justify-content: space-between; font-size: 1.45em; font-weight: 700; margin: 2px 0; }
+.paper .grid4 { display: grid; grid-template-columns: 1fr auto auto auto; column-gap: 1.6ch; }
+.paper .grid4 > span { text-align: right; }
+.paper .grid4 > span.n { text-align: left; }
+.paper .grid4 .h { color: var(--ink-2); font-size: .9em; }
+.paper .bars > span:nth-child(3n+2) { text-align: right; }
+.paper .bars { display: grid; grid-template-columns: 1fr auto; column-gap: 1.5ch; row-gap: 2px; }
+.paper .bars .bar { grid-column: 1 / -1; height: 6px; margin-bottom: 4px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 4px); }
+.paper .empty { text-align: center; padding: 14px 0 6px; }
+.paper .empty .big { font-size: 2.6em; line-height: 1; letter-spacing: .2em; color: var(--ink-2); }
+.paper .thanks { text-align: center; font-weight: 700; letter-spacing: .06em; margin-top: 4px; }
+.paper .small { text-align: center; color: var(--ink-2); font-size: .88em; line-height: 1.4; }
+.paper .barcode { height: 44px; margin: 12px 8px 4px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 8px, var(--ink) 8px 11px, transparent 11px 13px, var(--ink) 13px 14px, transparent 14px 17px),
+    var(--paper); }
+.paper .code { text-align: center; letter-spacing: .3em; font-size: .9em; }
+
+/* The print-friendly web view: black on white, no chrome. */
+.paper.print { background: #fff; color: #000; -webkit-mask: none; mask: none; padding: 0; }
+.paper.print hr { border-color: #000; }
