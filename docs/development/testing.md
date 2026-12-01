@@ -24,7 +24,7 @@ The v2 browser app in `apps/web/` has colocated `src/**/*.test.ts(x)`, app-level
 
 ## Commands
 
-Use Node 24. The tooling uses Node built-ins only at run time, so the environment, smoke and generator commands need no install. `scripts/` has its own lockfile for its lint, typecheck and tests (`npm --prefix scripts ci`). From the repository root:
+Use Node 26. The tooling uses Node built-ins only at run time, so the environment, smoke and generator commands need no install. `scripts/` has its own lockfile for its lint, typecheck and tests (`npm --prefix scripts ci`). From the repository root:
 
 | Command | Runs |
 | --- | --- |
@@ -61,7 +61,7 @@ Native tests belong to `apps/ios`. Its [README](../../apps/ios/README.md) covers
 
 ## CI policy
 
-`.github/workflows/tests.yml` checks the repository tooling on every pull request and push to `master`, and the [iOS TestFlight workflow](../../.github/workflows/ios-testflight.yml) calls it before archiving. In `scripts/`, on Node 24/Linux, it runs the release version check, lint, typecheck, the OpenAPI lint (pinned Redocly CLI 2.76.0), `dashboards:check` and the tooling tests. `.github/workflows/web.yml` runs `fixtures:check` and the shared rules' reference tests with the web app. `apps/web/tests/domain/contracts.test.ts` checks OpenAPI consistency, the sanitized fixtures against OpenAPI and the ledger rules, local substring behavior and redesign trace completeness.
+`.github/workflows/tests.yml` checks the repository tooling on every pull request and push to `master`, and the [iOS TestFlight workflow](../../.github/workflows/ios-testflight.yml) calls it before archiving. In `scripts/`, on Node 26/Linux, it runs the release version check, lint, typecheck, the OpenAPI lint (pinned Redocly CLI 2.76.0), `dashboards:check` and the tooling tests. `.github/workflows/web.yml` runs `fixtures:check` and the shared rules' reference tests with the web app. `apps/web/tests/domain/contracts.test.ts` checks OpenAPI consistency, the sanitized fixtures against OpenAPI and the ledger rules, local substring behavior and redesign trace completeness.
 
 `.github/workflows/backend.yml` builds and tests the .NET API on real PostgreSQL and runs the full-stack suite and the Swift contract fixtures. `.github/workflows/backend-images.yml` builds the `penny-api` and `penny-web` images on amd64 and arm64, runs the production-container and observability smoke tests, and publishes them outside pull requests. Backend checks and web checks also run on every push to `master`, which checks the merged result and saves the caches every pull request restores. `.github/workflows/web.yml` runs the web app's checks. Signed iOS builds and TestFlight uploads stay limited to published releases and manual runs, never pull requests.
 

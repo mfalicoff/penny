@@ -1,5 +1,5 @@
 {
-  // Repository tooling and its tests (Node 24, which strips the types when it runs them).
+  // Repository tooling and its tests (Node 26, which strips the types when it runs them).
   "compilerOptions": {
     "target": "ES2024",
     // ES modules resolved by the bundler rules, with the DOM lib for fetch/Response types.
