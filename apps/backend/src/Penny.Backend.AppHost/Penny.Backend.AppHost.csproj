@@ -1,26 +1,28 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <UserSecretsId>penny-backend-apphost</UserSecretsId>
     <!-- Run with `dotnet run`; the orchestrator and dashboard come from NuGet, not the Aspire CLI. -->
     <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
-    <!-- The SDK adds the orchestrator and dashboard packages for the host OS
+    <!-- Aspire.Hosting.AppHost adds the orchestrator and dashboard packages for the host OS
          (Aspire.Hosting.Orchestration.linux-x64, ...osx-arm64, ...), so a lock file written on
-         one OS fails locked restore on another. Versions stay pinned in Directory.Packages.props
-         and the SDK version above. -->
+         one OS fails locked restore on another. Versions stay pinned in Directory.Packages.props. -->
     <RestorePackagesWithLockFile>false</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Orchestrated as the `api` resource (it migrates on startup). -->
-    <ProjectReference Include="../Penny.Backend.Api/Penny.Backend.Api.csproj" />
-    <!-- A plain library reference: the PostgreSQL image pin lives in DatabaseSchema.Image. -->
+    <!-- Built with the AppHost and started as the `api` resource with AddDotnetProject (it
+         migrates on startup); not referenced as an assembly. -->
     <ProjectReference
-      Include="../Penny.Backend.Persistence/Penny.Backend.Persistence.csproj"
-      IsAspireProjectResource="false"
+      Include="../Penny.Backend.Api/Penny.Backend.Api.csproj"
+      ReferenceOutputAssembly="false"
     />
+    <!-- A plain library reference: the PostgreSQL image pin lives in DatabaseSchema.Image. -->
+    <ProjectReference Include="../Penny.Backend.Persistence/Penny.Backend.Persistence.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.JavaScript" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
   </ItemGroup>

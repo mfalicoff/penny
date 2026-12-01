@@ -21,8 +21,8 @@ public static class ObservabilityImages
     public static readonly PinnedImage Tempo = new(
         "docker.io",
         "grafana/tempo",
-        "2.10.10",
-        "12b0820f13ffa10ce956b6e9acc3b03f3cffded99109be6cc09d106fe56e5d38"
+        "3.1.1",
+        "64e2fbd56d9c2b3412a4b430a58ea59e91a670b1e75f920a0c702213ad145044"
     );
 
     public static readonly PinnedImage Prometheus = new(
