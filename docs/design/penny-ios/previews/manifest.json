@@ -1883,7 +1883,7 @@
     {
       "id": "iphone-notification-merged",
       "source": "docs/design/penny-ios/iphone/notification-merged.html",
-      "sourceSha256": "702b2a95500434dbad5baaa20f44cb240dbf6e4772ea8ca0fc3cbc391e65e2a9",
+      "sourceSha256": "e018fcc48d2e40ada44b3f52548d6f73426d60a34824b7de4697dc78911aab69",
       "viewport": {
         "w": 482,
         "h": 954
@@ -1892,12 +1892,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-notification-merged.light.png",
-          "sha256": "76d44f2bedffb6e1a0446b229a1ffaaccdc4810367ec85dd0044d1dae3405686"
+          "sha256": "1f44abd4fbcb736bba93efb0c84e67566caa327845e7fc54abd1a786d42aa296"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-notification-merged.dark.png",
-          "sha256": "52c6f24a357910e746d0ccd07a7c03af1855cceb6e9d703e90df734d65e28407"
+          "sha256": "2f9408ce6440d80dc511cc32914c18f7955a37fa382620ddd3f74f10fa9a713b"
         }
       ]
     },

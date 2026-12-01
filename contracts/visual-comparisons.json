@@ -6637,21 +6637,14 @@
       "id": "iphone-notification-merged",
       "view": "purchase sheet for Sample Cafe $12.34 merged from a Wallet and a Wealthsimple notification, with each one's text and Split into two",
       "native": {
-        "status": "deviates",
+        "status": "matches",
         "owner": "MAZ-297",
         "capture": "iPhone 18 Pro simulator, iOS 27",
         "appearances": [
           "light",
           "dark"
         ],
-        "deviations": [
-          {
-            "summary": "The purchase sheet keeps its category chips and Title, Date, Account, Split and Receipt, repeat, trip rows above Sources, with Add expense above Discard, where the card draws only Category and Account and the buttons side by side (Design decision follow-up on the issue)",
-            "kind": "follow-up",
-            "ref": "MAZ-297"
-          }
-        ],
-        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
+        "note": "The full purchase sheet scrolled to Sources, redrawn to the owner decision of 2026-12-01. Captured from the Cards plan (NotificationCardTests): the notifications run through the real Capture from notification action and the real API merges them."
       },
       "web": {
         "status": "not-applicable",
