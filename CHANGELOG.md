@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.5.0](https://github.com/mfalicoff/penny/compare/v3.4.0...v3.5.0) (2026-12-01)
+
+
+### Features
+
+* capture purchases from Wallet and card app notifications ([#290](https://github.com/mfalicoff/penny/issues/290)) ([bb9c6e6](https://github.com/mfalicoff/penny/commit/bb9c6e63ae2809a9ee3ddcd4776a229a44c5f32f))
+
+
+### Bug Fixes
+
+* **deps:** update web (non-major) ([dc54812](https://github.com/mfalicoff/penny/commit/dc548125a9799a7e0be72c6ad6eb1f81b9dd02dd))
+* **ios:** read the automation's amount in every format, and show what Penny received ([ac56c53](https://github.com/mfalicoff/penny/commit/ac56c53c82a8a28d89f587b2a838544934073184))
+* **test-env:** find the API build under the backend's target framework ([481409d](https://github.com/mfalicoff/penny/commit/481409db75305c0ffeeb13cf3768696fe21eb6c2))
+
 ## [3.4.0](https://github.com/mfalicoff/penny/compare/v3.3.0...v3.4.0) (2026-11-30)
 
 
