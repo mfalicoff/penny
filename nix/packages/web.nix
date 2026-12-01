@@ -28,7 +28,7 @@ buildNpmPackage {
   };
   sourceRoot = "source/apps/web";
 
-  npmDepsHash = "sha256-1vjdGa+Ga+X4b9+ZvmulHV11rXek6Fj/wJW9RkQ1qoM=";
+  npmDepsHash = "sha256-ls2QlNjzTF5wseUphkm3LvqFmnR9yY8QXwg0VM9iS3Q=";
   npmDepsFetcherVersion = 2;
   makeCacheWritable = true;
   nodejs = nodejs_26;
