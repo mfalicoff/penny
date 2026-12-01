@@ -83,8 +83,8 @@ jobs:
           cache: npm
           cache-dependency-path: apps/site/video/package-lock.json
       - name: Install dependencies
-        # Remotion's renderer binaries are optional dependencies, not needed to lint.
-        run: npm ci --no-audit --no-fund --omit=optional
+        # Keep optional dependencies: TypeScript 7's compiler is an optional per-platform package.
+        run: npm ci --no-audit --no-fund
       - name: Lint
         run: npm run lint
       - name: Check types
