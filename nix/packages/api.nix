@@ -42,8 +42,8 @@ buildDotnetModule {
   projectFile = "src/Penny.Backend.Api/Penny.Backend.Api.csproj";
   nugetDeps = ./api-deps.json;
 
-  dotnet-sdk = dotnetCorePackages.sdk_10_0;
-  dotnet-runtime = dotnetCorePackages.aspnetcore_10_0;
+  dotnet-sdk = dotnetCorePackages.sdk_11_0;
+  dotnet-runtime = dotnetCorePackages.aspnetcore_11_0;
 
   # Lock files pin the portable restore graph; Nix restores for one runtime identifier.
   dotnetRestoreFlags = [ "-p:RestoreLockedMode=false" ];

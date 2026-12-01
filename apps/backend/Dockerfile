@@ -5,8 +5,8 @@
 # architecture independent, so the SDK and model stages run on the build machine's
 # platform and only the runtime stage is per-architecture (no emulated compilation).
 
-ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:10.0.404-noble@sha256:8c6edfb26c85153f236d26efebd9ad349aec403583f343f201ee67838b23658d
-ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0.15-noble@sha256:aac50ceef10391e78a899e3d2ccd00bbafa2dcb56ccf4586cbccf00edb84fc21
+ARG SDK_IMAGE=mcr.microsoft.com/dotnet/sdk:11.0.100-resolute@sha256:2794448a07118a6eaf00f29ab5d2bf44928517ce5ff86505a63a69230374f599
+ARG RUNTIME_IMAGE=mcr.microsoft.com/dotnet/aspnet:11.0.0-resolute@sha256:ca396ece3f2a2e62c7a03f1d7d710b8bc7e8c9dea5597d091178d9f5bfca13f0
 ARG NODE_IMAGE=docker.io/library/node:26.13.1-bookworm-slim@sha256:0042e17d232a87a2cd485be1da7900fca4d10a4ad11b29e9285da1d2e54798c9
 
 # The search embedding model is downloaded from its pinned revision and every file's
@@ -55,16 +55,16 @@ ENV ASPNETCORE_ENVIRONMENT=Production \
     Receipts__Root=/var/lib/penny/receipts
 # Receipt text extraction (MAZ-125) runs on this server only: Tesseract with English and
 # French language data, poppler's pdftotext/pdfinfo/pdftoppm and libvips' command-line
-# tools (bounded decoding of photos), from the Ubuntu 24.04 archive of the pinned base
+# tools (bounded decoding of photos), from the Ubuntu 26.04 archive of the pinned base
 # image, at pinned versions. prlimit (per-engine memory and CPU limits) is util-linux,
 # part of the base image. A pin that the archive has replaced (a security update) fails
 # the build: bump it to the version `apt-cache policy <package>` shows. To read other
 # languages, derive an image that installs tesseract-ocr-<lang> and set Ocr__Languages
 # (docs/self-hosting/operations.md#receipt-text-ocr).
-ARG TESSERACT_VERSION=5.3.4-1build5
-ARG TESSDATA_VERSION=1:4.1.0-2
-ARG POPPLER_VERSION=24.02.0-1ubuntu9.11
-ARG VIPS_VERSION=8.15.1-1.1build4
+ARG TESSERACT_VERSION=5.5.0-1build1
+ARG TESSDATA_VERSION=1:4.1.0-2build1
+ARG POPPLER_VERSION=26.01.0-2ubuntu0.3
+ARG VIPS_VERSION=8.18.0-1build1
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
       "tesseract-ocr=${TESSERACT_VERSION}" \
