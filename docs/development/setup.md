@@ -26,7 +26,7 @@ Open the address Vite prints (the run's own port, so several sessions on one mac
 
 ## Nix / direnv development shell
 
-The pinned `flake.nix` / `flake.lock` environment provides Node 24 (including npm)
+The pinned `flake.nix` / `flake.lock` environment provides Node 26 (including npm)
 and the receipt OCR tools (Tesseract, poppler, libvips) on Apple Silicon and Intel macOS,
 as well as Linux.
 It does not install dependencies, load `.env`, or start services automatically.

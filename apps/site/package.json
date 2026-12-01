@@ -4,7 +4,7 @@
   "description": "Penny's product page: a static site with procedurally generated Gaussian splats, served by Cloudflare Workers static assets.",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "vite",
@@ -19,7 +19,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.15.0",
     "globals": "17.14.0",

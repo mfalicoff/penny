@@ -1,5 +1,5 @@
 {
-  // Compositions run in Remotion's browser; capture/, render.ts and the config run on Node 24.
+  // Compositions run in Remotion's browser; capture/, render.ts and the config run on Node 26.
   "compilerOptions": {
     "target": "ES2022",
     "module": "preserve",

@@ -1,5 +1,5 @@
 {
-  // The page and the sort worker run in browsers; tests and scripts/ run on Node 24.
+  // The page and the sort worker run in browsers; tests and scripts/ run on Node 26.
   "compilerOptions": {
     "target": "ES2022",
     "module": "preserve",

@@ -6,7 +6,7 @@ Code: `scripts/test-env/` (runner, seeder, local OIDC provider), `apps/web/scrip
 
 ## Prerequisites
 
-Docker or Podman, the pinned .NET SDK, Node 24 and the search model, as for the backend ([README](../../apps/backend/README.md)):
+Docker or Podman, the pinned .NET SDK, Node 26 and the search model, as for the backend ([README](../../apps/backend/README.md)):
 
 ```sh
 npm ci
