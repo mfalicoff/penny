@@ -142,7 +142,7 @@ public sealed class RendererIsolationTests : IAsyncLifetime
             var route in new[]
             {
                 "forms/libreoffice/convert",
-                "forms/pdfengines/merge",
+                "forms/pdf/merge",
                 "forms/chromium/convert/url",
             }
         )
@@ -155,6 +155,35 @@ public sealed class RendererIsolationTests : IAsyncLifetime
             ((int)response.StatusCode).ShouldBeGreaterThanOrEqualTo(400, route);
         }
         requests.ShouldNotContain("/url");
+    }
+
+    // Gotenberg 9 runs PDF stages (sign, timestamp against a remote authority, ...) from a
+    // conversion route's `stages` field. penny-render only converts.
+    [Fact]
+    public async Task whenStagesSentWithHtmlConversion_PennyRender_ShouldRefuseThem()
+    {
+        using var client = new HttpClient
+        {
+            BaseAddress = new Uri($"http://{render.Hostname}:{render.GetMappedPublicPort(3000)}/"),
+        };
+        var document = new ByteArrayContent("<html><body>Receipt</body></html>"u8.ToArray());
+        document.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(
+            "text/html"
+        );
+        using var form = new MultipartFormDataContent
+        {
+            { document, "files", "index.html" },
+            {
+                new StringContent(
+                    $$"""[{"type":"timestamp","url":"http://{{CanaryHost}}:{{CanaryPort}}/tsa"}]"""
+                ),
+                "stages"
+            },
+        };
+        using var response = await client.PostAsync(GotenbergRenderer.Route, form, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        requests.ShouldNotContain("/tsa");
     }
 
     // The penny-render service's image and command, read from deploy/compose.yaml.
