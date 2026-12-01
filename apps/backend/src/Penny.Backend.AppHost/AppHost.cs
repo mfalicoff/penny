@@ -194,7 +194,10 @@ var searchModel = builder
     .WithIconName("ArrowDownload");
 
 var api = builder
-    .AddProject<Projects.Penny_Backend_Api>("api")
+    .AddDotnetProject(
+        "api",
+        Path.Combine(backend, "src/Penny.Backend.Api/Penny.Backend.Api.csproj")
+    )
     .WithHttpEndpoint(port: 5001, name: "http")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("ConnectionStrings__Postgres", connection)

@@ -27,7 +27,10 @@ export const stateRoot = join(root, ".cache/test-env");
 export const label = "penny.test-run";
 export const controlHeader = "X-Penny-Test-Token";
 const modelDirectory = join(root, ".cache/backend/models/multilingual-e5-small");
-const apiDll = join(backend, "src/Penny.Backend.Api/bin/Release/net10.0/Penny.Backend.Api.dll");
+// The build output follows the target framework in Directory.Build.props, so a framework
+// update doesn't leave the environment looking in the old folder.
+const targetFramework = /<TargetFramework>([^<]+)<\/TargetFramework>/.exec(readFileSync(join(backend, "Directory.Build.props"), "utf8"))?.[1] ?? "";
+const apiDll = join(backend, `src/Penny.Backend.Api/bin/Release/${targetFramework}/Penny.Backend.Api.dll`);
 
 // Run ids name containers and databases, so they are restricted to a safe alphabet.
 export function validRunId(value) {
