@@ -5,7 +5,7 @@
 # After a lockfile change, set npmDepsHash to "", build, and paste the hash Nix reports.
 { lib
 , buildNpmPackage
-, nodejs_24
+, nodejs_26
 }:
 
 buildNpmPackage {
@@ -31,7 +31,7 @@ buildNpmPackage {
   npmDepsHash = "sha256-1OhHZ6VCP+mVhLQHg2au0jeg5xqhRNZVAtY+zADqybI=";
   npmDepsFetcherVersion = 2;
   makeCacheWritable = true;
-  nodejs = nodejs_24;
+  nodejs = nodejs_26;
 
   env.CI = "1";
 
