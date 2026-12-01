@@ -44,6 +44,9 @@ public enum SettingsRoute: String, CaseIterable, Hashable, Sendable {
     case shortcuts
     /// MAZ-129: the crash and performance report switches and the privacy policy.
     case privacy
+    /// MAZ-297, pages of Shortcuts: each notification source's setup, the skipped notifications and
+    /// the Apple Pay Transaction automation's steps.
+    case notificationWallet, notificationWealthsimple, notificationOther, skippedNotifications, applePayTaps
 
     public static let manage: [SettingsRoute] = [.recurring, .accounts, .categories]
 
@@ -61,6 +64,11 @@ public enum SettingsRoute: String, CaseIterable, Hashable, Sendable {
         case .shortcuts: "Shortcuts"
         case .profile: "Profile"
         case .privacy: "Privacy"
+        case .notificationWallet: "Wallet"
+        case .notificationWealthsimple: "Wealthsimple"
+        case .notificationOther: "Other apps"
+        case .skippedNotifications: "Skipped"
+        case .applePayTaps: "Apple Pay"
         }
     }
 

@@ -42,7 +42,9 @@ public final class PennyRuntime {
                 devices: notifications?.devices ?? NoDeviceRegistration())
         self.auth = auth
         sync = LedgerSyncModel(auth: auth, store: ledgers)
-        shortcuts = ShortcutsStore(files: ledgers.files, now: services.now, problems: CaptureProblemLog())
+        shortcuts = ShortcutsStore(
+            files: ledgers.files, now: services.now, problems: CaptureProblemLog(),
+            notifications: NotificationCaptureLog())
         telemetry = services.telemetry.recorder
         now = services.now
     }
@@ -68,6 +70,17 @@ public final class PennyRuntime {
         try await actions.capture(
             merchant: merchant, amountText: amount, amountValue: amountValue, valueCurrency: valueCurrency,
             card: card, regionCurrency: Locale.current.currency?.identifier, at: date)
+    }
+
+    /// Capture from notification as the intent runs it (and the UI tests' hook, MAZ-297): the
+    /// notification's Title, Subtitle and Body and the app it came from.
+    @discardableResult
+    public func captureNotification(
+        title: String?, subtitle: String?, body: String?, source: NotificationSource, app: String?, at date: Date? = nil
+    ) async throws(ShortcutRefusal) -> ShortcutActions.NotificationOutcome {
+        try await actions.captureNotification(
+            title: title, subtitle: subtitle, body: body, source: source, app: app,
+            regionCurrency: Locale.current.currency?.identifier, at: date)
     }
 
     /// Capture purchase says nothing while paying, so what it did goes to the unified log, to

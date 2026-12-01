@@ -184,6 +184,7 @@ public sealed class AccountTests(ApiFixture fixture) : ReceiptTestBase(fixture)
                 "ledger_categories",
                 "ledger_dismissed_suggestions",
                 "captured_purchases",
+                "captured_purchase_sources",
                 "card_accounts",
                 "receipts",
                 "sessions",

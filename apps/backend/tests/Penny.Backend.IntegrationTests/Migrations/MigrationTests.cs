@@ -69,9 +69,13 @@ public sealed class MigrationTests(ApiFixture fixture) : IntegrationTestBase(fix
     [Fact]
     public async Task whenHistoryFromBeforeTheSquash_ApplyAsync_ShouldUpgradeToTheSquashedSchema()
     {
-        // The catalog of a database created by the squashed InitialSchema (ResetAsync).
-        var fresh = await CatalogAsync();
+        // The catalog of a database created by the squashed InitialSchema, built afresh here:
+        // suites that roll migrations down and up again (PopulatedUpgradeTests) can leave
+        // harmless leftovers, such as a column default an old Down added, in the shared one.
         await using var migrator = DatabaseSettings.Create(Fixture.Connection).CreateDataSource();
+        await Fixture.SqlAsync("DROP SCHEMA penny CASCADE", Ct);
+        await DatabaseMigrator.ApplyAsync(migrator, Ct);
+        var fresh = await CatalogAsync();
         await PreSquashDatabaseAsync(migrator);
         await SqlAsMigratorAsync(
             migrator,

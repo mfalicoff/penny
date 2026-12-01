@@ -72,6 +72,90 @@ struct CapturePurchaseIntent: AppIntent {
     }
 }
 
+/// The app a notification came from, as Capture from notification's Source (MAZ-297).
+enum NotificationSourceOption: String, AppEnum {
+    case wallet, wealthsimple, other
+
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Source"
+    static let caseDisplayRepresentations: [NotificationSourceOption: DisplayRepresentation] = [
+        .wallet: "Wallet",
+        .wealthsimple: "Wealthsimple",
+        .other: "Other app",
+    ]
+
+    var source: NotificationSource {
+        switch self {
+        case .wallet: .wallet
+        case .wealthsimple: .wealthsimple
+        case .other: .other
+        }
+    }
+}
+
+/// The App Notification automation's action (iOS 27: Shortcuts › Automation › App Notification ›
+/// Run Immediately, MAZ-297): reads a purchase notification from Wallet, Wealthsimple or another
+/// card app and keeps it for the Inbox, saying nothing, like Capture purchase. A refund, a
+/// decline, a payment or a text with no amount is skipped and listed in Settings › Shortcuts ›
+/// Skipped notifications, with its text, on this device only. It works offline, and the same
+/// notification is kept once; the same purchase reported by two apps becomes one draft.
+struct CaptureNotificationIntent: AppIntent {
+    static let title: LocalizedStringResource = "Capture from notification"
+    static let description = IntentDescription(
+        // No Apple product names in intent metadata (ITMS-90626); `ios.sh lint` checks it.
+        "Saves a purchase from a card or bank notification to your Penny Inbox without asking anything. Pass the notification's Title, Subtitle and Body.",
+        categoryName: "Inbox")
+    static let openAppWhenRun = false
+
+    @Parameter(title: "Source", default: .wallet)
+    var source: NotificationSourceOption
+
+    // Optional text, like Capture purchase's: a parameter the automation leaves unset can't be
+    // asked for with Run Immediately, and the action would end without saving anything.
+    @Parameter(title: "Title")
+    var notificationTitle: String?
+
+    @Parameter(title: "Subtitle")
+    var subtitle: String?
+
+    @Parameter(title: "Body")
+    var body: String?
+
+    /// The other app's name ("Amex"), shown on the draft's badge and used as its card.
+    @Parameter(title: "App name")
+    var app: String?
+
+    @Dependency private var runtime: PennyRuntime
+
+    static var parameterSummary: some ParameterSummary {
+        When(\.$source, .equalTo, NotificationSourceOption.other) {
+            Summary("Capture from \(\.$source) \(\.$app)") {
+                \.$notificationTitle
+                \.$subtitle
+                \.$body
+            }
+        } otherwise: {
+            Summary("Capture from \(\.$source)") {
+                \.$notificationTitle
+                \.$subtitle
+                \.$body
+            }
+        }
+    }
+
+    init() {}
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        do throws(ShortcutRefusal) {
+            try await runtime.captureNotification(
+                title: notificationTitle, subtitle: subtitle, body: body, source: source.source, app: app)
+        } catch {
+            throw ShortcutIntentError(refusal: error)
+        }
+        return .result()
+    }
+}
+
 /// Siri's "Add an expense in Penny": adds a full entry right away (not to the Inbox), in the
 /// ledger's currency, with the category and account rules of `ExpenseShortcutRules`.
 struct AddExpenseIntent: AppIntent {

@@ -105,7 +105,8 @@ Object.assign(ICONS, {"return-down-back":"<path d=\"M112 352l-64-64 64-64\" fill
 
   .gh a { text-transform: none; letter-spacing: 0; font-size: 15px; font-weight: 600; color: var(--tint-text); display: inline-flex; gap: 5px; align-items: center; }
   .gh a [data-i] { width: 15px; height: 15px; --sw: 44px; }
-  .mcard .hd { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--label-2); }
+  .mcard .hd { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--label-2); white-space: nowrap; }
+  .mcard .hd > span:nth-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   .mcard .hd .when { margin-left: auto; }
   .mcard { padding: 12px 14px; }
   .acts.row { flex-direction: row; } .acts.row .pb { flex: 1; } .acts.row .pb.danger { flex: none; padding: 0 18px; }
@@ -118,15 +119,27 @@ Object.assign(ICONS, {"return-down-back":"<path d=\"M112 352l-64-64 64-64\" fill
   <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
   <div class="sheet">
     <div class="grabber"></div>
-    <div class="bar"><div class="side"><div class="gbtn plain"><i data-i="close"></i></div></div><h2>Purchase</h2><div class="side r"></div></div>
+    <div class="bar" style="position:relative;z-index:2;background:var(--bg)"><div class="side"><div class="gbtn plain"><i data-i="close"></i></div></div><h2>Purchase</h2><div class="side r"></div></div>
+    <!-- The full purchase sheet (owner decision on MAZ-297, 2026-12-01), scrolled to Sources: the hero, the
+         category chips and Title sit above, as on iphone-capture-add. -->
+    <div style="position:absolute;top:68px;left:0;right:0;bottom:0;overflow:hidden"><div style="margin-top:-238px">
     <div class="ph">
       <div class="m">Sample Cafe</div>
       <div class="v num"><span class="cur">$</span>12.34</div>
       <div class="cap"><i data-i="git-merge"></i>Merged from 2 notifications · Today, 9:12 AM</div>
     </div>
+    <div class="gh">Category<span style="text-transform:none;letter-spacing:0;font-weight:500">Suggested from your last Sample Cafe entry</span></div>
+    <div class="cats">
+      <span class="pill on" style="background:var(--c-food);color:#fff"><i data-i="cafe"></i>Food &amp; drinks</span>
+      <span class="pill"><i data-i="bag-handle"></i>Shopping</span>
+      <span class="pill"><i data-i="ellipsis-horizontal"></i></span>
+    </div>
     <div class="glist" style="margin-top:16px">
-      <div class="sr"><div class="si"><i data-i="cafe"></i></div><div class="tx">Category</div><span class="v">Food &amp; drinks <i data-i="chevron-forward" class="chev"></i></span></div>
-      <div class="sr"><div class="si"><i data-i="card"></i></div><div class="tx">Account</div><span class="v col"><b>Choose</b><small>Sample Card has no account yet</small></span></div>
+      <div class="sr"><div class="si"><i data-i="create"></i></div><div class="tx">Title</div><span class="v">Sample Cafe</span></div>
+      <div class="sr"><div class="si"><i data-i="calendar"></i></div><div class="tx">Date</div><span class="v">Mon, Nov 9 <i data-i="chevron-forward" class="chev"></i></span></div>
+      <div class="sr"><div class="si"><i data-i="card"></i></div><div class="tx">Account</div><span class="v">None <i data-i="chevron-forward" class="chev"></i></span></div>
+      <div class="sr"><div class="si"><i data-i="people"></i></div><div class="tx">Split</div><span class="v">Just me <i data-i="chevron-forward" class="chev"></i></span></div>
+      <div class="sr"><div class="si"><i data-i="ellipsis-horizontal"></i></div><div class="tx">Receipt, repeat, trip</div><span class="v"><i data-i="chevron-forward" class="chev"></i></span></div>
     </div>
     <div class="gh">Sources<a><i data-i="git-merge"></i>Split into two</a></div>
     <div class="mcard">
@@ -138,7 +151,12 @@ Object.assign(ICONS, {"return-down-back":"<path d=\"M112 352l-64-64 64-64\" fill
       <div class="raw"><span>Title</span> SAMPLE CAFE<br><span>Body</span> You spent $12.34 with your credit card.</div>
     </div>
     <div class="gf">Same amount, same merchant and a minute apart, from two different apps, so Penny kept one. The notification text stays on this iPhone.</div>
-    <div class="acts row"><div class="pb danger"><i data-i="trash"></i>Discard</div><div class="pb primary"><i data-i="add"></i>Add expense</div></div>
+    <div class="acts">
+      <div class="pb primary"><i data-i="add"></i>Add expense</div>
+      <div class="pb danger"><i data-i="trash"></i>Discard</div>
+    </div>
+    </div>
+    </div>
   </div>
   <div class="home-ind"></div>
 </div>

@@ -205,7 +205,9 @@ struct InboxView: View {
                     Button {
                         sheet = .purchase(fact.item.id)
                     } label: {
-                        PurchaseRow(facts: fact, home: home, showsOutcome: filter == .done)
+                        PurchaseRow(
+                            facts: fact, home: home, showsOutcome: filter == .done,
+                            showsSources: PurchaseSourceText.showsSources(facts.map(\.item)), inPane: inPane)
                     }
                     .buttonStyle(.plain)
                     .listRowBackground(
@@ -243,6 +245,11 @@ struct InboxView: View {
                     }
                 }
             } footer: {
+                if filter == .toReview, !inPane, PurchaseSourceText.showsSources(facts.map(\.item)) {
+                    Text(
+                        "Each purchase shows where it came from: a Wallet or card app notification, or an Apple Pay tap."
+                    )
+                }
                 if inbox.isFull {
                     Text("Your Inbox holds 1,000 purchases. New ones wait on this iPhone until you review some.")
                 }

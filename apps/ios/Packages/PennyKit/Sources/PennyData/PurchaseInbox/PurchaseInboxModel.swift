@@ -1,6 +1,6 @@
 import Foundation
 public import Observation
-import PennyDomain
+public import PennyDomain
 
 /// What the purchase screens say when the server didn't do what was asked.
 public enum PurchaseInboxFailure {
@@ -82,11 +82,25 @@ public final class PurchaseInboxModel {
     public var isSupported: Bool { service != nil && !isUnsupported }
     public var isAvailable: Bool { service != nil && available() }
 
-    /// To review: this device's captures first (newest first), then the server's.
+    /// To review, newest first: the server's, and this device's captures not uploaded yet. A capture
+    /// that reports a purchase already listed from another source shows in that purchase, as the
+    /// server will merge it (MAZ-297), so the same purchase is never listed twice.
     public var toReview: [WirePurchaseInboxItem] {
-        let keys = Set((items[.toReview] ?? []).map(\.id))
-        let mine = local.map(\.item).filter { !keys.contains($0.id) }
-        return (mine + (items[.toReview] ?? [])).sorted { $0.capturedAt > $1.capturedAt }
+        let server = items[.toReview] ?? []
+        let uploaded = Set(server.flatMap { PurchaseSources.sources(of: $0).map(\.idempotencyKey) })
+        let ids = Set(server.map(\.id))
+        let mine = local.filter { !uploaded.contains($0.idempotencyKey) }.map(\.item).filter { !ids.contains($0.id) }
+        return PurchaseSources.combined(server: server, local: mine)
+    }
+
+    /// Skipped notifications, the text of captured ones and each source's last capture, on this
+    /// device only (MAZ-297).
+    public var notifications: NotificationCaptureLog { store?.notifications ?? .none }
+
+    /// The purchase's reports still waiting on this device.
+    public func localSources(_ item: WirePurchaseInboxItem) -> [WirePurchaseSource] {
+        let keys = Set(local.map(\.idempotencyKey))
+        return PurchaseSources.sources(of: item).filter { keys.contains($0.idempotencyKey) }
     }
 
     public var done: [WirePurchaseInboxItem] { items[.done] ?? [] }
@@ -109,8 +123,13 @@ public final class PurchaseInboxModel {
     }
 
     /// The card names purchases used that have no mapping yet ("Seen in a purchase").
-    public var unmappedCards: [String] {
-        let mapped = Set(cards.map { PurchaseInboxRules.normalized($0.card) })
+    public var unmappedCards: [String] { unmappedCards(ledger: nil) }
+
+    /// The same, leaving out cards named like one of the ledger's accounts, which use it (MAZ-297).
+    public func unmappedCards(ledger: Ledger?) -> [String] {
+        let mapped = Set(
+            cards.map { PurchaseInboxRules.normalized($0.card) }
+                + (ledger?.accounts ?? []).map { PurchaseInboxRules.normalized($0.name) })
         var seen = Set<String>()
         var names: [String] = []
         for item in toReview + done {
@@ -163,7 +182,10 @@ public final class PurchaseInboxModel {
         await reloadLocal()
         if !result.uploaded.isEmpty {
             var list = items[.toReview] ?? []
-            for item in result.uploaded where !list.contains(where: { $0.id == item.id }) && !item.isDone {
+            // A capture that merged into a listed purchase answers with that purchase, now with
+            // one more source (MAZ-297).
+            for item in result.uploaded where !item.isDone {
+                list.removeAll { $0.id == item.id }
                 list.append(item)
             }
             items[.toReview] = list.sorted { $0.capturedAt > $1.capturedAt }
@@ -227,8 +249,29 @@ public final class PurchaseInboxModel {
         }
     }
 
+    /// Split into two (MAZ-297): the merged purchase becomes one per source, which never merge
+    /// again. Its reports still on this device upload first. Returns the failure's message.
+    public func split(_ item: WirePurchaseInboxItem) async -> String? {
+        await run { service in
+            let id = try await self.serverID(item, service)
+            let parts = try await service.split(id: id)
+            let ids = Set(parts.map(\.id) + [item.id])
+            var list = (self.items[.toReview] ?? []).filter { !ids.contains($0.id) }
+            list.append(contentsOf: parts.filter { !$0.isDone })
+            self.items[.toReview] = list.sorted { $0.capturedAt > $1.capturedAt }
+        }
+    }
+
     private func serverID(_ item: WirePurchaseInboxItem, _ service: any PurchaseInboxService) async throws -> String {
-        guard isLocal(item) else { return item.id }
+        guard isLocal(item) else {
+            // A report of it still on this device uploads first, so it merges into this purchase
+            // rather than coming back as its own once this one is done.
+            if !localSources(item).isEmpty, let store, let scope {
+                _ = await store.upload(for: scope, using: service)
+                await reloadLocal()
+            }
+            return item.id
+        }
         let key = String(item.id.dropFirst(CapturedPurchase.localPrefix.count))
         guard let purchase = local.first(where: { $0.idempotencyKey == key }) else {
             throw APIError.notFound(message: nil)

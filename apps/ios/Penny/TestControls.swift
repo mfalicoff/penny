@@ -55,7 +55,9 @@
         /// reliably reach a freshly launched app).
         static let systemAppearanceVariable = "PENNY_TEST_SYSTEM_APPEARANCE"
         /// Apple Pay captures (MAZ-291) to run through the real Capture purchase action once signed in:
-        /// a JSON array of `{merchant, amount, currency, card, at}`, every field optional. `amount` is
+        /// a JSON array of `{merchant, amount, currency, card, at}`, every field optional. With `source`
+        /// (`wallet`, `wealthsimple`, `other`), an entry is a notification (`title`, `subtitle`, `body`,
+        /// `app`, `at`) run through Capture from notification instead (MAZ-297). `amount` is
         /// the text the Transaction automation gives ("CA$62.30", "12,34 €"); `currency`, when
         /// present, is written before it ("CAD 62.30"); `at` is ISO 8601.
         static let capturesVariable = "PENNY_TEST_CAPTURES"
@@ -216,6 +218,12 @@
             var currency: String?
             var card: String?
             var at: String?
+            // A notification (MAZ-297): run through Capture from notification instead.
+            var source: String?
+            var title: String?
+            var subtitle: String?
+            var body: String?
+            var app: String?
         }
 
         func body(content: Content) -> some View {
@@ -226,6 +234,13 @@
                 done = true
                 Task {
                     for capture in captures {
+                        let at = capture.at.flatMap { try? Date($0, strategy: .iso8601) }
+                        if let source = capture.source.flatMap(NotificationSource.init(rawValue:)) {
+                            _ = try? await runtime.captureNotification(
+                                title: capture.title, subtitle: capture.subtitle, body: capture.body, source: source,
+                                app: capture.app, at: at)
+                            continue
+                        }
                         let amount = capture.currency.map { "\($0) \(capture.amount ?? "")" } ?? capture.amount
                         try? await runtime.capturePurchase(
                             merchant: capture.merchant, amount: amount, card: capture.card,

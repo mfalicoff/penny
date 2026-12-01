@@ -19,11 +19,14 @@ public struct WirePurchaseInboxItem: Codable, Equatable, Hashable, Sendable, Ide
     public var entryId: String?
     public var householdId: String?
     public var resolvedAt: Int64?
+    /// Every report of this purchase, oldest first (contract 2.9.0, MAZ-297); nil from an older
+    /// server. More than one when Penny merged the same purchase from two sources.
+    public var sources: [WirePurchaseSource]?
 
     public init(
         id: String, merchant: String, amount: Int64, currency: String, card: String?, capturedAt: Int64,
         createdAt: Int64, status: String = "to_review", outcome: String? = nil, entryId: String? = nil,
-        householdId: String? = nil, resolvedAt: Int64? = nil
+        householdId: String? = nil, resolvedAt: Int64? = nil, sources: [WirePurchaseSource]? = nil
     ) {
         self.id = id
         self.merchant = merchant
@@ -37,6 +40,7 @@ public struct WirePurchaseInboxItem: Codable, Equatable, Hashable, Sendable, Ide
         self.entryId = entryId
         self.householdId = householdId
         self.resolvedAt = resolvedAt
+        self.sources = sources
     }
 
     public var isDone: Bool { status == "done" }
@@ -62,9 +66,14 @@ public struct WirePurchaseCapture: Codable, Equatable, Hashable, Sendable {
     public var currency: String
     public var card: String?
     public var capturedAt: Int64
+    /// Where it came from (contract 2.9.0); nil for an Apple Pay tap, as before 2.9.0.
+    public var source: PurchaseSourceKind?
+    /// The other app's name, only with `source` `other`.
+    public var sourceApp: String?
 
     public init(
-        idempotencyKey: String, merchant: String, amount: Int64, currency: String, card: String?, capturedAt: Int64
+        idempotencyKey: String, merchant: String, amount: Int64, currency: String, card: String?, capturedAt: Int64,
+        source: PurchaseSourceKind? = nil, sourceApp: String? = nil
     ) {
         self.idempotencyKey = idempotencyKey
         self.merchant = merchant
@@ -72,6 +81,17 @@ public struct WirePurchaseCapture: Codable, Equatable, Hashable, Sendable {
         self.currency = currency
         self.card = card
         self.capturedAt = capturedAt
+        self.source = source == .applePay ? nil : source
+        self.sourceApp = source == .other ? sourceApp : nil
+    }
+}
+
+/// `POST /api/purchase-inbox/{id}/split` (contract 2.9.0): one item per source, the original first.
+public struct WirePurchaseSplit: Codable, Equatable, Sendable {
+    public var items: [WirePurchaseInboxItem]
+
+    public init(items: [WirePurchaseInboxItem]) {
+        self.items = items
     }
 }
 
@@ -158,6 +178,12 @@ extension APIClient {
     /// Back to To review (Undo).
     public func reopenPurchase(id: String) async throws -> WirePurchaseInboxItem {
         try await json(.post, "/api/purchase-inbox/\(try Self.segment(id, field: "id"))/reopen")
+    }
+
+    /// Split into two (MAZ-297): turns a merged purchase back into one per source. Only for To
+    /// review; the parts never merge again.
+    public func splitPurchase(id: String) async throws -> WirePurchaseSplit {
+        try await json(.post, "/api/purchase-inbox/\(try Self.segment(id, field: "id"))/split")
     }
 
     public func purchaseCards() async throws -> WireCardAccounts {

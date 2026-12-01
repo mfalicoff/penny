@@ -6,7 +6,7 @@ import { Button } from "../../design/controls";
 import { Icon, LinkIcon } from "../../design/Icon";
 import { categoryIcon } from "../entries/model";
 import type { LedgerWriter } from "../entries/writer";
-import { accountForCard, purchaseMatches, suggestCategory, whenText, type PurchaseMatch } from "./model";
+import { accountForCard, purchaseMatches, sourcesText, suggestCategory, whenText, type PurchaseMatch } from "./model";
 import { AddAllDialog, MatchDialog, PurchaseAmount, useDiscard } from "./PurchaseDialogs";
 import { PurchaseSheet } from "./PurchaseSheet";
 import { DoneList } from "./DoneList";
@@ -160,7 +160,7 @@ function PurchaseRow({
 }) {
   const category = ledger ? suggestCategory(ledger, item.merchant)?.category : undefined;
   const receiptMatch = matches.some((match) => match.kind === "receipt");
-  const meta = [category?.name, item.card, whenText(item.capturedAt)].filter(Boolean).join(" · ");
+  const meta = [category?.name, sourcesText(item), item.card, whenText(item.capturedAt)].filter(Boolean).join(" · ");
   function onKeyDown(event: KeyboardEvent<HTMLLIElement>) {
     if (!actions || event.target !== event.currentTarget.querySelector(".purchase-row__main")) return;
     if (event.key === "Delete" || event.key === "Backspace") {

@@ -1,7 +1,7 @@
 import { infiniteQueryOptions, queryOptions, type QueryClient } from "@tanstack/react-query";
 import { apiFetch } from "./client";
 import { userKey } from "./keys";
-import { cardAccountsSchema, purchaseInboxItemSchema, purchaseInboxPageSchema, type PurchaseResolution } from "./schemas";
+import { cardAccountsSchema, purchaseInboxItemSchema, purchaseInboxPageSchema, purchaseInboxSplitSchema, type PurchaseResolution } from "./schemas";
 
 /**
  * Captured purchases in the Inbox (contract 2.5.0, MAZ-291), beside emailed receipts. The iPhone
@@ -48,6 +48,9 @@ export const resolvePurchase = (id: string, resolution: PurchaseResolution) =>
 
 /** Undo: back to To review. */
 export const reopenPurchase = (id: string) => apiFetch(`${itemPath(id)}/reopen`, purchaseInboxItemSchema, { method: "POST" });
+
+/** One item per source again (contract 2.9.0), the original first. The web offers no Split; iOS does. */
+export const splitPurchase = (id: string) => apiFetch(`${itemPath(id)}/split`, purchaseInboxSplitSchema, { method: "POST" });
 
 export function refreshPurchases(queryClient: QueryClient, email: string): Promise<void> {
   return queryClient.invalidateQueries({ queryKey: purchaseInboxKey(email) });

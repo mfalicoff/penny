@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "72e6e90509fcff92b3cfaa661eba5a74b6566ef8194f22a4c1476c7ae92ddef2"
+      "sha256": "cc0043d742c8be8c428761b11facb3f727872d6f3507130158b7b5e25d2a89ad"
     }
   ],
   "tokens": {
@@ -7108,7 +7108,7 @@
       },
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/iphone/notification-merged.html",
-      "sha256": "702b2a95500434dbad5baaa20f44cb240dbf6e4772ea8ca0fc3cbc391e65e2a9",
+      "sha256": "e018fcc48d2e40ada44b3f52548d6f73426d60a34824b7de4697dc78911aab69",
       "nativeIssue": "MAZ-297",
       "webIssue": null,
       "route": "/receipts",

@@ -72,6 +72,336 @@ public sealed class PurchaseInboxTests(ApiFixture fixture) : IntegrationTestBase
 
     private static string Code(JsonElement error) => error.GetProperty("code").GetString()!;
 
+    // A capture from a notification or a tap (contract 2.9.0, MAZ-297).
+    private static object Notified(
+        string key,
+        string source,
+        string merchant = "Sample Cafe",
+        long amount = 1234,
+        string? card = null,
+        DateTimeOffset? at = null,
+        string? sourceApp = null
+    ) =>
+        new
+        {
+            idempotencyKey = key,
+            merchant,
+            amount,
+            currency = "CAD",
+            card,
+            capturedAt = (at ?? Now.AddMinutes(-5)).ToUnixTimeMilliseconds(),
+            source,
+            sourceApp,
+        };
+
+    private static string Id(JsonElement item) => item.GetProperty("id").GetString()!;
+
+    private static IReadOnlyList<JsonElement> Sources(JsonElement item) =>
+        [.. item.GetProperty("sources").EnumerateArray()];
+
+    private async Task<IReadOnlyList<JsonElement>> SplitAsync(
+        string token,
+        string id,
+        HttpStatusCode expected = HttpStatusCode.OK
+    )
+    {
+        var (status, body) = await SendAsync(
+            HttpMethod.Post,
+            $"/api/purchase-inbox/{id}/split",
+            token
+        );
+        status.ShouldBe(expected, body.ToString());
+        return expected == HttpStatusCode.OK
+            ? [.. body.GetProperty("items").EnumerateArray()]
+            : [body];
+    }
+
+    [Fact]
+    public async Task whenClientSendsNoSource_CapturePurchase_ShouldRecordOneApplePaySource()
+    {
+        Fixture.Factory.Clock.Set(Now);
+        var token = await RegisterAsync("old-client@example.test");
+        var item = await CaptureAsync(token, Capture("tap-1"), HttpStatusCode.Created);
+        var source = Sources(item).Single();
+        source.GetProperty("idempotencyKey").GetString().ShouldBe("tap-1");
+        source.GetProperty("source").GetString().ShouldBe("apple_pay");
+        source.GetProperty("sourceApp").ValueKind.ShouldBe(JsonValueKind.Null);
+        source.GetProperty("merchant").GetString().ShouldBe("Corner Bakery");
+        source.GetProperty("card").GetString().ShouldBe("Visa 0001");
+        source
+            .GetProperty("capturedAt")
+            .GetInt64()
+            .ShouldBe(item.GetProperty("capturedAt").GetInt64());
+        Sources((await ListAsync(token)).Single()).Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task whenTwoSourcesReportOnePurchase_CapturePurchase_ShouldMergeIntoOneItem()
+    {
+        Fixture.Factory.Clock.Set(Now);
+        var token = await RegisterAsync("merge@example.test");
+        var wealthsimple = await CaptureAsync(
+            token,
+            Notified("ws-1", "wealthsimple", merchant: "SAMPLE CAFE", at: Now.AddMinutes(-4)),
+            HttpStatusCode.Created
+        );
+        var wallet = await CaptureAsync(
+            token,
+            Notified("wallet-1", "wallet", card: "Sample Card", at: Now.AddMinutes(-5)),
+            HttpStatusCode.Created
+        );
+
+        Id(wallet).ShouldBe(Id(wealthsimple));
+        wallet.GetProperty("merchant").GetString().ShouldBe("Sample Cafe");
+        wallet.GetProperty("card").GetString().ShouldBe("Sample Card");
+        wallet
+            .GetProperty("capturedAt")
+            .GetInt64()
+            .ShouldBe(Now.AddMinutes(-5).ToUnixTimeMilliseconds(), "the earliest source");
+        Sources(wallet)
+            .Select(source => source.GetProperty("source").GetString())
+            .ShouldBe(["wallet", "wealthsimple"], "oldest capture first");
+        Sources(wallet)
+            .Select(source => source.GetProperty("merchant").GetString())
+            .ShouldBe(["Sample Cafe", "SAMPLE CAFE"]);
+        (await ListAsync(token)).Single().GetProperty("id").GetString().ShouldBe(Id(wallet));
+
+        // A retried upload of either key answers 200 with the merged item.
+        var retried = await CaptureAsync(
+            token,
+            Notified("ws-1", "wealthsimple"),
+            HttpStatusCode.OK
+        );
+        Id(retried).ShouldBe(Id(wallet));
+        Sources(retried).Count.ShouldBe(2);
+
+        // A third source joins too; a capture with a card keeps the Wallet card.
+        var other = await CaptureAsync(
+            token,
+            Notified(
+                "amex-1",
+                "other",
+                card: "Other Card",
+                at: Now.AddMinutes(-3),
+                sourceApp: " Amex "
+            ),
+            HttpStatusCode.Created
+        );
+        Id(other).ShouldBe(Id(wallet));
+        other.GetProperty("card").GetString().ShouldBe("Sample Card");
+        Sources(other)[2].GetProperty("sourceApp").GetString().ShouldBe("Amex");
+    }
+
+    [Fact]
+    public async Task whenCapturesDifferOrRepeatASource_CapturePurchase_ShouldKeepSeparateItems()
+    {
+        Fixture.Factory.Clock.Set(Now);
+        var token = await RegisterAsync("separate@example.test");
+        var first = await CaptureAsync(
+            token,
+            Notified("wallet-1", "wallet", at: Now.AddMinutes(-20)),
+            HttpStatusCode.Created
+        );
+        // The same source twice is two purchases of the same amount at the same place.
+        var again = await CaptureAsync(
+            token,
+            Notified("wallet-2", "wallet", at: Now.AddMinutes(-19)),
+            HttpStatusCode.Created
+        );
+        Id(again).ShouldNotBe(Id(first));
+        // Eleven minutes after every Wallet capture.
+        var late = await CaptureAsync(
+            token,
+            Notified("ws-late", "wealthsimple", at: Now.AddMinutes(-8)),
+            HttpStatusCode.Created
+        );
+        Id(late).ShouldNotBe(Id(first));
+        Id(late).ShouldNotBe(Id(again));
+        // Another amount.
+        var amount = await CaptureAsync(
+            token,
+            Notified("ws-other", "wealthsimple", amount: 1235, at: Now.AddMinutes(-20)),
+            HttpStatusCode.Created
+        );
+        Sources(amount).Count.ShouldBe(1);
+        // The same app twice is the same source too.
+        var app = await CaptureAsync(
+            token,
+            Notified("app-1", "other", sourceApp: "Amex", at: Now.AddMinutes(-1)),
+            HttpStatusCode.Created
+        );
+        Sources(app).Count.ShouldBe(2, "it joins the late Wealthsimple capture");
+        var sameApp = await CaptureAsync(
+            token,
+            Notified("app-2", "other", sourceApp: "AMEX", at: Now.AddMinutes(-1)),
+            HttpStatusCode.Created
+        );
+        Sources(sameApp).Count.ShouldBe(1);
+        var items = await ListAsync(token);
+        items.Count.ShouldBe(5);
+        foreach (var item in items.Where(item => Id(item) != Id(app)))
+            Sources(item).Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task whenMergedItemSplit_SplitPurchase_ShouldReturnOneItemPerSourceThatNeverMergesAgain()
+    {
+        Fixture.Factory.Clock.Set(Now);
+        var token = await RegisterAsync("split@example.test");
+        var merged = await CaptureAsync(
+            token,
+            Notified("wallet-1", "wallet", card: "Sample Card", at: Now.AddMinutes(-5)),
+            HttpStatusCode.Created
+        );
+        await CaptureAsync(
+            token,
+            Notified("ws-1", "wealthsimple", merchant: "SAMPLE CAFE", at: Now.AddMinutes(-4)),
+            HttpStatusCode.Created
+        );
+
+        Fixture.Factory.Clock.Set(Now.AddMinutes(1));
+        var items = await SplitAsync(token, Id(merged));
+        items.Count.ShouldBe(2);
+        Id(items[0]).ShouldBe(Id(merged), "the original comes first");
+        items[0].GetProperty("merchant").GetString().ShouldBe("Sample Cafe");
+        items[0].GetProperty("card").GetString().ShouldBe("Sample Card");
+        Sources(items[0]).Single().GetProperty("idempotencyKey").GetString().ShouldBe("wallet-1");
+        Id(items[1]).ShouldNotBe(Id(merged));
+        items[1].GetProperty("merchant").GetString().ShouldBe("SAMPLE CAFE");
+        items[1].GetProperty("card").ValueKind.ShouldBe(JsonValueKind.Null);
+        items[1].GetProperty("amount").GetInt64().ShouldBe(1234);
+        items[1].GetProperty("currency").GetString().ShouldBe("CAD");
+        items[1].GetProperty("status").GetString().ShouldBe("to_review");
+        items[1]
+            .GetProperty("capturedAt")
+            .GetInt64()
+            .ShouldBe(Now.AddMinutes(-4).ToUnixTimeMilliseconds());
+        items[1]
+            .GetProperty("createdAt")
+            .GetInt64()
+            .ShouldBe(Now.AddMinutes(1).ToUnixTimeMilliseconds());
+        Sources(items[1]).Single().GetProperty("idempotencyKey").GetString().ShouldBe("ws-1");
+        (await ListAsync(token)).Count.ShouldBe(2);
+
+        // Each key now answers with its own item.
+        Id(await CaptureAsync(token, Notified("ws-1", "wealthsimple"), HttpStatusCode.OK))
+            .ShouldBe(Id(items[1]));
+
+        // The same capture shapes don't merge into either again.
+        var newWealthsimple = await CaptureAsync(
+            token,
+            Notified("ws-2", "wealthsimple", at: Now.AddMinutes(-5)),
+            HttpStatusCode.Created
+        );
+        var newWallet = await CaptureAsync(
+            token,
+            Notified("wallet-2", "wallet", card: "Sample Card", at: Now.AddMinutes(-4)),
+            HttpStatusCode.Created
+        );
+        Id(newWealthsimple).ShouldNotBe(Id(items[0]));
+        Id(newWealthsimple).ShouldNotBe(Id(items[1]));
+        Id(newWallet).ShouldBe(Id(newWealthsimple), "new captures still merge together");
+        (await ListAsync(token)).Count.ShouldBe(3);
+
+        // Splitting again is harmless: each item has one source.
+        (await SplitAsync(token, Id(items[0])))
+            .Single()
+            .GetProperty("id")
+            .GetString()
+            .ShouldBe(Id(items[0]));
+    }
+
+    [Fact]
+    public async Task whenItemDoneOrSingleOrUnknown_SplitPurchase_ShouldRefuseOrReturnItAlone()
+    {
+        Fixture.Factory.Clock.Set(Now);
+        var token = await RegisterAsync("split-edges@example.test");
+        var other = await RegisterAsync("split-other@example.test");
+        var single = await CaptureAsync(
+            token,
+            Notified("wallet-1", "wallet"),
+            HttpStatusCode.Created
+        );
+        var alone = (await SplitAsync(token, Id(single))).Single();
+        Id(alone).ShouldBe(Id(single));
+        Sources(alone).Count.ShouldBe(1);
+
+        var merged = await CaptureAsync(
+            token,
+            Notified("tap-2", "apple_pay", merchant: "Sample Market", amount: 500),
+            HttpStatusCode.Created
+        );
+        await CaptureAsync(
+            token,
+            Notified("wallet-2", "wallet", merchant: "Sample Market", amount: 500),
+            HttpStatusCode.Created
+        );
+        var (status, _) = await SendAsync(
+            HttpMethod.Post,
+            $"/api/purchase-inbox/{Id(merged)}/resolve",
+            token,
+            new { outcome = "discarded" }
+        );
+        status.ShouldBe(HttpStatusCode.OK);
+        var refused = await SplitAsync(token, Id(merged), HttpStatusCode.Conflict);
+        Code(refused.Single()).ShouldBe(ErrorCodes.PurchaseInboxAlreadyDone);
+        (await ListAsync(token, "done"))
+            .Single()
+            .GetProperty("sources")
+            .GetArrayLength()
+            .ShouldBe(2);
+
+        Code((await SplitAsync(other, Id(single), HttpStatusCode.NotFound)).Single())
+            .ShouldBe(ErrorCodes.PurchaseInboxNotFound);
+        await SplitAsync(token, "not-an-id", HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task whenSourceInvalid_CapturePurchase_ShouldRefuse()
+    {
+        Fixture.Factory.Clock.Set(Now);
+        var token = await RegisterAsync("invalid-source@example.test");
+        foreach (
+            var body in new[]
+            {
+                Notified("bad-1", "wallet", sourceApp: "Amex"),
+                Notified("bad-2", "apple_pay", sourceApp: "Amex"),
+                Notified("bad-3", "notification"),
+                Notified("bad-4", "Wallet"),
+                Notified("bad-5", "other", sourceApp: new string('a', 31)),
+                Notified("bad-6", "other", sourceApp: "Am\u0007ex"),
+            }
+        )
+        {
+            var error = await CaptureAsync(token, body, HttpStatusCode.BadRequest);
+            Code(error).ShouldBe(ErrorCodes.PurchaseInboxInvalidCapture);
+        }
+        var (status, error2) = await SendAsync(
+            HttpMethod.Post,
+            "/api/purchase-inbox",
+            token,
+            new
+            {
+                idempotencyKey = "bad-7",
+                merchant = "Sample Cafe",
+                amount = 1234,
+                currency = "CAD",
+                capturedAt = Now.ToUnixTimeMilliseconds(),
+                source = 1,
+            }
+        );
+        status.ShouldBe(HttpStatusCode.BadRequest, error2.ToString());
+        (await ListAsync(token)).ShouldBeEmpty();
+
+        // An empty app name is none.
+        var item = await CaptureAsync(
+            token,
+            Notified("ok-1", "other", sourceApp: "  "),
+            HttpStatusCode.Created
+        );
+        Sources(item).Single().GetProperty("sourceApp").ValueKind.ShouldBe(JsonValueKind.Null);
+    }
+
     [Fact]
     public async Task whenSameTapUploadedTwice_CapturePurchase_ShouldKeepOneItem()
     {

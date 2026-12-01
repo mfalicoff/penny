@@ -92,6 +92,8 @@ export interface FakePurchase {
   entryId: string | null;
   householdId: string | null;
   resolvedAt: number | null;
+  /** Contract 2.9.0 (MAZ-297): left out, as an older API does, unless a test sets them. */
+  sources?: { idempotencyKey: string; source: "apple_pay" | "wallet" | "wealthsimple" | "other"; sourceApp: string | null; merchant: string; card: string | null; capturedAt: number }[];
 }
 
 export const purchase = (n: number, extra: Partial<FakePurchase> = {}): FakePurchase => ({

@@ -75,9 +75,13 @@ struct PurchaseSheet: View {
                         .accessibilityIdentifier("purchase.error")
                 }
                 switch mode {
-                case .match: matchContent
+                case .match:
+                    matchContent
+                    sources
                 case .add: addContent
-                case .split: splitContent
+                case .split:
+                    splitContent
+                    sources
                 }
             }
             .padding(.horizontal, Metrics.gutter)
@@ -168,10 +172,16 @@ struct PurchaseSheet: View {
                     .font(.title3.weight(.semibold).monospacedDigit())
                     .foregroundStyle(PennyColor.label)
             }
+            let sources = PurchaseSources.sources(of: item)
             Label {
-                Text(verbatim: PurchaseText.source(item, now: shell.now()))
+                Text(
+                    verbatim: sources.count > 1
+                        ? PurchaseSourceText.mergedCaption(item, now: shell.now())
+                        : PurchaseText.source(item, now: shell.now()))
             } icon: {
-                Image(systemName: "creditcard")
+                Image(
+                    systemName: sources.count > 1
+                        ? "arrow.triangle.branch" : PurchaseSourceText.symbol(sources[0].source))
             }
             .font(.subheadline)
             .foregroundStyle(PennyColor.secondaryLabel)
@@ -236,7 +246,18 @@ struct PurchaseSheet: View {
             }
             .accessibilityIdentifier("purchase.details")
         }
+        sources
         actions(primary: "Add expense", symbol: "plus") { await add() }
+    }
+
+    /// A merged purchase's reports, with Split into two (MAZ-297).
+    @ViewBuilder private var sources: some View {
+        if PurchaseSources.sources(of: item).count > 1 {
+            PurchaseSourcesSection(item: item, inPane: inPane) {
+                // The sheet stays on the first report's purchase, which keeps its id.
+                problem = await shell.purchaseInbox.split(item)
+            }
+        }
     }
 
     private var accountRow: some View {

@@ -85,6 +85,19 @@ extension CardCaptureTests {
             }, open: open)
     }
 
+    /// On iOS 27 Settings › Shortcuts is the MAZ-297 page (`iphone-notification-settings`): the MAZ-291
+    /// card is the page on iOS 26, which these simulators don't run. Records it as blocked there.
+    @MainActor func shortcutsMovedToNotifications(_ id: String) throws -> Bool {
+        guard ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 27 else { return false }
+        try blocked(
+            id,
+            note:
+                "On iOS 27 Settings › Shortcuts starts with Notifications (iphone-notification-settings, MAZ-297); "
+                + "this card is the page on iOS 26 and earlier, which the iOS 27 simulators can't show. Checked on an "
+                + "iOS 26 device (docs/ios/qa.md).")
+        return true
+    }
+
     static let noReceipts =
         "The test stack has no emailed receipts (the receipt Inbox has no seeds, MAZ-184), so none are listed"
     static let noRates =
@@ -209,6 +222,7 @@ extension CardCaptureTests {
 
     @MainActor
     func test_whenSeeded_IphoneShortcutsSettings_ShouldBeCaptured() async throws {
+        if try shortcutsMovedToNotifications("iphone-shortcuts-settings") { return }
         try await purchaseCard("iphone-shortcuts-settings") { card in
             try card.penny.openSettingsPage("shortcuts", screen: Purchases.shortcutsScreen)
             try card.penny.wait(for: Purchases.seenCard("mastercard7781"), timeout: 20)
@@ -273,6 +287,7 @@ extension CardCaptureTests {
 
     @MainActor
     func test_whenSeeded_IpadShortcutsSettings_ShouldBeCaptured() async throws {
+        if try shortcutsMovedToNotifications("ipad-shortcuts-settings") { return }
         try await purchaseCard("ipad-shortcuts-settings") { card in
             try card.penny.openSettingsPage("shortcuts", screen: Purchases.shortcutsScreen)
             try card.penny.wait(for: Purchases.seenCard("mastercard7781"), timeout: 20)

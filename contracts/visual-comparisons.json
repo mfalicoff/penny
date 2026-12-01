@@ -5423,7 +5423,8 @@
         "appearances": [
           "light",
           "dark"
-        ]
+        ],
+        "note": "Captured on iOS 27 before MAZ-297. On iOS 27 Settings › Shortcuts is now the notification page (iphone-notification-settings / ipad-notification-settings); this card is the page on iOS 26 and earlier, which the iOS 27 simulators can't show, so its capture test records it as blocked there."
       },
       "web": {
         "status": "not-applicable",
@@ -5574,7 +5575,8 @@
             "kind": "follow-up",
             "ref": "MAZ-182"
           }
-        ]
+        ],
+        "note": "Captured on iOS 27 before MAZ-297. On iOS 27 Settings › Shortcuts is now the notification page (iphone-notification-settings / ipad-notification-settings); this card is the page on iOS 26 and earlier, which the iOS 27 simulators can't show, so its capture test records it as blocked there."
       },
       "web": {
         "status": "not-applicable",
@@ -6500,10 +6502,21 @@
       "id": "iphone-notification-settings",
       "view": "settings › shortcuts on iOS 27: Notifications (Wallet, Wealthsimple, Other apps with Amex, each with its last capture), Skipped notifications (4), Apple Pay taps, cards with Sample Card to set up",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Cards are listed in the server's alphabetical order (Amex ··1008 before Visa ··4412), where the card draws Visa first",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          }
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6515,10 +6528,21 @@
       "id": "iphone-notification-setup-wallet",
       "view": "wallet notification setup: the App Notification automation, Capture from notification with Source Wallet and Title, Subtitle, Body, and what Penny reads from Sample Card / Sample Cafe / $12.34",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The gaps between the page's cards are the inset list's section spacing, wider than drawn, so What Penny reads starts below the fold",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          }
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6530,10 +6554,21 @@
       "id": "iphone-notification-setup-wealthsimple",
       "view": "wealthsimple notification setup: Source Wealthsimple, and what Penny reads from SAMPLE CAFE / You spent $12.34 with your credit card.",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The gaps between the page's cards are the inset list's section spacing, wider than drawn, so What Penny reads starts below the fold",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          }
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6545,10 +6580,21 @@
       "id": "iphone-notification-setup-other",
       "view": "other app notification setup for Amex on the general rules: the first amount, the merchant from the title, an example Northside Books $23.50",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The gaps between the page's cards are the inset list's section spacing, wider than drawn, so What Penny reads starts below the fold",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          }
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6560,10 +6606,26 @@
       "id": "iphone-notification-inbox",
       "view": "inbox with source badges: Sample Cafe merged from Wallet and Wealthsimple, Northside Books from Amex, Corner Market from Wallet, Mill St. Coffee from an Apple Pay tap",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The full-stack seed names its food category Groceries & dining, so Sample Cafe and Mill St. Coffee show that instead of Food & drinks, and the longer line truncates Sample Cafe's time",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          },
+          {
+            "summary": "The test stack has no emailed receipts (the receipt Inbox has no seeds), so the Emailed receipts section and Mill St. Coffee's Matches a receipt can't be drawn; receipt matching is unit-tested (PurchaseInboxTests)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          }
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6575,10 +6637,14 @@
       "id": "iphone-notification-merged",
       "view": "purchase sheet for Sample Cafe $12.34 merged from a Wallet and a Wealthsimple notification, with each one's text and Split into two",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "The full purchase sheet scrolled to Sources, redrawn to the owner decision of 2026-12-01. Captured from the Cards plan (NotificationCardTests): the notifications run through the real Capture from notification action and the real API merges them."
       },
       "web": {
         "status": "not-applicable",
@@ -6590,10 +6656,14 @@
       "id": "iphone-notification-skipped",
       "view": "skipped notifications kept on the device: a Wealthsimple refund, a Wallet decline, an Amex payment, and an Amex statement with no amount, with Clear all",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPhone 18 Pro simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6605,10 +6675,21 @@
       "id": "ipad-notification-settings",
       "view": "settings › shortcuts on iPad: Notifications (Wallet, Wealthsimple, Other apps), Skipped notifications, Apple Pay taps and cards",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "Cards are listed in the server's alphabetical order (Amex ··1008 before Visa ··4412), where the card draws Visa first",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          }
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6620,10 +6701,31 @@
       "id": "ipad-notification-inbox",
       "view": "inbox with source badges beside the merged Sample Cafe draft, its two notifications and Split into two",
       "native": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The full-stack seed names its food category Groceries & dining, so Sample Cafe and Mill St. Coffee show that instead of Food & drinks, and the longer line truncates Sample Cafe's time",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          },
+          {
+            "summary": "The test stack has no emailed receipts (the receipt Inbox has no seeds), so the Emailed receipts section and Mill St. Coffee's Matches a receipt can't be drawn; receipt matching is unit-tested (PurchaseInboxTests)",
+            "kind": "follow-up",
+            "ref": "MAZ-184"
+          },
+          {
+            "summary": "The pane is the full purchase sheet the owner chose for merged drafts (decision on MAZ-297, 2026-12-01: category chips, Title, Date, Account, Split, Receipt, repeat, trip, then Sources). iphone-notification-merged was redrawn to it; this iPad card still draws Category, Date, Account and Split only, so it needs the same redraw",
+            "kind": "follow-up",
+            "ref": "MAZ-297"
+          }
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",
@@ -6635,10 +6737,14 @@
       "id": "ipad-notification-skipped",
       "view": "skipped notifications on iPad: a refund, a decline, a payment and one with no amount, kept on the device",
       "native": {
-        "status": "not-built",
+        "status": "matches",
         "owner": "MAZ-297",
-        "note": "Draft card (MAZ-297) for the owner's review. Notification capture isn't built yet.",
-        "followUp": "MAZ-297"
+        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "note": "Captured from the Cards plan (NotificationCardTests): every notification runs through the real Capture from notification action and uploads to the real API, which merges Sample Cafe from Wallet and Wealthsimple."
       },
       "web": {
         "status": "not-applicable",

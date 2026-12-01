@@ -350,6 +350,11 @@ struct SettingsPage: View {
         case .shortcuts: ShortcutsSettingsView()
         case .profile: ProfileView()
         case .privacy: PrivacySettingsView()
+        case .notificationWallet: NotificationSetupView(source: .wallet)
+        case .notificationWealthsimple: NotificationSetupView(source: .wealthsimple)
+        case .notificationOther: NotificationSetupView(source: .other)
+        case .skippedNotifications: SkippedNotificationsView()
+        case .applePayTaps: ApplePayTapsView()
         }
     }
 }

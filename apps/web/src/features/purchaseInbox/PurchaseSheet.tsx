@@ -21,7 +21,7 @@ import { useHouseholdChoices } from "../entries/scope";
 import type { LedgerWriter } from "../entries/writer";
 import { eligibleMembers, memberName } from "../households/model";
 import { PurchaseDetailsPage } from "./DetailsPage";
-import { accountForCard, capturedText, suggestCategory } from "./model";
+import { accountForCard, capturedText, mergedText, sheetSourceText, suggestCategory } from "./model";
 import { previewShares, sharedMoney, splitFooter, startShares, type SharedSplit, type SplitRate } from "./split";
 import { SplitPage } from "./SplitPage";
 import { addPersonal, addShared, afterTriage, purchaseDraft, TriageError } from "./triage";
@@ -390,7 +390,7 @@ export function PurchaseSheet({
       />
       <p className="purchase-sheet__source">
         <Icon name="card" size={14} />
-        <span>{["Apple Pay", item.card, capturedText(item.capturedAt)].filter(Boolean).join(" · ")}</span>
+        <span>{[sheetSourceText(item), item.card, capturedText(item.capturedAt), mergedText(item)].filter(Boolean).join(" · ")}</span>
       </p>
       <div className="entry-title">
         <label htmlFor={ids.title} className="visually-hidden">

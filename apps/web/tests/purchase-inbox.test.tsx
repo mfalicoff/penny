@@ -180,6 +180,33 @@ describe("Add", () => {
 });
 
 describe("triage", () => {
+  it("says where a merged purchase came from, in its row and its sheet (contract 2.9.0)", async () => {
+    const at = localNoon("2026-11-12");
+    const source = (kind: "wallet" | "wealthsimple", merchant: string, card: string | null, minute: number) => ({
+      idempotencyKey: `${kind}-1`,
+      source: kind,
+      sourceApp: null,
+      merchant,
+      card,
+      capturedAt: at + minute * 60_000,
+    });
+    inboxServer({
+      purchases: [
+        purchase(1, { merchant: "Sample Cafe", amount: 1234, card: "Sample Card", sources: [source("wallet", "Sample Cafe", "Sample Card", 0), source("wealthsimple", "SAMPLE CAFE", null, 1)] }),
+        purchase(2, { capturedAt: at - 60_000 }),
+      ],
+    });
+    const user = userEvent.setup();
+    renderApp("/receipts");
+    const rows = within(await purchaseList()).getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent("Wallet · Wealthsimple · Sample Card");
+    expect(rows[1]).not.toHaveTextContent("Apple Pay");
+    await user.click(await within(await purchaseList()).findByRole("button", { name: /^Sample Cafe/ }));
+    const sheet = await screen.findByRole("dialog", { name: "Purchase" });
+    expect(sheet).toHaveTextContent("Wallet · Wealthsimple · Sample Card");
+    expect(sheet).toHaveTextContent("Merged from 2 notifications");
+  });
+
   it("discards with Undo", async () => {
     const server = inboxServer({ purchases: [purchase(1)] });
     const user = userEvent.setup();
