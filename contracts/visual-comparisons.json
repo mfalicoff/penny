@@ -6720,7 +6720,7 @@
             "ref": "MAZ-184"
           },
           {
-            "summary": "The purchase sheet keeps its category chips and Title, Date, Account, Split and Receipt, repeat, trip rows above Sources, with Add expense above Discard, where the card draws only Category and Account and the buttons side by side (Design decision follow-up on the issue)",
+            "summary": "The pane is the full purchase sheet the owner chose for merged drafts (decision on MAZ-297, 2026-12-01: category chips, Title, Date, Account, Split, Receipt, repeat, trip, then Sources). iphone-notification-merged was redrawn to it; this iPad card still draws Category, Date, Account and Split only, so it needs the same redraw",
             "kind": "follow-up",
             "ref": "MAZ-297"
           }
