@@ -83,7 +83,7 @@ jobs:
         with:
           node-version: '26'
       - if: steps.selected.outputs.run == 'true'
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
       - name: PostgreSQL 18 with pgvector from the flake
         if: steps.selected.outputs.run == 'true'
         run: nix build .#test-postgres --out-link .cache/test-postgres
