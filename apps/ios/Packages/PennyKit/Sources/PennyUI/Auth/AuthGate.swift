@@ -31,6 +31,7 @@ struct AuthGate: View {
                             leaveDemo: { self.demo = nil })
                         shell.now = services.now
                         shell.recap = services.recap
+                        shell.ask = AskModel(engine: services.ask)
                         // Illustrative rates; nothing is fetched in the demo.
                         shell.rates = ExchangeRateModel(service: SampleExchangeRateService(latest: services.today()))
                         return shell
@@ -112,6 +113,7 @@ struct AuthGate: View {
                                     APIExchangeRateService(client: $0) { auth.sessionDidExpire(for: account) }
                                 }, defaults: .standard)
                             shell.renewals = services.renewals
+                            shell.ask = AskModel(engine: services.ask)
                             return shell
                         }
                     )

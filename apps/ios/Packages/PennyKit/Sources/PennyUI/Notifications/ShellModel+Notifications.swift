@@ -7,6 +7,17 @@ extension ShellModel {
     /// the calendar, and its Back path is the Shared tab (and the household, from an expense).
     func open(_ link: DeepLink) {
         if link == .quickAdd { addEntryQuick = true }
+        // Ask Penny (MAZ-298): the snippet's Show in Activity, or Penny opened on the suggestions.
+        switch link {
+        case .activityFilters(let filters):
+            ask.reset()
+            activitySelection = nil
+            activityFilters = filters
+        case .ask:
+            ask.reset()
+            ask.toggle(&activityFilters)
+        default: break
+        }
         if case .householdMonth(let household, let month, _) = link,
             let model = households.model(for: household)
         {

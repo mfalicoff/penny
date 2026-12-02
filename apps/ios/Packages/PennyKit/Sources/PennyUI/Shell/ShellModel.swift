@@ -177,6 +177,42 @@ final class ShellModel {
         }
     }
 
+    // MARK: Ask Penny (MAZ-298)
+
+    /// Ask on Activity's search field. `AuthGate` gives it the app's engine (the on-device model, or
+    /// a test control's stand-in).
+    var ask = AskModel(engine: .live)
+
+    /// What a question is answered from: the person's report with the shared shares of the
+    /// periods it reads, and today. The shared projection is read for those periods first (only
+    /// the period goes to the server, never the question); offline, what was read before is used.
+    func askContext(_ ledger: Ledger, query: AskQuery?) async -> (AskLedger, AskFormat) {
+        var periods: [ActivityFilters.Period] = []
+        switch query {
+        case .compare(let scope, let other)?: periods = [scope.period, other]
+        case let query?: periods = query.scope.tripId == nil ? [query.scope.period] : []
+        case nil: periods = [.month(MonthKey(today)), .year(today.year)]
+        }
+        for period in periods {
+            switch period {
+            case .month(let month): await shared.refresh(month)
+            case .year(let year): await shared.refresh(year: year)
+            case .allTime: await shared.refresh(year: today.year)
+            }
+        }
+        let households = households.households.map { AskHousehold(id: $0.id, name: $0.name) }
+        let ask = AskLedger(report: report(ledger), today: today, households: households)
+        return (ask, AskFormat(currency: ledger.currency.rawValue, today: today))
+    }
+
+    /// Show in Activity: Ask turns off and Activity lists the answer's rows, with its filters as
+    /// chips, so the list adds up to the answer.
+    func showInActivity(_ answer: AskAnswer) {
+        ask.turnOff(&activityFilters, searching: "")
+        activitySelection = nil
+        activityFilters = answer.filters
+    }
+
     // MARK: Monthly recap (MAZ-292)
 
     /// Dismissed recap banners and the recap notification (device settings; in memory for previews).

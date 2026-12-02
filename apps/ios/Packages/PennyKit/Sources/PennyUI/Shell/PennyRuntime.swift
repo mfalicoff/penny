@@ -23,7 +23,9 @@ public final class PennyRuntime {
     /// Penny is showing the temporary demo: the actions refuse (`ShortcutRefusal.demo`).
     public internal(set) var isShowingDemo = false
     private let telemetry: TelemetryRecorder
-    private let now: @Sendable () -> Date
+    let now: @Sendable () -> Date
+    /// Ask Penny's model for the "Ask Penny" intent (MAZ-298), from `AppServices.ask`.
+    let askEngine: AskEngine
     nonisolated private static let log = Logger(subsystem: "com.mfalicoff.penny", category: "shortcuts")
 
     public init(
@@ -47,6 +49,7 @@ public final class PennyRuntime {
             notifications: NotificationCaptureLog())
         telemetry = services.telemetry.recorder
         now = services.now
+        askEngine = services.ask
     }
 
     /// The App Intents' work, acting for whoever is signed in now.

@@ -64,7 +64,7 @@ struct ActivityView: View {
         .toolbar {
             // iPhone: the filters button in the bar (`activity` card); on iPad it is the last chip. While
             // the search shows only the active filters, they are removed there instead (`search-empty`).
-            if sizeClass != .regular, !ActivityChips.showsActive(shell.activityFilters) {
+            if sizeClass != .regular, !shell.ask.isOn, !ActivityChips.showsActive(shell.activityFilters) {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Filters", systemImage: "slider.horizontal.3") { filtersPresented = true }
                         .neutralToolbarGlyph()
@@ -89,6 +89,9 @@ struct ActivityView: View {
         .onChange(of: shell.activityFilters.period) {
             if case .month(let month) = shell.activityFilters.period, month != shell.month { shell.month = month }
         }
+        // Ask is off each time Activity opens (MAZ-298): leaving the tab forgets the question.
+        .onChange(of: shell.route.tab) { if shell.route.tab != .activity { shell.ask.reset() } }
+        .pennyHaptic(.select, trigger: shell.ask.actionCount)
         .accessibilityIdentifier("screen.activity")
     }
 
@@ -107,7 +110,9 @@ private struct ActivitySelectionDetail: View {
     @Environment(ShellModel.self) private var shell
 
     var body: some View {
-        if let id = shell.activitySelection {
+        if shell.ask.isOn, shell.activitySelection == nil {
+            AskDetailPlaceholder()
+        } else if let id = shell.activitySelection {
             EntryDetailView(id: id, onDeleted: { shell.activitySelection = nil }, showsAddEntry: true).id(id)
         } else {
             PennyStateView(.empty, title: "No entry selected", message: "Choose an entry to see its details here.")
@@ -117,6 +122,8 @@ private struct ActivitySelectionDetail: View {
                     }
                 }
                 .accessibilityIdentifier("activity.noSelection")
+                // Inline, as the entry detail: Activity's hidden title stays hidden on iPad.
+                .toolbarTitleDisplayModeInline()
         }
     }
 }
@@ -205,18 +212,21 @@ private struct ActivityList: View {
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 }
-                ActivityChips(
-                    filters: $shell.activityFilters, ledger: ledger, compact: sizeClass == .regular,
-                    showFilters: showFilters
-                )
-                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+                // Ask (MAZ-298): the chips and the filters don't apply to a question.
+                if !shell.ask.isOn {
+                    ActivityChips(
+                        filters: $shell.activityFilters, ledger: ledger, compact: sizeClass == .regular,
+                        showFilters: showFilters
+                    )
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
                 // The cards draw no totals line; VoiceOver still hears the period's totals.
                 ActivityTotals(summary: local.summary, expectedIncome: local.expectedIncome, currency: currency)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
-                if server == nil {
+                if server == nil, !shell.ask.isOn {
                     ActivitySharedNote(model: shell.activityShared, period: filters.period)
                         .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 }
@@ -226,27 +236,33 @@ private struct ActivityList: View {
                 }
             }
             .listSectionSeparator(.hidden)
-            if rows.isEmpty, filters.hasQuery || filters.isNarrowed {
-                Section {
-                    searchEmptyState(search: search, filters: filters)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 24)
-                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                }
-                .listSectionSeparator(.hidden)
-            }
-            ForEach(days, id: \.date) { day in
-                Section {
-                    ForEach(day.entries) { entry in
-                        row(entry, report: report, currency: currency, isLast: entry.id == shown.last?.id)
+            if shell.ask.isOn {
+                AskSections(ledger: ledger, selects: selects)
+            } else {
+                if rows.isEmpty, filters.hasQuery || filters.isNarrowed {
+                    Section {
+                        searchEmptyState(search: search, filters: filters)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 24)
+                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                     }
-                } header: {
-                    ActivityDayHeader(day: day.date, net: day.net, currency: currency)
+                    .listSectionSeparator(.hidden)
                 }
+                ForEach(days, id: \.date) { day in
+                    Section {
+                        ForEach(day.entries) { entry in
+                            row(entry, report: report, currency: currency, isLast: entry.id == shown.last?.id)
+                        }
+                    } header: {
+                        ActivityDayHeader(day: day.date, net: day.net, currency: currency)
+                    }
+                }
+                footer(rows: rows, shown: shown, search: search, server: server != nil)
             }
-            footer(rows: rows, shown: shown, search: search, server: server != nil)
         }
         .insetGroupedList()
+        // Ask's results sit close together, as on the `*-ask-*` cards (MAZ-298).
+        .askSectionSpacing(shell.ask.isOn)
         // Rows inserted (a save, a sync, Undo) or deleted animate in place (MAZ-287); another month
         // replaces the list, its content sliding in from the side it comes from.
         .animation(Motion.movement(.standard, reduceMotion: reduceMotion), value: shown.map(\.id))
@@ -257,7 +273,7 @@ private struct ActivityList: View {
         )
         // The spoken-only rows (totals, the server results line) are one point tall, not a row's height.
         .environment(\.defaultMinListRowHeight, 1)
-        .overlay { emptyState(rows: rows, filters: filters) }
+        .overlay { if !shell.ask.isOn { emptyState(rows: rows, filters: filters) } }
         .refreshable {
             await shell.workspace.reload()
             search.retry()
@@ -521,6 +537,7 @@ private struct ActivitySearchScope: View {
 /// searching with a filter on, only the active filters show, each with × to remove it
 /// (`search-empty`).
 private struct ActivityChips: View {
+    @Environment(ShellModel.self) private var shell
     @Binding var filters: ActivityFilters
     let ledger: Ledger
     /// iPad: the shorter row with the filters chip.
@@ -587,7 +604,9 @@ private struct ActivityChips: View {
 
     /// Searching with a type, category or day chosen: the row shows only what narrows the search.
     static func showsActive(_ filters: ActivityFilters) -> Bool {
-        filters.hasQuery && (filters.kind != nil || filters.categoryId != nil || filters.day != nil)
+        // An Ask answer's scope (MAZ-298) shows as chips too, so the list says what it adds up.
+        filters.hasAnswerScope
+            || filters.hasQuery && (filters.kind != nil || filters.categoryId != nil || filters.day != nil)
     }
 
     static func periodTitle(_ filters: ActivityFilters) -> String {
@@ -596,6 +615,7 @@ private struct ActivityChips: View {
     }
 
     @ViewBuilder private var activeChips: some View {
+        answerScopeChips
         if let kind = filters.kind {
             ActivityChip(title: Self.kindTitle(kind), selected: true, removable: true) {
                 filters.kind = nil
@@ -615,6 +635,40 @@ private struct ActivityChips: View {
             }
             .accessibilityIdentifier("activity.activeFilter.period")
         }
+    }
+
+    /// The trip, account, household and merchant an Ask answer opened (MAZ-298), each removable.
+    @ViewBuilder private var answerScopeChips: some View {
+        if let id = filters.tripId {
+            ActivityChip(
+                title: ledger.trips.first { $0.id == id }?.name ?? "Trip", systemImage: "airplane", selected: true,
+                removable: true
+            ) { filters.tripId = nil }
+            .accessibilityIdentifier("activity.activeFilter.trip")
+        }
+        if let id = filters.accountId {
+            ActivityChip(
+                title: ledger.account(id: id)?.name ?? "Account", systemImage: "creditcard", selected: true,
+                removable: true
+            ) { filters.accountId = nil }
+            .accessibilityIdentifier("activity.activeFilter.account")
+        }
+        if let id = filters.householdId {
+            ActivityChip(
+                title: householdName(id), systemImage: "person.2", selected: true, removable: true
+            ) { filters.householdId = nil }
+            .accessibilityIdentifier("activity.activeFilter.household")
+        }
+        if let merchant = filters.merchant {
+            ActivityChip(title: merchant, systemImage: "storefront", selected: true, removable: true) {
+                filters.merchant = nil
+            }
+            .accessibilityIdentifier("activity.activeFilter.merchant")
+        }
+    }
+
+    private func householdName(_ id: String) -> String {
+        shell.households.households.first { $0.id == id }?.name ?? "Household"
     }
 
     static func kindTitle(_ kind: EntryKind) -> String {
@@ -677,35 +731,44 @@ struct ActivityChip: View {
 /// focuses it (MAZ-245).
 struct ActivitySearchField: View {
     @Environment(ShellModel.self) private var shell
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
 
     var body: some View {
-        @Bindable var shell = shell
+        let asking = shell.ask.isOn
+        let text = shell.activityFieldText
         HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(PennyColor.secondaryLabel)
-                .accessibilityHidden(true)
-            TextField("Search", text: $shell.activityFilters.query)
+            AskFieldGlyph(on: asking)
+            TextField(AskFieldText.placeholder(ask: shell.ask, search: "Search"), text: text)
                 .focused($focused)
-                .submitLabel(.search)
+                .submitLabel(asking ? .go : .search)
                 .autocorrectionDisabled()
-                .accessibilityLabel("Search activity")
+                .onSubmit { if asking { shell.submitAsk() } }
+                .accessibilityLabel(asking ? "Ask Penny" : "Search activity")
                 .accessibilityIdentifier("activity.search")
-            if !shell.activityFilters.query.isEmpty {
+            if !text.wrappedValue.isEmpty {
                 Button {
-                    shell.activityFilters.query = ""
+                    shell.clearActivityField()
                 } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(PennyColor.tertiaryLabel)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Clear search")
+                .accessibilityLabel(asking ? "Clear question" : "Clear search")
                 .accessibilityIdentifier("activity.searchClear")
             }
+            // Ask Penny (MAZ-298), always shown: gray when off, copper when on.
+            AskButton(shell: shell, compact: true)
         }
         .font(.body)
-        .padding(.horizontal, 12)
+        .padding(.leading, 12)
+        .padding(.trailing, 2)
         .frame(minHeight: Metrics.minTouchTarget)
         .background(PennyColor.fill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(PennyColor.tint.opacity(asking ? 0.55 : 0), lineWidth: 2)
+        }
+        .animation(Motion.animation(.quick, reduceMotion: reduceMotion), value: asking)
         .padding(.bottom, 4)
         .accessibilityElement(children: .contain)
         .onChange(of: shell.activitySearchRequested, initial: true) {
@@ -722,14 +785,18 @@ struct ActivitySearchField: View {
 /// the keyboard while typing. Home's search button focuses it.
 struct ActivitySearchBar: View {
     @Bindable var shell: ShellModel
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var focused: Bool
 
     var body: some View {
-        let searching = focused || !shell.activityFilters.query.isEmpty
+        let asking = shell.ask.isOn
+        let text = shell.activityFieldText
+        let searching = focused || !shell.activityFilters.query.isEmpty || asking
         GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
                 Button {
                     if searching {
+                        if asking { shell.clearActivityField() }
                         shell.activityFilters.query = ""
                         focused = false
                     } else {
@@ -747,35 +814,42 @@ struct ActivitySearchBar: View {
                 .accessibilityLabel(searching ? "Cancel search" : "Back")
                 .accessibilityIdentifier("activity.searchBack")
                 HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(PennyColor.secondaryLabel)
-                        .accessibilityHidden(true)
-                    TextField("Search activity", text: $shell.activityFilters.query)
+                    AskFieldGlyph(on: asking)
+                    TextField(AskFieldText.placeholder(ask: shell.ask, search: "Search activity"), text: text)
                         .focused($focused)
-                        .submitLabel(.search)
+                        .submitLabel(asking ? .go : .search)
                         .autocorrectionDisabled()
                         .tint(PennyColor.tint)
+                        .onSubmit { if asking { shell.submitAsk() } }
+                        .accessibilityLabel(asking ? "Ask Penny" : "Search activity")
                         .accessibilityIdentifier("activity.search")
-                    if !shell.activityFilters.query.isEmpty {
+                    if !text.wrappedValue.isEmpty {
                         Button {
-                            shell.activityFilters.query = ""
+                            shell.clearActivityField()
                         } label: {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.title3)
                                 .foregroundStyle(PennyColor.tertiaryLabel)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Clear search")
+                        .accessibilityLabel(asking ? "Clear question" : "Clear search")
                         .accessibilityIdentifier("activity.searchClear")
                     }
+                    // Ask Penny (MAZ-298), always shown: gray when off, copper when on.
+                    AskButton(shell: shell)
                 }
                 .font(.body)
                 .padding(.leading, 18)
-                .padding(.trailing, 12)
+                .padding(.trailing, 4)
                 .frame(height: PennyTabBar.searchHeight)
                 .contentShape(Capsule())
                 .onTapGesture { focused = true }
                 .pennyGlass(in: Capsule())
+                .overlay {
+                    Capsule().strokeBorder(PennyColor.tint.opacity(asking ? 0.55 : 0), lineWidth: 2)
+                        .allowsHitTesting(false)
+                }
+                .animation(Motion.animation(.quick, reduceMotion: reduceMotion), value: asking)
             }
         }
         .padding(.horizontal, 16)

@@ -20,29 +20,48 @@ public struct ActivityFilters: Hashable, Sendable {
     /// A category of `kind` (cleared when the kind changes).
     public var categoryId: String?
     public var query: String
+    /// What an Ask Penny answer narrowed to (MAZ-298), so Show in Activity lists the rows that add
+    /// up to it: a personal trip, an account, a household's shared expenses, or a merchant (an
+    /// expense title, `Merchants.matches`). Activity shows each as a removable chip.
+    public var tripId: String?
+    public var accountId: String?
+    public var householdId: String?
+    public var merchant: String?
 
     public init(
-        period: Period, day: CalendarDate? = nil, kind: EntryKind? = nil, categoryId: String? = nil, query: String = ""
+        period: Period, day: CalendarDate? = nil, kind: EntryKind? = nil, categoryId: String? = nil, query: String = "",
+        tripId: String? = nil, accountId: String? = nil, householdId: String? = nil, merchant: String? = nil
     ) {
         self.period = period
         self.day = day.flatMap { period.contains($0) ? $0 : nil }
         self.kind = kind
         self.categoryId = categoryId
         self.query = query
+        self.tripId = tripId
+        self.accountId = accountId
+        self.householdId = householdId
+        self.merchant = merchant
     }
+
+    /// Whether an Ask answer's trip, account, household or merchant narrows the list.
+    public var hasAnswerScope: Bool { tripId != nil || accountId != nil || householdId != nil || merchant != nil }
 
     /// The query as search matches it (normalized), empty when there is nothing to search.
     public var normalizedQuery: String { SearchText.normalize(query) }
     public var hasQuery: Bool { !normalizedQuery.isEmpty }
 
     /// Whether anything beyond the period narrows the list (for "Clear filters").
-    public var isNarrowed: Bool { day != nil || kind != nil || categoryId != nil }
+    public var isNarrowed: Bool { day != nil || kind != nil || categoryId != nil || hasAnswerScope }
 
-    /// Removes the day, kind and category; keeps the period and the query.
+    /// Removes the day, kind, category and an answer's scope; keeps the period and the query.
     public mutating func clearNarrowing() {
         day = nil
         kind = nil
         categoryId = nil
+        tripId = nil
+        accountId = nil
+        householdId = nil
+        merchant = nil
     }
 
     /// The inclusive date bounds a search sends (`from`/`to`); nil means unbounded.
@@ -59,7 +78,18 @@ public struct ActivityFilters: Hashable, Sendable {
     /// Whether a row passes every filter except the query.
     public func admits(_ entry: ReportEntry) -> Bool {
         (day == nil ? period.contains(entry.date) : entry.date == day) && (kind == nil || entry.kind == kind)
-            && (categoryId == nil || entry.categoryId == categoryId)
+            && (categoryId == nil || entry.categoryId == categoryId) && admitsAnswerScope(entry)
+    }
+
+    /// Whether a row is in the trip, account and household, and at the merchant, an answer opened.
+    public func admitsAnswerScope(_ entry: ReportEntry) -> Bool {
+        if let tripId, entry.tripId != tripId { return false }
+        if let accountId, entry.accountId != accountId { return false }
+        if let householdId {
+            guard case .shared(let household, _) = entry.source, household == householdId else { return false }
+        }
+        if let merchant, !Merchants.matches(entry.title, merchant: merchant) { return false }
+        return true
     }
 }
 

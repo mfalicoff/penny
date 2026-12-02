@@ -1,0 +1,379 @@
+{
+  "generator": "apps/web/scripts/fixtures/generate-golden.ts",
+  "description": "Merchants for Ask Penny on iOS (MAZ-298): an expense's merchant is its title under the search v1 normalization. `totals` groups `entries` by merchant for a date range (inclusive; absent bounds are open); `matches` says whether a title is at a merchant (its normalized words contain the merchant's).",
+  "entries": [
+    {
+      "id": "e01",
+      "title": "Metro",
+      "kind": "expense",
+      "share": 4890,
+      "date": "2026-11-09"
+    },
+    {
+      "id": "e02",
+      "title": "metro",
+      "kind": "expense",
+      "share": 3125,
+      "date": "2026-11-02"
+    },
+    {
+      "id": "e03",
+      "title": "  METRO  ",
+      "kind": "expense",
+      "share": 2210,
+      "date": "2026-10-28"
+    },
+    {
+      "id": "e04",
+      "title": "Caf\u00e9 Lou",
+      "kind": "expense",
+      "share": 640,
+      "date": "2026-11-08"
+    },
+    {
+      "id": "e05",
+      "title": "Cafe  Lou",
+      "kind": "expense",
+      "share": 1280,
+      "date": "2026-11-08"
+    },
+    {
+      "id": "e06",
+      "title": "Rent",
+      "kind": "expense",
+      "share": 145000,
+      "date": "2026-11-01"
+    },
+    {
+      "id": "e07",
+      "title": "Train to Montr\u00e9al",
+      "kind": "expense",
+      "share": 5400,
+      "date": "2026-10-03"
+    },
+    {
+      "id": "e08",
+      "title": "Metro Plus",
+      "kind": "expense",
+      "share": 1999,
+      "date": "2026-11-05"
+    },
+    {
+      "id": "e09",
+      "title": "Metronome lessons",
+      "kind": "expense",
+      "share": 6000,
+      "date": "2026-11-04"
+    },
+    {
+      "id": "e10",
+      "title": "Payday",
+      "kind": "income",
+      "share": 320000,
+      "date": "2026-11-01"
+    },
+    {
+      "id": "e11",
+      "title": "TFSA",
+      "kind": "investment",
+      "share": 20000,
+      "date": "2026-11-06"
+    },
+    {
+      "id": "e12",
+      "title": "   ",
+      "kind": "expense",
+      "share": 900,
+      "date": "2026-11-03"
+    },
+    {
+      "id": "e13",
+      "title": "Stra\u00dfe B\u00e4ckerei",
+      "kind": "expense",
+      "share": 1150,
+      "date": "2026-11-07"
+    },
+    {
+      "id": "e14",
+      "title": "strasse backerei",
+      "kind": "expense",
+      "share": 1150,
+      "date": "2026-09-30"
+    },
+    {
+      "id": "e15",
+      "title": "Dinner at Chez Lou",
+      "kind": "expense",
+      "share": 7200,
+      "date": "2026-10-04"
+    },
+    {
+      "id": "e16",
+      "title": "Zoo",
+      "kind": "expense",
+      "share": 1999,
+      "date": "2026-11-05"
+    }
+  ],
+  "totals": [
+    {
+      "name": "all time",
+      "expected": [
+        {
+          "key": "rent",
+          "name": "Rent",
+          "amountCents": 145000,
+          "count": 1
+        },
+        {
+          "key": "metro",
+          "name": "Metro",
+          "amountCents": 10225,
+          "count": 3
+        },
+        {
+          "key": "dinner at chez lou",
+          "name": "Dinner at Chez Lou",
+          "amountCents": 7200,
+          "count": 1
+        },
+        {
+          "key": "metronome lessons",
+          "name": "Metronome lessons",
+          "amountCents": 6000,
+          "count": 1
+        },
+        {
+          "key": "train to montreal",
+          "name": "Train to Montr\u00e9al",
+          "amountCents": 5400,
+          "count": 1
+        },
+        {
+          "key": "strasse backerei",
+          "name": "Stra\u00dfe B\u00e4ckerei",
+          "amountCents": 2300,
+          "count": 2
+        },
+        {
+          "key": "metro plus",
+          "name": "Metro Plus",
+          "amountCents": 1999,
+          "count": 1
+        },
+        {
+          "key": "zoo",
+          "name": "Zoo",
+          "amountCents": 1999,
+          "count": 1
+        },
+        {
+          "key": "cafe lou",
+          "name": "Caf\u00e9 Lou",
+          "amountCents": 1920,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "name": "November",
+      "from": "2026-11-01",
+      "to": "2026-11-30",
+      "expected": [
+        {
+          "key": "rent",
+          "name": "Rent",
+          "amountCents": 145000,
+          "count": 1
+        },
+        {
+          "key": "metro",
+          "name": "Metro",
+          "amountCents": 8015,
+          "count": 2
+        },
+        {
+          "key": "metronome lessons",
+          "name": "Metronome lessons",
+          "amountCents": 6000,
+          "count": 1
+        },
+        {
+          "key": "metro plus",
+          "name": "Metro Plus",
+          "amountCents": 1999,
+          "count": 1
+        },
+        {
+          "key": "zoo",
+          "name": "Zoo",
+          "amountCents": 1999,
+          "count": 1
+        },
+        {
+          "key": "cafe lou",
+          "name": "Caf\u00e9 Lou",
+          "amountCents": 1920,
+          "count": 2
+        },
+        {
+          "key": "strasse backerei",
+          "name": "Stra\u00dfe B\u00e4ckerei",
+          "amountCents": 1150,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "October",
+      "from": "2026-10-01",
+      "to": "2026-10-31",
+      "expected": [
+        {
+          "key": "dinner at chez lou",
+          "name": "Dinner at Chez Lou",
+          "amountCents": 7200,
+          "count": 1
+        },
+        {
+          "key": "train to montreal",
+          "name": "Train to Montr\u00e9al",
+          "amountCents": 5400,
+          "count": 1
+        },
+        {
+          "key": "metro",
+          "name": "  METRO  ",
+          "amountCents": 2210,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "from November 5",
+      "from": "2026-11-05",
+      "expected": [
+        {
+          "key": "metro",
+          "name": "Metro",
+          "amountCents": 4890,
+          "count": 1
+        },
+        {
+          "key": "metro plus",
+          "name": "Metro Plus",
+          "amountCents": 1999,
+          "count": 1
+        },
+        {
+          "key": "zoo",
+          "name": "Zoo",
+          "amountCents": 1999,
+          "count": 1
+        },
+        {
+          "key": "cafe lou",
+          "name": "Caf\u00e9 Lou",
+          "amountCents": 1920,
+          "count": 2
+        },
+        {
+          "key": "strasse backerei",
+          "name": "Stra\u00dfe B\u00e4ckerei",
+          "amountCents": 1150,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "until September 30",
+      "to": "2026-09-30",
+      "expected": [
+        {
+          "key": "strasse backerei",
+          "name": "strasse backerei",
+          "amountCents": 1150,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "name": "an empty month",
+      "from": "2026-12-01",
+      "to": "2026-12-31",
+      "expected": []
+    }
+  ],
+  "matches": [
+    {
+      "title": "Metro",
+      "merchant": "metro",
+      "matches": true
+    },
+    {
+      "title": "Metro Plus",
+      "merchant": "Metro",
+      "matches": true
+    },
+    {
+      "title": "The metro",
+      "merchant": "METRO",
+      "matches": true
+    },
+    {
+      "title": "Metronome lessons",
+      "merchant": "Metro",
+      "matches": false
+    },
+    {
+      "title": "Caf\u00e9 Lou",
+      "merchant": "cafe lou",
+      "matches": true
+    },
+    {
+      "title": "Dinner at Chez Lou",
+      "merchant": "Lou",
+      "matches": true
+    },
+    {
+      "title": "Dinner at Chez Lou",
+      "merchant": "chez",
+      "matches": true
+    },
+    {
+      "title": "Rent",
+      "merchant": "",
+      "matches": false
+    },
+    {
+      "title": "Rent",
+      "merchant": "   ",
+      "matches": false
+    },
+    {
+      "title": "Stra\u00dfe B\u00e4ckerei",
+      "merchant": "strasse",
+      "matches": true
+    },
+    {
+      "title": "Train to Montr\u00e9al",
+      "merchant": "montreal",
+      "matches": true
+    },
+    {
+      "title": "Train to Montr\u00e9al",
+      "merchant": "mont",
+      "matches": false
+    },
+    {
+      "title": "",
+      "merchant": "Metro",
+      "matches": false
+    },
+    {
+      "title": "Metro-Plus",
+      "merchant": "Metro",
+      "matches": false
+    }
+  ]
+}

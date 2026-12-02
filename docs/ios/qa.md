@@ -338,23 +338,23 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `ipad-notification-settings` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
 | `ipad-notification-inbox` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
 | `ipad-notification-skipped` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Matches |
-| `iphone-ask-button` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-suggestions` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-thinking` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-breakdown` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-cant-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-empty` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-unavailable` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `iphone-ask-siri` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-button` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-suggestions` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-breakdown` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-cant-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-empty` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-unavailable` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
-| `ipad-ask-siri` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-button` | `CardCaptureTests` | The Ask button on Activity's search field, off: search as today (MAZ-298) | Covered |
+| `iphone-ask-suggestions` | `CardCaptureTests`, `AskJourneyTests` | Ask on: the suggested questions, answered from Penny's own queries (MAZ-298) | Covered |
+| `iphone-ask-thinking` | `CardCaptureTests` | The working card, held by the Debug `hold` model (MAZ-298) | Covered |
+| `iphone-ask-breakdown` | `CardCaptureTests` | This month by category: Penny's total, the bar chart, Show in Activity and follow-ups (MAZ-298) | Covered |
+| `iphone-ask-answer` | `CardCaptureTests` | A trip's total with its entries and Show in Activity (MAZ-298) | Covered |
+| `iphone-ask-cant-answer` | `CardCaptureTests`, `AskJourneyTests` | I couldn't answer that (Debug `scripted` model), Try instead and Search for the words (MAZ-298) | Covered |
+| `iphone-ask-empty` | `CardCaptureTests` | An empty period: $0.00 as a real answer, with follow-ups (MAZ-298) | Covered |
+| `iphone-ask-unavailable` | `CardCaptureTests` | Without the model (`PENNY_TEST_ASK=off`): suggested questions only, with the note (MAZ-298) | Covered |
+| `iphone-ask-siri` | — | The Ask Penny snippet is system UI XCUITest can't drive; answers and the fallback are unit-tested (AskServiceTests, AskLedgerTests) | Device-only (checklist) |
+| `ipad-ask-button` | `CardCaptureTests` | The Ask button on Activity's search field, off: search as today (MAZ-298) | Covered |
+| `ipad-ask-suggestions` | `CardCaptureTests`, `AskJourneyTests` | Ask on: the suggested questions, answered from Penny's own queries (MAZ-298) | Covered |
+| `ipad-ask-breakdown` | `CardCaptureTests` | This month by category: Penny's total, the bar chart, Show in Activity and follow-ups (MAZ-298) | Covered |
+| `ipad-ask-answer` | `CardCaptureTests` | A trip's total with its entries and Show in Activity (MAZ-298) | Covered |
+| `ipad-ask-cant-answer` | `CardCaptureTests`, `AskJourneyTests` | I couldn't answer that (Debug `scripted` model), Try instead and Search for the words (MAZ-298) | Covered |
+| `ipad-ask-empty` | `CardCaptureTests` | An empty period: $0.00 as a real answer, with follow-ups (MAZ-298) | Covered |
+| `ipad-ask-unavailable` | `CardCaptureTests` | Without the model (`PENNY_TEST_ASK=off`): suggested questions only, with the note (MAZ-298) | Covered |
+| `ipad-ask-siri` | — | The Ask Penny snippet is system UI XCUITest can't drive; answers and the fallback are unit-tested (AskServiceTests, AskLedgerTests) | Device-only (checklist) |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 
@@ -478,6 +478,19 @@ Simulators cannot check these; run them on a physical iPhone and iPad with the r
 - [ ] **Capture from notification: Wealthsimple** (MAZ-297). Pay with the Wealthsimple credit card. The Wealthsimple notification (Title the merchant in capitals, Body "You spent $… with your credit card.") gives a draft with the merchant in normal casing, the amount, and the card "Wealthsimple credit card", with a **Wealthsimple** badge. A refund ("You got a refund …") is skipped as **A refund**.
 - [ ] **Capture from notification: Amex and other apps** (MAZ-297). Set up the Amex app as **Other app** with App name "Amex". A purchase gives a draft from the first amount in the text, the merchant from the Title (or Subtitle), and the card "Amex", with an **Amex** badge. A payment received is skipped as **A payment**, a statement without an amount as **No amount**. Copy one real purchase notification's wording (merchant and amount made up) into the issue, so Amex gets its own rule.
 - [ ] **Capture from notification: the same purchase twice** (MAZ-297). With both Wallet and Wealthsimple set up, pay once with the Wealthsimple card in Wallet. One draft appears with both badges and "Merged from 2 notifications"; its sheet lists both notifications' text under **Sources**, and the card and merchant from Wallet (`iphone-notification-merged`). **Split into two** gives two drafts, which don't merge again. Two real purchases of the same amount at the same shop a few minutes apart from the same source stay two drafts. In airplane mode the purchase still appears (Not synced yet) and uploads once back online; the notification text never leaves the iPhone.
+- [ ] **Ask Penny with Apple Intelligence** (MAZ-298, owner, an iPhone and an iPad that run Apple Intelligence, TestFlight with this change). Simulators can't run or script the on-device model, so typed questions are checked here.
+  1. Turn on Settings › Apple Intelligence & Siri and wait until the model has downloaded.
+  2. Open Activity and tap the sparkles button in the search field. It turns copper, the field says "Ask about your spending" and the suggested questions show; the haptic is a selection tick. With Reduce Motion on, everything crossfades and nothing rises.
+  3. Type questions with Return: "How much did I spend on food this month?", "What was my biggest expense this year?", "How much did the <trip> cost?", "Compare this month with last month", "How much did I spend at <merchant> this year?", "How much did <household> cost me in October?" and "What did I pay with <account> last month?". Each answer's total, bars and entries match Insights, the trip page and Activity for the same filter; Show in Activity opens that filter and the list adds up to the total.
+  4. "Will I go over budget next month?" shows I couldn't answer that, with Try instead and Search for "budget".
+  5. In airplane mode, ask again: the answer still comes (from this device), and the shared expenses already loaded still count.
+  6. Turn Apple Intelligence off: Ask shows "Ask Penny · suggested questions" and the note "Typed questions need Apple Intelligence…"; the suggestions still answer, and typing turns Ask off and searches. On a device without Apple Intelligence the note says it needs an iPhone or iPad with Apple Intelligence.
+- [ ] **Ask Penny in Siri, Shortcuts and Spotlight** (MAZ-298, owner). Phrases can't carry free text, so Siri asks for the question.
+  1. Say "Ask Penny", then "How much did I spend on food this month?" when Siri asks. Siri reads Penny's sentence and shows the snippet: the total, its scope, a bar for Food & drinks beside the other top categories (dimmed) and Show in Activity (`iphone-ask-siri`, `ipad-ask-siri`). Show in Activity opens Penny on Expenses, that category and this month.
+  2. With the newer Siri (iOS 27 with Apple Intelligence), ask in one sentence, "Ask Penny how much I spent on food this month", and check Siri passes the question to the action without asking again. Record in the release issue whether it did.
+  3. In Shortcuts › Penny, run **Ask Penny** with a typed question; in Spotlight, type "Ask Penny" and run it. Both show the same dialog and snippet.
+  4. Signed out, or in the demo, Siri refuses with the action's usual words. With Apple Intelligence off, Siri says "Ask Penny needs Apple Intelligence for typed questions. Open Penny for suggested questions." and Open Penny opens Activity with Ask on.
+  5. Console (subsystem `com.mfalicoff.penny`) shows no question or answer, and no request to the server carries the question: only the shared projection for the month or year is read.
 - [ ] **Add expense control and Spotlight** (MAZ-291 phase 3, owner): add **Add expense** to Control Center, to a Lock Screen control slot and to the Action button (Settings › Action Button › Controls). Each shows Penny's leaf with a plus in light, dark and tinted, and opens Penny on a new expense at $0 with the keypad, today and your most used account (after Face ID when locked); with a sheet already open, quick add replaces it. In Spotlight, type "add exp": the **Add expense** tile is the top hit, asks "What did you buy?" and "How much was it?" in place and saves without opening Penny (`iphone-spotlight-add-expense`); Shortcuts › Penny lists the tile and the Add expense, Capture purchase and Open in Penny actions (`iphone-shortcuts-app-tile`).
 
 ## Triage procedure

@@ -297,7 +297,11 @@ extension ActivitySearchModel {
         // another currency or out of range.
         let report = LedgerReport(ledger: ledger, shared: shared)
         let sharedRows = report.recorded.filter { $0.source != .personal }
-        let rows = (personal + sharedRows).filter { report.matchesCategory($0, filters.categoryId) }
+        // The category and an Ask answer's scope (MAZ-298) aren't search parameters: they narrow
+        // the server's rows here.
+        let rows = (personal + sharedRows).filter {
+            report.matchesCategory($0, filters.categoryId) && filters.admitsAnswerScope($0)
+        }
         return (rows.sorted(by: ReportEntry.chronological), report)
     }
 }

@@ -593,7 +593,7 @@ Behavior the cards propose:
 
 ## Drafted cards: Ask Penny (MAZ-298, 2026-12-02)
 
-**Ask Penny** answers plain-language questions about spending ("This month by category", "Trip total for Montréal weekend") on iPhone and iPad, with Apple's on-device model. The model only picks one of Penny's queries (a total by category, merchant, period, trip, household or account; the top categories or merchants; two periods compared; a list of entries) and phrases the answer around Penny's result: Penny computes every amount itself, with the rules Insights and the recap use. These 17 cards (9 `iphone/`, 8 `ipad/`), light and dark, are **drafts for the owner's review**; nothing is built yet. They are built on the Activity search cards (`iphone-activity`, `iphone-search-empty`, `iphone-activity-searching`, `ipad-activity`) and, for Siri, on `iphone-siri-added`. Ask Penny is iPhone and iPad only, so every card is `not-built` on iOS and `not-applicable` on the web. [Motion](motion.md#ask-penny-maz-298) covers switching between search and Ask, and an answer arriving.
+**Ask Penny** answers plain-language questions about spending ("This month by category", "Trip total for Montréal weekend") on iPhone and iPad, with Apple's on-device model. The model only picks one of Penny's queries (a total by category, merchant, period, trip, household or account; the top categories or merchants; two periods compared; a list of entries) and phrases the answer around Penny's result: Penny computes every amount itself, with the rules Insights and the recap use. These 17 cards (9 `iphone/`, 8 `ipad/`), light and dark, were drafted for the owner's review and are now built ([below](#drafted-cards-ask-penny-maz-298-2026-12-02)). They are drawn on the Activity search cards (`iphone-activity`, `iphone-search-empty`, `iphone-activity-searching`, `ipad-activity`) and, for Siri, on `iphone-siri-added`. Ask Penny is iPhone and iPad only, so every card is `not-applicable` on the web. [Motion](motion.md#ask-penny-maz-298) covers switching between search and Ask, and an answer arriving.
 
 Owner decisions on the issue (2026-12-02), drawn on the cards:
 
@@ -624,10 +624,12 @@ Behavior the cards propose:
 - **Siri and Shortcuts.** The "Ask Penny" App Intent takes the question and returns the sentence as Siri's dialog and the snippet above. Without Apple Intelligence it answers "Ask Penny needs Apple Intelligence for typed questions. Open Penny for suggested questions." and opens Penny on the suggestions.
 - **Privacy.** Questions and answers stay on the device: not synced, not logged, not kept after Ask closes.
 
-Open questions for the owner:
+**Built (MAZ-298, 2026-12-02).** The owner merged the cards without changes (#305), so both open questions stand as drawn:
 
-- Is the Ask button the right weight on the field (gray when off, copper when on), or should it show only while the field is focused?
-- Should the suggested questions be fixed, as drawn, or follow the person's data (their current trip, their top category)?
+- **The Ask button is always shown** on the search field, gray when off and copper when on.
+- **The suggested questions are fixed**: This month by category, Biggest expense this year, Trip total for the newest trip that has started (left out with no trip), this month compared with last month, and Food & drinks this month (the first expense category when there is no Food & drinks). Only those names come from the ledger.
+
+The captures use the full-stack seed's searchable household (clock Oct 15), so October and the Québec weekend stand in for the cards' November and Montréal weekend. Typed questions in the captures use the Debug stand-in model (`PENNY_TEST_ASK`); the snippet for Siri and Shortcuts is a device check ([QA](../ios/qa.md#device-release-checklist)).
 
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
