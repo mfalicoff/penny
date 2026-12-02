@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "c16bd1ba49fb6f24512332b84deeb6dc1f871c68afdf652eb1419def7ba04cf0"
+      "sha256": "f6c24d150d9a791387ce27a3ce81e97cb4fe5fd8901e29abdc17b351e5b9041e"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "83ba65f162607e034749c02754e087e81b3bb3d03438e65b72dd3030ff8f5fdc"
+      "sha256": "185ddd3350f9413eb8fea029b56bbf8c323d16baeb94f7a322809d1361d7d85f"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "cc0043d742c8be8c428761b11facb3f727872d6f3507130158b7b5e25d2a89ad"
+      "sha256": "8b2425aa1caace61db49af9fa7add086df0d3e2be41e52490191d703fd989ae4"
     }
   ],
   "tokens": {
@@ -7208,6 +7208,397 @@
         "native": "MAZ-82",
         "web": null,
         "scenario": "purchases captured from Wallet, Wealthsimple and other apps' notifications (iOS 27): setup per source, source badges, drafts merged across sources, and skipped notifications kept on the device"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-button",
+      "name": "Activity · Search with the Ask button",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-button.html",
+      "sha256": "509c6c0131e468da4542134fea22fd66309741033799ee5e469acbc3be3aae10",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-suggestions",
+      "name": "Activity · Ask, suggested questions",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-suggestions.html",
+      "sha256": "e225d258dd28914988cfb90a5fd4d0e1ccb7ec14b1148def0a5031aa8d4a2f63",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-thinking",
+      "name": "Activity · Ask, working out the answer",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-thinking.html",
+      "sha256": "bde9bc1ce2dd92d3726fd89ee2976c95827c7c9ffe01ca44244fd4442a29cbf5",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-breakdown",
+      "name": "Activity · Ask, a breakdown by category",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-breakdown.html",
+      "sha256": "16ca9ce0177596bab7d00e31220390fe5388880fa705541a7acf2374fca4e9e6",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-answer",
+      "name": "Activity · Ask, a total and its entries",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-answer.html",
+      "sha256": "912f4151b144f591cc7ed680490cba8831a7ec9c5fc6aade6c8ecb2b3527a771",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-cant-answer",
+      "name": "Activity · Ask, couldn't answer",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-cant-answer.html",
+      "sha256": "82e8139678dbc946f6688ecc6dc24f5230ab6b690f65354d1e5355699e18ded8",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-empty",
+      "name": "Activity · Ask, nothing in that period",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-empty.html",
+      "sha256": "a0e3a208b4a99e57c903151a0c60b02ffb463d6bc601a6d7620ef14953902611",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-unavailable",
+      "name": "Activity · Ask without Apple Intelligence",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-unavailable.html",
+      "sha256": "25c672ceb0e33f625d1d536140c98d9b2578cfb69d064edaf87bcd822c90f55a",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-siri",
+      "name": "Siri · Ask Penny",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-siri.html",
+      "sha256": "4a99431f6deb412bcc470c4996074afd8b09c81704a28f5c02bba0f152f52aaf",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-button",
+      "name": "Activity · Search with the Ask button",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-button.html",
+      "sha256": "0cc7e62f6ad567bd3b020b5b3142cef9bb4ed7c44dd305d54a741b37010d34bd",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-suggestions",
+      "name": "Activity · Ask, suggested questions",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-suggestions.html",
+      "sha256": "be6bf683af893a44c88d8e11d6d0c60b246817bff6e64f697f617332b880a6de",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-breakdown",
+      "name": "Activity · Ask, a breakdown by category",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-breakdown.html",
+      "sha256": "c2bffeb2365e8f9afbd0c7d2689f81917a8e58eb84805018048cb138ee2ccc40",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-answer",
+      "name": "Activity · Ask, a total and its entries",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-answer.html",
+      "sha256": "2dd5be598525a34d5018c5c9c33ffca860f2498e57bf396f0efee18c412d5bdd",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-cant-answer",
+      "name": "Activity · Ask, couldn't answer",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-cant-answer.html",
+      "sha256": "733de6fb6a8461f46b15e68f3ec2901ad7667700d5df02c498742e80266532cf",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-empty",
+      "name": "Activity · Ask, nothing in that period",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-empty.html",
+      "sha256": "2f19d533edea01f5fb357b88fed77f4948bac3aa99e4eed499108eee45237276",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-unavailable",
+      "name": "Activity · Ask without Apple Intelligence",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-unavailable.html",
+      "sha256": "ec75248cab1810ac9c7ceaf5fac4174d4feca5469d7dc677f162948aa355d6f1",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-siri",
+      "name": "Siri · Ask Penny",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-siri.html",
+      "sha256": "1014056aaf08cba79ef488cfedeb321d6ce7932bb27d13ce45a766451d642fd8",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
       },
       "status": "planned"
     }

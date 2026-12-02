@@ -3438,6 +3438,193 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "skipped notifications on iPad: a refund, a decline, a payment and one with no amount, kept on the device"
+    },
+    {
+      "specimen": "iphone-ask-button",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "activity with the search bar and its Ask button off: ordinary search, as today"
+    },
+    {
+      "specimen": "iphone-ask-suggestions",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on: the field asks, with suggested questions (this month by category, biggest expense this year, Montréal weekend total, November against October, food this month)"
+    },
+    {
+      "specimen": "iphone-ask-thinking",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on: this month by category, while Penny adds up November"
+    },
+    {
+      "specimen": "iphone-ask-breakdown",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer: $1,883.35 so far in November, with a bar chart by category, Show in Activity and follow-up questions"
+    },
+    {
+      "specimen": "iphone-ask-answer",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer: $186.40 on Montréal weekend, its 4 expenses and Show in Activity"
+    },
+    {
+      "specimen": "iphone-ask-cant-answer",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask: I couldn't answer that, for a question about next month, with questions to try and a search for the words"
+    },
+    {
+      "specimen": "iphone-ask-empty",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer: nothing spent on Shopping in October, $0.00, with follow-up questions"
+    },
+    {
+      "specimen": "iphone-ask-unavailable",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask without Apple Intelligence: suggested questions only, with a note that typed questions need it"
+    },
+    {
+      "specimen": "iphone-ask-siri",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "siri asks penny about food this month: $80.60, a bar beside the other top categories, Show in Activity"
+    },
+    {
+      "specimen": "ipad-ask-button",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "activity on iPad with the search field and its Ask button off, Coffee with Mira selected"
+    },
+    {
+      "specimen": "ipad-ask-suggestions",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on iPad: suggested questions in the list, nothing selected"
+    },
+    {
+      "specimen": "ipad-ask-breakdown",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer on iPad: $1,883.35 so far in November with a bar chart by category"
+    },
+    {
+      "specimen": "ipad-ask-answer",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer on iPad: $186.40 on Montréal weekend, with Dinner at Chez Lou selected in the detail"
+    },
+    {
+      "specimen": "ipad-ask-cant-answer",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on iPad: I couldn't answer that, with questions to try"
+    },
+    {
+      "specimen": "ipad-ask-empty",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer on iPad: nothing spent on Shopping in October"
+    },
+    {
+      "specimen": "ipad-ask-unavailable",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on iPad without Apple Intelligence: suggested questions only"
+    },
+    {
+      "specimen": "ipad-ask-siri",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "siri on iPad asks penny about food this month, with the snippet"
     }
   ]
 }

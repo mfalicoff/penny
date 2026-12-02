@@ -1,0 +1,161 @@
+<!-- @dsCard group="iPad" name="Activity · Ask, a total and its entries" viewport="1290x914" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPad · Ask, a total and its entries</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/ipad.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: sparkles (the Ask button, as on the recap cards); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"sparkles":"<path d=\"M224 48c16 110 58 152 168 168-110 16-152 58-168 168-16-110-58-152-168-168 110-16 152-58 168-168zM400 336c6 40 24 58 64 64-40 6-58 24-64 64-6-40-24-58-64-64 40-6 58-24 64-64z\" fill=\"currentColor\"/>"});</script>
+<style>
+  
+  .chips { display: flex; gap: 8px; padding: 14px 16px 0; overflow: hidden; }
+  .day { display: flex; justify-content: space-between; padding: 22px 20px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .scope { display: flex; align-items: center; gap: 6px; padding: 14px 20px 0; font-size: 13px; color: var(--label-2); }
+  .scope [data-i] { width: 14px; height: 14px; color: var(--tint); }
+  .sec { padding: 22px 20px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .row.sug { min-height: 50px; }
+  .row.sug + .row.sug::before { left: 52px; }
+  .row.sug .si { width: 20px; height: 20px; color: var(--tint); flex: none; --sw: 40px; }
+  .row.sug .t b { font-weight: 500; }
+  .foot { padding: 10px 20px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .q { padding: 20px 20px 0; font-size: 15px; color: var(--label-2); display: flex; gap: 6px; align-items: center; }
+  .q [data-i] { width: 14px; height: 14px; color: var(--tint); flex: none; }
+  .ans { margin: 10px 16px 0; padding: 18px 18px 16px; background: var(--surface); border-radius: var(--r-card); }
+  .ans .say { font-size: 17px; line-height: 1.38; letter-spacing: -0.01em; }
+  .ans .tot { font-size: 40px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; margin-top: 14px; }
+  .ans .cap { font-size: 13px; color: var(--label-2); margin-top: 5px; }
+  .bars { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
+  .bar { display: grid; grid-template-columns: 104px 1fr 78px; align-items: center; gap: 10px; font-size: 13px; }
+  .bar .bl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .bt { height: 10px; border-radius: 5px; background: var(--fill); overflow: hidden; }
+  .bar .bt i { display: block; height: 100%; border-radius: 5px; }
+  .bar .bv { text-align: right; font-weight: 600; }
+  .go { margin: 12px 16px 0; }
+  .go .row { min-height: 52px; }
+  .go .gi { width: 30px; height: 30px; border-radius: 9px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .go .gi [data-i] { width: 17px; height: 17px; --sw: 44px; }
+  .go .t b { color: var(--tint-text); }
+  .more { display: flex; gap: 8px; padding: 14px 16px 0; overflow: hidden; }
+  .more .pill [data-i] { color: var(--tint); width: 13px; height: 13px; }
+  .list.ent { margin-top: 12px; }
+  .think { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .think > i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--fill), var(--tint-soft) 45%, var(--fill) 80%); }
+  .think .lbl { font-size: 15px; color: var(--label-2); display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .think .lbl [data-i] { width: 16px; height: 16px; color: var(--tint); }
+  .none { text-align: center; padding: 6px 8px 2px; }
+  .none .em { width: 56px; height: 56px; border-radius: 18px; background: var(--fill); display: grid; place-items: center; margin: 0 auto; color: var(--label-2); }
+  .none .em [data-i] { width: 26px; height: 26px; }
+  .none h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 14px; }
+  .none p { font-size: 15px; color: var(--label-2); margin-top: 6px; line-height: 1.4; }
+  .note { margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; background: var(--fill); font-size: 13px; line-height: 1.4; color: var(--label-2); display: flex; gap: 10px; }
+  .note [data-i] { width: 18px; height: 18px; flex: none; color: var(--label-2); margin-top: 1px; }
+  .note b { color: var(--label); font-weight: 600; }
+  
+  .col { position: absolute; left: 0; top: 0; bottom: 0; width: 400px; border-right: .5px solid var(--separator); overflow: hidden; }
+  .col .head { padding: 92px 20px 0; }
+  .col .search { margin: 12px 16px 0; height: 40px; border-radius: 12px; background: var(--fill); display: flex; align-items: center; gap: 8px; padding: 0 5px 0 12px; font-size: 16px; }
+  .col .search > [data-i] { width: 17px; height: 17px; color: var(--label-2); flex: none; }
+  .col .search .ph { color: var(--label-2); }
+  .col .search .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .col .search .clear { margin-left: auto; width: 20px; height: 20px; border-radius: 50%; background: var(--label-3); display: grid; place-items: center; flex: none; }
+  .col .search .clear [data-i] { width: 12px; height: 12px; color: var(--surface); --sw: 60px; }
+  .col .search .askb { margin-left: auto; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--label-2); flex: none; }
+  .col .search .clear + .askb { margin-left: 0; }
+  .col .search .askb [data-i] { width: 16px; height: 16px; }
+  .col .search.ask { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tint) 55%, transparent); }
+  .col .search.ask > [data-i] { color: var(--tint); }
+  .col .search.ask .askb { background: var(--tint); color: #fff; }
+  .col .chips { display: flex; gap: 8px; padding: 12px 16px 0; }
+  .col .day { padding: 18px 20px 6px; font-size: 12px; }
+  .col .scope { padding-top: 12px; }
+  .col .sec { padding-top: 18px; }
+  .col .q { padding-top: 16px; }
+  .col .more { flex-wrap: wrap; }
+  .col .bar { grid-template-columns: 96px 1fr 74px; }
+  .caret { display: inline-block; width: 2px; height: 20px; background: var(--tint); margin-left: 1px; vertical-align: -4px; }
+  .row.sel { background: var(--tint-soft); }
+  .row.sel::before, .row.sel + .row::before { display: none; }
+  .detail { position: absolute; left: 400px; right: 0; top: 0; bottom: 0; }
+  .detail .glow { left: 0; right: 0; top: -200px; height: 520px; --glow-1: rgba(242, 169, 59, .45); --glow-2: rgba(255, 140, 80, .30); }
+  .blank { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--label-2); font-size: 15px; text-align: center; padding: 0 80px; }
+  .blank [data-i] { width: 44px; height: 44px; color: var(--label-3); }
+  .blank b { font-size: 20px; color: var(--label); font-weight: 700; letter-spacing: -0.01em; }
+  .d-in { position: relative; z-index: 1; padding: 96px 40px 0; }
+  .d-top { display: flex; align-items: center; gap: 14px; }
+  .d-top .ic { width: 52px; height: 52px; border-radius: 16px; }
+  .d-top .ic [data-i] { width: 26px; height: 26px; }
+  .d-top b { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; display: block; }
+  .d-top span { font-size: 15px; color: var(--label-2); }
+  .d-amt { font-size: 56px; font-weight: 700; letter-spacing: -0.04em; margin-top: 22px; line-height: 1; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+  .kv { display: flex; justify-content: space-between; padding: 13px 0; font-size: 15px; border-top: .5px solid var(--separator); }
+  .kv:first-of-type { border-top: 0; }
+  .kv span { color: var(--label-2); }
+  .kv b { font-weight: 600; }
+</style></head>
+<body class="canvas">
+<div class="ipad">
+  <div class="status"><span>9:41  Mon Nov 9</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="glass sidebar">
+    <div class="brand"><div class="logo"><i data-i="leaf"></i></div>penny.</div>
+    <div class="nav"><i data-i="home"></i>Home</div>
+    <div class="nav on"><i data-i="list"></i>Activity</div>
+    <div class="nav"><i data-i="pie-chart"></i>Insights</div>
+    <div class="side-h">Together</div>
+    <div class="nav"><i data-i="people"></i>Apartment<span class="n">$142</span></div>
+    <div class="nav"><i data-i="people"></i>All households</div>
+    <div class="nav"><i data-i="airplane"></i>Lisbon<span class="n">Nov 12</span></div>
+    <div class="nav"><i data-i="airplane"></i>All trips</div>
+    <div class="side-h">Manage</div>
+    <div class="nav"><i data-i="repeat"></i>Recurring</div>
+    <div class="nav"><i data-i="wallet"></i>Accounts</div>
+    <div class="nav"><i data-i="pricetag"></i>Categories</div>
+    <div class="side-foot"><div class="avatar">MF</div><div><b>Max</b><span>Synced just now</span></div><i data-i="settings" style="margin-left:auto;color:var(--label-2)"></i></div>
+  </div>
+
+  <div class="main">
+    <div class="col">
+      <div class="head"><div class="largetitle">Activity</div></div>
+      <div class="search ask"><i data-i="sparkles"></i><span class="txt">Trip total for Montréal weekend</span><span class="clear"><i data-i="close"></i></span><span class="askb"><i data-i="sparkles"></i></span></div>
+      <div class="scope"><i data-i="sparkles"></i>Ask Penny · answered on this iPad</div>
+      <div class="q">“Trip total for Montréal weekend”</div>
+      <div class="ans">
+        <div class="say">You spent <b>$186.40</b> on Montréal weekend, Oct 3–5, across 4 expenses.</div>
+        <div class="tot num">$186.40</div>
+        <div class="cap">Your share · Montréal weekend · Personal trip</div>
+      </div>
+      <div class="list ent">
+          <div class="row sel"><div class="ic" style="background:var(--c-food)"><i data-i="cafe"></i></div><div class="t"><b>Dinner at Chez Lou</b><span>Sat, Oct 4 · Visa</span></div><div class="amt num">−$72.00</div></div>
+          <div class="row"><div class="ic" style="background:var(--c-entertainment)"><i data-i="musical-notes"></i></div><div class="t"><b>Museum tickets</b><span>Sat, Oct 4 · Visa</span></div><div class="amt num">−$46.00</div></div>
+          <div class="row"><div class="ic" style="background:var(--c-food)"><i data-i="cafe"></i></div><div class="t"><b>Bagels and coffee</b><span>Sat, Oct 4 · Visa</span></div><div class="amt num">−$14.40</div></div>
+          <div class="row"><div class="ic" style="background:var(--c-transport)"><i data-i="bus"></i></div><div class="t"><b>Train to Montréal</b><span>Fri, Oct 3 · Visa</span></div><div class="amt num">−$54.00</div></div>
+      </div>
+      <div class="list go"><div class="row"><div class="gi"><i data-i="list"></i></div><div class="t"><b>Show in Activity</b><span>Trip · Montréal weekend</span></div><i data-i="chevron-forward" class="chev"></i></div></div>
+    </div>
+
+    <div class="detail">
+      <div class="glow"></div>
+      <div class="toolbar" style="left:24px">
+        <div class="sp"></div>
+        <div class="glass gbtn"><i data-i="trash"></i></div>
+        <div class="glass gcap"><i data-i="create" style="width:18px;height:18px"></i>Edit</div>
+        <div class="glass gcap tinted"><i data-i="add" style="width:19px;height:19px;--sw:44px"></i>Add entry</div>
+      </div>
+      <div class="d-in">
+        <div class="d-top"><div class="ic" style="background:var(--c-food)"><i data-i="cafe"></i></div><div><b>Dinner at Chez Lou</b><span>Food &amp; drinks · Sat, Oct 4</span></div></div>
+        <div class="d-amt num">−$72.00</div>
+        <div class="grid">
+          <div class="panel">
+            <h4>Details</h4>
+            <div style="margin-top:8px">
+              <div class="kv"><span>Account</span><b>Visa</b></div>
+              <div class="kv"><span>Repeats</span><b>Never</b></div>
+              <div class="kv"><span>Trip</span><b>Montréal weekend</b></div>
+              <div class="kv"><span>Note</span><b>Birthday dinner</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

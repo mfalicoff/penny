@@ -1,0 +1,106 @@
+<!-- @dsCard group="iPhone" name="Activity · Search with the Ask button" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Search with the Ask button</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: sparkles (the Ask button, as on the recap cards); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"sparkles":"<path d=\"M224 48c16 110 58 152 168 168-110 16-152 58-168 168-16-110-58-152-168-168 110-16 152-58 168-168zM400 336c6 40 24 58 64 64-40 6-58 24-64 64-6-40-24-58-64-64 40-6 58-24 64-64z\" fill=\"currentColor\"/>"});</script>
+<style>
+  .head { padding: 112px 20px 0; }
+  .chips { display: flex; gap: 8px; padding: 14px 16px 0; overflow: hidden; }
+  .day { display: flex; justify-content: space-between; padding: 22px 20px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .scope { display: flex; align-items: center; gap: 6px; padding: 14px 20px 0; font-size: 13px; color: var(--label-2); }
+  .scope [data-i] { width: 14px; height: 14px; color: var(--tint); }
+  .sec { padding: 22px 20px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .row.sug { min-height: 50px; }
+  .row.sug + .row.sug::before { left: 52px; }
+  .row.sug .si { width: 20px; height: 20px; color: var(--tint); flex: none; --sw: 40px; }
+  .row.sug .t b { font-weight: 500; }
+  .foot { padding: 10px 20px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .q { padding: 20px 20px 0; font-size: 15px; color: var(--label-2); display: flex; gap: 6px; align-items: center; }
+  .q [data-i] { width: 14px; height: 14px; color: var(--tint); flex: none; }
+  .ans { margin: 10px 16px 0; padding: 18px 18px 16px; background: var(--surface); border-radius: var(--r-card); }
+  .ans .say { font-size: 17px; line-height: 1.38; letter-spacing: -0.01em; }
+  .ans .tot { font-size: 40px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; margin-top: 14px; }
+  .ans .cap { font-size: 13px; color: var(--label-2); margin-top: 5px; }
+  .bars { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
+  .bar { display: grid; grid-template-columns: 104px 1fr 78px; align-items: center; gap: 10px; font-size: 13px; }
+  .bar .bl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .bt { height: 10px; border-radius: 5px; background: var(--fill); overflow: hidden; }
+  .bar .bt i { display: block; height: 100%; border-radius: 5px; }
+  .bar .bv { text-align: right; font-weight: 600; }
+  .go { margin: 12px 16px 0; }
+  .go .row { min-height: 52px; }
+  .go .gi { width: 30px; height: 30px; border-radius: 9px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .go .gi [data-i] { width: 17px; height: 17px; --sw: 44px; }
+  .go .t b { color: var(--tint-text); }
+  .more { display: flex; gap: 8px; padding: 14px 16px 0; overflow: hidden; }
+  .more .pill [data-i] { color: var(--tint); width: 13px; height: 13px; }
+  .list.ent { margin-top: 12px; }
+  .think { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .think > i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--fill), var(--tint-soft) 45%, var(--fill) 80%); }
+  .think .lbl { font-size: 15px; color: var(--label-2); display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .think .lbl [data-i] { width: 16px; height: 16px; color: var(--tint); }
+  .none { text-align: center; padding: 6px 8px 2px; }
+  .none .em { width: 56px; height: 56px; border-radius: 18px; background: var(--fill); display: grid; place-items: center; margin: 0 auto; color: var(--label-2); }
+  .none .em [data-i] { width: 26px; height: 26px; }
+  .none h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 14px; }
+  .none p { font-size: 15px; color: var(--label-2); margin-top: 6px; line-height: 1.4; }
+  .note { margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; background: var(--fill); font-size: 13px; line-height: 1.4; color: var(--label-2); display: flex; gap: 10px; }
+  .note [data-i] { width: 18px; height: 18px; flex: none; color: var(--label-2); margin-top: 1px; }
+  .note b { color: var(--label); font-weight: 600; }
+  .searchbar { position: absolute; left: 16px; right: 16px; bottom: 26px; display: flex; gap: 10px; z-index: 25; }
+  .search { flex: 1; min-width: 0; height: 52px; border-radius: 26px; display: flex; align-items: center; gap: 8px; padding: 0 9px 0 18px; font-size: 17px; }
+  .search > [data-i] { width: 19px; height: 19px; color: var(--label-2); flex: none; }
+  .search .ph { color: var(--label-2); }
+  .search .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search .clear { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: var(--label-3); display: grid; place-items: center; flex: none; }
+  .search .clear [data-i] { width: 13px; height: 13px; color: var(--surface); --sw: 60px; }
+  .search .askb { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--label-2); flex: none; }
+  .search .clear + .askb { margin-left: 0; }
+  .search .askb [data-i] { width: 17px; height: 17px; }
+  .search.ask { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tint) 55%, transparent), var(--glass-shadow); }
+  .search.ask > [data-i] { color: var(--tint); }
+  .search.ask .askb { background: var(--tint); color: #fff; }
+  .caret { display: inline-block; width: 2px; height: 22px; background: var(--tint); margin-left: 1px; vertical-align: -4px; }
+  .tabmini { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .tabmini [data-i] { width: 22px; height: 22px; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="scroll">
+    <div class="navbar">
+      <div></div>
+      <div class="grp"><div class="glass gbtn"><i data-i="options"></i></div></div>
+    </div>
+    <div class="head"><div class="largetitle">Activity</div></div>
+    <div class="chips">
+      <span class="pill on">All</span><span class="pill">Expenses</span><span class="pill">Income</span><span class="pill">Investments</span><span class="pill"><i data-i="calendar"></i>November</span>
+    </div>
+
+    <div class="day"><span>Today</span><span class="num">−$55.30</span></div>
+    <div class="list">
+      <div class="row"><div class="ic" style="background:var(--c-groceries)"><i data-i="basket"></i></div><div class="t"><b>Groceries</b><span>Main chequing</span></div><div class="amt num">−$48.90</div></div>
+      <div class="row"><div class="ic" style="background:var(--c-food)"><i data-i="cafe"></i></div><div class="t"><b>Coffee with Mira</b><span>Visa · split 2 ways</span></div><div class="amt num">−$6.40<span>of $12.80</span></div></div>
+    </div>
+
+    <div class="day"><span>Friday, Nov 6</span><span class="num">−$262.00</span></div>
+    <div class="list">
+      <div class="row"><div class="ic" style="background:var(--invest)"><i data-i="trending-up"></i></div><div class="t"><b>TFSA contribution</b><span>Main chequing · monthly</span></div><div class="amt num inv">$200.00</div></div>
+      <div class="row"><div class="ic" style="background:var(--c-transport)"><i data-i="bus"></i></div><div class="t"><b>Transit pass</b><span>Visa · monthly</span></div><div class="amt num">−$62.00</div></div>
+    </div>
+
+    <div class="day"><span>Sunday, Nov 1</span><span class="num pos">+$1,750.00</span></div>
+    <div class="list">
+      <div class="row"><div class="ic" style="background:var(--income)"><i data-i="arrow-down"></i></div><div class="t"><b>Payday</b><span>Main chequing</span></div><div class="amt num pos">+$3,200.00</div></div>
+      <div class="row"><div class="ic" style="background:var(--c-home)"><i data-i="home"></i></div><div class="t"><b>Rent</b><span>Apartment · you paid $2,900</span></div><div class="amt num">−$1,450.00<span>your share</span></div></div>
+    </div>
+  </div>
+  <div class="searchbar">
+    <div class="glass tabmini"><i data-i="chevron-back"></i></div>
+    <div class="glass search"><i data-i="search"></i><span class="ph">Search activity</span><span class="askb"><i data-i="sparkles"></i></span></div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

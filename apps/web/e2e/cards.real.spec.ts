@@ -1530,6 +1530,23 @@ const cards: Record<string, Card> = {
   "ipad-notification-settings": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
   "ipad-notification-inbox": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
   "ipad-notification-skipped": { skip: { status: "not-applicable", note: "Notification capture, its setup and the skipped list are iOS only (MAZ-297). The card has no web owner." } },
+  "iphone-ask-button": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-suggestions": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-thinking": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-breakdown": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-answer": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-cant-answer": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-empty": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-unavailable": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-ask-siri": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-button": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-suggestions": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-breakdown": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-answer": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-cant-answer": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-empty": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-unavailable": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "ipad-ask-siri": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
 };
 
 /**
