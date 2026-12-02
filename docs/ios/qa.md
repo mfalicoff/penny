@@ -338,6 +338,23 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `ipad-notification-settings` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
 | `ipad-notification-inbox` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
 | `ipad-notification-skipped` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Matches |
+| `iphone-ask-button` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-suggestions` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-thinking` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-breakdown` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-cant-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-empty` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-unavailable` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-siri` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-button` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-suggestions` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-breakdown` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-cant-answer` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-empty` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-unavailable` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `ipad-ask-siri` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 
