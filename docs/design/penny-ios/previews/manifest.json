@@ -332,6 +332,195 @@
       ]
     },
     {
+      "id": "iphone-ask-answer",
+      "source": "docs/design/penny-ios/iphone/ask-answer.html",
+      "sourceSha256": "912f4151b144f591cc7ed680490cba8831a7ec9c5fc6aade6c8ecb2b3527a771",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-answer.light.png",
+          "sha256": "b2f73f3011c464d2d756a531b8c13aec1f37a98d7f77f3fca423c780e095f728"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-answer.dark.png",
+          "sha256": "928fed7cfd174f34582313c6885156b8c103e8ad50795e0a8f426e782ef0f785"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-breakdown",
+      "source": "docs/design/penny-ios/iphone/ask-breakdown.html",
+      "sourceSha256": "16ca9ce0177596bab7d00e31220390fe5388880fa705541a7acf2374fca4e9e6",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-breakdown.light.png",
+          "sha256": "4fe4a34114445498782be977261f36c884486c75e6c39c25f3e6f873fd5b0467"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-breakdown.dark.png",
+          "sha256": "21fc30ed8d85f762af0498e76149af0dbf61a25ac15611900361316e7b0b2d75"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-button",
+      "source": "docs/design/penny-ios/iphone/ask-button.html",
+      "sourceSha256": "509c6c0131e468da4542134fea22fd66309741033799ee5e469acbc3be3aae10",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-button.light.png",
+          "sha256": "c8cd2bd369f02f0399089cd1b3e17ba89244d5041f7de518ac82fa01b7563587"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-button.dark.png",
+          "sha256": "0d04a35b5cca36105cd4c675ab66969a5cfe4e5224d74c3d3a5e1b0a60495f4c"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-cant-answer",
+      "source": "docs/design/penny-ios/iphone/ask-cant-answer.html",
+      "sourceSha256": "82e8139678dbc946f6688ecc6dc24f5230ab6b690f65354d1e5355699e18ded8",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-cant-answer.light.png",
+          "sha256": "da5a9db31bb4a0a1ea5e480479f585ef03a45f6345587a9f3b9d66c387659fa1"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-cant-answer.dark.png",
+          "sha256": "51761465a25f48e550cc9d079d7423236f65a6274b8f23f95050a0310a43f788"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-empty",
+      "source": "docs/design/penny-ios/iphone/ask-empty.html",
+      "sourceSha256": "a0e3a208b4a99e57c903151a0c60b02ffb463d6bc601a6d7620ef14953902611",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-empty.light.png",
+          "sha256": "64f27bacc59951bfb04d49846e1c490b8fcbcf96be827f5da43300e0c4719c14"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-empty.dark.png",
+          "sha256": "580c8cce806c1c427930fca3af393493c971d438d62be11813fa049b8026bbb4"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-siri",
+      "source": "docs/design/penny-ios/iphone/ask-siri.html",
+      "sourceSha256": "4a99431f6deb412bcc470c4996074afd8b09c81704a28f5c02bba0f152f52aaf",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-siri.light.png",
+          "sha256": "5a37d5c78a735f2b591de49b852c6175446a1fd1ff4c5d42a838240e9647ede5"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-siri.dark.png",
+          "sha256": "eafb868b7a53f515b2f2ccc27c8296943240d3078c1fcd2b0b419b472d63bd86"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-suggestions",
+      "source": "docs/design/penny-ios/iphone/ask-suggestions.html",
+      "sourceSha256": "e225d258dd28914988cfb90a5fd4d0e1ccb7ec14b1148def0a5031aa8d4a2f63",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-suggestions.light.png",
+          "sha256": "db1ae5abd994c0d528546cc46a6b3042da2cd3d6cd9cb7293d3a2c78a3878c19"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-suggestions.dark.png",
+          "sha256": "44599b0afadf81cf69681ddd0dbc828f9937456ad43a416d7a1ce5242169b884"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-thinking",
+      "source": "docs/design/penny-ios/iphone/ask-thinking.html",
+      "sourceSha256": "bde9bc1ce2dd92d3726fd89ee2976c95827c7c9ffe01ca44244fd4442a29cbf5",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-thinking.light.png",
+          "sha256": "572c83e79b8826b70fade54c9716d779dca204e657b161d36801b8a05fc40625"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-thinking.dark.png",
+          "sha256": "9a116af6f43845ad7d4f9bd53e17c1feff5a5151e10e76a4f0bb3456735f9f19"
+        }
+      ]
+    },
+    {
+      "id": "iphone-ask-unavailable",
+      "source": "docs/design/penny-ios/iphone/ask-unavailable.html",
+      "sourceSha256": "25c672ceb0e33f625d1d536140c98d9b2578cfb69d064edaf87bcd822c90f55a",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-ask-unavailable.light.png",
+          "sha256": "dbb052a4c7a094bfeddb3b6f08b9f5d002b124e9e2145feedfe6747923bea40e"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-ask-unavailable.dark.png",
+          "sha256": "80bc3eec61b3bbea88e0d0a9cb071cf0171fd8921b4b95e7831c5d40df138c92"
+        }
+      ]
+    },
+    {
       "id": "iphone-calendar",
       "source": "docs/design/penny-ios/iphone/calendar.html",
       "sourceSha256": "eedc5c0de50b33499aa8f002223815ad2da0c05f96122fb911aef6847c85098c",
@@ -3720,6 +3909,174 @@
           "appearance": "dark",
           "file": "previews/ipad-add-entry.dark.png",
           "sha256": "bd49e090b9ac251f24a552f88a9e08f1b11f8aeca87a70d89c5e952ce60cbca6"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-answer",
+      "source": "docs/design/penny-ios/ipad/ask-answer.html",
+      "sourceSha256": "2dd5be598525a34d5018c5c9c33ffca860f2498e57bf396f0efee18c412d5bdd",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-answer.light.png",
+          "sha256": "775bcd5dfff071152cbccc6907036cfc1ff531c1cfd35a377dd6ef5ec090a358"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-answer.dark.png",
+          "sha256": "8684db61a61440e806f6c6d5fcffa72085fbab3671a97b0a83def0b94c2f2573"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-breakdown",
+      "source": "docs/design/penny-ios/ipad/ask-breakdown.html",
+      "sourceSha256": "c2bffeb2365e8f9afbd0c7d2689f81917a8e58eb84805018048cb138ee2ccc40",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-breakdown.light.png",
+          "sha256": "2838998289b04ab504d8f9d00b960008bba469a7cdbb11cd583a2de889f82390"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-breakdown.dark.png",
+          "sha256": "40f3219ef6f0e54564880049d16922de923946fcec91322d7f1d2b7028b94b99"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-button",
+      "source": "docs/design/penny-ios/ipad/ask-button.html",
+      "sourceSha256": "0cc7e62f6ad567bd3b020b5b3142cef9bb4ed7c44dd305d54a741b37010d34bd",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-button.light.png",
+          "sha256": "e8b236ffaeadef6c5c2da5ee51849ad836df3a24a60ce0f2b9b833d92670adf0"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-button.dark.png",
+          "sha256": "2a97ec3ae77b379bc2160b050e0492d5676f61b4cd354676a68cc048a4b186d7"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-cant-answer",
+      "source": "docs/design/penny-ios/ipad/ask-cant-answer.html",
+      "sourceSha256": "733de6fb6a8461f46b15e68f3ec2901ad7667700d5df02c498742e80266532cf",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-cant-answer.light.png",
+          "sha256": "bda84f3b8442ee7eb872bce082b44cfeca21265cfaf270cd57032efad575c951"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-cant-answer.dark.png",
+          "sha256": "dc70abf06db98ba894700e53c56da0efd58229958e5debdea6f7aac0dfa07927"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-empty",
+      "source": "docs/design/penny-ios/ipad/ask-empty.html",
+      "sourceSha256": "2f19d533edea01f5fb357b88fed77f4948bac3aa99e4eed499108eee45237276",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-empty.light.png",
+          "sha256": "4697c56437497598d9ad2a885d21f61ef600d05ce97388c27072cd3becbc7f3a"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-empty.dark.png",
+          "sha256": "cb24b70586f3371dfd41224b5e110edb23ef0613fd68f49c9517b0b6f739d5dc"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-siri",
+      "source": "docs/design/penny-ios/ipad/ask-siri.html",
+      "sourceSha256": "1014056aaf08cba79ef488cfedeb321d6ce7932bb27d13ce45a766451d642fd8",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-siri.light.png",
+          "sha256": "81a480b5aebc1ea5e9b13820353f99458d02c37f5762dbd1ef67c1ddc4eda298"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-siri.dark.png",
+          "sha256": "48694aa43de23deb3bfaae6755df8fab850c96a9026c1510f802d0b4cffde894"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-suggestions",
+      "source": "docs/design/penny-ios/ipad/ask-suggestions.html",
+      "sourceSha256": "be6bf683af893a44c88d8e11d6d0c60b246817bff6e64f697f617332b880a6de",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-suggestions.light.png",
+          "sha256": "50acd3d3f95d33dd7c22dda9109627701e53b08f525332ec53c7d88132e3b36d"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-suggestions.dark.png",
+          "sha256": "87e8d4cc9e55aec788f17546bfb7c4604e809c7291f620888139c48a05d4b350"
+        }
+      ]
+    },
+    {
+      "id": "ipad-ask-unavailable",
+      "source": "docs/design/penny-ios/ipad/ask-unavailable.html",
+      "sourceSha256": "ec75248cab1810ac9c7ceaf5fac4174d4feca5469d7dc677f162948aa355d6f1",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-ask-unavailable.light.png",
+          "sha256": "acff9baf358368d56f47cb6316f0e52e8202609746768ee9cf609a8e641a5773"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-ask-unavailable.dark.png",
+          "sha256": "6c65587ce2881fdceb8040b8642f98924599b993a85b9aee92592ee4b205fa93"
         }
       ]
     },

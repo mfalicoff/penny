@@ -291,6 +291,24 @@ The [MAZ-297 cards](visual-acceptance.md#drafted-cards-purchases-from-notificati
 
 The cards' renderer turns animation off, so the cards show where each moment ends.
 
+## Ask Penny (MAZ-298)
+
+The [MAZ-298 cards](visual-acceptance.md#drafted-cards-ask-penny-maz-298-2026-12-02) add Ask to Activity's search field. Ask is a mode of the same field, not a new screen, so switching uses crossfades in place and nothing slides; the answer uses the existing moments for totals, charts and lists, with the same tokens.
+
+| What | Motion | Token | Reduced | Haptic (iOS) |
+| --- | --- | --- | --- | --- |
+| **Switch to Ask** (tap the Ask button) | The button fills with copper and its glyph turns white; the field's magnifier crossfades to the sparkles and a copper ring fades in around the field; the placeholder crossfades to "Ask about your spending". Any text already typed stays. The filter chips and the filters button fade out, and the "Ask Penny" line and the suggested questions replace the search results with a crossfade, the questions rising `nudge` together (no stagger). The keyboard stays up and the field keeps focus. | button, glyph, ring, placeholder `quick`; results `standard` | Everything crossfades (`quick`); nothing rises. | `.selection` |
+| **Switch back to search** (tap the Ask button again, or clear the field) | The reverse: copper leaves the button, the ring fades, the magnifier returns, and the chips, the filters button and the search results for the text in the field crossfade back. An answer on screen fades out. | `quick`; results `standard` | Crossfades (`quick`). | `.selection` |
+| **Ask a question** (Return, or a suggested question or a follow-up chip) | A suggestion's text crossfades into the field first. The question line ("“This month by category”") and the answer card's placeholder fade in, rising `nudge`; the suggestions fade out. While Penny works, the placeholder's bars sweep a soft copper gradient (progress, so it may loop) under "Adding up November…". | `standard`; sweep 1200 ms `linear`, repeating | Fade in (`quick`), no rise. The placeholder is still: no sweep; its text says it's working. | `.selection` for a suggestion or chip; none for Return (the keyboard's own) |
+| **The answer arrives** | The placeholder crossfades to the answer. The sentence and the total appear with the crossfade: the total doesn't count, because it's a new number, not a change. A breakdown's bars grow from zero to their lengths together, labels and amounts already in place. Entry rows insert together with Lists › Insert, without the highlight. **Show in Activity** and the follow-up chips fade in last. VoiceOver reads the sentence once, when it's complete. | crossfade `standard`; bars `emphasized`; rows `standard`; chips `quick` | Everything appears at once with a `quick` crossfade; bars at full length. | None: it arrives on its own |
+| **I couldn't answer that**, and an empty period | The same crossfade from the placeholder; the questions to try insert with Lists › Insert. Nothing shakes: the person didn't do anything wrong. | `standard` | Crossfade (`quick`). | None |
+| **Ask again** (a new question, or a follow-up) | The current answer fades out and the new question's placeholder fades in where it was, so the answer area doesn't jump. | out `quick`; in `standard` | Crossfades (`quick`). | As Ask a question |
+| **Show in Activity** | Ask turns off as in Switch back to search, and the field shows the filter it opened as chips (for example Expenses and November, or the trip). The filtered list replaces the answer with the month's content crossfade, without the slide: it isn't another month. | `standard` | Crossfade (`quick`). | `.selection`, as opening |
+| **Without Apple Intelligence** (suggested questions only) | As above. Typing in the field turns Ask off as in Switch back to search, so the typed text searches. | as above | as above | as above |
+| **Siri and Shortcuts** ("Ask Penny") | The system's own snippet and Siri animation; Penny draws the snippet's content static. | system | System. | System |
+
+The iPad uses the same moments in Activity's list column; the detail column doesn't move when an answer arrives, and selecting one of the answer's entries opens it there as any entry. The cards' renderer turns animation off, so `iphone-ask-thinking` shows the placeholder without its sweep and the other cards show where each moment ends.
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:
@@ -314,6 +332,7 @@ On iOS, **every action the person takes that animates also plays a haptic**, so 
 | Pick where a purchase goes, who paid, the split method or the head count, a trip, or attach or remove a receipt on its pages (MAZ-291) | `.selection` |
 | Split a merged purchase into two (MAZ-297) | `.impact(weight: .light)` |
 | Clear skipped notifications (MAZ-297) | `.impact(weight: .medium)` |
+| Switch the search field to Ask or back, pick a suggested question or a follow-up, or Show in Activity from an answer (MAZ-298) | `.selection`; an answer arriving plays none |
 | **Month and period:** step to another month or period, pick one in the calendar | `.selection` |
 | Focus a chart element (a Sankey band or label, a category in Insights) | `.selection` |
 | **Lists:** delete an entry (after its confirmation, or a full swipe) | `.impact(weight: .medium)`; the system's own on a full swipe |

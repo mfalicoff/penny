@@ -591,6 +591,44 @@ Behavior the cards propose:
 - **Split into two** turns the merged draft back into one draft per source, each with its own details, and won't merge them again.
 - **The web** shows no badges: it triages what the iPhone captured, as today. If drafts get a synced source, the web's Inbox can show the same badges later.
 
+## Drafted cards: Ask Penny (MAZ-298, 2026-12-02)
+
+**Ask Penny** answers plain-language questions about spending ("This month by category", "Trip total for Montréal weekend") on iPhone and iPad, with Apple's on-device model. The model only picks one of Penny's queries (a total by category, merchant, period, trip, household or account; the top categories or merchants; two periods compared; a list of entries) and phrases the answer around Penny's result: Penny computes every amount itself, with the rules Insights and the recap use. These 17 cards (9 `iphone/`, 8 `ipad/`), light and dark, are **drafts for the owner's review**; nothing is built yet. They are built on the Activity search cards (`iphone-activity`, `iphone-search-empty`, `iphone-activity-searching`, `ipad-activity`) and, for Siri, on `iphone-siri-added`. Ask Penny is iPhone and iPad only, so every card is `not-built` on iOS and `not-applicable` on the web. [Motion](motion.md#ask-penny-maz-298) covers switching between search and Ask, and an answer arriving.
+
+Owner decisions on the issue (2026-12-02), drawn on the cards:
+
+1. **iPhone and iPad only, on the device.** Questions and answers never leave it, and it works offline. The web gets no AI.
+2. **The entry point is a small button on the existing search bar.** It switches the same field to Ask; Ask isn't a separate screen or tab.
+
+The sample: the cards' Max on Monday, Nov 9 at 9:41 AM, CAD. November so far is the Insights card's $1,883.35 (Home $1,450.00, Groceries $158.77, Transport $156.00, Food & drinks $80.60, Shopping $24.99, Entertainment $12.99). The Trips card's Montréal weekend (Oct 3–5, personal, $186.40) holds Train to Montréal $54.00, Bagels and coffee $14.40, Museum tickets $46.00 and Dinner at Chez Lou $72.00. Every name and amount is made up.
+
+| State | Cards |
+| --- | --- |
+| **The Ask button, off.** Activity as today, with one addition: a small button with the **sparkles** glyph (the recap cards' symbol, `sparkles` in SF Symbols) at the trailing end of the search field, gray on a light fill. Search behaves exactly as today | `iphone-ask-button`, `ipad-ask-button` |
+| **Ask on, with suggested questions.** The button fills with copper, the field's magnifier becomes the sparkles, a copper ring marks the field, and the placeholder reads "Ask about your spending". The filter chips and the filters button go away (they don't apply to a question). The results area shows "Ask Penny · answered on this iPhone", then **Try asking**: This month by category, Biggest expense this year, Trip total for Montréal weekend, November compared with October, Food & drinks this month. A footnote says Penny works out every number and the questions stay on the device. On iPad the list column shows them and the detail column is empty | `iphone-ask-suggestions`, `ipad-ask-suggestions` |
+| **Working.** The question in quotes, and the answer card as a placeholder: "Adding up November…" | `iphone-ask-thinking` |
+| **A breakdown.** One sentence with the total ("You've spent $1,883.35 so far in November, and most of it, $1,450.00, went to Home."), the total large, its scope ("Your share · Nov 1–9 · 6 categories"), and a bar chart by category in the category colors, largest first, with each amount. Then **Show in Activity**, naming the filter it opens ("Expenses · November"), and follow-up questions as chips | `iphone-ask-breakdown`, `ipad-ask-breakdown` |
+| **A total and its entries.** The sentence and the total for a trip, its four entries as Activity rows (newest first, as the trip cards list them), and **Show in Activity** ("Trip · Montréal weekend"). On iPad, an entry selected in the answer opens in the detail column | `iphone-ask-answer`, `ipad-ask-answer` |
+| **I couldn't answer that.** For a question Penny's queries can't answer (a prediction about next month): the sparkles in a gray tile, "I couldn't answer that", what Penny can do ("total, compare and list what you've already spent"), then **Try instead**: two questions it can answer, and **Search for “budget”**, which turns Ask off and searches the words | `iphone-ask-cant-answer`, `ipad-ask-cant-answer` |
+| **An empty period.** A valid question with nothing in it gets a real answer, not an error: "You didn't spend anything on Shopping in October.", $0.00 in gray, its scope, and follow-up questions | `iphone-ask-empty`, `ipad-ask-empty` |
+| **Without Apple Intelligence.** The Ask button stays, and Ask offers **suggested questions only**: "Ask Penny · suggested questions", **Pick a question**, and a note: "Typed questions need Apple Intelligence. Turn it on in Settings › Apple Intelligence & Siri. Until then, typing turns Ask off and searches your activity." | `iphone-ask-unavailable`, `ipad-ask-unavailable` |
+| **Siri and Shortcuts.** "Ask Penny how much I spent on food this month": the system snippet with Penny's sentence, the total, its scope, a small bar for Food & drinks beside the other top categories (dimmed), and **Show in Activity**, which opens Penny on that filter | `iphone-ask-siri`, `ipad-ask-siri` |
+
+**The fallback: suggested questions only, not a hidden button.** Each suggested question maps to one of Penny's queries directly, with a fixed sentence, so it needs neither the model nor the network and gives the same exact answer on every device. Keeping the button means Ask looks and works the same on every iPhone and iPad in a household, and a person who turns Apple Intelligence on later already knows where it is. The note changes with the reason the model is unavailable: a device that can't run Apple Intelligence says "Typed questions need an iPhone or iPad with Apple Intelligence." and offers no Settings path; while the model downloads it says "Apple Intelligence is getting ready. Typed questions will work soon." Hiding the button would be simpler, but it would hide answers Penny can give without the model.
+
+Behavior the cards propose:
+
+- **The same field.** Turning Ask on keeps the text typed, and turning it off searches that text, so a person who started typing a question as a search loses nothing. Ask is off each time Activity opens.
+- **Amounts** are always "your share" in the home currency, as Insights shows them, and each answer states its scope (whose share, the dates, how many categories or expenses) under the total.
+- **Show in Activity** opens Activity with the answer's query as filters (type, period, category, merchant, trip, household or account), so the list adds up to the answer.
+- **Siri and Shortcuts.** The "Ask Penny" App Intent takes the question and returns the sentence as Siri's dialog and the snippet above. Without Apple Intelligence it answers "Ask Penny needs Apple Intelligence for typed questions. Open Penny for suggested questions." and opens Penny on the suggestions.
+- **Privacy.** Questions and answers stay on the device: not synced, not logged, not kept after Ask closes.
+
+Open questions for the owner:
+
+- Is the Ask button the right weight on the field (gray when off, copper when on), or should it show only while the field is focused?
+- Should the suggested questions be fixed, as drawn, or follow the person's data (their current trip, their top category)?
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:
