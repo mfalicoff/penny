@@ -6785,7 +6785,7 @@
         "note": "Captured on the full-stack seed's searchable household (clock Oct 15), which stands in for the card's sample: October and the Québec weekend replace November and the Montréal weekend, so names and amounts come from that data. Typed questions use the Debug stand-in model (PENNY_TEST_ASK), which calls Penny's real tools.",
         "deviations": [
           {
-            "summary": "With the model available, Ask shows the open-ended cards' two groups (Ask anything above Quick answers, `iphone-ask-open-suggestions`) instead of this card's single Try asking list; the five questions are unchanged. Without the model the single list shows (`iphone-ask-unavailable`).",
+            "summary": "With the model available, Ask shows the open-ended cards' two groups (Ask anything above Quick answers, `iphone-ask-open-suggestions`) instead of this card's single Try asking list; the five questions are unchanged. Without the model the single list shows (`iphone-ask-unavailable`). Waiting on the \"Design decision: retire or redraw the Try asking suggestions card now that Ask anything sits above Quick answers\" follow-up posted on MAZ-298 (2026-12-03).",
             "kind": "follow-up",
             "ref": "MAZ-298"
           }
@@ -6958,7 +6958,7 @@
         "note": "Captured on the full-stack seed's searchable household (clock Oct 15), which stands in for the card's sample: October and the Québec weekend replace November and the Montréal weekend, so names and amounts come from that data. Typed questions use the Debug stand-in model (PENNY_TEST_ASK), which calls Penny's real tools.",
         "deviations": [
           {
-            "summary": "With the model available, Ask shows the open-ended cards' two groups (Ask anything above Quick answers, `ipad-ask-open-suggestions`) instead of this card's single Try asking list; the five questions are unchanged. Without the model the single list shows (`ipad-ask-unavailable`).",
+            "summary": "With the model available, Ask shows the open-ended cards' two groups (Ask anything above Quick answers, `ipad-ask-open-suggestions`) instead of this card's single Try asking list; the five questions are unchanged. Without the model the single list shows (`ipad-ask-unavailable`). Waiting on the \"Design decision: retire or redraw the Try asking suggestions card now that Ask anything sits above Quick answers\" follow-up posted on MAZ-298 (2026-12-03).",
             "kind": "follow-up",
             "ref": "MAZ-298"
           }
