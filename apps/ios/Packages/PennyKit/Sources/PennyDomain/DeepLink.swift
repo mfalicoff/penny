@@ -178,7 +178,9 @@ public enum DeepLink: Equatable, Sendable {
         components.scheme = scheme
         components.host = ""
         components.path = "/transactions"
-        components.queryItems = [URLQueryItem(name: "ask", value: "1"), URLQueryItem(name: "question", value: question)]
+        components.queryItems = [
+            URLQueryItem(name: "ask", value: "1"), URLQueryItem(name: "question", value: question),
+        ]
         return components.url
     }
 

@@ -72,7 +72,8 @@ struct AskOpenEndedTests {
     func investigate(_ question: String, _ model: StubOpenModel) async -> (AskOutcome, [AskEvent]) {
         let events = Mutex<[AskEvent]>([])
         let outcome = await AskService.investigate(
-            question, ledger: ledger, format: format, model: model, events: { event in events.withLock { $0.append(event) } })
+            question, ledger: ledger, format: format, model: model,
+            events: { event in events.withLock { $0.append(event) } })
         return (outcome, events.withLock { $0 })
     }
 

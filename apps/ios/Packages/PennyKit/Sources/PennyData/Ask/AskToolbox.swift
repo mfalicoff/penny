@@ -254,7 +254,8 @@ public final class AskToolbox: Sendable {
                     + answer.rows.prefix(10).map { row in
                         let figure = figures.row(row, of: answer)
                         notes.add(figure)
-                        return "\(row.name) \(notes.money(row.amount, figure.id)) (\(notes.whole(row.percent, figure.id)))"
+                        return
+                            "\(row.name) \(notes.money(row.amount, figure.id)) (\(notes.whole(row.percent, figure.id)))"
                     }
                     .joined(separator: "; "))
         }

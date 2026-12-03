@@ -32,7 +32,8 @@ public struct SystemAskModel: AskLanguageModel {
         AsyncThrowingStream { continuation in
             let task = Task {
                 do {
-                    for try await snapshot in Self.session(instructions, toolbox: toolbox).streamResponse(to: question) {
+                    for try await snapshot in Self.session(instructions, toolbox: toolbox).streamResponse(to: question)
+                    {
                         continuation.yield(snapshot.content)
                     }
                     continuation.finish()
@@ -348,5 +349,7 @@ struct AskUnusualTool: Tool {
     let description =
         "Finds expenses far from what the person usually spends at the same place or in the same category."
 
-    func call(arguments: AskUnusualArguments) async throws -> String { toolbox.probe(.unusual(arguments.window.window)) }
+    func call(arguments: AskUnusualArguments) async throws -> String {
+        toolbox.probe(.unusual(arguments.window.window))
+    }
 }

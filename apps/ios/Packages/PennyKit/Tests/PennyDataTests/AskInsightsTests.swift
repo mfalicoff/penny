@@ -127,7 +127,8 @@ struct AskInsightsTests {
             sample.transactions.append(AskSample.entry("snack-\(index)", "Snack \(index)", "food", 5_00, day))
         }
         sample.transactions.append(AskSample.entry("feast", "Feast", "food", 90_00, "2026-11-08"))
-        let ledger = AskLedger(report: LedgerReport(ledger: sample, shared: AskOpenSample.shared), today: AskSample.today)
+        let ledger = AskLedger(
+            report: LedgerReport(ledger: sample, shared: AskOpenSample.shared), today: AskSample.today)
         let found = ledger.unusual(from: AskSample.date("2026-11-08"), to: AskSample.date("2026-11-08"))
         #expect(found.map(\.entry.id) == ["feast"])
         #expect(found.first?.basis == .category("food"))
@@ -176,7 +177,9 @@ struct AskInsightsTests {
         let households = toolbox.probe(.households(period: .lastMonth))
         #expect(households.contains("Apartment: $1,458.00 across 2 expenses."))
         let unusual = toolbox.probe(.unusual(.thisWeek))
-        #expect(unusual.contains("Taxi Coop on Wednesday, Nov 4: $94.00. Usual at Taxi Coop: $21.40, the median of the last 6."))
+        #expect(
+            unusual.contains(
+                "Taxi Coop on Wednesday, Nov 4: $94.00. Usual at Taxi Coop: $21.40, the median of the last 6."))
         #expect(
             toolbox.steps.map(\.doing) == [
                 "Checking Groceries by month", "Checking repeating charges", "Comparing your trips",

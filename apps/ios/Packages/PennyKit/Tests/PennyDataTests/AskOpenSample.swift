@@ -12,8 +12,6 @@ import PennyDomain
 /// amount is made up.
 enum AskOpenSample {
 
-
-
     static func ride(_ id: String, _ share: Int64, _ day: String) -> LedgerEntry {
         AskSample.entry(id, "Taxi Coop", "transport", share, day)
     }
@@ -36,13 +34,16 @@ enum AskOpenSample {
             netflix("2026-09-15"), netflix("2026-10-15"),
         ]
         ledger.trips.append(
-            Trip(id: "lisbon", name: "Lisbon", startDate: AskSample.date("2026-11-12"), endDate: AskSample.date("2026-11-19")))
+            Trip(
+                id: "lisbon", name: "Lisbon", startDate: AskSample.date("2026-11-12"),
+                endDate: AskSample.date("2026-11-19")))
         func rule(_ id: String, _ title: String, _ category: String, _ share: Int64, active: Bool = true)
             -> RecurringRule
         {
             RecurringRule(
                 id: id, title: title, kind: .expense, total: share, share: share, categoryId: category,
-                accountId: "visa", date: AskSample.date("2026-01-15"), frequency: .monthly, nextDate: AskSample.date("2026-11-15"),
+                accountId: "visa", date: AskSample.date("2026-01-15"), frequency: .monthly,
+                nextDate: AskSample.date("2026-11-15"),
                 anchorDay: 15, active: active)
         }
         ledger.recurring = [

@@ -20,7 +20,9 @@ public protocol AskLanguageModel: Sendable {
     func respond(to question: String, instructions: String, toolbox: AskToolbox) async throws -> String
     /// The reply as it's written: each element is the whole text so far. Stopping the
     /// iteration stops the model.
-    func stream(to question: String, instructions: String, toolbox: AskToolbox) -> AsyncThrowingStream<String, any Error>
+    func stream(to question: String, instructions: String, toolbox: AskToolbox) -> AsyncThrowingStream<
+        String, any Error
+    >
 }
 
 extension AskLanguageModel {

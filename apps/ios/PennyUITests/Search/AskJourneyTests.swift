@@ -99,4 +99,72 @@ final class AskJourneyTests: PennyUITestCase {
         XCTAssertEqual(penny.element(Ask.button).value as? String, "Off")
         XCTAssertEqual(penny.element(AccessibilityID.Activity.search).value as? String, "budget")
     }
+
+    /// An open-ended question (MAZ-298), through the stand-in model and Penny's real tools: the
+    /// answer arrives with every figure checked, Based on lists them, and a category's figure opens
+    /// its entries: on iPhone as Show in Activity does, on iPad in the detail column first.
+    @MainActor
+    func test_whenAnOpenEndedQuestionIsPicked_Ask_ShouldShowACheckedAnswerAndOpenItsFigures() async throws {
+        let stack = try await stack()
+        let account = try await makeAccount("ask-open")
+        let ids = try await seed(stack, account)
+        let penny = try await activity(account, waitingFor: ids.food, ask: "scripted")
+
+        try penny.tap(Ask.button)
+        try penny.wait(for: Ask.open("why"))
+        try penny.wait(for: Ask.open("cutBack"))
+        try penny.wait(for: Ask.suggestion("byCategory"))
+        try penny.tap(Ask.open("why"))
+        XCTAssertEqual(
+            penny.element(AccessibilityID.Activity.search).value as? String, "Why did I spend more this month?")
+        let checked = try penny.wait(for: Ask.checked, timeout: 30)
+        XCTAssertTrue(checked.label.contains("figures checked against your entries"), checked.label)
+        XCTAssertFalse(penny.element(Ask.leftOut).exists)
+        let sentence = try penny.wait(for: Ask.sentence)
+        XCTAssertTrue(sentence.label.contains("$28.74"), sentence.label)
+        try penny.wait(for: Ask.basedOn)
+        screenshot("ask-open-answer")
+
+        let groceries = penny.app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@", "ask.figure.total-expense-groceries")).firstMatch
+        XCTAssertTrue(groceries.waitForExistence(timeout: 10), "Based on lists Groceries")
+        groceries.tap()
+        if Device.isPad {
+            try penny.wait(for: Ask.figureDetail)
+            try penny.wait(for: AccessibilityID.Row.entry(ids.groceries))
+            screenshot("ask-open-figure")
+            try penny.tap(Ask.showInActivity)
+        }
+        try penny.wait(for: AccessibilityID.Row.entry(ids.groceries))
+        XCTAssertFalse(penny.element(AccessibilityID.Row.entry(ids.food)).exists, "only the figure's entries")
+        XCTAssertEqual(penny.element(Ask.button).value as? String, "Off")
+        try penny.wait(for: "activity.activeFilter.category")
+    }
+
+    /// Stop ends an open-ended question and keeps it in the field; advice is refused politely.
+    @MainActor
+    func test_whenAnOpenEndedQuestionIsStoppedOrAsksForAdvice_Ask_ShouldKeepTheQuestionOrRefuse() async throws {
+        let stack = try await stack()
+        let account = try await makeAccount("ask-stop")
+        let ids = try await seed(stack, account)
+        let penny = try await activity(account, waitingFor: ids.food, ask: "hold")
+
+        try penny.tap(Ask.button)
+        try penny.tap(Ask.open("why"))
+        try penny.wait(for: Ask.step(0), timeout: 30)
+        try penny.tap(Ask.stop)
+        try penny.wait(for: Ask.open("why"))
+        XCTAssertFalse(penny.element(Ask.investigating).exists)
+        XCTAssertEqual(
+            penny.element(AccessibilityID.Activity.search).value as? String, "Why did I spend more this month?")
+
+        let field = penny.element(AccessibilityID.Activity.search)
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 40))
+        field.typeText("Should I move my savings into ETFs?\n")
+        try penny.wait(for: Ask.outOfScope, timeout: 30)
+        try penny.wait(for: Ask.suggestion("invested"))
+        try penny.wait(for: Ask.open("cutBack"))
+        screenshot("ask-out-of-scope")
+    }
 }

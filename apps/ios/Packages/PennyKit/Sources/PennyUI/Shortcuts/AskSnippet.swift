@@ -103,13 +103,11 @@ public struct AskSnippet<Actions: View>: View {
 public struct AskReasonedSnippet<Actions: View>: View {
     private let reasoned: AskReasoned
     private let currency: String
-    private let device: String
     private let actions: Actions
 
-    public init(reasoned: AskReasoned, currency: String, device: String, @ViewBuilder actions: () -> Actions) {
+    public init(reasoned: AskReasoned, currency: String, @ViewBuilder actions: () -> Actions) {
         self.reasoned = reasoned
         self.currency = currency
-        self.device = device
         self.actions = actions()
     }
 
@@ -150,7 +148,7 @@ public struct AskReasonedSnippet<Actions: View>: View {
                         }
                     }
                     .font(.subheadline)
-                    Text(verbatim: "Checked against your entries, on this \(device)")
+                    Text(verbatim: "Checked against your entries, on this \(AskDevice.name)")
                         .font(.footnote)
                         .foregroundStyle(PennyColor.secondaryLabel)
                         .padding(.top, 6)

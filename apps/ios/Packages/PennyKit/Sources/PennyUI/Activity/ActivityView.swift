@@ -198,107 +198,107 @@ private struct ActivityList: View {
         let currency = ledger.currency.rawValue
         // Ask (MAZ-298): a figure tapped in an answer scrolls Based on into view.
         ScrollViewReader { scroller in
-        List {
-            Section {
-                SyncBanner().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                DemoBanner().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                if sizeClass == .regular {
-                    // The list column's own large title, over the search field (`ipad-activity`).
-                    Text("Activity")
-                        .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(PennyColor.label)
-                        .accessibilityAddTraits(.isHeader)
-                        .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 4, trailing: 0))
+            List {
+                Section {
+                    SyncBanner().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    DemoBanner().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    if sizeClass == .regular {
+                        // The list column's own large title, over the search field (`ipad-activity`).
+                        Text("Activity")
+                            .font(.largeTitle.weight(.bold))
+                            .foregroundStyle(PennyColor.label)
+                            .accessibilityAddTraits(.isHeader)
+                            .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 4, trailing: 0))
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                        ActivitySearchField()
+                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                    }
+                    // Ask (MAZ-298): the chips and the filters don't apply to a question.
+                    if !shell.ask.isOn {
+                        ActivityChips(
+                            filters: $shell.activityFilters, ledger: ledger, compact: sizeClass == .regular,
+                            showFilters: showFilters
+                        )
+                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+                    // The cards draw no totals line; VoiceOver still hears the period's totals.
+                    ActivityTotals(summary: local.summary, expectedIncome: local.expectedIncome, currency: currency)
+                        .listRowInsets(EdgeInsets())
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
-                    ActivitySearchField()
-                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                }
-                // Ask (MAZ-298): the chips and the filters don't apply to a question.
-                if !shell.ask.isOn {
-                    ActivityChips(
-                        filters: $shell.activityFilters, ledger: ledger, compact: sizeClass == .regular,
-                        showFilters: showFilters
-                    )
-                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                }
-                // The cards draw no totals line; VoiceOver still hears the period's totals.
-                ActivityTotals(summary: local.summary, expectedIncome: local.expectedIncome, currency: currency)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                if server == nil, !shell.ask.isOn {
-                    ActivitySharedNote(model: shell.activityShared, period: filters.period)
-                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                }
-                if filters.hasQuery {
-                    ActivitySearchScope(search: search, filters: filters)
-                        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
-                }
-            }
-            .listSectionSeparator(.hidden)
-            if shell.ask.isOn {
-                AskSections(ledger: ledger, selects: selects)
-            } else {
-                if rows.isEmpty, filters.hasQuery || filters.isNarrowed {
-                    Section {
-                        searchEmptyState(search: search, filters: filters)
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 24)
+                    if server == nil, !shell.ask.isOn {
+                        ActivitySharedNote(model: shell.activityShared, period: filters.period)
                             .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                     }
-                    .listSectionSeparator(.hidden)
-                }
-                ForEach(days, id: \.date) { day in
-                    Section {
-                        ForEach(day.entries) { entry in
-                            row(entry, report: report, currency: currency, isLast: entry.id == shown.last?.id)
-                        }
-                    } header: {
-                        ActivityDayHeader(day: day.date, net: day.net, currency: currency)
+                    if filters.hasQuery {
+                        ActivitySearchScope(search: search, filters: filters)
+                            .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                     }
                 }
-                footer(rows: rows, shown: shown, search: search, server: server != nil)
-            }
-        }
-        .insetGroupedList()
-        // Ask's results sit close together, as on the `*-ask-*` cards (MAZ-298).
-        .askSectionSpacing(shell.ask.isOn)
-        // Rows inserted (a save, a sync, Undo) or deleted animate in place (MAZ-287); another month
-        // replaces the list, its content sliding in from the side it comes from.
-        .animation(Motion.movement(.standard, reduceMotion: reduceMotion), value: shown.map(\.id))
-        .id(filters.period)
-        .transition(
-            Motion.monthTransition(
-                earlier: shell.monthMovedEarlier, layoutDirection: layoutDirection, reduceMotion: reduceMotion)
-        )
-        // The spoken-only rows (totals, the server results line) are one point tall, not a row's height.
-        .environment(\.defaultMinListRowHeight, 1)
-        .overlay { if !shell.ask.isOn { emptyState(rows: rows, filters: filters) } }
-        .refreshable {
-            await shell.workspace.reload()
-            search.retry()
-            await shell.activityShared.refresh(filters.period)
-        }
-        .onChange(of: filters, initial: true) {
-            visibleLimit = Self.pageSize
-            search.update(filters)
-        }
-        .onChange(of: ledger) { search.update(filters) }
-        .task(id: filters.period) { await shell.activityShared.refresh(filters.period) }
-        .deleteEntryConfirmation($deleting)
-        .sharedDeleteConfirmation($deletingShared)
-        .environment(
-            \.askScroll,
-            AskScroll { id in
-                withAnimation(Motion.movement(.standard, reduceMotion: reduceMotion)) {
-                    scroller.scrollTo(id, anchor: .center)
+                .listSectionSeparator(.hidden)
+                if shell.ask.isOn {
+                    AskSections(ledger: ledger, selects: selects)
+                } else {
+                    if rows.isEmpty, filters.hasQuery || filters.isNarrowed {
+                        Section {
+                            searchEmptyState(search: search, filters: filters)
+                                .frame(maxWidth: .infinity)
+                                .padding(.top, 24)
+                                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                        }
+                        .listSectionSeparator(.hidden)
+                    }
+                    ForEach(days, id: \.date) { day in
+                        Section {
+                            ForEach(day.entries) { entry in
+                                row(entry, report: report, currency: currency, isLast: entry.id == shown.last?.id)
+                            }
+                        } header: {
+                            ActivityDayHeader(day: day.date, net: day.net, currency: currency)
+                        }
+                    }
+                    footer(rows: rows, shown: shown, search: search, server: server != nil)
                 }
-            })
+            }
+            .insetGroupedList()
+            // Ask's results sit close together, as on the `*-ask-*` cards (MAZ-298).
+            .askSectionSpacing(shell.ask.isOn)
+            // Rows inserted (a save, a sync, Undo) or deleted animate in place (MAZ-287); another month
+            // replaces the list, its content sliding in from the side it comes from.
+            .animation(Motion.movement(.standard, reduceMotion: reduceMotion), value: shown.map(\.id))
+            .id(filters.period)
+            .transition(
+                Motion.monthTransition(
+                    earlier: shell.monthMovedEarlier, layoutDirection: layoutDirection, reduceMotion: reduceMotion)
+            )
+            // The spoken-only rows (totals, the server results line) are one point tall, not a row's height.
+            .environment(\.defaultMinListRowHeight, 1)
+            .overlay { if !shell.ask.isOn { emptyState(rows: rows, filters: filters) } }
+            .refreshable {
+                await shell.workspace.reload()
+                search.retry()
+                await shell.activityShared.refresh(filters.period)
+            }
+            .onChange(of: filters, initial: true) {
+                visibleLimit = Self.pageSize
+                search.update(filters)
+            }
+            .onChange(of: ledger) { search.update(filters) }
+            .task(id: filters.period) { await shell.activityShared.refresh(filters.period) }
+            .deleteEntryConfirmation($deleting)
+            .sharedDeleteConfirmation($deletingShared)
+            .environment(
+                \.askScroll,
+                AskScroll { id in
+                    withAnimation(Motion.movement(.standard, reduceMotion: reduceMotion)) {
+                        scroller.scrollTo(id, anchor: .center)
+                    }
+                })
         }
     }
 

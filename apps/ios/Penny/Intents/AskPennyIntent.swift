@@ -58,7 +58,7 @@ struct AskPennyIntent: AppIntent {
             let link = DeepLink.askURL(question: question)?.absoluteString ?? ""
             return .result(
                 dialog: IntentDialog(stringLiteral: reasoned.sentences.first?.text ?? ""),
-                view: AskReasonedSnippet(reasoned: reasoned, currency: currency, device: Self.device) {
+                view: AskReasonedSnippet(reasoned: reasoned, currency: currency) {
                     Button(intent: OpenPennyLinkIntent(link: link)) {
                         Text("Open in Penny").frame(maxWidth: .infinity)
                     }
@@ -89,11 +89,6 @@ struct AskPennyIntent: AppIntent {
                 })
         }
     }
-}
-
-extension AskPennyIntent {
-    /// "iPhone" or "iPad", for "Checked against your entries, on this iPhone".
-    @MainActor static var device: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 }
 
 /// The snippet's buttons alone, for an answer Penny couldn't give.

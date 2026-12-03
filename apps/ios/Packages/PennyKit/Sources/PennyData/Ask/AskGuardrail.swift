@@ -109,7 +109,7 @@ public struct AskGuardrail: Sendable {
     static func half(_ decimals: Int) -> Decimal {
         var value = Decimal(5)
         for _ in 0...decimals { value /= 10 }
-        return value + Decimal(string: "0.000000001")!
+        return value + Decimal(sign: .plus, exponent: -9, significand: 1)
     }
 
     static func major(_ minor: Int64, _ code: String) -> Decimal {
@@ -359,8 +359,9 @@ public struct AskGuardrail: Sendable {
 
     /// "9:41".
     static func isTime(_ characters: [Character], start: Int, end: Int) -> Bool {
-        (start > 0 && characters[start - 1] == ":") || (end < characters.count && characters[end] == ":")
-            && end + 1 < characters.count && characters[end + 1].isNumber
+        (start > 0 && characters[start - 1] == ":")
+            || (end < characters.count && characters[end] == ":")
+                && end + 1 < characters.count && characters[end + 1].isNumber
     }
 
     /// "4th", "1st", "2nd", "3rd", "4e".
@@ -375,9 +376,10 @@ public struct AskGuardrail: Sendable {
         for identifier in [locale.identifier, "en_US_POSIX"] {
             var calendar = Calendar(identifier: .gregorian)
             calendar.locale = Locale(identifier: identifier)
-            for list in [calendar.monthSymbols, calendar.shortMonthSymbols, calendar.standaloneMonthSymbols,
-                calendar.shortStandaloneMonthSymbols]
-            {
+            for list in [
+                calendar.monthSymbols, calendar.shortMonthSymbols, calendar.standaloneMonthSymbols,
+                calendar.shortStandaloneMonthSymbols,
+            ] {
                 for name in list { names.insert(name.lowercased().trimmingCharacters(in: ["."])) }
             }
         }

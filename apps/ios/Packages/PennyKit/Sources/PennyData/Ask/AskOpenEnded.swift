@@ -239,7 +239,8 @@ extension AskService {
                     cannot = true
                     continue
                 }
-                let guardrail = AskGuardrail(evidence: toolbox.evidence, currency: format.currency, locale: format.locale)
+                let guardrail = AskGuardrail(
+                    evidence: toolbox.evidence, currency: format.currency, locale: format.locale)
                 let result = guardrail.check(piece.text)
                 if result.isConfirmed {
                     accepted.append(
@@ -329,7 +330,8 @@ extension AskService {
             subjects.append(name)
         }
         let reasoned = AskReasoned(
-            sentences: sentences, figures: Array(used.prefix(8)), checked: sentences.reduce(0) { $0 + $1.figures.count },
+            sentences: sentences, figures: Array(used.prefix(8)),
+            checked: sentences.reduce(0) { $0 + $1.figures.count },
             leftOut: leftOut, subjects: subjects,
             followUps: followUps(question: question, figures: used, ledger: ledger, format: format))
         return .reasoned(reasoned)

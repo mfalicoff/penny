@@ -215,7 +215,9 @@ public struct AskText: Sendable {
     /// ("ETF" for "Should I move my savings into ETFs?"), else the question's longest word.
     public static func outOfScopeWords(_ question: String) -> String {
         let words = question.split { !$0.isLetter && !$0.isNumber }.map(String.init)
-        let products = ["etf": "ETF", "etfs": "ETF", "stock": "stock", "stocks": "stocks", "crypto": "crypto", "bitcoin": "bitcoin"]
+        let products = [
+            "etf": "ETF", "etfs": "ETF", "stock": "stock", "stocks": "stocks", "crypto": "crypto", "bitcoin": "bitcoin",
+        ]
         for word in words { if let product = products[word.lowercased()] { return product } }
         return searchWords(question)
     }

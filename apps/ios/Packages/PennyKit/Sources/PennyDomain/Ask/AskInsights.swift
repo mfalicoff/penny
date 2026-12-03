@@ -205,7 +205,8 @@ extension AskLedger {
             result.append(
                 AskRepeating(
                     id: rule.id, title: rule.title, categoryId: rule.categoryId, share: rule.share,
-                    frequency: rule.frequency, monthly: Self.monthly(rule.share, rule.frequency), previousShare: previous,
+                    frequency: rule.frequency, monthly: Self.monthly(rule.share, rule.frequency),
+                    previousShare: previous,
                     householdName: nil, active: rule.active))
         }
         var shared: [String: [ReportEntry]] = [:]
@@ -322,8 +323,10 @@ extension AskLedger {
                     ))
             }
         }
-        return found.sorted { $0.ratio != $1.ratio ? $0.ratio > $1.ratio : ReportEntry.newestFirst($0.item.entry, $1.item.entry) }
-            .prefix(max(1, limit)).map(\.item)
+        return found.sorted {
+            $0.ratio != $1.ratio ? $0.ratio > $1.ratio : ReportEntry.newestFirst($0.item.entry, $1.item.entry)
+        }
+        .prefix(max(1, limit)).map(\.item)
     }
 
     /// The middle value; for an even count, the mean of the two middle ones rounded half up.

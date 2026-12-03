@@ -36,7 +36,9 @@ extension PennyRuntime {
         await shared.refresh(MonthKey(today))
         await shared.refresh(year: today.year)
         // An open-ended question compares with last month, which may be last year.
-        if let previous = MonthKey(today).shifted(by: -1), previous.year != today.year { await shared.refresh(previous) }
+        if let previous = MonthKey(today).shifted(by: -1), previous.year != today.year {
+            await shared.refresh(previous)
+        }
         let rows = shared.shares(currency: ledger.currency)
         let report = LedgerReport(ledger: ledger, shared: rows.recorded, sharedScheduled: rows.scheduled)
         let askLedger = AskLedger(report: report, today: today)

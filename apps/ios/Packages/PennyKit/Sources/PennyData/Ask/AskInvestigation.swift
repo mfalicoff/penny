@@ -194,7 +194,9 @@ struct AskFigures {
             }
         let symbol: AskFigure.Symbol =
             scope.tripId != nil
-            ? .trip : scope.householdId != nil ? .household : scope.categoryId != nil ? self.symbol(scope.categoryId) : .spending
+            ? .trip
+            : scope.householdId != nil
+                ? .household : scope.categoryId != nil ? self.symbol(scope.categoryId) : .spending
         return AskFigure(
             id: "total:\(Self.key(scope)):\(dates)", title: title, detail: detail, amount: answer.total, change: change,
             symbol: symbol, destination: .activity(scope.filters), subject: subject)
@@ -207,7 +209,8 @@ struct AskFigures {
         let isCategory = !row.color.isEmpty || text.categoryName(row.id) != nil
         if isCategory { scope.categoryId = row.id } else { scope.merchant = row.name }
         return AskFigure(
-            id: "total:\(Self.key(scope)):\(dates)", title: "\(row.name) · \(dates)", detail: "\(row.percent)% of \(format.money(answer.total))",
+            id: "total:\(Self.key(scope)):\(dates)", title: "\(row.name) · \(dates)",
+            detail: "\(row.percent)% of \(format.money(answer.total))",
             amount: row.amount, symbol: isCategory ? symbol(row.id) : .spending, destination: .activity(scope.filters),
             subject: row.name)
     }
@@ -220,7 +223,8 @@ struct AskFigures {
         return AskFigure(
             id: "entry:\(entry.id)", title: "\(entry.title) · \(format.day(entry.date))",
             detail: [category, account].compactMap(\.self).joined(separator: " · "), amount: entry.share,
-            symbol: symbol(entry.categoryId), destination: .activity(
+            symbol: symbol(entry.categoryId),
+            destination: .activity(
                 ActivityFilters(period: period, day: entry.date, kind: entry.kind, merchant: entry.title)),
             subject: entry.title)
     }
@@ -337,7 +341,8 @@ extension AskToolbox {
             AskFigure(
                 id: previousID, title: "\(name) · \(then)",
                 detail: subject == nil ? "The same days in \(thenName)" : "\(format.money(result.total)) on \(now)",
-                amount: result.previousTotal, symbol: subject == nil ? .comparison : maker.symbol(scope.categoryId, dimmed: true),
+                amount: result.previousTotal,
+                symbol: subject == nil ? .comparison : maker.symbol(scope.categoryId, dimmed: true),
                 destination: .activity(result.previousFilters), subject: subject))
         if !result.rows.isEmpty {
             var categories: [String] = []
@@ -514,7 +519,8 @@ extension AskToolbox {
             let scope = AskScope(period: period, householdId: item.household.id)
             let id = "total:\(AskFigures.key(scope)):\(periodName)"
             lines.append(
-                "\(item.household.name): \(notes.money(item.total, id)) across \(notes.count(item.count, id)) expenses.")
+                "\(item.household.name): \(notes.money(item.total, id)) across \(notes.count(item.count, id)) expenses."
+            )
             notes.add(
                 AskFigure(
                     id: id, title: "\(item.household.name) · \(periodName)", detail: "Shared expenses, your share",
@@ -581,7 +587,9 @@ extension AskToolbox {
     /// "rides" for transport, "entries" otherwise: what the usual amount is a median of.
     static func noun(_ categoryId: String, text: AskText) -> String {
         let category = text.ledger.report.categories.first { $0.id == categoryId }
-        let transport: Set<String> = ["bus-outline", "car-outline", "train-outline", "car-sport-outline", "bicycle-outline"]
+        let transport: Set<String> = [
+            "bus-outline", "car-outline", "train-outline", "car-sport-outline", "bicycle-outline",
+        ]
         return category.map { transport.contains($0.icon) } == true ? "rides" : "entries"
     }
 
@@ -611,7 +619,8 @@ extension AskToolbox {
                 "Spending \(now): \(notes.money(same.total, id)); \(then): \(notes.money(same.previousTotal, previousID))"
                     + (difference == 0
                         ? "."
-                        : ", \(notes.money(Int64(difference.magnitude), id)) \(difference > 0 ? "more" : "less")\(change.map { " (\($0))" } ?? "")."))
+                        : ", \(notes.money(Int64(difference.magnitude), id)) \(difference > 0 ? "more" : "less")\(change.map { " (\($0))" } ?? "").")
+            )
             let changeLine = [
                 difference == 0 ? nil : (difference > 0 ? "+" : "\u{2212}") + format.money(Int64(difference.magnitude)),
                 change,
@@ -673,7 +682,7 @@ extension AskToolbox {
 
 extension AskFormat {
     /// "Wednesday".
-    func weekday(_ date: PennyDomain.CalendarDate) -> String {
+    public func weekday(_ date: PennyDomain.CalendarDate) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = locale
         return calendar.weekdaySymbols[(date.mondayBasedWeekday + 1) % 7]

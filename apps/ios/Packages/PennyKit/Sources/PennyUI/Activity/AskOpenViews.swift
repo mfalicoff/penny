@@ -212,7 +212,11 @@ struct AskAnswerText: View {
     static func paragraphs(_ sentences: [AskSentence]) -> [[AskSentence]] {
         var result: [[AskSentence]] = []
         for sentence in sentences {
-            if sentence.startsParagraph || result.isEmpty { result.append([sentence]) } else { result[result.count - 1].append(sentence) }
+            if sentence.startsParagraph || result.isEmpty {
+                result.append([sentence])
+            } else {
+                result[result.count - 1].append(sentence)
+            }
         }
         return result
     }
@@ -547,10 +551,11 @@ struct AskFigureDetail: View {
     var body: some View {
         let report = shell.report(ledger)
         let currency = ledger.currency.rawValue
-        let entries = figure.filters.map { filters in
-            report.recorded.filter { filters.admits($0) && !$0.isExpectedIncome(today: shell.today) }
-                .sorted { $0.date != $1.date ? $0.date > $1.date : $0.id < $1.id }
-        } ?? []
+        let entries =
+            figure.filters.map { filters in
+                report.recorded.filter { filters.admits($0) && !$0.isExpectedIncome(today: shell.today) }
+                    .sorted { $0.date != $1.date ? $0.date > $1.date : $0.id < $1.id }
+            } ?? []
         List {
             Section {
                 VStack(alignment: .leading, spacing: 10) {
@@ -572,6 +577,8 @@ struct AskFigureDetail: View {
                         .font(.body)
                         .foregroundStyle(PennyColor.secondaryLabel)
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("ask.figureDetail")
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
             }
@@ -615,7 +622,6 @@ struct AskFigureDetail: View {
             }
         }
         .insetGroupedList()
-        .accessibilityIdentifier("ask.figureDetail")
         .toolbarTitleDisplayModeInline()
     }
 
