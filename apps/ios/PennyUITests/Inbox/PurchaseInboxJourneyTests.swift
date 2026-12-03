@@ -382,7 +382,7 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
     /// going back to Settings and after a relaunch, and the picker opens on it.
     @MainActor
     func test_whenADefaultCategoryIsPicked_Shortcuts_ShouldKeepItAfterGoingBackAndRelaunching() async throws {
-        let account = try await makeAccount("purchase-default-category")
+        let account = try await makeAccount("purchase-default")
         var penny = try await launch()
         try penny.signIn(email: account.email, password: account.password)
         try penny.openSettingsPage("shortcuts", screen: Purchases.shortcutsScreen)
