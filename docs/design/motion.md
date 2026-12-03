@@ -309,6 +309,22 @@ The [MAZ-298 cards](visual-acceptance.md#drafted-cards-ask-penny-maz-298-2026-12
 
 The iPad uses the same moments in Activity's list column; the detail column doesn't move when an answer arrives, and selecting one of the answer's entries opens it there as any entry. The cards' renderer turns animation off, so `iphone-ask-thinking` shows the placeholder without its sweep and the other cards show where each moment ends.
 
+### Open-ended questions
+
+The [open-ended cards](visual-acceptance.md#drafted-cards-ask-penny-open-ended-questions-maz-298-2026-12-02) add three moments to Ask, built from the ones above with the same tokens. Penny is visibly working for a few seconds, so the progress is quiet: lines arrive, nothing pulses, and the only looping motion is the spinner.
+
+| What | Motion | Token | Reduced | Haptic (iOS) |
+| --- | --- | --- | --- | --- |
+| **Looking into it** (the model calls its tools) | The answer card fades in as in Ask a question, with "Looking into it…" and Stop. Each tool call adds its line at the bottom of the list, fading in and rising `nudge`; when the call returns, its spinner crossfades to the copper check and the text dims to secondary. Past three lines, the oldest fades out as the next arrives, so the card doesn't grow. The placeholder lines under them sweep as on `iphone-ask-thinking`. The spinner turns continuously (progress, so it may loop). | lines `standard`, rise `nudge`; check and dim `quick`; spinner 800 ms `linear`, repeating; sweep as above | Lines appear with a `quick` fade, no rise. The spinner is replaced by a static dot and the placeholder doesn't sweep; "Looking into it…" says it's working, and VoiceOver reads each new line once. | None: Penny's own progress |
+| **Stop** | The progress lines and placeholder fade out and the suggestions crossfade back, as in Switch to Ask; the question stays in the field, selected. | `quick`; suggestions `standard` | Crossfades (`quick`). | `.selection` |
+| **The answer streams in** | The progress lines collapse up and out (height and opacity together) as the first checked sentence fades in where they were. Each further sentence fades in after the one before as soon as its figures are checked, never word by word, and the card's height follows with the sentence (no jump). Figures don't count up: they're new numbers. The "All 7 figures checked" line, or the "I couldn't confirm one figure" note, fades in last, once the whole answer is checked. VoiceOver reads the answer once, when it's complete. | collapse `standard`; each sentence `standard` crossfade, at least 120 ms apart; card height `standard`; checked line `quick` | The whole answer appears at once with a `quick` crossfade, once it's complete; the progress lines disappear with it. | None: it arrives on its own |
+| **The Based on reveal** | After the checked line, the "Based on" header fades in and its rows insert together with Lists › Insert, without the highlight, then the follow-up chips fade in. A figure tapped in the answer (iPhone and iPad) scrolls Based on into view and highlights its row in `tint-soft`, which fades out. | header `quick`; rows `standard`; chips `quick`; scroll `standard`; highlight fades `emphasized` | Header, rows and chips appear with the answer's crossfade; the tapped row's highlight shows without fading. | `.selection` for a tap on a row or a figure |
+| **A figure left out, outside Penny's data** | The note, or the refusal, arrives with the same crossfades as the answer and as I couldn't answer that. Nothing shakes and nothing turns red. | as above | as above | None |
+| **A long answer** | Nothing extra: the answer scrolls under the Ask field, the iPhone's large title collapses to the inline title as on any scroll, and the field and the follow-ups stay put. Streaming doesn't scroll the view on its own once the person has scrolled. | system scroll | System. | None |
+| **Siri and Shortcuts** (open-ended) | The system's snippet and Siri animation. Siri shows its own waiting state while Penny looks; the snippet arrives complete, never streamed. | system | System. | System |
+
+On iPad, a figure selected under Based on fills the detail column with that filter's entries using the list-to-detail transition Activity already uses; the cards show where each moment ends (`iphone-ask-investigating` without its spinner turning or its sweep).
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:
@@ -332,7 +348,7 @@ On iOS, **every action the person takes that animates also plays a haptic**, so 
 | Pick where a purchase goes, who paid, the split method or the head count, a trip, or attach or remove a receipt on its pages (MAZ-291) | `.selection` |
 | Split a merged purchase into two (MAZ-297) | `.impact(weight: .light)` |
 | Clear skipped notifications (MAZ-297) | `.impact(weight: .medium)` |
-| Switch the search field to Ask or back, pick a suggested question or a follow-up, or Show in Activity from an answer (MAZ-298) | `.selection`; an answer arriving plays none |
+| Switch the search field to Ask or back, pick a suggested question or a follow-up, Show in Activity from an answer, Stop a question, or tap a figure under Based on (MAZ-298) | `.selection`; an answer arriving plays none |
 | **Month and period:** step to another month or period, pick one in the calendar | `.selection` |
 | Focus a chart element (a Sankey band or label, a category in Insights) | `.selection` |
 | **Lists:** delete an entry (after its confirmation, or a full swipe) | `.impact(weight: .medium)`; the system's own on a full swipe |

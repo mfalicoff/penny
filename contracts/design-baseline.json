@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "f6c24d150d9a791387ce27a3ce81e97cb4fe5fd8901e29abdc17b351e5b9041e"
+      "sha256": "b1af9d45bad98bb7b3475a4ded7c4355c758f7237f3f5147d21195e8a8559510"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "185ddd3350f9413eb8fea029b56bbf8c323d16baeb94f7a322809d1361d7d85f"
+      "sha256": "65c0f1c37d3177e154fc5255a318766f71a73bc92d7658f5b81cd0e4f36b32d4"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "6f7691bd0b71b4a8a9300ce4f1cafad1492b4b4ec6085f67e6f8f04d236d1e50"
+      "sha256": "7764471d6ce86a0034f6fb8c2ec9b88575a7b8a3c33aa3b542524f37084dbb64"
     }
   ],
   "tokens": {
@@ -7599,6 +7599,328 @@
         "native": "MAZ-82",
         "web": null,
         "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-open-suggestions",
+      "name": "Activity · Ask, open-ended suggested questions",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-open-suggestions.html",
+      "sha256": "7dd15a17105003a46a191882112c91b4bd09b16032c3fbb524ba629819c1c0f8",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-investigating",
+      "name": "Activity · Ask, looking into a question",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-investigating.html",
+      "sha256": "c967e346878f6d14c3b6e0367b46d73985bbd0537b0f70bf31e4b36ac5d3a1f2",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-reasoned",
+      "name": "Activity · Ask, a reasoned answer with Based on",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-reasoned.html",
+      "sha256": "0eaaa420ec5ab7ba0876a0a8e4adeffc2f7462068f1c0180333eacb04646ac0c",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-long",
+      "name": "Activity · Ask, a long answer, scrolled",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-long.html",
+      "sha256": "a31141b3158665eb33d71c8d8fe396dedb03fab4d787b60a4c9dc5fe1a3d5f91",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-unchecked",
+      "name": "Activity · Ask, a figure left out",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-unchecked.html",
+      "sha256": "697f71823523a950148fb9bbf608fdb8b2f4b9bfc7abd65a49f7cee4146f8891",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-out-of-scope",
+      "name": "Activity · Ask, outside Penny's data",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-out-of-scope.html",
+      "sha256": "91f375e91062b5d1eb0251de86ff24ef4b828632a6e488a790c8df22189889f7",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-ask-siri-open",
+      "name": "Siri · Ask Penny, an open-ended question",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/ask-siri-open.html",
+      "sha256": "a668d0fca341ea2116b1098ce512f2f68c16ae5c5e3e931b56d3c242c32d2a80",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-open-suggestions",
+      "name": "Activity · Ask, open-ended suggested questions",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-open-suggestions.html",
+      "sha256": "1eb1e3acfa29211c7a742b5fab1ccb0abc961b091f84989e6c51f2cf790f28bb",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-investigating",
+      "name": "Activity · Ask, looking into a question",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-investigating.html",
+      "sha256": "1a2c7c14bf207e0d97ee2573def69922ffa4683310d99fa421e21fc32cd2f8d9",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-reasoned",
+      "name": "Activity · Ask, a reasoned answer with Based on",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-reasoned.html",
+      "sha256": "782db1be1cf1ce01c918878cf220b116b15586a58253eadcf874d74c9249ca51",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-long",
+      "name": "Activity · Ask, a long answer, scrolled",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-long.html",
+      "sha256": "064b29cf9661b8014d5a007511b25b32a156930848d9097414fde3ad583174b9",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-unchecked",
+      "name": "Activity · Ask, a figure left out",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-unchecked.html",
+      "sha256": "eb892e9c28abe198b2779909823c184b8c895a47cb82f9763e9bbfbaae4a91cc",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-out-of-scope",
+      "name": "Activity · Ask, outside Penny's data",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-out-of-scope.html",
+      "sha256": "e01dac2e5105ed1ffb3747aa666e3dccfa75c2855c0dd6924081859449e9d2eb",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-ask-siri-open",
+      "name": "Siri · Ask Penny, an open-ended question",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/ask-siri-open.html",
+      "sha256": "524e204130025167efc2d0ce63f7ef03cec0770eada9479f51265609d30d1a0c",
+      "nativeIssue": "MAZ-298",
+      "webIssue": null,
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
       },
       "status": "planned"
     }

@@ -7064,6 +7064,216 @@
         "owner": null,
         "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
       }
+    },
+    {
+      "id": "iphone-ask-open-suggestions",
+      "view": "ask on: Ask anything (why did I spend more this month, where could I cut back, anything unusual this week, Lisbon against my other trips) above Quick answers (this month by category, November against October, Montréal weekend total)",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-ask-investigating",
+      "view": "ask on: why did I spend more this month, while Penny looks (compared November with October, checked Transport, checking Groceries) with Stop",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-ask-reasoned",
+      "view": "ask answer: $150.65 more than by this point in October (+9%), mostly Transport and Groceries, every figure checked, then Based on with four figures that open their Activity filters",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-ask-long",
+      "view": "ask answer scrolled: where could I cut back, a long answer under the inline title, Based on with five figures, and the field still at the bottom",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-ask-unchecked",
+      "view": "ask answer: anything unusual this week, Taxi Coop $94.00 against a usual $21.40, and one figure Penny couldn't confirm left out",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-ask-out-of-scope",
+      "view": "ask: should I move my savings into ETFs, outside what Penny can answer, with questions about your own entries to try and a search for the word",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-ask-siri-open",
+      "view": "siri asks penny why I spent more this month: the sentence, three figures under Based on, Open in Penny",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-ask-open-suggestions",
+      "view": "ask on iPad: open-ended questions above quick answers in the list, nothing selected",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-ask-investigating",
+      "view": "ask on iPad: why did I spend more this month, while Penny looks, with Stop",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-ask-reasoned",
+      "view": "ask answer on iPad: why did I spend more this month, with Transport · Nov 1–9 selected under Based on and its two expenses in the detail",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-ask-long",
+      "view": "ask answer on iPad scrolled: where could I cut back, with the title and the field pinned above the list",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-ask-unchecked",
+      "view": "ask answer on iPad: anything unusual this week, with one figure left out",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-ask-out-of-scope",
+      "view": "ask on iPad: an investing question outside what Penny can answer, with questions to try",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-ask-siri-open",
+      "view": "siri on iPad asks penny why I spent more this month, with Based on and Open in Penny",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-298",
+        "note": "Draft card (MAZ-298, open-ended questions) for the owner's review. Not built yet.",
+        "followUp": "MAZ-298"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
+      }
     }
   ]
 }

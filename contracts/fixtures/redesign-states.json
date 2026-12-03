@@ -3625,6 +3625,160 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "siri on iPad asks penny about food this month, with the snippet"
+    },
+    {
+      "specimen": "iphone-ask-open-suggestions",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on: Ask anything (why did I spend more this month, where could I cut back, anything unusual this week, Lisbon against my other trips) above Quick answers (this month by category, November against October, Montréal weekend total)"
+    },
+    {
+      "specimen": "iphone-ask-investigating",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on: why did I spend more this month, while Penny looks (compared November with October, checked Transport, checking Groceries) with Stop"
+    },
+    {
+      "specimen": "iphone-ask-reasoned",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer: $150.65 more than by this point in October (+9%), mostly Transport and Groceries, every figure checked, then Based on with four figures that open their Activity filters"
+    },
+    {
+      "specimen": "iphone-ask-long",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer scrolled: where could I cut back, a long answer under the inline title, Based on with five figures, and the field still at the bottom"
+    },
+    {
+      "specimen": "iphone-ask-unchecked",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer: anything unusual this week, Taxi Coop $94.00 against a usual $21.40, and one figure Penny couldn't confirm left out"
+    },
+    {
+      "specimen": "iphone-ask-out-of-scope",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask: should I move my savings into ETFs, outside what Penny can answer, with questions about your own entries to try and a search for the word"
+    },
+    {
+      "specimen": "iphone-ask-siri-open",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "siri asks penny why I spent more this month: the sentence, three figures under Based on, Open in Penny"
+    },
+    {
+      "specimen": "ipad-ask-open-suggestions",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on iPad: open-ended questions above quick answers in the list, nothing selected"
+    },
+    {
+      "specimen": "ipad-ask-investigating",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on iPad: why did I spend more this month, while Penny looks, with Stop"
+    },
+    {
+      "specimen": "ipad-ask-reasoned",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer on iPad: why did I spend more this month, with Transport · Nov 1–9 selected under Based on and its two expenses in the detail"
+    },
+    {
+      "specimen": "ipad-ask-long",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer on iPad scrolled: where could I cut back, with the title and the field pinned above the list"
+    },
+    {
+      "specimen": "ipad-ask-unchecked",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask answer on iPad: anything unusual this week, with one figure left out"
+    },
+    {
+      "specimen": "ipad-ask-out-of-scope",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "ask on iPad: an investing question outside what Penny can answer, with questions to try"
+    },
+    {
+      "specimen": "ipad-ask-siri-open",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "siri on iPad asks penny why I spent more this month, with Based on and Open in Penny"
     }
   ]
 }

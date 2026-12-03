@@ -1,0 +1,135 @@
+<!-- @dsCard group="iPhone" name="Activity · Ask, a reasoned answer with Based on" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Ask, a reasoned answer with Based on</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: sparkles (the Ask button, as on the recap cards); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"sparkles":"<path d=\"M224 48c16 110 58 152 168 168-110 16-152 58-168 168-16-110-58-152-168-168 110-16 152-58 168-168zM400 336c6 40 24 58 64 64-40 6-58 24-64 64-6-40-24-58-64-64 40-6 58-24 64-64z\" fill=\"currentColor\"/>"});</script>
+<style>
+  .head { padding: 112px 20px 0; }
+  .chips { display: flex; gap: 8px; padding: 14px 16px 0; overflow: hidden; }
+  .day { display: flex; justify-content: space-between; padding: 22px 20px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .scope { display: flex; align-items: center; gap: 6px; padding: 14px 20px 0; font-size: 13px; color: var(--label-2); }
+  .scope [data-i] { width: 14px; height: 14px; color: var(--tint); }
+  .sec { padding: 22px 20px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .row.sug { min-height: 50px; }
+  .row.sug + .row.sug::before { left: 52px; }
+  .row.sug .si { width: 20px; height: 20px; color: var(--tint); flex: none; --sw: 40px; }
+  .row.sug .t b { font-weight: 500; }
+  .foot { padding: 10px 20px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .q { padding: 20px 20px 0; font-size: 15px; color: var(--label-2); display: flex; gap: 6px; align-items: center; }
+  .q [data-i] { width: 14px; height: 14px; color: var(--tint); flex: none; }
+  .ans { margin: 10px 16px 0; padding: 18px 18px 16px; background: var(--surface); border-radius: var(--r-card); }
+  .ans .say { font-size: 17px; line-height: 1.38; letter-spacing: -0.01em; }
+  .ans .tot { font-size: 40px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; margin-top: 14px; }
+  .ans .cap { font-size: 13px; color: var(--label-2); margin-top: 5px; }
+  .bars { margin-top: 16px; display: flex; flex-direction: column; gap: 9px; }
+  .bar { display: grid; grid-template-columns: 104px 1fr 78px; align-items: center; gap: 10px; font-size: 13px; }
+  .bar .bl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar .bt { height: 10px; border-radius: 5px; background: var(--fill); overflow: hidden; }
+  .bar .bt i { display: block; height: 100%; border-radius: 5px; }
+  .bar .bv { text-align: right; font-weight: 600; }
+  .go { margin: 12px 16px 0; }
+  .go .row { min-height: 52px; }
+  .go .gi { width: 30px; height: 30px; border-radius: 9px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .go .gi [data-i] { width: 17px; height: 17px; --sw: 44px; }
+  .go .t b { color: var(--tint-text); }
+  .more { display: flex; gap: 8px; padding: 14px 16px 0; overflow: hidden; }
+  .more .pill [data-i] { color: var(--tint); width: 13px; height: 13px; }
+  .list.ent { margin-top: 12px; }
+  .think { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+  .think > i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--fill), var(--tint-soft) 45%, var(--fill) 80%); }
+  .think .lbl { font-size: 15px; color: var(--label-2); display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+  .think .lbl [data-i] { width: 16px; height: 16px; color: var(--tint); }
+  .none { text-align: center; padding: 6px 8px 2px; }
+  .none .em { width: 56px; height: 56px; border-radius: 18px; background: var(--fill); display: grid; place-items: center; margin: 0 auto; color: var(--label-2); }
+  .none .em [data-i] { width: 26px; height: 26px; }
+  .none h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 14px; }
+  .none p { font-size: 15px; color: var(--label-2); margin-top: 6px; line-height: 1.4; }
+  .note { margin: 12px 16px 0; padding: 12px 14px; border-radius: 14px; background: var(--fill); font-size: 13px; line-height: 1.4; color: var(--label-2); display: flex; gap: 10px; }
+  .note [data-i] { width: 18px; height: 18px; flex: none; color: var(--label-2); margin-top: 1px; }
+  .note b { color: var(--label); font-weight: 600; }
+  .searchbar { position: absolute; left: 16px; right: 16px; bottom: 26px; display: flex; gap: 10px; z-index: 25; }
+  .search { flex: 1; min-width: 0; height: 52px; border-radius: 26px; display: flex; align-items: center; gap: 8px; padding: 0 9px 0 18px; font-size: 17px; }
+  .search > [data-i] { width: 19px; height: 19px; color: var(--label-2); flex: none; }
+  .search .ph { color: var(--label-2); }
+  .search .txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search .clear { margin-left: auto; width: 22px; height: 22px; border-radius: 50%; background: var(--label-3); display: grid; place-items: center; flex: none; }
+  .search .clear [data-i] { width: 13px; height: 13px; color: var(--surface); --sw: 60px; }
+  .search .askb { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--label-2); flex: none; }
+  .search .clear + .askb { margin-left: 0; }
+  .search .askb [data-i] { width: 17px; height: 17px; }
+  .search.ask { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--tint) 55%, transparent), var(--glass-shadow); }
+  .search.ask > [data-i] { color: var(--tint); }
+  .search.ask .askb { background: var(--tint); color: #fff; }
+  .caret { display: inline-block; width: 2px; height: 22px; background: var(--tint); margin-left: 1px; vertical-align: -4px; }
+  .tabmini { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .tabmini [data-i] { width: 22px; height: 22px; }
+
+  /* Open-ended answers (MAZ-298, 2026-12-02) */
+  .ans .say p + p { margin-top: 10px; }
+  .ans .say b { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
+  .ans .say i.cat { font-style: normal; font-weight: 600; }
+  .checked { display: flex; align-items: center; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: .5px solid var(--separator); font-size: 13px; color: var(--label-2); }
+  .checked [data-i] { width: 15px; height: 15px; color: var(--income); flex: none; }
+  .left-out { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 11px 12px; border-radius: 12px; background: var(--fill); font-size: 14px; line-height: 1.38; }
+  .left-out [data-i] { width: 17px; height: 17px; color: var(--label-2); flex: none; margin-top: 1px; }
+  .left-out span { color: var(--label-2); display: block; font-size: 13px; margin-top: 2px; }
+  .sec.based { display: flex; justify-content: space-between; align-items: baseline; }
+  .sec.based em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .row.src { min-height: 58px; padding-top: 9px; padding-bottom: 9px; }
+  .row.src + .row.src::before { left: 58px; }
+  .row.src .ic { width: 30px; height: 30px; border-radius: 9px; }
+  .row.src .ic [data-i] { width: 16px; height: 16px; }
+  .row.src .t b { font-size: 15px; }
+  .row.src .amt { font-size: 15px; }
+  .row.src .amt span.up { color: var(--label-2); }
+  .row.src .chev { margin-left: -4px; }
+  .steps { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+  .step { display: flex; align-items: center; gap: 10px; font-size: 15px; line-height: 1.3; padding: 6px 0; color: var(--label-2); }
+  .step [data-i] { width: 16px; height: 16px; color: var(--tint); flex: none; --sw: 56px; }
+  .step.now { color: var(--label); font-weight: 500; }
+  .spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--fill); border-top-color: var(--tint); border-right-color: var(--tint); flex: none; box-sizing: border-box; }
+  .look { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .look .lbl { font-size: 15px; color: var(--label-2); display: flex; gap: 8px; align-items: center; }
+  .look .lbl [data-i] { width: 16px; height: 16px; color: var(--tint); }
+  .stopb { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 15px; background: var(--fill); font-size: 14px; font-weight: 600; color: var(--label); }
+  .stopb [data-i] { width: 11px; height: 11px; color: var(--label); }
+  .shimmer { margin-top: 12px; display: flex; flex-direction: column; gap: 9px; }
+  .shimmer > i { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--fill), var(--tint-soft) 45%, var(--fill) 80%); }
+  .row.sug.open .si { color: var(--tint); }
+  .sec small { font-size: 13px; font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 6px; }
+
+  .navbar.inline { top: 0; height: 104px; padding-top: 54px; justify-content: center; background: linear-gradient(var(--bg) 78%, color-mix(in srgb, var(--bg) 0%, transparent)); z-index: 18; height: 118px; }
+  .navbar.inline b { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .fadebot { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(color-mix(in srgb, var(--bg) 0%, transparent), var(--bg) 70%); z-index: 15; }
+  .sbar { position: absolute; right: 3px; width: 3px; border-radius: 2px; background: var(--label-3); opacity: .7; z-index: 19; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="scroll">
+    <div class="head"><div class="largetitle">Activity</div></div>
+    <div class="scope"><i data-i="sparkles"></i>Ask Penny · answered on this iPhone</div>
+    <div class="q">“Why did I spend more this month?”</div>
+    <div class="ans">
+      <div class="say"><p>You've spent <b>$1,883.35</b> so far in November, <b>$150.65</b> more than by this point in October (<b>+9%</b>).</p><p>Most of it is <i class="cat">Transport</i>, <b>$156.00</b> against <b>$54.00</b>, and <i class="cat">Groceries</i>, <b>$158.77</b> against <b>$96.30</b>. Rent didn't change.</p></div>
+      <div class="checked"><i data-i="checkmark-circle"></i>All 7 figures checked against your entries</div>
+    </div>
+    <div class="sec based">Based on<em>Tap a figure to see its entries</em></div>
+    <div class="list">
+        <div class="row src"><div class="ic" style="background:var(--tint)"><i data-i="pie-chart"></i></div><div class="t"><b>Spending · Nov 1–9</b><span>Expenses, your share</span></div><div class="amt num">$1,883.35<span class="up">+$150.65 · +9%</span></div><i data-i="chevron-forward" class="chev"></i></div>
+        <div class="row src"><div class="ic" style="background:var(--label-3)"><i data-i="calendar"></i></div><div class="t"><b>Spending · Oct 1–9</b><span>The same days in October</span></div><div class="amt num">$1,732.70</div><i data-i="chevron-forward" class="chev"></i></div>
+        <div class="row src"><div class="ic" style="background:var(--c-transport)"><i data-i="bus"></i></div><div class="t"><b>Transport · Nov 1–9</b><span>$54.00 on Oct 1–9</span></div><div class="amt num">$156.00<span class="up">+$102.00</span></div><i data-i="chevron-forward" class="chev"></i></div>
+        <div class="row src"><div class="ic" style="background:var(--c-groceries)"><i data-i="basket"></i></div><div class="t"><b>Groceries · Nov 1–9</b><span>$96.30 on Oct 1–9</span></div><div class="amt num">$158.77<span class="up">+65%</span></div><i data-i="chevron-forward" class="chev"></i></div>
+    </div>
+    <div class="more"><span class="pill"><i data-i="sparkles"></i>Where could I cut back?</span><span class="pill"><i data-i="sparkles"></i>Transport this month</span></div>
+  </div>
+  <div class="fadebot"></div>
+  <div class="searchbar">
+    <div class="glass tabmini"><i data-i="close"></i></div>
+    <div class="glass search ask"><i data-i="sparkles"></i><span class="txt">Why did I spend more this month?</span><span class="clear"><i data-i="close"></i></span><span class="askb"><i data-i="sparkles"></i></span></div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>
