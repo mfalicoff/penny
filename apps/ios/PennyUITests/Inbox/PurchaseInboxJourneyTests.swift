@@ -377,4 +377,41 @@ final class PurchaseInboxJourneyTests: PennyUITestCase {
         cards = try await stack.api("GET", "/api/purchase-inbox/cards", token: account.token)
         XCTAssertEqual((cards["cards"] as? [[String: Any]])?.compactMap { $0["card"] as? String }, ["Visa ··4412"])
     }
+
+    /// Settings › Shortcuts: a default category picked in the category picker shows on the row, after
+    /// going back to Settings and after a relaunch, and the picker opens on it.
+    @MainActor
+    func test_whenADefaultCategoryIsPicked_Shortcuts_ShouldKeepItAfterGoingBackAndRelaunching() async throws {
+        let account = try await makeAccount("purchase-default-category")
+        var penny = try await launch()
+        try penny.signIn(email: account.email, password: account.password)
+        try penny.openSettingsPage("shortcuts", screen: Purchases.shortcutsScreen)
+        try penny.tap(Purchases.defaultCategory, timeout: 30)
+        try penny.wait(for: AccessibilityID.Screen.categoryPicker)
+        try penny.tap(AccessibilityID.EntryForm.pickerCategory("transport"))
+        try penny.waitForAbsence(of: AccessibilityID.Screen.categoryPicker)
+        try waitForDefaultCategory("Transport", in: penny)
+
+        // Back to Settings, then Shortcuts again.
+        try penny.openSettingsPage("appearance", screen: AccessibilityID.Screen.appearance)
+        try penny.openSettingsPage("shortcuts", screen: Purchases.shortcutsScreen)
+        try waitForDefaultCategory("Transport", in: penny)
+        try penny.tap(Purchases.defaultCategory)
+        try penny.waitForSelection(AccessibilityID.EntryForm.pickerCategory("transport"))
+        try penny.tap(AccessibilityID.EntryForm.pickerClose)
+        try penny.waitForAbsence(of: AccessibilityID.Screen.categoryPicker)
+
+        penny = try await relaunch()
+        try penny.waitForShell()
+        try penny.openSettingsPage("shortcuts", screen: Purchases.shortcutsScreen)
+        try waitForDefaultCategory("Transport", in: penny)
+        screenshot("shortcuts-default-category")
+    }
+
+    @MainActor private func waitForDefaultCategory(_ name: String, in penny: Penny) throws {
+        let row = try penny.wait(for: Purchases.defaultCategory, timeout: 30)
+        let shows = NSPredicate(format: "label CONTAINS %@", name)
+        let result = XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: shows, object: row)], timeout: 15)
+        XCTAssertEqual(result, .completed, "The default category row shows “\(row.label)”, not \(name)")
+    }
 }

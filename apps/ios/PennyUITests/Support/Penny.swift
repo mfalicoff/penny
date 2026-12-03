@@ -257,6 +257,7 @@ struct Penny {
     private static let settingsPages = [
         AccessibilityID.Screen.appearance, AccessibilityID.Screen.currency, AccessibilityID.Screen.appLock,
         AccessibilityID.Screen.recurring, AccessibilityID.Screen.accounts, AccessibilityID.Screen.categories,
+        AccessibilityID.PurchaseInbox.shortcutsScreen,
     ]
 
     /// Goes back from a page pushed inside Settings to the Settings list.
@@ -637,7 +638,7 @@ struct Penny {
     ]
 
     private static let prefixTypes: [(prefix: String, type: XCUIElement.ElementType)] = [
-        ("tab.", .button), ("keypad.", .button), ("appearance.", .button),
+        ("tab.", .button), ("keypad.", .button), ("appearance.", .button), ("categoryPicker.", .button),
         // Each sidebar row is a button carrying its identifier (MAZ-182).
         ("sidebar.", .button),
         // A transaction row is a button in Activity and Home's Recent.

@@ -12,7 +12,6 @@ struct ShortcutsSettingsView: View {
     @Environment(ShellModel.self) private var shell
     @State private var editing: CardRequest?
     @State private var choosingCategory = false
-    @State private var categoryId = ""
     @State private var skipped: [SkippedNotification] = []
     @State private var apps: [String] = []
 
@@ -98,7 +97,6 @@ struct ShortcutsSettingsView: View {
             .disabled(!inbox.isAvailable)
             Section {
                 Button {
-                    categoryId = inbox.defaultCategoryId ?? ""
                     choosingCategory = true
                 } label: {
                     HStack {
@@ -141,17 +139,25 @@ struct ShortcutsSettingsView: View {
         }
         .sheet(isPresented: $choosingCategory) {
             if let ledger {
-                EntryCategoryPickerSheet(kind: .expense, selection: $categoryId, ledger: ledger) {
+                EntryCategoryPickerSheet(kind: .expense, selection: defaultCategory(inbox), ledger: ledger) {
                     choosingCategory = false
                 }
                 .environment(shell)
             }
         }
-        .onChange(of: categoryId) { _, id in
-            guard choosingCategory, !id.isEmpty, id != inbox.defaultCategoryId else { return }
+        .accessibilityIdentifier("screen.shortcuts")
+    }
+
+    /// The picker's selection writes straight to the store. The picker sets its selection and
+    /// dismisses in the same update, so a save that waited for `onChange` while the sheet was still
+    /// up never ran.
+    private func defaultCategory(_ inbox: PurchaseInboxModel) -> Binding<String> {
+        Binding {
+            inbox.defaultCategoryId ?? ""
+        } set: { id in
+            guard !id.isEmpty, id != inbox.defaultCategoryId else { return }
             Task { await inbox.setDefaultCategory(id) }
         }
-        .accessibilityIdentifier("screen.shortcuts")
     }
 
     /// The chosen default, else what Penny falls back to (the first expense category).

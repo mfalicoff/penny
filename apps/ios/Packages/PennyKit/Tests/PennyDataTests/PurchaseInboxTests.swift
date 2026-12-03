@@ -417,6 +417,39 @@ struct PurchaseInboxTests {
             try await plain.addExpense(title: "Metro", amount: 54.18, category: "transport").category.id == "transport")
     }
 
+    @Test("whenTheDefaultCategoryIsSet_Settings_ShouldKeepItPerAccountAndCapturesShouldUseIt")
+    func defaultCategoryPersists() async throws {
+        let scope = Offline.scope()
+        let other = Offline.scope(Offline.sam)
+        let (actions, _, store) = try actions(.signedIn(scope))
+        let settings = PurchaseInboxModel(service: FakePurchaseService(), store: store, scope: scope)
+        await settings.reloadLocal()
+        #expect(settings.defaultCategoryId == nil)
+        await settings.setDefaultCategory("other")
+        #expect(settings.defaultCategoryId == "other")
+
+        // Saved for this account only: a fresh model (a relaunch) reads it back, another account doesn't.
+        let relaunched = PurchaseInboxModel(service: FakePurchaseService(), store: store, scope: scope)
+        await relaunched.reloadLocal()
+        #expect(relaunched.defaultCategoryId == "other")
+        #expect(try await store.record(for: scope).defaultCategoryId == "other")
+        let otherAccount = PurchaseInboxModel(service: FakePurchaseService(), store: store, scope: other)
+        await otherAccount.reloadLocal()
+        #expect(otherAccount.defaultCategoryId == nil)
+
+        // Add expense (Siri) uses it for a new title.
+        #expect(try await actions.addExpense(title: "Esso", amount: 62.3).category.id == "other")
+        // Capture purchase and Capture from notification queue the purchase; review suggests the default.
+        _ = try await actions.capture(merchant: "Esso", amount: 62.3, currency: "CAD", card: nil)
+        await relaunched.reloadLocal()
+        let ledger = Offline.ledger()
+        let captured = try #require(relaunched.toReview.first)
+        #expect(
+            PurchaseInboxRules.suggestCategory(
+                ledger, merchant: captured.merchant, defaultCategoryId: relaunched.defaultCategoryId)?.category.id
+                == "other")
+    }
+
     @Test("whenTheLedgerWasNeverDownloaded_AddExpense_ShouldAskToOpenPennyFirst")
     func notDownloaded() async throws {
         let (actions, _, _) = try actions(.signedIn(Offline.scope()), ledger: nil)
