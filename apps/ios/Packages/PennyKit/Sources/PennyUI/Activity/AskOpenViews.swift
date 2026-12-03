@@ -116,10 +116,14 @@ struct AskInvestigatingCard: View {
     }
 
     private var placeholder: some View {
+        // The card's three lines: nearly full, three quarters and half the width.
         VStack(alignment: .leading, spacing: 12) {
-            bar.padding(.trailing, 40)
-            bar.padding(.trailing, 140)
-            bar.padding(.trailing, 320).frame(minWidth: 120, alignment: .leading)
+            ForEach([0.94, 0.78, 0.5], id: \.self) { fraction in
+                Color.clear.frame(height: 14)
+                    .overlay(alignment: .leading) {
+                        GeometryReader { proxy in bar.frame(width: proxy.size.width * fraction) }
+                    }
+            }
         }
         .padding(.top, 4)
         .accessibilityHidden(true)
@@ -232,12 +236,16 @@ struct AskAnswerText: View {
                     start = range.upperBound
                 }
             }
-            for figure in sentence.figures {
-                guard let range = piece.range(of: figure) else { continue }
-                piece[range].inlinePresentationIntent = .stronglyEmphasized
-                if let row = Self.row(for: figure, in: figures) {
-                    piece[range].link = URL(string: "\(Self.scheme)://\(row)")
-                    piece[range].underlineStyle = nil
+            // Every place a confirmed figure is written, even when it's written twice.
+            for figure in Set(sentence.figures) {
+                var start = piece.startIndex
+                while let range = piece[start...].range(of: figure) {
+                    piece[range].inlinePresentationIntent = .stronglyEmphasized
+                    if let row = Self.row(for: figure, in: figures) {
+                        piece[range].link = URL(string: "\(Self.scheme)://\(row)")
+                        piece[range].underlineStyle = nil
+                    }
+                    start = range.upperBound
                 }
             }
             text += piece
@@ -424,9 +432,13 @@ struct AskFigureRow: View {
                     Text(figure.title)
                         .font(.body.weight(.semibold))
                         .foregroundStyle(PennyColor.label)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                     Text(figure.detail)
                         .font(.subheadline)
                         .foregroundStyle(PennyColor.secondaryLabel)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 VStack(alignment: .trailing, spacing: 2) {
@@ -441,6 +453,8 @@ struct AskFigureRow: View {
                             .foregroundStyle(PennyColor.secondaryLabel)
                     }
                 }
+                // The amount and its change keep their width; the name gives way.
+                .fixedSize()
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(PennyColor.tertiaryLabel)

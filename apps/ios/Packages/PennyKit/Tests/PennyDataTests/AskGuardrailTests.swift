@@ -40,6 +40,19 @@ struct AskGuardrailTests {
         #expect(check("").confirmed.isEmpty)
     }
 
+    @Test("whenSeveralFiguresGaveTheSameNumber_Check_ShouldCreditTheOneTheSentenceNames")
+    func sameNumber() {
+        let evidence = [
+            AskEvidence(.money(40_00, currency: "CAD"), figure: "utilities"),
+            AskEvidence(.money(40_00, currency: "CAD"), figure: "gym"),
+        ]
+        let guardrail = AskGuardrail(
+            evidence: evidence, currency: "CAD", locale: Locale(identifier: "en_CA"),
+            subjects: ["utilities": "Utilities", "gym": "Gym"])
+        #expect(guardrail.check("The gym costs $40.00 a month.").figureIDs == ["gym"])
+        #expect(guardrail.check("It costs $40.00 a month.").figureIDs == ["utilities"])
+    }
+
     // MARK: Made-up numbers
 
     @Test("whenTheModelInventsAnAmount_Check_ShouldRefuseIt")

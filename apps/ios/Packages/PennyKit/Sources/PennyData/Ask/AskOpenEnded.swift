@@ -240,7 +240,8 @@ extension AskService {
                     continue
                 }
                 let guardrail = AskGuardrail(
-                    evidence: toolbox.evidence, currency: format.currency, locale: format.locale)
+                    evidence: toolbox.evidence, currency: format.currency, locale: format.locale,
+                    subjects: AskService.subjects(toolbox))
                 let result = guardrail.check(piece.text)
                 if result.isConfirmed {
                     accepted.append(
@@ -283,7 +284,9 @@ extension AskService {
                 .map { $0.trimmingCharacters(in: .whitespaces) }
                 .map { $0.drop { $0.isNumber || $0 == "." || $0 == ")" || $0 == " " } }
                 .map(String.init).filter { !$0.isEmpty }
-            let guardrail = AskGuardrail(evidence: toolbox.evidence, currency: format.currency, locale: format.locale)
+            let guardrail = AskGuardrail(
+                evidence: toolbox.evidence, currency: format.currency, locale: format.locale,
+                subjects: AskService.subjects(toolbox))
             for (index, line) in lines.prefix(held.count).enumerated() {
                 let result = guardrail.check(line)
                 guard result.isConfirmed, !line.contains(outOfScopeReply), !line.contains(cannotAnswerReply)
@@ -335,6 +338,13 @@ extension AskService {
             leftOut: leftOut, subjects: subjects,
             followUps: followUps(question: question, figures: used, ledger: ledger, format: format))
         return .reasoned(reasoned)
+    }
+
+    /// What each figure the tools made is about, for the guardrail.
+    static func subjects(_ toolbox: AskToolbox) -> [String: String] {
+        var result: [String: String] = [:]
+        for figure in toolbox.figures { if let subject = figure.subject { result[figure.id] = subject } }
+        return result
     }
 
     /// Advice and investing questions Penny refuses without asking the model (the model refuses

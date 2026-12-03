@@ -367,6 +367,8 @@ extension CardCaptureTests {
     private func categoryFigure(_ card: CardContext) throws -> XCUIElement {
         let figure = card.penny.app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier MATCHES %@", "ask\\.figure\\.total-expense-[a-z].*")).firstMatch
+        // Based on may start below the fold.
+        if !figure.waitForExistence(timeout: 5) { card.penny.app.swipeUp() }
         guard figure.waitForExistence(timeout: 10) else {
             throw StackError.malformed("no category figure under Based on")
         }

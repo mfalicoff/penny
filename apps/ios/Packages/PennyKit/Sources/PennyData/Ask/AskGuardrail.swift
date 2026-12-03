@@ -46,10 +46,15 @@ public struct AskGuardrail: Sendable {
     public let currency: String
     public let locale: Locale
 
-    public init(evidence: [AskEvidence], currency: String, locale: Locale) {
+    /// What each figure is about (`AskFigure.subject`), so a number several figures gave goes to
+    /// the one the sentence names ("$40.00" is the Gym, not Utilities, in "Gym $40.00").
+    public let subjects: [String: String]
+
+    public init(evidence: [AskEvidence], currency: String, locale: Locale, subjects: [String: String] = [:]) {
         self.evidence = evidence
         self.currency = currency
         self.locale = locale
+        self.subjects = subjects
     }
 
     // MARK: Checking
@@ -62,7 +67,10 @@ public struct AskGuardrail: Sendable {
         for figure in Self.figures(in: text, locale: locale, currency: currency) {
             if let match = matches(figure) {
                 confirmed.append(figure.text)
-                for id in match where !figures.contains(id) { figures.append(id) }
+                let named = match.first { id in
+                    subjects[id].map { text.range(of: $0, options: .caseInsensitive) != nil } == true
+                }
+                if let id = named ?? match.first, !figures.contains(id) { figures.append(id) }
             } else {
                 unconfirmed.append(figure.text)
             }
@@ -70,8 +78,8 @@ public struct AskGuardrail: Sendable {
         return Result(confirmed: confirmed, unconfirmed: unconfirmed, figureIDs: figures)
     }
 
-    /// The figures the evidence that matches `figure` belongs to (possibly none), or nil when no
-    /// evidence matches. The first figure registered wins when several give the same number.
+    /// The figures the evidence that matches `figure` belongs to, in the order they were
+    /// registered (possibly none), or nil when no evidence matches.
     func matches(_ figure: Figure) -> [String]? {
         let tolerance = Self.half(figure.decimals) * figure.multiplier
         let written = figure.value * figure.multiplier
@@ -79,7 +87,7 @@ public struct AskGuardrail: Sendable {
         var ids: [String] = []
         func found(_ item: AskEvidence) {
             matched = true
-            if let id = item.figureID, ids.isEmpty { ids.append(id) }
+            if let id = item.figureID, !ids.contains(id) { ids.append(id) }
         }
         for item in evidence {
             switch (figure.kind, item.value) {

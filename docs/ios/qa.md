@@ -339,7 +339,7 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `ipad-notification-inbox` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Deviates: recorded in visual-comparisons.json |
 | `ipad-notification-skipped` | `CardCaptureTests`, `NotificationCaptureJourneyTests` | Captured on iOS 27 from real captures through Capture from notification (MAZ-297) | Matches |
 | `iphone-ask-button` | `CardCaptureTests` | The Ask button on Activity's search field, off: search as today (MAZ-298) | Covered |
-| `iphone-ask-suggestions` | `CardCaptureTests`, `AskJourneyTests` | Ask on: the suggested questions, answered from Penny's own queries (MAZ-298) | Covered |
+| `iphone-ask-suggestions` | `CardCaptureTests`, `AskJourneyTests` | Ask on: the suggested questions, answered from Penny's own queries (MAZ-298) | Deviates: recorded in visual-comparisons.json (the open-ended cards add Ask anything above it) |
 | `iphone-ask-thinking` | `CardCaptureTests` | The working card, held by the Debug `hold` model (MAZ-298) | Covered |
 | `iphone-ask-breakdown` | `CardCaptureTests` | This month by category: Penny's total, the bar chart, Show in Activity and follow-ups (MAZ-298) | Covered |
 | `iphone-ask-answer` | `CardCaptureTests` | A trip's total with its entries and Show in Activity (MAZ-298) | Covered |
@@ -348,7 +348,7 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `iphone-ask-unavailable` | `CardCaptureTests` | Without the model (`PENNY_TEST_ASK=off`): suggested questions only, with the note (MAZ-298) | Covered |
 | `iphone-ask-siri` | — | The Ask Penny snippet is system UI XCUITest can't drive; answers and the fallback are unit-tested (AskServiceTests, AskLedgerTests) | Device-only (checklist) |
 | `ipad-ask-button` | `CardCaptureTests` | The Ask button on Activity's search field, off: search as today (MAZ-298) | Covered |
-| `ipad-ask-suggestions` | `CardCaptureTests`, `AskJourneyTests` | Ask on: the suggested questions, answered from Penny's own queries (MAZ-298) | Covered |
+| `ipad-ask-suggestions` | `CardCaptureTests`, `AskJourneyTests` | Ask on: the suggested questions, answered from Penny's own queries (MAZ-298) | Deviates: recorded in visual-comparisons.json (the open-ended cards add Ask anything above it) |
 | `ipad-ask-breakdown` | `CardCaptureTests` | This month by category: Penny's total, the bar chart, Show in Activity and follow-ups (MAZ-298) | Covered |
 | `ipad-ask-answer` | `CardCaptureTests` | A trip's total with its entries and Show in Activity (MAZ-298) | Covered |
 | `ipad-ask-cant-answer` | `CardCaptureTests`, `AskJourneyTests` | I couldn't answer that (Debug `scripted` model), Try instead and Search for the words (MAZ-298) | Covered |
