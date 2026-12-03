@@ -177,7 +177,7 @@
     },
     {
       "file": "redesign-states.json",
-      "sha256": "3f16067ba9ad4c81210cba1b2859c4dc8e8bb84ec1028a5db8a34b1e178edf34",
+      "sha256": "68e32b8e079592a52ffb4085b5de6a5b7a99bc142f542ec4a68022303f233a05",
       "generatedBy": null,
       "consumers": {
         "typescript": [

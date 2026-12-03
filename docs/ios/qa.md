@@ -355,6 +355,20 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `ipad-ask-empty` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
 | `ipad-ask-unavailable` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
 | `ipad-ask-siri` | — | Draft card (MAZ-298), waiting for the owner's review: Ask Penny isn't built yet | Gap: draft card, not built yet |
+| `iphone-ask-open-suggestions` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `iphone-ask-investigating` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `iphone-ask-reasoned` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `iphone-ask-long` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `iphone-ask-unchecked` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `iphone-ask-out-of-scope` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `iphone-ask-siri-open` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `ipad-ask-open-suggestions` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `ipad-ask-investigating` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `ipad-ask-reasoned` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `ipad-ask-long` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `ipad-ask-unchecked` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `ipad-ask-out-of-scope` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
+| `ipad-ask-siri-open` | — | Draft card (MAZ-298, open-ended questions), waiting for the owner's review: not built yet | Gap: draft card, not built yet |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 
