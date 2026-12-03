@@ -327,11 +327,14 @@ public enum AccessibilityID {
         public static let household = "entryForm.household"
         public static func keypad(_ key: String) -> String { "keypad.\(key)" }
         public static func category(_ id: String) -> String { "entryForm.category.\(id)" }
+        /// A tile of the category picker sheet (`category-picker`), by category id.
+        public static func pickerCategory(_ id: String) -> String { "categoryPicker.\(id)" }
+        public static let pickerClose = "categoryPicker.close"
         /// A Household picker row: a household id, or `personal`.
         public static func householdOption(_ id: String?) -> String { "householdPicker.\(id ?? "personal")" }
 
-        static let all = [kind, amount, title, account, date, save, close, discard, retry, household]
-        static let prefixes = ["keypad.", "entryForm.category.", "householdPicker."]
+        static let all = [kind, amount, title, account, date, save, close, discard, retry, household, pickerClose]
+        static let prefixes = ["keypad.", "entryForm.category.", "householdPicker.", "categoryPicker."]
     }
 
     /// Activity and its filters (MAZ-73). `kindFilter(_:)` takes an `EntryKind` raw value or `all`.
