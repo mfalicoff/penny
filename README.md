@@ -1,39 +1,17 @@
 # Penny
-Hi!
 
-A little more clarity about your money. Track expenses, income, and investment contributions on **iOS and web**, with a self-hosted server that keeps your devices in sync. Android is no longer supported.
+A self-hosted expense tracker for iPhone, iPad and the web. Track spending, income and investment contributions, split bills with a household or a trip, and keep your data on your own server. No bank connection.
 
-[Try it locally](docs/development/setup.md#run-the-complete-web-app) · [Self-host Penny](docs/self-hosting/deployment.md) · [Documentation](docs/README.md)
+![Penny's Insights page in the web app, with a flow diagram from income to categories and money left over, next to the iPhone home screen showing what's left to spend this month.](docs/screenshots/web-and-iphone.webp)
 
-![Penny's monthly overview showing income, expenses, invested contributions, cash remaining, a spending calendar, and category totals.](docs/screenshots/overview.jpg)
+<p align="center"><img src="docs/screenshots/iphone.webp" width="560" alt="Penny on iPhone: the home screen with recent entries, and adding a 74.40 dinner expense."></p>
 
-## Your month, at a glance
+## Getting started
 
-See what came in, what you spent, what you invested, and what's left for the month. The overview includes expected recurring income, so a late-month payday is part of your monthly picture before it arrives. Projected remaining is clearly labeled; transaction history stays recorded-only. Explore your calendar and category breakdown, then search and filter individual transactions.
+Penny ships as two published images, `ghcr.io/mfalicoff/penny-api` and `ghcr.io/mfalicoff/penny-web`, with PostgreSQL bundled. Put [`deploy/compose.yaml`](deploy/compose.yaml) and a `.env` made from [`deploy/.env.example`](deploy/.env.example) in one directory on your server, fill in the public origin and the two secrets, run `docker compose up -d --wait`, and put a TLS reverse proxy in front. [Self-hosting](docs/self-hosting/deployment.md) has the details, upgrades and backups; on NixOS, use the [flake module](docs/self-hosting/nixos.md).
 
-## Follow your money
+- [Documentation](docs/README.md)
+- [Local development](docs/development/setup.md)
+- [License](LICENSE)
 
-An interactive flow diagram connects income to spending and money left over. Split expenses count only your share, so the picture reflects your spending—not the whole bill.
-
-![Penny's money-flow diagram connecting salary and freelance income to expense categories and money left over.](docs/screenshots/sankey.jpg)
-
-## Add it, split it, keep the receipt
-
-Record an expense, income, or investment contribution. Split a bill equally, by amount, or by percentage; attach a photo or PDF; and make regular entries recurring.
-
-<img src="docs/screenshots/add-entry.jpg" alt="Penny's phone-width entry form showing a 74.40 CAD dinner split between three people, with a personal share of 24.80 CAD." width="360">
-
-*Screenshots use demo data in the web app. The entry form shows the phone-width web layout.*
-
-## Personal finances, shared plans
-
-- **Households and trips:** record shared expenses once, keep personal shares in your reports, and track balances and reimbursements.
-- **Your own organization:** customize categories and track payment accounts without connecting a bank.
-- **Across your devices:** save personal ledger changes offline and sync when reconnected. Shared actions and receipt uploads need a connection.
-- **A low-commitment look around:** choose **Take a look around with sample data** on the sign-in screen. The demo is temporary and needs no account.
-
-Penny tracks investment contributions, not portfolio performance. It is not a bank-connected account-balance tracker. See [app behavior and current limits](docs/product/app-guide.md) for the details.
-
-## Run it or build on it
-
-Start with [local setup](docs/development/setup.md) or [self-hosting](docs/self-hosting/deployment.md). For architecture, testing, configuration, and mobile releases, head to the [technical documentation](docs/README.md).
+<sub>Screens use the apps' demo mode with made-up sample data.</sub>

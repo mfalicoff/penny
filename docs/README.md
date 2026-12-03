@@ -75,10 +75,9 @@ Each folder holds one kind of document:
 
 ## Showcase screenshots
 
-The [README](../README.md) uses real captures of the running web app with temporary demo data, refreshed on October 24, 2026. The phone-width capture shows responsive web, not a native iOS build.
+The [README](../README.md) uses the product page's real app screens (`apps/site/src/assets`), refreshed on December 3, 2026. All of them use the apps' demo mode with made-up sample data.
 
-- `screenshots/overview.jpg`: desktop monthly overview, calendar, and category breakdown.
-- `screenshots/sankey.jpg`: the overview's **Follow your money** card.
-- `screenshots/add-entry.jpg`: phone-width entry form with a CAD 74.40 expense split between three people, showing a CAD 24.80 personal share.
+- `screenshots/web-and-iphone.webp`: the product page's showcase, the web app's Insights page in a browser frame and the iPhone home (the iOS simulator capture `clips/overview-poster.webp`) in a phone frame.
+- `screenshots/iphone.webp`: the iPhone home and the add entry screen (`clips/overview-poster.webp` and `clips/entries-poster.webp`) in the product page's phone frames.
 
-To refresh them, follow [local web setup](development/setup.md#run-the-complete-web-app), choose **Take a look around with sample data** on the sign-in screen, and capture the same views. Use demo data rather than a personal ledger. For the entry capture, choose **Add entry**, enter an amount and description, select **Split equally**, and set the number of people. Keep the images in `docs/screenshots/`, retain descriptive alt text in the README, and update the capture date and scenario here when they change.
+To refresh them, refresh the product page's screens first ([apps/site](../apps/site/README.md)), build and serve it (`npm run build`, then `npx vite preview` in `apps/site`), and capture the showcase with Playwright at 2× in the dark appearance with reduced motion. Keep each image under about 300 KB (WebP).
