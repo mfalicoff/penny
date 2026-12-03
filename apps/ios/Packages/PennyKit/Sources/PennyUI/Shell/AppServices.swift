@@ -35,6 +35,8 @@ public struct AppServices {
     /// The purchases reminder and the Inbox count on the app icon (MAZ-291). In memory, with no
     /// notification, outside `live()`.
     public var purchaseNudge = PurchaseNudge(defaults: nil, center: nil)
+    /// Ask Penny's on-device model and its availability (MAZ-298). Debug test controls replace it.
+    public var ask: AskEngine = .live
 
     public init(
         preferences: any DevicePreferences, lock: AppLockController,

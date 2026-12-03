@@ -64,6 +64,11 @@
         /// Environment variable (a fraction, `0.5`) that holds the printed receipt's paper feed there,
         /// not torn yet, so `iphone-receipt-printing` can be captured with animations off (MAZ-296).
         static let receiptFeedHoldVariable = "PENNY_TEST_RECEIPT_FEED_HOLD"
+        /// Environment variable for Ask Penny (MAZ-298), whose on-device model can't be scripted on a
+        /// simulator: `off`, `unsupported` or `downloading` (the fallback's reasons), or `scripted` (typed
+        /// questions answered by `ScriptedAskModel`, which calls Penny's real tools) or `hold` (typed
+        /// questions stay in their working state).
+        static let askVariable = "PENNY_TEST_ASK"
 
         var serverURL: ServerURL?
         var startsInDemo = false
@@ -81,6 +86,7 @@
         var systemAppearance: String?
         var captures: String?
         var receiptFeedHold: CGFloat?
+        var ask: String?
 
         static func fromProcess(_ environment: [String: String] = ProcessInfo.processInfo.environment) -> TestControls {
             TestControls(
@@ -102,7 +108,7 @@
                 systemAppearance: environment[systemAppearanceVariable], captures: environment[capturesVariable],
                 receiptFeedHold: environment[receiptFeedHoldVariable].flatMap { Double($0) }.map {
                     CGFloat(min(1, max(0, $0)))
-                })
+                }, ask: environment[askVariable])
         }
 
         /// Runs before the app reads any stored state: the reset, then the seed.
@@ -137,6 +143,14 @@
             switch systemAppearance {
             case "dark": services.systemColorScheme = .dark
             case "light": services.systemColorScheme = .light
+            default: break
+            }
+            switch ask {
+            case "off": services.ask = AskEngine(availability: { .turnedOff }, model: ScriptedAskModel())
+            case "unsupported": services.ask = AskEngine(availability: { .unsupported }, model: ScriptedAskModel())
+            case "downloading": services.ask = AskEngine(availability: { .downloading }, model: ScriptedAskModel())
+            case "scripted": services.ask = AskEngine(availability: { .available }, model: ScriptedAskModel())
+            case "hold": services.ask = AskEngine(availability: { .available }, model: HoldingAskModel())
             default: break
             }
             if standInAuthenticator || lockMinute != nil {

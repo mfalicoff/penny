@@ -277,6 +277,15 @@ struct PennyShortcuts: AppShortcutsProvider {
                 "Log an expense in \(.applicationName)",
             ],
             shortTitle: "Add expense", systemImageName: "plus.circle")
+        // Ask Penny (MAZ-298). A phrase can't carry free text, so Siri asks for the question.
+        AppShortcut(
+            intent: AskPennyIntent(),
+            phrases: [
+                "Ask \(.applicationName)",
+                "Ask \(.applicationName) a question",
+                "Ask \(.applicationName) about my spending",
+            ],
+            shortTitle: "Ask Penny", systemImageName: "sparkles")
     }
 
     static let shortcutTileColor: ShortcutTileColor = .orange

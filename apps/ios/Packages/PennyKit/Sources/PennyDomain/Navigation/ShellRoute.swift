@@ -199,7 +199,7 @@ public struct ShellRoute: Equatable, Sendable {
     public mutating func open(_ link: DeepLink) {
         switch link {
         case .home: show(.home, [])
-        case .activity: show(.activity, [])
+        case .activity, .activityFilters, .ask, .askQuestion: show(.activity, [])
         case .addEntry, .quickAdd: openAddEntry()
         case .settings(let page): openSettings(SettingsRoute(page))
         case .households: show(.shared, [])

@@ -7,6 +7,17 @@ public import Foundation
 public enum DeepLink: Equatable, Sendable {
     case home
     case activity
+    /// Activity on an Ask Penny answer's filters (MAZ-298): what Show in Activity in the "Ask Penny"
+    /// snippet opens. `penny:///transactions?kind=expense&month=2026-11&category=<id>`; also
+    /// `year=YYYY`, `period=all`, `trip`, `account`, `household` and `merchant`. The URL scheme is
+    /// unchanged: these are query keys on Activity's existing route.
+    case activityFilters(ActivityFilters)
+    /// Activity with Ask on, on the suggested questions (MAZ-298): `penny:///transactions?ask=1`.
+    case ask
+    /// Activity with Ask on, showing a question Siri answered (MAZ-298, open-ended questions): the
+    /// Siri snippet's Open in Penny, `penny:///transactions?ask=1&question=…`. The link never
+    /// leaves the device.
+    case askQuestion(String)
     case addEntry
     /// Quick add (MAZ-291): Add entry as a new expense on the default account, what the Add expense
     /// control opens: `penny:///entries/quick`.
@@ -68,7 +79,7 @@ public enum DeepLink: Equatable, Sendable {
         let rest = Array(segments.dropFirst())
 
         switch (first, rest.count) {
-        case ("transactions", 0): return .activity
+        case ("transactions", 0): return activityLink(query)
         case ("entries", 1) where rest[0] == "new": return .addEntry
         case ("entries", 1) where rest[0] == "quick": return .quickAdd
         case ("households", 0): return .households
@@ -99,6 +110,78 @@ public enum DeepLink: Equatable, Sendable {
         guard Set(names).count == names.count else { return .join(code: nil, server: nil) }
         func value(_ name: String) -> String? { query.first { $0.name == name }?.value }
         return .join(code: value("code"), server: value("server"))
+    }
+
+    /// Activity, with Ask on or an answer's filters when the query names them.
+    private static func activityLink(_ query: [URLQueryItem]) -> DeepLink {
+        func value(_ name: String) -> String? {
+            query.first { $0.name == name }?.value.flatMap { $0.isEmpty || $0.count > 128 ? nil : $0 }
+        }
+        if value("ask") == "1" {
+            if let question = query.first(where: { $0.name == "question" })?.value?
+                .trimmingCharacters(in: .whitespacesAndNewlines), !question.isEmpty, question.count <= 500
+            {
+                return .askQuestion(question)
+            }
+            return .ask
+        }
+        let period: ActivityFilters.Period? =
+            if let month = value("month").flatMap(MonthKey.init) {
+                .month(month)
+            } else if let year = value("year").flatMap(Int.init), (2000...2100).contains(year) {
+                .year(year)
+            } else if value("period") == "all" {
+                .allTime
+            } else {
+                nil
+            }
+        let kind = value("kind").flatMap(EntryKind.init(rawValue:))
+        guard
+            period != nil || kind != nil
+                || ["category", "trip", "account", "household", "merchant"].contains(where: { value($0) != nil })
+        else { return .activity }
+        return .activityFilters(
+            ActivityFilters(
+                period: period ?? .allTime, kind: kind, categoryId: value("category"), tripId: value("trip"),
+                accountId: value("account"), householdId: value("household"), merchant: value("merchant"),
+                through: value("through").flatMap(CalendarDate.init)))
+    }
+
+    /// The link that opens Activity on `filters` (the query is left out: it never leaves Ask).
+    public static func activityURL(_ filters: ActivityFilters) -> URL? {
+        var components = URLComponents()
+        components.scheme = scheme
+        components.host = ""
+        components.path = "/transactions"
+        var items: [URLQueryItem] = []
+        switch filters.period {
+        case .month(let month): items.append(URLQueryItem(name: "month", value: month.description))
+        case .year(let year): items.append(URLQueryItem(name: "year", value: String(year)))
+        case .allTime: items.append(URLQueryItem(name: "period", value: "all"))
+        }
+        let named: [(String, String?)] = [
+            ("kind", filters.kind?.rawValue), ("category", filters.categoryId), ("trip", filters.tripId),
+            ("account", filters.accountId), ("household", filters.householdId), ("merchant", filters.merchant),
+            ("through", filters.through?.description),
+        ]
+        for (name, value) in named { if let value { items.append(URLQueryItem(name: name, value: value)) } }
+        components.queryItems = items
+        return components.url
+    }
+
+    /// The link that opens Activity with Ask on.
+    public static let askURL = URL(string: "penny:///transactions?ask=1")
+
+    /// The link that opens Ask on `question` (Siri's Open in Penny).
+    public static func askURL(question: String) -> URL? {
+        var components = URLComponents()
+        components.scheme = scheme
+        components.host = ""
+        components.path = "/transactions"
+        components.queryItems = [
+            URLQueryItem(name: "ask", value: "1"), URLQueryItem(name: "question", value: question),
+        ]
+        return components.url
     }
 
     /// Identifiers are opaque server ids; reject traversal and empty-looking segments

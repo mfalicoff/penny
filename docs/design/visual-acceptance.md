@@ -593,7 +593,7 @@ Behavior the cards propose:
 
 ## Drafted cards: Ask Penny (MAZ-298, 2026-12-02)
 
-**Ask Penny** answers plain-language questions about spending ("This month by category", "Trip total for Montréal weekend") on iPhone and iPad, with Apple's on-device model. The model only picks one of Penny's queries (a total by category, merchant, period, trip, household or account; the top categories or merchants; two periods compared; a list of entries) and phrases the answer around Penny's result: Penny computes every amount itself, with the rules Insights and the recap use. These 17 cards (9 `iphone/`, 8 `ipad/`), light and dark, are **drafts for the owner's review**; nothing is built yet. They are built on the Activity search cards (`iphone-activity`, `iphone-search-empty`, `iphone-activity-searching`, `ipad-activity`) and, for Siri, on `iphone-siri-added`. Ask Penny is iPhone and iPad only, so every card is `not-built` on iOS and `not-applicable` on the web. [Motion](motion.md#ask-penny-maz-298) covers switching between search and Ask, and an answer arriving.
+**Ask Penny** answers plain-language questions about spending ("This month by category", "Trip total for Montréal weekend") on iPhone and iPad, with Apple's on-device model. The model only picks one of Penny's queries (a total by category, merchant, period, trip, household or account; the top categories or merchants; two periods compared; a list of entries) and phrases the answer around Penny's result: Penny computes every amount itself, with the rules Insights and the recap use. These 17 cards (9 `iphone/`, 8 `ipad/`), light and dark, were drafted for the owner's review and are now built ([below](#drafted-cards-ask-penny-maz-298-2026-12-02)). They are drawn on the Activity search cards (`iphone-activity`, `iphone-search-empty`, `iphone-activity-searching`, `ipad-activity`) and, for Siri, on `iphone-siri-added`. Ask Penny is iPhone and iPad only, so every card is `not-applicable` on the web. [Motion](motion.md#ask-penny-maz-298) covers switching between search and Ask, and an answer arriving.
 
 Owner decisions on the issue (2026-12-02), drawn on the cards:
 
@@ -605,7 +605,7 @@ The sample: the cards' Max on Monday, Nov 9 at 9:41 AM, CAD. November so far is 
 | State | Cards |
 | --- | --- |
 | **The Ask button, off.** Activity as today, with one addition: a small button with the **sparkles** glyph (the recap cards' symbol, `sparkles` in SF Symbols) at the trailing end of the search field, gray on a light fill. Search behaves exactly as today | `iphone-ask-button`, `ipad-ask-button` |
-| **Ask on, with suggested questions.** The button fills with copper, the field's magnifier becomes the sparkles, a copper ring marks the field, and the placeholder reads "Ask about your spending". The filter chips and the filters button go away (they don't apply to a question). The results area shows "Ask Penny · answered on this iPhone", then **Try asking**: This month by category, Biggest expense this year, Trip total for Montréal weekend, November compared with October, Food & drinks this month. A footnote says Penny works out every number and the questions stay on the device. On iPad the list column shows them and the detail column is empty | `iphone-ask-suggestions`, `ipad-ask-suggestions` |
+| **Ask on, with suggested questions.** The button fills with copper, the field's magnifier becomes the sparkles, a copper ring marks the field, and the placeholder reads "Ask about your spending". The filter chips and the filters button go away (they don't apply to a question). The results area shows "Ask Penny · answered on this iPhone", then **Try asking**: This month by category, Biggest expense this year, Trip total for Montréal weekend, November compared with October, Food & drinks this month. A footnote says Penny works out every number and the questions stay on the device. On iPad the list column shows them and the detail column is empty | Retired on 2026-12-03 (see below): `iphone-ask-open-suggestions` and `ipad-ask-open-suggestions` replace `iphone-ask-suggestions` and `ipad-ask-suggestions` |
 | **Working.** The question in quotes, and the answer card as a placeholder: "Adding up November…" | `iphone-ask-thinking` |
 | **A breakdown.** One sentence with the total ("You've spent $1,883.35 so far in November, and most of it, $1,450.00, went to Home."), the total large, its scope ("Your share · Nov 1–9 · 6 categories"), and a bar chart by category in the category colors, largest first, with each amount. Then **Show in Activity**, naming the filter it opens ("Expenses · November"), and follow-up questions as chips | `iphone-ask-breakdown`, `ipad-ask-breakdown` |
 | **A total and its entries.** The sentence and the total for a trip, its four entries as Activity rows (newest first, as the trip cards list them), and **Show in Activity** ("Trip · Montréal weekend"). On iPad, an entry selected in the answer opens in the detail column | `iphone-ask-answer`, `ipad-ask-answer` |
@@ -624,10 +624,12 @@ Behavior the cards propose:
 - **Siri and Shortcuts.** The "Ask Penny" App Intent takes the question and returns the sentence as Siri's dialog and the snippet above. Without Apple Intelligence it answers "Ask Penny needs Apple Intelligence for typed questions. Open Penny for suggested questions." and opens Penny on the suggestions.
 - **Privacy.** Questions and answers stay on the device: not synced, not logged, not kept after Ask closes.
 
-Open questions for the owner:
+**Built (MAZ-298, 2026-12-02).** The owner merged the cards without changes (#305), so both open questions stand as drawn:
 
-- Is the Ask button the right weight on the field (gray when off, copper when on), or should it show only while the field is focused?
-- Should the suggested questions be fixed, as drawn, or follow the person's data (their current trip, their top category)?
+- **The Ask button is always shown** on the search field, gray when off and copper when on.
+- **The suggested questions are fixed**: This month by category, Biggest expense this year, Trip total for the newest trip that has started (left out with no trip), this month compared with last month, and Food & drinks this month (the first expense category when there is no Food & drinks). Only those names come from the ledger.
+
+The captures use the full-stack seed's searchable household (clock Oct 15), so October and the Québec weekend stand in for the cards' November and Montréal weekend. Typed questions in the captures use the Debug stand-in model (`PENNY_TEST_ASK`); the snippet for Siri and Shortcuts is a device check ([QA](../ios/qa.md#device-release-checklist)).
 
 ## Drafted cards: Ask Penny, open-ended questions (MAZ-298, 2026-12-02)
 
@@ -664,6 +666,8 @@ Open questions for the owner:
 
 - Should the progress lines stay visible above the answer once it arrives (collapsed to "Looked at 3 things"), or go away, as drawn?
 - On iPad, should a figure under Based on preview its entries in the detail column, as drawn, or open the Activity filter straight away, as on iPhone?
+
+**`iphone-ask-suggestions` and `ipad-ask-suggestions` are retired** (owner decision on MAZ-298, 2026-12-03). Their single Try asking list no longer describes Ask with the model: the open-ended suggestions cards (Ask anything above Quick answers) replace them. Without the model, the single list remains as `iphone-ask-unavailable` and `ipad-ask-unavailable` draw it. They are gone from the baseline, `redesign-states.json` and `visual-comparisons.json`.
 
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 

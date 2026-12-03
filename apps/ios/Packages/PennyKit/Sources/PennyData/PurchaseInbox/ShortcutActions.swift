@@ -343,6 +343,21 @@ public struct ShortcutActions: Sendable {
     // MARK: Add expense (Siri)
 
     /// Adds an expense to the ledger on this device now (it syncs later), in the ledger's currency.
+    /// The signed-in account's ledger on this device, for Ask Penny (MAZ-298). Read only.
+    public func ledgerForAsk() async throws(ShortcutRefusal) -> Ledger {
+        let scope = try await scope()
+        let engine = await ledgers.engine(for: scope)
+        switch await engine.load() {
+        case .ready: break
+        case .unavailable: throw .lockedStorage
+        case .notLoaded: throw .notLoaded
+        case .unreadable, .newerFormat: throw .failed(LedgerSaveError.storageUnreadable.message)
+        case .removed: throw .signedOut
+        }
+        guard let ledger = await engine.state.snapshot?.local else { throw .notLoaded }
+        return ledger
+    }
+
     public func addExpense(
         title: String, amount: Decimal, card: String? = nil, category requested: String? = nil,
         account requestedAccount: String? = nil

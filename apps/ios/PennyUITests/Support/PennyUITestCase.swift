@@ -47,6 +47,10 @@ struct LaunchOptions {
     /// Holds the printed receipt's paper feed at this fraction, not torn yet (MAZ-296,
     /// `PENNY_TEST_RECEIPT_FEED_HOLD`), for the printing card.
     var receiptFeedHold: Double?
+    /// Ask Penny's model (MAZ-298, `PENNY_TEST_ASK`): `off`, `unsupported` or `downloading` for the
+    /// fallback, `scripted` for the stand-in model that calls Penny's real tools. Nil keeps the
+    /// simulator's own model.
+    var ask: String?
 
     /// A card capture: Reduce Motion and no animation, so every view is at rest when it is captured
     /// (docs/design/motion.md, Tests and captures).
@@ -156,6 +160,7 @@ class PennyUITestCase: XCTestCase {
         if let system = options.systemAppearance { environment["PENNY_TEST_SYSTEM_APPEARANCE"] = system }
         if let captures = options.captures { environment["PENNY_TEST_CAPTURES"] = captures }
         if let hold = options.receiptFeedHold { environment["PENNY_TEST_RECEIPT_FEED_HOLD"] = String(hold) }
+        if let ask = options.ask { environment["PENNY_TEST_ASK"] = ask }
         if let seed = options.seed { environment["PENNY_TEST_CONTAINER_SEED"] = try seed.write().path() }
         app.launchEnvironment = environment
         app.launchArguments = options.contentSize.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? []
