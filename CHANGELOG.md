@@ -1,5 +1,17 @@
 # Changelog
 
+## [3.6.0](https://github.com/mfalicoff/penny/compare/v3.5.0...v3.6.0) (2026-12-03)
+
+
+### Features
+
+* **ios:** ask Penny about your spending, with checked open-ended answers ([#306](https://github.com/mfalicoff/penny/issues/306)) ([85e458b](https://github.com/mfalicoff/penny/commit/85e458ba410db83c848cfc71ae4e6b4a411481e2))
+
+
+### Bug Fixes
+
+* **ios:** save the Shortcuts default category when it is picked ([#309](https://github.com/mfalicoff/penny/issues/309)) ([61f97c0](https://github.com/mfalicoff/penny/commit/61f97c02bf573afbcacf62fa22c330db80b6ca65))
+
 ## [3.5.0](https://github.com/mfalicoff/penny/compare/v3.4.0...v3.5.0) (2026-12-01)
 
 
