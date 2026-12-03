@@ -68,12 +68,20 @@ extension ShellModel {
     /// Return in the field while Ask is on: the model answers from the ledger on this device.
     func submitAsk() {
         guard let ledger = workspace.load.ledger else { return }
+        askFigure = nil
         ask.submit { query in await self.askContext(ledger, query: query) }
     }
 
     /// A suggested question or a follow-up, answered from its query without the model.
     func pickAsk(_ suggestion: AskSuggestion, ledger: Ledger) {
+        askFigure = nil
         ask.pick(suggestion) { query in await self.askContext(ledger, query: query) }
+    }
+
+    /// An open-ended question or follow-up: the model looks into it.
+    func pickOpenAsk(_ question: AskOpenQuestion, ledger: Ledger) {
+        askFigure = nil
+        ask.pick(question) { query in await self.askContext(ledger, query: query) }
     }
 
     /// The field's text: the question while Ask is on, the search otherwise.
@@ -123,13 +131,19 @@ struct AskSections: View {
         Group {
             switch ask.phase {
             case .suggestions:
+                if ask.typesQuestions {
+                    // Open-ended questions above the fixed ones (`iphone-ask-open-suggestions`).
+                    AskOpenSuggestionsSection(
+                        questions: AskOpenQuestion.suggested(context.ledger, format: context.format), ledger: ledger)
+                }
                 AskSuggestionsSection(
-                    title: ask.typesQuestions ? "Try asking" : "Pick a question",
+                    title: ask.typesQuestions ? "Quick answers" : "Pick a question",
+                    detail: ask.typesQuestions ? "exact, and they work offline" : nil,
                     suggestions: AskSuggestion.fixed(context.ledger, format: context.format), ledger: ledger)
                 if ask.typesQuestions {
                     Section {
                         Text(
-                            "Penny works out every number from your entries. Questions and answers stay on this \(AskDevice.name)."
+                            "Every number comes from your entries, and Penny lists the ones it used. Questions and answers stay on this \(AskDevice.name)."
                         )
                         .font(.subheadline)
                         .foregroundStyle(PennyColor.secondaryLabel)
@@ -150,6 +164,26 @@ struct AskSections: View {
                 Section {
                     AskWorkingCard(text: AskText(ledger: context.ledger, format: context.format).working(query))
                 }
+            case .investigating(let question, let open, let steps, let sentences):
+                AskQuestionLine(question: question)
+                // One of Penny's queries alone reads as the working card; an investigation, as its
+                // progress lines with Stop (`iphone-ask-investigating`).
+                if !open, sentences.isEmpty, steps.count <= 1, steps.allSatisfy({ $0.query != nil }) {
+                    Section {
+                        AskWorkingCard(
+                            text: AskText(ledger: context.ledger, format: context.format).working(steps.first?.query))
+                    }
+                } else {
+                    Section {
+                        AskInvestigatingCard(steps: steps, sentences: sentences)
+                    }
+                }
+            case .answered(let question, .reasoned(let reasoned)):
+                AskQuestionLine(question: question)
+                AskReasonedSections(reasoned: reasoned, ledger: ledger, selects: selects)
+            case .answered(let question, .outOfScope):
+                AskQuestionLine(question: question)
+                AskOutOfScopeSections(question: question, context: context, ledger: ledger)
             case .answered(let question, .answer(let answer, let sentence)):
                 AskQuestionLine(question: question)
                 AskAnswerSections(
@@ -202,7 +236,7 @@ private struct AskHeader: View {
 }
 
 /// The question in quotes, over its answer.
-private struct AskQuestionLine: View {
+struct AskQuestionLine: View {
     let question: String
 
     var body: some View {
@@ -220,12 +254,16 @@ private struct AskQuestionLine: View {
 }
 
 /// A list of questions, each a row with its copper glyph and a chevron.
-private struct AskSuggestionsSection: View {
+struct AskSuggestionsSection: View {
     static let rowInsets = EdgeInsets(top: 3, leading: 16, bottom: 3, trailing: 16)
     @Environment(ShellModel.self) private var shell
     let title: String
+    /// " · exact, and they work offline" after the title.
+    var detail: String?
     let suggestions: [AskSuggestion]
     let ledger: Ledger
+    /// Open-ended questions after the suggestions (Try instead, outside Penny's data).
+    var open: [AskOpenQuestion] = []
     var extra: (title: String, action: () -> Void)?
 
     var body: some View {
@@ -237,13 +275,20 @@ private struct AskSuggestionsSection: View {
                 .listRowInsets(Self.rowInsets)
                 .accessibilityIdentifier("ask.suggestion.\(suggestion.id)")
             }
+            ForEach(open) { question in
+                AskQuestionRow(title: question.title, symbol: AskSymbol.name(question.symbol)) {
+                    shell.pickOpenAsk(question, ledger: ledger)
+                }
+                .listRowInsets(Self.rowInsets)
+                .accessibilityIdentifier("ask.open.\(question.id)")
+            }
             if let extra {
                 AskQuestionRow(title: extra.title, symbol: "magnifyingglass", action: extra.action)
                     .listRowInsets(Self.rowInsets)
                     .accessibilityIdentifier("ask.searchWords")
             }
         } header: {
-            Text(title).cardSectionHeader()
+            AskGroupHeader(title: title, detail: detail)
         }
     }
 }
@@ -256,12 +301,53 @@ enum AskSymbol {
         case .trip: "airplane"
         case .compare: "arrow.left.arrow.right"
         case .search: "magnifyingglass"
+        case .trend: "chart.line.uptrend.xyaxis"
         case .category(let icon): CategoryStyle.symbol(forIonicon: icon)
+        }
+    }
+
+    static func name(_ symbol: AskOpenQuestion.Symbol) -> String {
+        switch symbol {
+        case .trend: "chart.line.uptrend.xyaxis"
+        case .cutBack: "scissors"
+        case .unusual: "exclamationmark.circle"
+        case .trips: "airplane"
         }
     }
 }
 
-private struct AskQuestionRow: View {
+/// A group heading with its words after it: "ASK ANYTHING · Penny looks into your entries".
+struct AskGroupHeader: View {
+    let title: String
+    var detail: String?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Text(title).cardSectionHeader()
+            if let detail {
+                Text(" · \(detail)")
+                    .font(.footnote)
+                    .foregroundStyle(PennyColor.secondaryLabel)
+            }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.85)
+    }
+}
+
+/// "Ask anything · Penny looks into your entries" (`iphone-ask-open-suggestions`).
+private struct AskOpenSuggestionsSection: View {
+    let questions: [AskOpenQuestion]
+    let ledger: Ledger
+
+    var body: some View {
+        AskSuggestionsSection(
+            title: "Ask anything", detail: "Penny looks into your entries", suggestions: [], ledger: ledger,
+            open: questions)
+    }
+}
+
+struct AskQuestionRow: View {
     let title: String
     let symbol: String
     let action: () -> Void
@@ -555,17 +641,30 @@ private struct AskBreakdown: View {
 }
 
 /// The follow-up questions as chips (`iphone-ask-breakdown`, `iphone-ask-empty`).
-private struct AskFollowUps: View {
+struct AskFollowUps: View {
     @Environment(ShellModel.self) private var shell
-    let followUps: [AskSuggestion]
+    let followUps: [AskFollowUp]
     let ledger: Ledger
+
+    init(followUps: [AskSuggestion], ledger: Ledger) {
+        self.followUps = followUps.map { .quick($0) }
+        self.ledger = ledger
+    }
+
+    init(followUps: [AskFollowUp], ledger: Ledger) {
+        self.followUps = followUps
+        self.ledger = ledger
+    }
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
                 ForEach(followUps) { followUp in
                     Button {
-                        shell.pickAsk(followUp, ledger: ledger)
+                        switch followUp {
+                        case .quick(let suggestion): shell.pickAsk(suggestion, ledger: ledger)
+                        case .open(let question): shell.pickOpenAsk(question, ledger: ledger)
+                        }
                     } label: {
                         HStack(spacing: 8) {
                             Image(systemName: "sparkles").foregroundStyle(PennyColor.tint).accessibilityHidden(true)

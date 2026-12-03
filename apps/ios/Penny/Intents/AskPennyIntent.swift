@@ -53,6 +53,24 @@ struct AskPennyIntent: AppIntent {
                         Text("Show in Activity").frame(maxWidth: .infinity)
                     }
                 })
+        case .reasoned(let reasoned, let question, let currency):
+            // Siri speaks only the first sentence; Open in Penny shows the whole answer.
+            let link = DeepLink.askURL(question: question)?.absoluteString ?? ""
+            return .result(
+                dialog: IntentDialog(stringLiteral: reasoned.sentences.first?.text ?? ""),
+                view: AskReasonedSnippet(reasoned: reasoned, currency: currency, device: Self.device) {
+                    Button(intent: OpenPennyLinkIntent(link: link)) {
+                        Text("Open in Penny").frame(maxWidth: .infinity)
+                    }
+                })
+        case .outOfScope(let words):
+            return .result(
+                dialog: IntentDialog(stringLiteral: words),
+                view: AskSnippetActions {
+                    Button(intent: OpenPennyLinkIntent(link: DeepLink.askURL?.absoluteString ?? "")) {
+                        Text("Open Penny").frame(maxWidth: .infinity)
+                    }
+                })
         case .cannotAnswer(let words):
             return .result(
                 dialog: IntentDialog(stringLiteral: words),
@@ -71,6 +89,11 @@ struct AskPennyIntent: AppIntent {
                 })
         }
     }
+}
+
+extension AskPennyIntent {
+    /// "iPhone" or "iPad", for "Checked against your entries, on this iPhone".
+    @MainActor static var device: String { UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone" }
 }
 
 /// The snippet's buttons alone, for an answer Penny couldn't give.

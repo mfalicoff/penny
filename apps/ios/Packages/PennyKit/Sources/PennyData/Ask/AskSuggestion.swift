@@ -7,7 +7,7 @@ public import PennyDomain
 public struct AskSuggestion: Hashable, Sendable, Identifiable {
     /// The glyph before the question (`iphone-ask-suggestions`).
     public enum Symbol: Hashable, Sendable {
-        case breakdown, biggest, trip, compare, search
+        case breakdown, biggest, trip, compare, search, trend
         case category(icon: String)
     }
 

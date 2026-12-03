@@ -191,7 +191,12 @@ final class ShellModel {
         switch query {
         case .compare(let scope, let other)?: periods = [scope.period, other]
         case let query?: periods = query.scope.tripId == nil ? [query.scope.period] : []
-        case nil: periods = [.month(MonthKey(today)), .year(today.year)]
+        case nil:
+            // An open-ended question compares with last month, which may be last year.
+            periods = [.month(MonthKey(today)), .year(today.year)]
+            if let previous = MonthKey(today).shifted(by: -1), previous.year != today.year {
+                periods.append(.month(previous))
+            }
         }
         for period in periods {
             switch period {
@@ -208,9 +213,36 @@ final class ShellModel {
     /// Show in Activity: Ask turns off and Activity lists the answer's rows, with its filters as
     /// chips, so the list adds up to the answer.
     func showInActivity(_ answer: AskAnswer) {
+        showInActivity(answer.filters)
+    }
+
+    /// Show in Activity for any filters: a Based on figure's, or an answer's.
+    func showInActivity(_ filters: ActivityFilters) {
         ask.turnOff(&activityFilters, searching: "")
         activitySelection = nil
-        activityFilters = answer.filters
+        askFigure = nil
+        activityFilters = filters
+    }
+
+    /// iPad: the Based on figure whose entries fill the detail column (open-ended questions).
+    var askFigure: AskFigure?
+
+    /// A Based on figure, or a figure tapped in the answer: on iPad its entries fill the detail
+    /// column; on iPhone it opens as Show in Activity does. Repeating charges open Recurring.
+    func openFigure(_ figure: AskFigure, selects: Bool) {
+        switch figure.destination {
+        case .recurring:
+            ask.noteAction()
+            route.openSettings(.recurring)
+        case .activity(let filters):
+            if selects {
+                ask.noteAction()
+                activitySelection = nil
+                askFigure = figure
+            } else {
+                showInActivity(filters)
+            }
+        }
     }
 
     // MARK: Monthly recap (MAZ-292)

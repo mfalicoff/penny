@@ -18,6 +18,28 @@ public enum AskAvailability: Hashable, Sendable {
 /// anywhere.
 public protocol AskLanguageModel: Sendable {
     func respond(to question: String, instructions: String, toolbox: AskToolbox) async throws -> String
+    /// The reply as it's written: each element is the whole text so far. Stopping the
+    /// iteration stops the model.
+    func stream(to question: String, instructions: String, toolbox: AskToolbox) -> AsyncThrowingStream<String, any Error>
+}
+
+extension AskLanguageModel {
+    /// A model that can't stream gives its whole reply at once.
+    public func stream(to question: String, instructions: String, toolbox: AskToolbox)
+        -> AsyncThrowingStream<String, any Error>
+    {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    continuation.yield(try await respond(to: question, instructions: instructions, toolbox: toolbox))
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
 }
 
 /// What a question gets.
@@ -26,11 +48,15 @@ public enum AskOutcome: Hashable, Sendable {
     case answer(AskAnswer, sentence: String)
     /// No query could answer it (`iphone-ask-cant-answer`).
     case cannotAnswer
+    /// An open-ended question's reasoned answer, its figures checked (`iphone-ask-reasoned`).
+    case reasoned(AskReasoned)
+    /// Advice or anything outside the person's entries (`iphone-ask-out-of-scope`).
+    case outOfScope
 }
 
 /// Asks a question (MAZ-298): the model chooses Penny's queries and phrases the answer; Penny
-/// computes every amount. The model's sentence is used only when every number in it is one Penny
-/// gave it; otherwise Penny's own sentence is shown. Suggested questions skip the model.
+/// computes every amount and checks every figure the model writes (`investigate`). Suggested
+/// questions skip the model.
 public enum AskService {
     /// The model's reply when no tool can answer.
     public static let cannotAnswerReply = "CANNOT_ANSWER"
@@ -39,22 +65,7 @@ public enum AskService {
         _ question: String, ledger: AskLedger, format: AskFormat, model: any AskLanguageModel,
         progress: @escaping @Sendable (AskQuery) -> Void = { _ in }
     ) async -> AskOutcome {
-        let toolbox = AskToolbox(ledger: ledger, format: format, progress: progress)
-        let reply: String
-        do {
-            reply = try await model.respond(
-                to: question, instructions: instructions(ledger, format: format), toolbox: toolbox)
-        } catch {
-            // A refusal, a guardrail or a question too long for the model: the questions to try.
-            return .cannotAnswer
-        }
-        guard let answer = toolbox.answers.last else { return .cannotAnswer }
-        let trimmed = reply.trimmingCharacters(in: .whitespacesAndNewlines)
-        if trimmed.contains(cannotAnswerReply) { return .cannotAnswer }
-        let allowed = toolbox.transcript.joined(separator: "\n") + "\n" + question
-        let sentence =
-            isUsable(trimmed, allowed: allowed) ? trimmed : AskText(ledger: ledger, format: format).sentence(answer)
-        return .answer(answer, sentence: sentence)
+        await investigate(question, ledger: ledger, format: format, model: model, progress: progress)
     }
 
     /// A suggested question or follow-up: its query, Penny's sentence, no model.

@@ -30,6 +30,10 @@ final class AskModel {
         case suggestions
         /// Penny is working out `question`; `query` is known for a suggested question.
         case working(question: String, query: AskQuery?)
+        /// The model is looking into `question` (open-ended questions): the tool calls so far, in
+        /// Penny's words, and the sentences already checked as the answer streams in. `open` for
+        /// a question from "Ask anything", which shows the progress lines from the start.
+        case investigating(question: String, open: Bool, steps: [AskStep], sentences: [AskSentence])
         case answered(question: String, outcome: AskOutcome)
     }
 
@@ -46,6 +50,15 @@ final class AskModel {
     init(engine: AskEngine) {
         self.engine = engine
     }
+
+    /// Whether the answer on screen lists `figure` under Based on.
+    func shows(_ figure: AskFigure) -> Bool {
+        guard case .answered(_, .reasoned(let reasoned)) = phase else { return false }
+        return reasoned.figures.contains(figure)
+    }
+
+    /// An action in Ask that plays its `.selection` haptic (a figure tapped in an answer).
+    func noteAction() { actionCount += 1 }
 
     /// Typed questions need the model; without it Ask offers the suggested questions only.
     var typesQuestions: Bool { availability == .available }
@@ -95,11 +108,64 @@ final class AskModel {
     func submit(_ context: @escaping @MainActor (AskQuery?) async -> (AskLedger, AskFormat)) {
         let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard isOn, typesQuestions, !question.isEmpty else { return }
-        run(question: question, query: nil, context: context) { ledger, format in
-            await AskService.ask(question, ledger: ledger, format: format, model: self.engine.model) { query in
-                Task { @MainActor in self.working(question, on: query) }
-            }
+        investigate(question, open: false, context: context)
+    }
+
+    /// An open-ended suggested question or follow-up: its text goes into the field and the model
+    /// looks into it.
+    func pick(_ question: AskOpenQuestion, context: @escaping @MainActor (AskQuery?) async -> (AskLedger, AskFormat)) {
+        guard isOn, typesQuestions else { return }
+        text = question.title
+        actionCount += 1
+        investigate(question.title, open: true, context: context)
+    }
+
+    /// Stop: ends the model's session and its pending tool calls. The question stays in the field
+    /// to edit and ask again; the suggestions come back.
+    func stop() {
+        guard isOn, case .investigating = phase else { return }
+        task?.cancel()
+        task = nil
+        phase = .suggestions
+        actionCount += 1
+    }
+
+    private func investigate(
+        _ question: String, open: Bool, context: @escaping @MainActor (AskQuery?) async -> (AskLedger, AskFormat)
+    ) {
+        task?.cancel()
+        phase = .investigating(question: question, open: open, steps: [], sentences: [])
+        let model = engine.model
+        task = Task {
+            let (ledger, format) = await context(nil)
+            guard !Task.isCancelled else { return }
+            let outcome = await AskService.investigate(
+                question, ledger: ledger, format: format, model: model,
+                events: { event in Task { @MainActor in self.received(event, for: question) } })
+            guard !Task.isCancelled, isOn else { return }
+            phase = .answered(question: question, outcome: outcome)
         }
+    }
+
+    /// A step or the sentences checked so far, while the question is still being looked into.
+    private func received(_ event: AskEvent, for question: String) {
+        guard case .investigating(question, let open, var steps, var sentences) = phase else { return }
+        switch event {
+        case .step(let step): steps.append(step)
+        case .sentences(let checked): sentences = checked
+        }
+        phase = .investigating(question: question, open: open, steps: steps, sentences: sentences)
+    }
+
+    /// An answer from outside Ask (Siri's Open in Penny): Ask turns on showing it.
+    func show(_ question: String, outcome: AskOutcome, filters: inout ActivityFilters) {
+        task?.cancel()
+        task = nil
+        availability = engine.availability()
+        filters.query = ""
+        text = question
+        isOn = true
+        phase = .answered(question: question, outcome: outcome)
     }
 
     /// A suggested question or a follow-up: its text goes into the field and it's answered
@@ -111,12 +177,6 @@ final class AskModel {
         run(question: suggestion.title, query: suggestion.query, context: context) { ledger, format in
             AskService.answer(suggestion, ledger: ledger, format: format)
         }
-    }
-
-    /// The model chose its first query: the working card names its period.
-    private func working(_ question: String, on query: AskQuery) {
-        guard case .working(question, nil) = phase else { return }
-        phase = .working(question: question, query: query)
     }
 
     private func run(

@@ -95,3 +95,78 @@ public struct AskSnippet<Actions: View>: View {
         return EntryText.color(report.categories.first { $0.id == row.id }, id: row.id)
     }
 }
+
+/// The "Ask Penny" snippet for an open-ended question (`iphone-ask-siri-open`, MAZ-298): Siri's
+/// dialog is the answer's first sentence; the snippet shows a compact **Based on** with at most
+/// three of its figures, "Checked against your entries, on this iPhone", and Open in Penny, which
+/// the app target passes in as an intent button. Drawn static: never streamed.
+public struct AskReasonedSnippet<Actions: View>: View {
+    private let reasoned: AskReasoned
+    private let currency: String
+    private let device: String
+    private let actions: Actions
+
+    public init(reasoned: AskReasoned, currency: String, device: String, @ViewBuilder actions: () -> Actions) {
+        self.reasoned = reasoned
+        self.currency = currency
+        self.device = device
+        self.actions = actions()
+    }
+
+    /// The figures the snippet shows: at most three.
+    static func figures(_ reasoned: AskReasoned) -> [AskFigure] { Array(reasoned.figures.prefix(3)) }
+
+    /// A row's change, its money part only ("+$150.65", "+65%").
+    static func change(_ figure: AskFigure) -> String? {
+        figure.change?.components(separatedBy: " · ").first
+    }
+
+    public var body: some View {
+        let figures = Self.figures(reasoned)
+        VStack(spacing: 10) {
+            if !figures.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: "Based on")
+                        .font(.footnote.weight(.semibold))
+                        .textCase(.uppercase)
+                        .foregroundStyle(PennyColor.secondaryLabel)
+                        .padding(.bottom, 8)
+                    Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 0) {
+                        ForEach(Array(figures.enumerated()), id: \.element.id) { index, figure in
+                            if index > 0 { Divider().gridCellColumns(3) }
+                            GridRow {
+                                Text(verbatim: figure.title).lineLimit(1)
+                                Text(verbatim: MoneyFormat.amount(figure.amount, currency: currency))
+                                    .fontWeight(.semibold)
+                                    .monospacedDigit()
+                                    .gridColumnAlignment(.trailing)
+                                Text(verbatim: Self.change(figure) ?? "")
+                                    .monospacedDigit()
+                                    .foregroundStyle(PennyColor.secondaryLabel)
+                                    .gridColumnAlignment(.trailing)
+                            }
+                            .padding(.vertical, 8)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .font(.subheadline)
+                    Text(verbatim: "Checked against your entries, on this \(device)")
+                        .font(.footnote)
+                        .foregroundStyle(PennyColor.secondaryLabel)
+                        .padding(.top, 6)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(
+                    PennyColor.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 18, style: .continuous)
+                )
+                .accessibilityElement(children: .contain)
+            }
+            HStack(spacing: 10) { actions }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+                .tint(PennyColor.label)
+        }
+        .padding(.vertical, 4)
+    }
+}

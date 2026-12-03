@@ -22,14 +22,40 @@ public struct SystemAskModel: AskLanguageModel {
     }
 
     public func respond(to question: String, instructions: String, toolbox: AskToolbox) async throws -> String {
-        let session = LanguageModelSession(
+        try await Self.session(instructions, toolbox: toolbox).respond(to: question).content
+    }
+
+    /// The reply as it's written; the model calls its tools first, one after another.
+    public func stream(to question: String, instructions: String, toolbox: AskToolbox)
+        -> AsyncThrowingStream<String, any Error>
+    {
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    for try await snapshot in Self.session(instructions, toolbox: toolbox).streamResponse(to: question) {
+                        continuation.yield(snapshot.content)
+                    }
+                    continuation.finish()
+                } catch {
+                    continuation.finish(throwing: error)
+                }
+            }
+            // Stop ends the session and every pending tool call.
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    /// One session per question, with Penny's query tools and the open-ended ones.
+    static func session(_ instructions: String, toolbox: AskToolbox) -> LanguageModelSession {
+        LanguageModelSession(
             model: .default,
             tools: [
                 AskTotalTool(toolbox: toolbox), AskTopTool(toolbox: toolbox), AskCompareTool(toolbox: toolbox),
-                AskListTool(toolbox: toolbox),
+                AskListTool(toolbox: toolbox), AskSameDaysTool(toolbox: toolbox), AskTrendTool(toolbox: toolbox),
+                AskRepeatingTool(toolbox: toolbox), AskTripsTool(toolbox: toolbox),
+                AskHouseholdsTool(toolbox: toolbox), AskUnusualTool(toolbox: toolbox),
             ],
             instructions: instructions)
-        return try await session.respond(to: question).content
     }
 }
 
@@ -201,4 +227,126 @@ struct AskListTool: Tool {
                 category: arguments.category, merchant: arguments.merchant, trip: arguments.trip,
                 account: arguments.account))
     }
+}
+
+// MARK: Open-ended tools (MAZ-298, open-ended questions)
+
+@Generable
+enum AskWindowChoice: String {
+    case thisWeek, lastWeek, thisMonth, lastMonth
+
+    var window: AskWindow { AskWindow(rawValue: rawValue) ?? .thisWeek }
+}
+
+@Generable
+struct AskSameDaysArguments {
+    @Guide(description: "The period asked about, usually thisMonth or thisYear")
+    var period: AskPeriodChoice
+    @Guide(description: "The month's number, 1 to 12, when period is month")
+    var month: Int?
+    @Guide(description: "The four-digit year, if named")
+    var year: Int?
+    @Guide(description: "The period to compare with; leave empty for the period just before")
+    var otherPeriod: AskPeriodChoice?
+    @Guide(description: "The other month's number, 1 to 12, when otherPeriod is month")
+    var otherMonth: Int?
+    @Guide(description: "A category name, to compare only that category")
+    var category: String?
+    @Guide(description: "A shop or merchant name, to compare only that merchant")
+    var merchant: String?
+}
+
+@Generable
+struct AskTrendArguments {
+    @Guide(description: "A category name, or empty for all spending")
+    var category: String?
+    @Guide(description: "A shop or merchant name, or empty")
+    var merchant: String?
+    @Guide(description: "How many months, 3 to 12, ending with this month")
+    var months: Int?
+}
+
+@Generable
+struct AskNoArguments {
+    @Guide(description: "Leave empty")
+    var note: String?
+}
+
+@Generable
+struct AskHouseholdsArguments {
+    @Guide(description: "The period: thisMonth, lastMonth, thisYear, lastYear, allTime, month or year")
+    var period: AskPeriodChoice
+    @Guide(description: "The month's number, 1 to 12, when period is month")
+    var month: Int?
+    @Guide(description: "The four-digit year, if named")
+    var year: Int?
+}
+
+@Generable
+struct AskUnusualArguments {
+    @Guide(description: "Where to look: thisWeek, lastWeek, thisMonth or lastMonth")
+    var window: AskWindowChoice
+}
+
+struct AskSameDaysTool: Tool {
+    let toolbox: AskToolbox
+    let name = "compareSameDays"
+    let description =
+        "Compares a period so far with the same days of another period (this month so far against the same days last month), with every category's change. Use it to explain why spending went up or down."
+
+    func call(arguments: AskSameDaysArguments) async throws -> String {
+        toolbox.probe(
+            .sameDays(
+                period: arguments.period.name, month: arguments.month, year: arguments.year,
+                other: arguments.otherPeriod?.name, otherMonth: arguments.otherMonth, category: arguments.category,
+                merchant: arguments.merchant))
+    }
+}
+
+struct AskTrendTool: Tool {
+    let toolbox: AskToolbox
+    let name = "trend"
+    let description =
+        "Shows a category, a merchant or all spending month by month, with each month's change and the average. Use it to see what grew."
+
+    func call(arguments: AskTrendArguments) async throws -> String {
+        toolbox.probe(
+            .trend(category: arguments.category, merchant: arguments.merchant, months: arguments.months ?? 6))
+    }
+}
+
+struct AskRepeatingTool: Tool {
+    let toolbox: AskToolbox
+    let name = "repeatingCharges"
+    let description =
+        "Lists the person's repeating charges (subscriptions, bills, shared ones) with what each costs a month and any price change."
+
+    func call(arguments: AskNoArguments) async throws -> String { toolbox.probe(.repeating) }
+}
+
+struct AskTripsTool: Tool {
+    let toolbox: AskToolbox
+    let name = "tripTotals"
+    let description = "Gives every trip's total, length and cost a day, to compare trips."
+
+    func call(arguments: AskNoArguments) async throws -> String { toolbox.probe(.trips) }
+}
+
+struct AskHouseholdsTool: Tool {
+    let toolbox: AskToolbox
+    let name = "householdTotals"
+    let description = "Gives each household's shared expenses in a period, at the person's share."
+
+    func call(arguments: AskHouseholdsArguments) async throws -> String {
+        toolbox.probe(.households(period: arguments.period.name, month: arguments.month, year: arguments.year))
+    }
+}
+
+struct AskUnusualTool: Tool {
+    let toolbox: AskToolbox
+    let name = "unusualEntries"
+    let description =
+        "Finds expenses far from what the person usually spends at the same place or in the same category."
+
+    func call(arguments: AskUnusualArguments) async throws -> String { toolbox.probe(.unusual(arguments.window.window)) }
 }

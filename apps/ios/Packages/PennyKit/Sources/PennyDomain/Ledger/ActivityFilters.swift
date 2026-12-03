@@ -10,7 +10,10 @@ public struct ActivityFilters: Hashable, Sendable {
     }
 
     public var period: Period {
-        didSet { if let day, !period.contains(day) { self.day = nil } }
+        didSet {
+            if let day, !period.contains(day) { self.day = nil }
+            if period != oldValue { through = nil }
+        }
     }
     /// One day inside `period`; nil for the whole period.
     public var day: CalendarDate?
@@ -27,10 +30,15 @@ public struct ActivityFilters: Hashable, Sendable {
     public var accountId: String?
     public var householdId: String?
     public var merchant: String?
+    /// The last day an Ask Penny figure counts (MAZ-298, open-ended questions): "Oct 1–9" is
+    /// October through Oct 9, so the list adds up to the figure. Nil for the whole period; dropped
+    /// when the period changes.
+    public var through: CalendarDate?
 
     public init(
         period: Period, day: CalendarDate? = nil, kind: EntryKind? = nil, categoryId: String? = nil, query: String = "",
-        tripId: String? = nil, accountId: String? = nil, householdId: String? = nil, merchant: String? = nil
+        tripId: String? = nil, accountId: String? = nil, householdId: String? = nil, merchant: String? = nil,
+        through: CalendarDate? = nil
     ) {
         self.period = period
         self.day = day.flatMap { period.contains($0) ? $0 : nil }
@@ -41,10 +49,13 @@ public struct ActivityFilters: Hashable, Sendable {
         self.accountId = accountId
         self.householdId = householdId
         self.merchant = merchant
+        self.through = through.flatMap { period.contains($0) ? $0 : nil }
     }
 
     /// Whether an Ask answer's trip, account, household or merchant narrows the list.
-    public var hasAnswerScope: Bool { tripId != nil || accountId != nil || householdId != nil || merchant != nil }
+    public var hasAnswerScope: Bool {
+        tripId != nil || accountId != nil || householdId != nil || merchant != nil || through != nil
+    }
 
     /// The query as search matches it (normalized), empty when there is nothing to search.
     public var normalizedQuery: String { SearchText.normalize(query) }
@@ -62,16 +73,17 @@ public struct ActivityFilters: Hashable, Sendable {
         accountId = nil
         householdId = nil
         merchant = nil
+        through = nil
     }
 
     /// The inclusive date bounds a search sends (`from`/`to`); nil means unbounded.
     public var dateRange: (from: CalendarDate?, to: CalendarDate?) {
         if let day { return (day, day) }
         switch period {
-        case .month(let month): return (month.first, month.last)
+        case .month(let month): return (month.first, through ?? month.last)
         case .year(let year):
-            return (CalendarDate(year: year, month: 1, day: 1), CalendarDate(year: year, month: 12, day: 31))
-        case .allTime: return (nil, nil)
+            return (CalendarDate(year: year, month: 1, day: 1), through ?? CalendarDate(year: year, month: 12, day: 31))
+        case .allTime: return (nil, through)
         }
     }
 
@@ -84,6 +96,7 @@ public struct ActivityFilters: Hashable, Sendable {
     /// Whether a row is in the trip, account and household, and at the merchant, an answer opened.
     public func admitsAnswerScope(_ entry: ReportEntry) -> Bool {
         if let tripId, entry.tripId != tripId { return false }
+        if let through, entry.date > through { return false }
         if let accountId, entry.accountId != accountId { return false }
         if let householdId {
             guard case .shared(let household, _) = entry.source, household == householdId else { return false }

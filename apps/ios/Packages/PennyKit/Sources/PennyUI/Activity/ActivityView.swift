@@ -110,7 +110,10 @@ private struct ActivitySelectionDetail: View {
     @Environment(ShellModel.self) private var shell
 
     var body: some View {
-        if shell.ask.isOn, shell.activitySelection == nil {
+        if shell.ask.isOn, shell.activitySelection == nil, let figure = shell.askFigure, shell.ask.shows(figure) {
+            // A Based on figure's entries (`ipad-ask-reasoned`).
+            WorkspaceContent { ledger in AskFigureDetail(figure: figure, ledger: ledger) }
+        } else if shell.ask.isOn, shell.activitySelection == nil {
             AskDetailPlaceholder()
         } else if let id = shell.activitySelection {
             EntryDetailView(id: id, onDeleted: { shell.activitySelection = nil }, showsAddEntry: true).id(id)
@@ -193,6 +196,8 @@ private struct ActivityList: View {
         let shown = server == nil ? Array(rows.prefix(visibleLimit)) : rows
         let days = ActivityDay.group(shown)
         let currency = ledger.currency.rawValue
+        // Ask (MAZ-298): a figure tapped in an answer scrolls Based on into view.
+        ScrollViewReader { scroller in
         List {
             Section {
                 SyncBanner().listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
@@ -287,6 +292,14 @@ private struct ActivityList: View {
         .task(id: filters.period) { await shell.activityShared.refresh(filters.period) }
         .deleteEntryConfirmation($deleting)
         .sharedDeleteConfirmation($deletingShared)
+        .environment(
+            \.askScroll,
+            AskScroll { id in
+                withAnimation(Motion.movement(.standard, reduceMotion: reduceMotion)) {
+                    scroller.scrollTo(id, anchor: .center)
+                }
+            })
+        }
     }
 
     static func waitsForServer(_ search: ActivitySearchModel, filters: ActivityFilters) -> Bool {
@@ -610,8 +623,16 @@ private struct ActivityChips: View {
     }
 
     static func periodTitle(_ filters: ActivityFilters) -> String {
-        filters.day.map { DayText.date($0).formatted(.dateTime.month(.abbreviated).day()) }
-            ?? ActivityPeriodText.title(filters.period)
+        if let day = filters.day { return DayText.date(day).formatted(.dateTime.month(.abbreviated).day()) }
+        // An Ask figure's days (MAZ-298): "Oct 1–9".
+        if let through = filters.through, let from = filters.dateRange.from {
+            let start = DayText.date(from).formatted(.dateTime.month(.abbreviated).day())
+            let end =
+                from.month == through.month
+                ? String(through.day) : DayText.date(through).formatted(.dateTime.month(.abbreviated).day())
+            return "\(start)–\(end)"
+        }
+        return ActivityPeriodText.title(filters.period)
     }
 
     @ViewBuilder private var activeChips: some View {
@@ -631,7 +652,13 @@ private struct ActivityChips: View {
         }
         if filters.day != nil || filters.period != .allTime {
             ActivityChip(title: Self.periodTitle(filters), systemImage: "calendar", selected: true, removable: true) {
-                if filters.day != nil { filters.day = nil } else { filters.period = .allTime }
+                if filters.day != nil {
+                    filters.day = nil
+                } else if filters.through != nil {
+                    filters.through = nil
+                } else {
+                    filters.period = .allTime
+                }
             }
             .accessibilityIdentifier("activity.activeFilter.period")
         }

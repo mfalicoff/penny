@@ -60,20 +60,39 @@ public struct AskRequest: Hashable, Sendable {
 public final class AskToolbox: Sendable {
     public let ledger: AskLedger
     public let text: AskText
-    private struct State {
+    struct State {
         var answers: [AskAnswer] = []
         var requests: [AskRequest] = []
+        var probes: [AskProbe] = []
         var transcript: [String] = []
+        var evidence: [AskEvidence] = []
+        var figures: [AskFigure] = []
+        var steps: [AskStep] = []
     }
-    private let state = Mutex(State())
+    let state = Mutex(State())
     /// Told each query the model chooses, before Penny computes it (the working card names its period).
     private let progress: @Sendable (AskQuery) -> Void
+    /// Told each tool call in Penny's words, for the "Looking into it" lines (open-ended questions).
+    let onStep: @Sendable (AskStep) -> Void
 
-    public init(ledger: AskLedger, format: AskFormat, progress: @escaping @Sendable (AskQuery) -> Void = { _ in }) {
+    public init(
+        ledger: AskLedger, format: AskFormat, progress: @escaping @Sendable (AskQuery) -> Void = { _ in },
+        onStep: @escaping @Sendable (AskStep) -> Void = { _ in }
+    ) {
         self.ledger = ledger
         self.progress = progress
+        self.onStep = onStep
         text = AskText(ledger: ledger, format: format)
     }
+
+    /// Every open-ended tool call so far, in order.
+    public var probes: [AskProbe] { state.withLock { $0.probes } }
+    /// Every number given to the model so far: what the answer may say (`AskGuardrail`).
+    public var evidence: [AskEvidence] { state.withLock { $0.evidence } }
+    /// Every figure the tools made, in the order they were made; the answer lists the ones it uses.
+    public var figures: [AskFigure] { state.withLock { $0.figures } }
+    /// The "Looking into it" lines so far.
+    public var steps: [AskStep] { state.withLock { $0.steps } }
 
     /// Every call so far, in order (the tests check which queries a question chose).
     public var requests: [AskRequest] { state.withLock { $0.requests } }
@@ -88,11 +107,17 @@ public final class AskToolbox: Sendable {
         switch query(request) {
         case .success(let query):
             progress(query)
+            step(AskStep.words(for: query, text: text), query: query)
             let answer = ledger.answer(query)
-            output = describe(answer)
+            var notes = AskNotes(format: text.format)
+            output = describe(answer, notes: &notes)
             state.withLock {
                 $0.answers.append(answer)
                 $0.transcript.append(output)
+                $0.evidence += notes.evidence
+                for figure in notes.figures where !$0.figures.contains(where: { $0.id == figure.id }) {
+                    $0.figures.append(figure)
+                }
             }
         case .failure(let problem):
             output = problem.text
@@ -190,23 +215,57 @@ public final class AskToolbox: Sendable {
         return trimmed.isEmpty ? nil : trimmed
     }
 
+    /// Adds a "Looking into it" line.
+    func step(_ words: (doing: String, done: String), query: AskQuery? = nil) {
+        let step = state.withLock { state -> AskStep in
+            let step = AskStep(id: state.steps.count, doing: words.doing, done: words.done, query: query)
+            state.steps.append(step)
+            return step
+        }
+        onStep(step)
+    }
+
+    /// Keeps what a tool gave the model: its text, numbers and figures.
+    func commit(_ output: String, _ notes: AskNotes) {
+        state.withLock {
+            $0.transcript.append(output)
+            $0.evidence += notes.evidence
+            for figure in notes.figures where !$0.figures.contains(where: { $0.id == figure.id }) {
+                $0.figures.append(figure)
+            }
+        }
+    }
+
     /// The answer as the model reads it: Penny's sentence, the total and its scope, and the rows.
-    func describe(_ answer: AskAnswer) -> String {
-        let money = text.format.money
+    /// Every number in it is kept as evidence, tied to the figure it belongs to.
+    func describe(_ answer: AskAnswer, notes: inout AskNotes) -> String {
+        let figures = AskFigures(text: text)
+        let total = figures.total(answer)
+        notes.add(total)
+        // Penny's sentence holds only the answer's own numbers.
+        notes.vouch(for: answer, figure: total.id, text: text)
         var lines = [
             "Penny's sentence: \(text.sentence(answer))",
-            "Total: \(money(answer.total)) (\(text.scopeLine(answer)))",
+            "Total: \(notes.money(answer.total, total.id)) (\(text.scopeLine(answer)))",
         ]
         if !answer.rows.isEmpty {
             lines.append(
                 "Breakdown: "
-                    + answer.rows.prefix(10).map { "\($0.name) \(money($0.amount)) (\($0.percent)%)" }
+                    + answer.rows.prefix(10).map { row in
+                        let figure = figures.row(row, of: answer)
+                        notes.add(figure)
+                        return "\(row.name) \(notes.money(row.amount, figure.id)) (\(notes.whole(row.percent, figure.id)))"
+                    }
                     .joined(separator: "; "))
         }
         if !answer.entries.isEmpty {
             lines.append(
                 "Entries: "
-                    + answer.entries.prefix(10).map { "\($0.title) \(money($0.share)) on \(text.format.day($0.date))" }
+                    + answer.entries.prefix(10).map { entry in
+                        let figure = figures.entry(entry)
+                        notes.add(figure)
+                        return "\(entry.title) \(notes.money(entry.share, figure.id)) on \(text.format.day(entry.date))"
+                    }
                     .joined(separator: "; "))
         }
         lines.append("Use only these amounts, exactly as written. Penny shows them under your sentence.")

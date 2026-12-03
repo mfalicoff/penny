@@ -211,6 +211,15 @@ public struct AskText: Sendable {
         return words.isDisjoint(with: future) ? can : "\(can) It can't predict what comes next."
     }
 
+    /// The words "Search for" offers outside Penny's data: the product the question asks about
+    /// ("ETF" for "Should I move my savings into ETFs?"), else the question's longest word.
+    public static func outOfScopeWords(_ question: String) -> String {
+        let words = question.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        let products = ["etf": "ETF", "etfs": "ETF", "stock": "stock", "stocks": "stocks", "crypto": "crypto", "bitcoin": "bitcoin"]
+        for word in words { if let product = products[word.lowercased()] { return product } }
+        return searchWords(question)
+    }
+
     /// The words "Search for" offers: the question's longest word that isn't a common one.
     public static func searchWords(_ question: String) -> String {
         let common: Set<String> = [
