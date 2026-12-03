@@ -5,7 +5,7 @@ public import PennyDomain
 /// (owner decision on the cards, 2026-12-02); only the names a question needs come from the
 /// ledger: the newest trip, and the Food & drinks category (or the first expense category).
 public struct AskSuggestion: Hashable, Sendable, Identifiable {
-    /// The glyph before the question (`iphone-ask-suggestions`).
+    /// The glyph before the question (`iphone-ask-open-suggestions`, `iphone-ask-unavailable`).
     public enum Symbol: Hashable, Sendable {
         case breakdown, biggest, trip, compare, search, trend
         case category(icon: String)

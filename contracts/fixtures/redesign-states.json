@@ -3451,17 +3451,6 @@
       "view": "activity with the search bar and its Ask button off: ordinary search, as today"
     },
     {
-      "specimen": "iphone-ask-suggestions",
-      "platform": "iPhone",
-      "appearances": [
-        "light",
-        "dark"
-      ],
-      "scenario": "searchable-household",
-      "as": "alex",
-      "view": "ask on: the field asks, with suggested questions (this month by category, biggest expense this year, Montréal weekend total, November against October, food this month)"
-    },
-    {
       "specimen": "iphone-ask-thinking",
       "platform": "iPhone",
       "appearances": [
@@ -3548,17 +3537,6 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "activity on iPad with the search field and its Ask button off, Coffee with Mira selected"
-    },
-    {
-      "specimen": "ipad-ask-suggestions",
-      "platform": "iPad",
-      "appearances": [
-        "light",
-        "dark"
-      ],
-      "scenario": "searchable-household",
-      "as": "alex",
-      "view": "ask on iPad: suggested questions in the list, nothing selected"
     },
     {
       "specimen": "ipad-ask-breakdown",

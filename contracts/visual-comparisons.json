@@ -6772,32 +6772,6 @@
       }
     },
     {
-      "id": "iphone-ask-suggestions",
-      "view": "ask on: the field asks, with suggested questions (this month by category, biggest expense this year, Montréal weekend total, November against October, food this month)",
-      "native": {
-        "status": "deviates",
-        "owner": "MAZ-298",
-        "capture": "iPhone 18 Pro simulator, iOS 27",
-        "appearances": [
-          "light",
-          "dark"
-        ],
-        "note": "Captured on the full-stack seed's searchable household (clock Oct 15), which stands in for the card's sample: October and the Québec weekend replace November and the Montréal weekend, so names and amounts come from that data. Typed questions use the Debug stand-in model (PENNY_TEST_ASK), which calls Penny's real tools.",
-        "deviations": [
-          {
-            "summary": "With the model available, Ask shows the open-ended cards' two groups (Ask anything above Quick answers, `iphone-ask-open-suggestions`) instead of this card's single Try asking list; the five questions are unchanged. Without the model the single list shows (`iphone-ask-unavailable`). Waiting on the \"Design decision: retire or redraw the Try asking suggestions card now that Ask anything sits above Quick answers\" follow-up posted on MAZ-298 (2026-12-03).",
-            "kind": "follow-up",
-            "ref": "MAZ-298"
-          }
-        ]
-      },
-      "web": {
-        "status": "not-applicable",
-        "owner": null,
-        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
-      }
-    },
-    {
       "id": "iphone-ask-thinking",
       "view": "ask on: this month by category, while Penny adds up November",
       "native": {
@@ -6937,32 +6911,6 @@
           "dark"
         ],
         "note": "Captured on the full-stack seed's searchable household (clock Oct 15), which stands in for the card's sample: October and the Québec weekend replace November and the Montréal weekend, so names and amounts come from that data. Typed questions use the Debug stand-in model (PENNY_TEST_ASK), which calls Penny's real tools."
-      },
-      "web": {
-        "status": "not-applicable",
-        "owner": null,
-        "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
-      }
-    },
-    {
-      "id": "ipad-ask-suggestions",
-      "view": "ask on iPad: suggested questions in the list, nothing selected",
-      "native": {
-        "status": "deviates",
-        "owner": "MAZ-298",
-        "capture": "iPad Pro 11-inch (M5) simulator, iOS 27",
-        "appearances": [
-          "light",
-          "dark"
-        ],
-        "note": "Captured on the full-stack seed's searchable household (clock Oct 15), which stands in for the card's sample: October and the Québec weekend replace November and the Montréal weekend, so names and amounts come from that data. Typed questions use the Debug stand-in model (PENNY_TEST_ASK), which calls Penny's real tools.",
-        "deviations": [
-          {
-            "summary": "With the model available, Ask shows the open-ended cards' two groups (Ask anything above Quick answers, `ipad-ask-open-suggestions`) instead of this card's single Try asking list; the five questions are unchanged. Without the model the single list shows (`ipad-ask-unavailable`). Waiting on the \"Design decision: retire or redraw the Try asking suggestions card now that Ask anything sits above Quick answers\" follow-up posted on MAZ-298 (2026-12-03).",
-            "kind": "follow-up",
-            "ref": "MAZ-298"
-          }
-        ]
       },
       "web": {
         "status": "not-applicable",

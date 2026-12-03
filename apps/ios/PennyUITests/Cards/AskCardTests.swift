@@ -37,14 +37,6 @@ extension CardCaptureTests {
     }
 
     @MainActor
-    func test_whenSeeded_IphoneAskSuggestions_ShouldBeCaptured() async throws {
-        try await card(
-            "iphone-ask-suggestions", note: "October and the Québec weekend stand in for November and Montréal",
-            ask: "scripted"
-        ) { card in try openAsk(card) }
-    }
-
-    @MainActor
     func test_whenSeeded_IphoneAskThinking_ShouldBeCaptured() async throws {
         try await card("iphone-ask-thinking", note: "Adding up October", ask: "hold") { card in
             try openAsk(card)
@@ -205,13 +197,6 @@ extension CardCaptureTests {
             try card.penny.waitForEntry("p-mira")
             try card.penny.tap(AccessibilityID.Row.entry("p-mira"))
             try card.penny.wait(for: Ask.button)
-        }
-    }
-
-    @MainActor
-    func test_whenSeeded_IpadAskSuggestions_ShouldBeCaptured() async throws {
-        try await card("ipad-ask-suggestions", ask: "scripted") { card in
-            try openAsk(card)
         }
     }
 

@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "b1af9d45bad98bb7b3475a4ded7c4355c758f7237f3f5147d21195e8a8559510"
+      "sha256": "e260a392fe3783465315d0810f4a515265a8db8dc15438f46b9bbd033a10cc62"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "7764471d6ce86a0034f6fb8c2ec9b88575a7b8a3c33aa3b542524f37084dbb64"
+      "sha256": "de3f632fc2854ee064a56cbcc0a50b6bf95636fc961b52dc7e6d4fb4d59687e5"
     }
   ],
   "tokens": {
@@ -7235,29 +7235,6 @@
       "status": "planned"
     },
     {
-      "id": "iphone-ask-suggestions",
-      "name": "Activity · Ask, suggested questions",
-      "group": "iPhone",
-      "platform": "iPhone",
-      "category": "Daily money",
-      "viewport": {
-        "w": 482,
-        "h": 954
-      },
-      "theme": "light",
-      "sourcePath": "docs/design/penny-ios/iphone/ask-suggestions.html",
-      "sha256": "e225d258dd28914988cfb90a5fd4d0e1ccb7ec14b1148def0a5031aa8d4a2f63",
-      "nativeIssue": "MAZ-298",
-      "webIssue": null,
-      "route": "/transactions",
-      "acceptance": {
-        "native": "MAZ-82",
-        "web": null,
-        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
-      },
-      "status": "planned"
-    },
-    {
       "id": "iphone-ask-thinking",
       "name": "Activity · Ask, working out the answer",
       "group": "iPhone",
@@ -7431,29 +7408,6 @@
       "theme": "light",
       "sourcePath": "docs/design/penny-ios/ipad/ask-button.html",
       "sha256": "0cc7e62f6ad567bd3b020b5b3142cef9bb4ed7c44dd305d54a741b37010d34bd",
-      "nativeIssue": "MAZ-298",
-      "webIssue": null,
-      "route": "/transactions",
-      "acceptance": {
-        "native": "MAZ-82",
-        "web": null,
-        "scenario": "Ask Penny on iPhone and iPad (on-device, Apple Intelligence): the Ask button on the Activity search field, suggested questions, answers with a total, a breakdown chart and entries, Show in Activity, couldn't answer, an empty period, the fallback without Apple Intelligence, and the Siri snippet"
-      },
-      "status": "planned"
-    },
-    {
-      "id": "ipad-ask-suggestions",
-      "name": "Activity · Ask, suggested questions",
-      "group": "iPad",
-      "platform": "iPad",
-      "category": "iPad",
-      "viewport": {
-        "w": 1290,
-        "h": 914
-      },
-      "theme": "light",
-      "sourcePath": "docs/design/penny-ios/ipad/ask-suggestions.html",
-      "sha256": "be6bf683af893a44c88d8e11d6d0c60b246817bff6e64f697f617332b880a6de",
       "nativeIssue": "MAZ-298",
       "webIssue": null,
       "route": "/transactions",
