@@ -18,4 +18,7 @@ public static class MailRejectReason
     public const string RenderUnavailable = "render_unavailable";
     public const string LeaseExpired = "lease_expired";
     public const string Unreadable = "unreadable";
+
+    // MAZ-147: storing the receipts would take the account over its storage quota.
+    public const string QuotaExceeded = "quota_exceeded";
 }

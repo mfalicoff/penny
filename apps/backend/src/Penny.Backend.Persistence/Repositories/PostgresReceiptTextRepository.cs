@@ -2,7 +2,9 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Penny.Backend.Application.Abstractions.Persistence;
+using Penny.Backend.Application.Quotas;
 using Penny.Backend.Application.Receipts;
+using Penny.Backend.Persistence.Quotas;
 using Penny.Backend.Persistence.Receipts;
 using Penny.Backend.Persistence.Schema;
 using Penny.Backend.Persistence.Schema.Entities;
@@ -13,8 +15,14 @@ namespace Penny.Backend.Persistence.Repositories;
 // Receipt text storage and the extraction outbox (MAZ-125). Claims follow the search
 // embedding outbox: candidates by the partial due index, then a conditional update that
 // re-checks the lease after the row lock, so concurrent workers never share a row.
-public sealed class PostgresReceiptTextRepository(NpgsqlDataSource source, ReceiptFileStore files)
-    : IReceiptTextRepository
+// MAZ-147: every claimed attempt counts as one OCR job for the receipt owner's month,
+// and with an OCR quota, receipts of an account that reached it are not claimed: they
+// stay pending until the next month. Maintenance commands pass no quota.
+public sealed class PostgresReceiptTextRepository(
+    NpgsqlDataSource source,
+    ReceiptFileStore files,
+    QuotaSettings? quotas = null
+) : IReceiptTextRepository
 {
     private const int QueueBatch = 500;
 
@@ -34,10 +42,23 @@ public sealed class PostgresReceiptTextRepository(NpgsqlDataSource source, Recei
             && text.DueAt <= now
             && (text.LeaseExpiresAt == null || text.LeaseExpiresAt <= now);
         await FailAbandonedAsync(context, due, now, maxAttempts, engine, cancellationToken);
-        var candidates = await context
+        var month = QuotaSettings.MonthOf(now);
+        var query = context
             .ReceiptTexts.AsNoTracking()
             .Where(due)
-            .Where(text => text.Attempts < maxAttempts)
+            .Where(text => text.Attempts < maxAttempts);
+        if (UsageMeter.Limit(quotas, UsageResource.Ocr) is { } quota)
+            query = query.Where(text =>
+                !context.AccountUsage.Any(usage =>
+                    usage.Month == month
+                    && usage.Resource == UsageResource.Ocr
+                    && usage.Amount >= quota
+                    && context.Receipts.Any(receipt =>
+                        receipt.Id == text.ReceiptId && receipt.UserId == usage.UserId
+                    )
+                )
+            );
+        var candidates = await query
             .OrderBy(text => text.DueAt)
             .ThenBy(text => text.ReceiptId)
             .Take(limit)
@@ -69,6 +90,7 @@ public sealed class PostgresReceiptTextRepository(NpgsqlDataSource source, Recei
                     new
                     {
                         text.ReceiptId,
+                        receipt.UserId,
                         receipt.Mime,
                         receipt.SizeBytes,
                         text.Attempts,
@@ -77,6 +99,13 @@ public sealed class PostgresReceiptTextRepository(NpgsqlDataSource source, Recei
             )
             .OrderBy(row => row.ReceiptId)
             .ToListAsync(cancellationToken);
+        await UsageMeter.AddAsync(
+            context,
+            UsageResource.Ocr,
+            month,
+            rows.Select(row => row.UserId),
+            cancellationToken
+        );
         return
         [
             .. rows.Select(row => new ReceiptTextWork(

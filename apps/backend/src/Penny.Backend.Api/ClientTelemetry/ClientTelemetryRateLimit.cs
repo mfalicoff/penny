@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Penny.Backend.Api.Authentication;
+using Penny.Backend.Api.RateLimits;
 using Penny.Backend.Application.Authentication;
 
 namespace Penny.Backend.Api.ClientTelemetry;
@@ -19,14 +20,12 @@ public static class ClientTelemetryRateLimit
     public static void Configure(RateLimiterOptions options, int permits) =>
         options.AddPolicy(Policy, context =>
             SessionCredentials.Read(context.Request) is { } token
-                ? RateLimitPartition.GetFixedWindowLimiter(
+                ? SharedRateLimit.Partition(
+                    context,
+                    Policy,
                     SessionTokens.Hash(token),
-                    _ => new FixedWindowRateLimiterOptions
-                    {
-                        PermitLimit = permits,
-                        Window = Window,
-                        QueueLimit = 0,
-                    }
+                    permits,
+                    Window
                 )
                 : RateLimitPartition.GetNoLimiter("anonymous")
         );

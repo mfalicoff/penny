@@ -3,10 +3,12 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Penny.Backend.Application.Abstractions.Persistence;
+using Penny.Backend.Application.Quotas;
 using Penny.Backend.Application.Receipts;
 using Penny.Backend.Application.Search;
 using Penny.Backend.Domain.Errors;
 using Penny.Backend.Domain.Search;
+using Penny.Backend.Persistence.Quotas;
 using Penny.Backend.Persistence.Receipts;
 using Penny.Backend.Persistence.Schema;
 using Penny.Backend.Persistence.Schema.Entities;
@@ -22,8 +24,14 @@ namespace Penny.Backend.Persistence.Repositories;
 // in) before matching, ranking, counting and paging, inside one REPEATABLE READ
 // snapshot. Tiers are disjoint UNION ALL branches so each can use its index: GIN
 // trigram for LIKE and `<%`, HNSW (with iterative scans) for meaning.
-public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFileStore files)
-    : ISearchRepository
+// MAZ-147: every claimed passage counts as one embedding for its owner's month (the
+// entry's owner, a shared expense's payer, a receipt's owner); with an embedding quota,
+// passages of an account that reached it are not claimed and wait for the next month.
+public sealed class PostgresSearchRepository(
+    NpgsqlDataSource source,
+    ReceiptFileStore files,
+    QuotaSettings? quotas = null
+) : ISearchRepository
 {
     public const string TimedOut = "Search took too long. Please retry.";
 
@@ -783,6 +791,7 @@ public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFil
     )
     {
         await using var context = PennyDbContext.Create(source);
+        var month = QuotaSettings.MonthOf(now);
         Expression<Func<SearchDocument, bool>> due = document =>
             document.EmbeddingDueAt != null
             && document.EmbeddingDueAt <= now
@@ -790,9 +799,17 @@ public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFil
         // Candidates first (the partial due index), then a conditional update: the row
         // lock serializes competing claims, and a loser re-checks `due` against the
         // winner's lease and skips the row.
-        var candidates = await context
-            .SearchDocuments.AsNoTracking()
-            .Where(due)
+        var query = context.SearchDocuments.AsNoTracking().Where(due);
+        if (UsageMeter.Limit(quotas, UsageResource.Embeddings) is { } quota)
+            query = query.Where(document =>
+                !context.AccountUsage.Any(usage =>
+                    usage.Month == month
+                    && usage.Resource == UsageResource.Embeddings
+                    && usage.Amount >= quota
+                    && usage.UserId == (document.UserId ?? document.PayerId)
+                )
+            );
+        var candidates = await query
             .OrderBy(document => document.EmbeddingDueAt)
             .ThenBy(document => document.Id)
             .Take(limit)
@@ -816,36 +833,47 @@ public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFil
                         .SetProperty(document => document.LeaseExpiresAt, leaseUntil),
                 cancellationToken
             );
-        var work = await context
+        var claimed = await context
             .SearchDocuments.AsNoTracking()
             .Where(document =>
                 candidates.Contains(document.Id) && document.LeaseToken == leaseToken
             )
             .OrderBy(document => document.Id)
-            .Select(document => new EmbeddingWork(
-                document.Id,
-                document.EmbeddingSource,
-                document.EmbeddingAttempts,
-                document.EmbeddingDueAt!.Value,
-                EmbeddingTarget.Document
-            ))
+            .Select(document => new
+            {
+                Owner = document.UserId ?? document.PayerId,
+                Work = new EmbeddingWork(
+                    document.Id,
+                    document.EmbeddingSource,
+                    document.EmbeddingAttempts,
+                    document.EmbeddingDueAt!.Value,
+                    EmbeddingTarget.Document
+                ),
+            })
             .ToListAsync(cancellationToken);
+        await UsageMeter.AddAsync(
+            context,
+            UsageResource.Embeddings,
+            month,
+            claimed.Select(row => row.Owner).OfType<string>(),
+            cancellationToken
+        );
         return
         [
-            .. work,
+            .. claimed.Select(row => row.Work),
             .. await ClaimChunksAsync(
                 context,
                 leaseToken,
                 now,
                 leaseUntil,
-                limit - work.Count,
+                limit - claimed.Count,
                 cancellationToken
             ),
         ];
     }
 
     // Receipt text chunks (MAZ-125) fill the rest of a batch, with the same lease rules.
-    private static async Task<List<EmbeddingWork>> ClaimChunksAsync(
+    private async Task<List<EmbeddingWork>> ClaimChunksAsync(
         PennyDbContext context,
         string leaseToken,
         DateTimeOffset now,
@@ -856,13 +884,24 @@ public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFil
     {
         if (limit <= 0)
             return [];
+        var month = QuotaSettings.MonthOf(now);
         Expression<Func<ReceiptTextChunk, bool>> due = chunk =>
             chunk.EmbeddingDueAt != null
             && chunk.EmbeddingDueAt <= now
             && (chunk.LeaseExpiresAt == null || chunk.LeaseExpiresAt <= now);
-        var candidates = await context
-            .ReceiptTextChunks.AsNoTracking()
-            .Where(due)
+        var query = context.ReceiptTextChunks.AsNoTracking().Where(due);
+        if (UsageMeter.Limit(quotas, UsageResource.Embeddings) is { } quota)
+            query = query.Where(chunk =>
+                !context.AccountUsage.Any(usage =>
+                    usage.Month == month
+                    && usage.Resource == UsageResource.Embeddings
+                    && usage.Amount >= quota
+                    && context.Receipts.Any(receipt =>
+                        receipt.Id == chunk.ReceiptId && receipt.UserId == usage.UserId
+                    )
+                )
+            );
+        var candidates = await query
             .OrderBy(chunk => chunk.EmbeddingDueAt)
             .ThenBy(chunk => chunk.Id)
             .Take(limit)
@@ -879,18 +918,36 @@ public sealed class PostgresSearchRepository(NpgsqlDataSource source, ReceiptFil
                         .SetProperty(chunk => chunk.LeaseExpiresAt, leaseUntil),
                 cancellationToken
             );
-        return await context
+        var claimed = await context
             .ReceiptTextChunks.AsNoTracking()
             .Where(chunk => candidates.Contains(chunk.Id) && chunk.LeaseToken == leaseToken)
-            .OrderBy(chunk => chunk.Id)
-            .Select(chunk => new EmbeddingWork(
-                chunk.Id,
-                chunk.Passage,
-                chunk.EmbeddingAttempts,
-                chunk.EmbeddingDueAt!.Value,
-                EmbeddingTarget.ReceiptChunk
-            ))
+            .Join(
+                context.Receipts,
+                chunk => chunk.ReceiptId,
+                receipt => receipt.Id,
+                (chunk, receipt) => new { chunk, receipt.UserId }
+            )
+            .OrderBy(row => row.chunk.Id)
+            .Select(row => new
+            {
+                Owner = row.UserId,
+                Work = new EmbeddingWork(
+                    row.chunk.Id,
+                    row.chunk.Passage,
+                    row.chunk.EmbeddingAttempts,
+                    row.chunk.EmbeddingDueAt!.Value,
+                    EmbeddingTarget.ReceiptChunk
+                ),
+            })
             .ToListAsync(cancellationToken);
+        await UsageMeter.AddAsync(
+            context,
+            UsageResource.Embeddings,
+            month,
+            claimed.Select(row => row.Owner),
+            cancellationToken
+        );
+        return [.. claimed.Select(row => row.Work)];
     }
 
     public async Task<int> CompleteEmbeddingsAsync(

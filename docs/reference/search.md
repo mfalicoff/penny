@@ -128,7 +128,8 @@ Cursors are simple keyset positions, base64url-encoded: a format version, a hash
 
 ## Limits and performance
 
-- Rate limit: 30 requests per minute per session. SQL statement timeout: 2 seconds, with cancellation passed through.
+- Embedding quota (MAZ-147, off by default): with `Quotas__EmbeddingsPerMonth`, an account's passages past its monthly quota are not embedded until the next UTC month, so new entries match by text and typo at once and by meaning later. A shared expense counts for its payer, a receipt chunk for the receipt's owner ([quotas](../self-hosting/quotas.md)).
+- Rate limit: 30 requests per minute per session, shared by every API process (MAZ-147). SQL statement timeout: 2 seconds, with cancellation passed through.
 - Targets on the reference host with 100,000 personal entries per viewer plus shared expenses: p95 at most 300 ms for warm selective queries, and at most 1 s for broad queries and counts. MAZ-121 records `EXPLAIN (ANALYZE, BUFFERS)` evidence and p95 timings for short, common and selective queries, cold and warm, with concurrent writes.
 
 ## Implementation (MAZ-121)

@@ -10,7 +10,7 @@ The .NET API serves password registration, login, `me` and logout (MAZ-53), OIDC
 | Hash verification | Identity compares hashes in constant time. Missing users, empty OIDC-only passwords and hashes Identity can't read are checked against a dummy hash, so they cost the same as a wrong password and all return the same `401`. When Identity reports that a hash uses outdated parameters, a successful login rewrites it, but only if the stored hash has not changed in the meantime. |
 | Email | Trimmed with JavaScript's whitespace set, ASCII-lowercased (plus U+212A → `k`), checked against zod 4's email pattern and limited to 254 UTF-16 units. Lookup and uniqueness are bytewise (`C` collation), so a stored email with uppercase letters never matches a password login. |
 | Password | 10–256 UTF-16 code units, not trimmed. |
-| Register | Rate limit → JSON parse → policy (`403 Account registration is disabled on this server.`) → validation (`400 Enter a valid email and a password of 10–256 characters.`) → duplicate check (`409`). The user, ledger (revision 0, CAD) and the 12 default categories are inserted in one transaction. A concurrent registration for the same email waits on the unique index and gets the same `409`. Any other failure rolls back all rows and returns the generic 500. |
+| Register | Rate limit → JSON parse → policy (`403 Account registration is disabled on this server.`) → validation (`400 Enter a valid email and a password of 10–256 characters.`) → duplicate check (`409`) → [sign-up limits](#sign-up-abuse-controls-maz-147) (`429`, MAZ-147). The user, ledger (revision 0, CAD) and the 12 default categories are inserted in one transaction. A concurrent registration for the same email waits on the unique index and gets the same `409`. Any other failure rolls back all rows and returns the generic 500. |
 | Login | Invalid input, unknown email and wrong password all return `401 Email or password is incorrect.` |
 | Tokens | 32 random bytes as lowercase hex (64 characters). Only SHA-256(token text) is stored in `sessions.token_hash`. |
 | Lifetime | 30 days from issue, with no sliding renewal. Valid while `expires_at > now`; time is truncated to whole milliseconds (integer expiry). Issuing a session first deletes sessions with `expires_at < now`; their push devices are removed by the database cascade. |
@@ -19,7 +19,7 @@ The .NET API serves password registration, login, `me` and logout (MAZ-53), OIDC
 | Protection | Every endpoint, and every unknown route, requires a session unless it is marked `[AllowAnonymous]` (health, info, ready, register, login, OIDC, password reset and development docs). Anonymous requests get `401 Please sign in to continue.`; authenticated requests to unknown routes get `404 API route not found.` Public routes never read session storage, so liveness does not depend on PostgreSQL. |
 | Origin/CSRF | Any non-GET request whose `Origin` header is not in the allowed list gets `403 This origin is not allowed.` This includes preflights. Requests without an Origin header, such as native clients, are not checked. |
 | CORS | Allowed origins are reflected with `Access-Control-Allow-Credentials: true`. Preflight allows GET/HEAD/PUT/PATCH/POST/DELETE and any request header. |
-| Rate limit | Register, login, OIDC start, OIDC complete and password reset (MAZ-123) share one fixed 15-minute window of 40 requests per client in each process. IPv6 clients are grouped by /56, and IPv4-mapped addresses count as IPv4. A blocked request gets `429 Too many attempts. Please try again in 15 minutes.` with `Retry-After`. The draft-8 `RateLimit`/`RateLimit-Policy` headers are not sent. Counters are in memory and are lost on restart. `POST /api/households/join` has its own 10-minute window of 20 attempts (`Auth__InviteRateLimitPermits`, see [households](households.md#validation-and-errors)). |
+| Rate limit | Register, login, OIDC start, OIDC complete and password reset (MAZ-123) share one fixed 15-minute window of 40 requests per client. IPv6 clients are grouped by /56, and IPv4-mapped addresses count as IPv4. A blocked request gets `429 Too many attempts. Please try again in 15 minutes.` with `Retry-After`. The draft-8 `RateLimit`/`RateLimit-Policy` headers are not sent. Since MAZ-147 every limit counts in PostgreSQL ([shared rate limits](#shared-rate-limits-maz-147)), so it holds across API processes and restarts. `POST /api/households/join` has its own 10-minute window of 20 attempts (`Auth__InviteRateLimitPermits`, see [households](households.md#validation-and-errors)). |
 
 ## Configuration
 
@@ -30,9 +30,30 @@ The .NET API serves password registration, login, `me` and logout (MAZ-53), OIDC
 | `Auth__AllowedOrigins` | `http://localhost:8081,http://localhost:3001` (development origins; always set it in production). A comma-separated list of exact browser origins (`scheme://host[:port]`). The host must be lowercase, with no path and no default port. Startup fails on any other form, so the CORS and origin checks cannot disagree. |
 | `Auth__TrustedProxies` | Empty. A comma-separated list of IPs or CIDR ranges. |
 | `Auth__RateLimitPermits` | `40` per 15 minutes; bounded 1–10,000. Tests use their own hosts. |
+| `Auth__NewAccountsPerDay` | `0` (off). New accounts per UTC day on the whole server, password and provider sign-ups together; bounded 0–1,000,000 ([sign-up limits](#sign-up-abuse-controls-maz-147)). |
+| `Auth__RegistrationsPerClientPerDay` | `0` (off). Password sign-ups per client address group per UTC day; bounded 0–10,000. |
+| `Auth__RequireVerifiedEmail` | `false`. With `true` on a server that sends email, an account verifies its email before it uploads receipts, creates a receipt address or invites people by email ([below](#sign-up-abuse-controls-maz-147)). |
 | `Auth__PasswordResetHours` | `24`. Lifetime of an operator-issued [reset code](#password-reset-maz-123), in whole hours; bounded 1–168 (7 days). Read by the `reset-password` command when it issues a code; changing it does not affect codes already issued. |
 
 Invalid values fail before the server listens, naming the setting.
+
+### Shared rate limits (MAZ-147)
+
+Every rate limit (sign-in, invite joins, search, client telemetry and the inbound mail recipient list) and the sign-up limits count in the `penny.rate_limit_windows` table, so they hold however many API containers serve: two processes share one 40-request window, not 40 each. Each limited request is one `INSERT … ON CONFLICT DO UPDATE … RETURNING hits`; the row lock orders concurrent requests, and each reads the count its own increment produced. Windows are fixed and aligned to the Unix epoch, so every process agrees on when one starts. The table stores SHA-256 of the policy and the client key (address group or session hash), never an address or a token. `RateLimitCleanupWorker` deletes ended windows every ten minutes in every process.
+
+If PostgreSQL can't be reached, the request is let through (fail open), logged as `Rate limit store unavailable for <policy> (<exception type>)` and counted in `penny.rate_limit.store_errors`. The routes behind these limits need the same database and fail on their own, and an outage shouldn't turn into 429s.
+
+### Sign-up abuse controls (MAZ-147)
+
+Off by default, for a hosted server that lets strangers sign up:
+
+| Control | Behavior |
+| --- | --- |
+| `Auth__RegistrationsPerClientPerDay` | Password sign-ups from one client (the rate-limit key: the address, IPv6 by /56) per UTC day. Counted just before the account is inserted, after validation and the duplicate check, so typos and taken emails don't use it up. Over it: `429 Too many new accounts from this network today. Try again tomorrow.` (`rate_limit.registration`) with `Retry-After` until the next UTC day. Provider sign-ups are not counted here: the provider verified the email. |
+| `Auth__NewAccountsPerDay` | Every new account on the server per UTC day, password and provider alike. Over it: `429 This server isn't accepting new accounts right now. Try again tomorrow.` (`rate_limit.new_accounts`) with `Retry-After`. |
+| `Auth__RequireVerifiedEmail` | While the server sends email, an unverified account gets `403 Verify your email address first. Open the link we sent you, or send a new one from Settings.` (`auth.email_unverified`) when it uploads a receipt (after the file checks), creates or rotates its receipt address, or sends or resends an invitation email. Everything else works as before (see the owner decision under [email verification](#email-verification-maz-172)). Without email delivery nobody could verify, so the setting does nothing then. |
+
+Signing in is not signing up: an existing account signs in whatever these limits say.
 
 ### Reverse proxies
 
@@ -97,7 +118,7 @@ Clients: the web app's "Forgot password?" opens `/forgot-password` (asks for an 
 
 ## Email verification (MAZ-172)
 
-Verification records that an account's email address is proven: `users.email_verified_at`, shown as `emailVerified` and `emailVerifiedAt` on `GET /api/profile`. **Nothing waits for it**: an unverified account can do everything a verified one can, including inviting people and being invited (owner decision, 2026-11-23). It matters later for linking a password account to a sign-in provider and for abuse controls.
+Verification records that an account's email address is proven: `users.email_verified_at`, shown as `emailVerified` and `emailVerifiedAt` on `GET /api/profile`. **Nothing waits for it**: an unverified account can do everything a verified one can, including inviting people and being invited (owner decision, 2026-11-23). It matters later for linking a password account to a sign-in provider and for abuse controls. Since MAZ-147 a hosted server may opt in to `Auth__RequireVerifiedEmail`, which holds back receipt uploads, receipt addresses and invitation emails until the email is verified ([sign-up abuse controls](#sign-up-abuse-controls-maz-147)); it is off by default.
 
 | Account | Verified |
 | --- | --- |

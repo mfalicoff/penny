@@ -228,6 +228,9 @@ public sealed class PostgresAccountDeletionRepository(
             await context
                 .UserAvatars.Where(avatar => avatar.UserId == userId)
                 .ExecuteDeleteAsync(cancellationToken);
+            await context
+                .AccountUsage.Where(usage => usage.UserId == userId)
+                .ExecuteDeleteAsync(cancellationToken);
 
             // The tombstone: no email, password or profile.
             await context
