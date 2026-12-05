@@ -27,6 +27,23 @@ public sealed class AuthOptionsTests
         options.RateLimitPermits.ShouldBe(40);
         options.PasswordResetHours.ShouldBe(24);
         options.InviteRateLimitPermits.ShouldBe(20);
+        // MAZ-147: the sign-up abuse controls are off unless an operator sets them.
+        options.RequireVerifiedEmail.ShouldBeFalse();
+        options.NewAccountsPerDay.ShouldBe(0);
+        options.RegistrationsPerClientPerDay.ShouldBe(0);
+    }
+
+    [Fact]
+    public void whenSignUpControlsConfigured_Read_ShouldParseThem()
+    {
+        var options = Read(
+            ("Auth:RequireVerifiedEmail", "true"),
+            ("Auth:NewAccountsPerDay", "500"),
+            ("Auth:RegistrationsPerClientPerDay", "5")
+        );
+        options.RequireVerifiedEmail.ShouldBeTrue();
+        options.NewAccountsPerDay.ShouldBe(500);
+        options.RegistrationsPerClientPerDay.ShouldBe(5);
     }
 
     [Fact]
@@ -61,6 +78,11 @@ public sealed class AuthOptionsTests
     [InlineData("Auth:PasswordResetHours", "1.5")]
     [InlineData("Auth:InviteRateLimitPermits", "0")]
     [InlineData("Auth:InviteRateLimitPermits", "10001")]
+    [InlineData("Auth:RequireVerifiedEmail", "on")]
+    [InlineData("Auth:NewAccountsPerDay", "-1")]
+    [InlineData("Auth:NewAccountsPerDay", "1000001")]
+    [InlineData("Auth:RegistrationsPerClientPerDay", "-1")]
+    [InlineData("Auth:RegistrationsPerClientPerDay", "10001")]
     public void whenValueInvalid_Read_ShouldFailWithSettingName(string key, string value)
     {
         var error = Should.Throw<InvalidOperationException>(() => Read((key, value)));

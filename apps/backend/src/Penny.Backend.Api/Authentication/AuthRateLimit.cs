@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Penny.Backend.Api.Errors;
 using Penny.Backend.Api.Households;
 using Penny.Backend.Api.InboundMail;
+using Penny.Backend.Api.RateLimits;
 using Penny.Backend.Api.Search;
 using Penny.Backend.Application.Diagnostics;
 using Penny.Backend.Domain.Errors;
@@ -22,14 +23,12 @@ public static class AuthRateLimit
     public static void Configure(RateLimiterOptions options, int permits)
     {
         options.AddPolicy(Policy, context =>
-            RateLimitPartition.GetFixedWindowLimiter(
+            SharedRateLimit.Partition(
+                context,
+                Policy,
                 ClientKey(context.Connection.RemoteIpAddress),
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = permits,
-                    Window = Window,
-                    QueueLimit = 0,
-                }
+                permits,
+                Window
             )
         );
         options.OnRejected = (rejected, cancellationToken) =>

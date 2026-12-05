@@ -18,7 +18,8 @@ var maintenance =
         or ReceiptCommand.Verify
         or ReceiptCommand.Sweep
         or ReceiptTextCommand.Name
-        or PushSmokeCommand.Name;
+        or PushSmokeCommand.Name
+        or UsageCommand.Name;
 var builder = WebApplication.CreateBuilder(maintenance ? [] : args);
 if (args.FirstOrDefault() is ReceiptCommand.Verify or ReceiptCommand.Sweep)
     return await ReceiptCommand.RunAsync(args, builder.Configuration);
@@ -30,6 +31,8 @@ if (args.FirstOrDefault() == PasswordResetCommand.Name)
     return await PasswordResetCommand.RunAsync(args, builder.Configuration);
 if (args.FirstOrDefault() == EmailVerificationCommand.Name)
     return await EmailVerificationCommand.RunAsync(args, builder.Configuration);
+if (args.FirstOrDefault() == UsageCommand.Name)
+    return await UsageCommand.RunAsync(args, builder.Configuration);
 if (args.FirstOrDefault() is SearchCommand.Rebuild or SearchCommand.Verify)
     return await SearchCommand.RunAsync(args, builder.Configuration);
 if (maintenance)

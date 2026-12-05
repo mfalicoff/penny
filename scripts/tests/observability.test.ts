@@ -31,7 +31,7 @@ test("dashboard JSON matches scripts/grafana-dashboards.mjs (node scripts/grafan
 });
 
 test("starter dashboards cover the areas operators need", () => {
-  assert.deepEqual(boards.map(([, board]) => board.uid).sort(), ["penny-api", "penny-auth", "penny-clients", "penny-database", "penny-jobs", "penny-runtime"]);
+  assert.deepEqual(boards.map(([, board]) => board.uid).sort(), ["penny-api", "penny-auth", "penny-clients", "penny-database", "penny-jobs", "penny-runtime", "penny-usage"]);
   for (const [, board] of boards) assert.ok(board.tags.includes("penny"), `${board.uid} is linked from the Penny dashboards menu`);
 });
 

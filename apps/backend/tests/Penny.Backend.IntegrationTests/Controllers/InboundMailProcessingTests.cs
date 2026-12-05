@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -127,6 +128,32 @@ public sealed class InboundMailProcessingTests(ApiFixture fixture) : InboundMail
         )
         using (var response = await client.SendAsync(download, Ct))
             response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task whenReceiptsWouldExceedStorageQuota_Process_ShouldRejectAndStoreNothing()
+    {
+        // MAZ-147: emailed receipts count toward the account's receipt storage quota.
+        At(Noon);
+        await using var host = Host()
+            .WithWebHostBuilder(builder =>
+                builder.UseSetting("Quotas:ReceiptStorageMegabytes", "1")
+            );
+        using var client = CreateClient(host);
+        var (token, userId) = await AccountAsync("quota-mail@example.test");
+        await StoreReceiptAsync(userId, "big.pdf", "application/pdf", new byte[1024 * 1024]);
+        var local = await CreateAddressAsync(token);
+        (await DeliverAsync(local, MailWithInvoice(TestPdf.Create()), client)).ShouldBe(
+            HttpStatusCode.Accepted
+        );
+
+        (await RunAsync(host)).ShouldBe(1);
+
+        (await StatusAsync()).ShouldBe("rejected:" + MailRejectReason.QuotaExceeded);
+        (await ScalarAsync("SELECT count(*) FROM penny.receipt_inbox_items")).ShouldBe(0L);
+        (
+            await ScalarAsync($"SELECT count(*) FROM penny.receipts WHERE user_id = '{userId}'")
+        ).ShouldBe(1L);
     }
 
     [Fact]

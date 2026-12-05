@@ -1,6 +1,7 @@
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Penny.Backend.Api.Authentication;
+using Penny.Backend.Api.RateLimits;
 
 namespace Penny.Backend.Api.Households;
 
@@ -15,14 +16,12 @@ public static class InviteRateLimit
 
     public static void Configure(RateLimiterOptions options, int permits) =>
         options.AddPolicy(Policy, context =>
-            RateLimitPartition.GetFixedWindowLimiter(
+            SharedRateLimit.Partition(
+                context,
+                Policy,
                 AuthRateLimit.ClientKey(context.Connection.RemoteIpAddress),
-                _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = permits,
-                    Window = Window,
-                    QueueLimit = 0,
-                }
+                permits,
+                Window
             )
         );
 }

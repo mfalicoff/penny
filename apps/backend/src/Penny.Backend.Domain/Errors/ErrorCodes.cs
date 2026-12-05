@@ -11,6 +11,7 @@ public static class ErrorCodes
     public const string AccountWrongPassword = "account.wrong_password";
 
     public const string AuthDuplicateEmail = "auth.duplicate_email";
+    public const string AuthEmailUnverified = "auth.email_unverified";
     public const string AuthEmailInUse = "auth.email_in_use";
     public const string AuthEmailManaged = "auth.email_managed";
     public const string AuthInvalidCredentials = "auth.invalid_credentials";
@@ -119,9 +120,13 @@ public static class ErrorCodes
 
     public const string PushInvalidDevice = "push.invalid_device";
 
+    public const string QuotaReceiptStorage = "quota.receipt_storage";
+
     public const string RateLimitAuth = "rate_limit.auth";
     public const string RateLimitInboundMail = "rate_limit.inbound_mail";
     public const string RateLimitInvite = "rate_limit.invite";
+    public const string RateLimitNewAccounts = "rate_limit.new_accounts";
+    public const string RateLimitRegistration = "rate_limit.registration";
     public const string RateLimitSearch = "rate_limit.search";
     public const string RateLimitTelemetry = "rate_limit.telemetry";
 

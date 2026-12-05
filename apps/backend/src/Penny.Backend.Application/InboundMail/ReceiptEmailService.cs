@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Penny.Backend.Application.Abstractions.Persistence;
+using Penny.Backend.Application.Authentication;
 using Penny.Backend.Domain.Errors;
 
 namespace Penny.Backend.Application.InboundMail;
@@ -10,6 +11,7 @@ namespace Penny.Backend.Application.InboundMail;
 public sealed class ReceiptEmailService(
     IReceiptMailRepository addresses,
     InboundMailSettings settings,
+    VerifiedEmailRequirement verifiedEmail,
     TimeProvider clock
 )
 {
@@ -35,6 +37,7 @@ public sealed class ReceiptEmailService(
     )
     {
         RequireEnabled();
+        await verifiedEmail.EnsureAsync(userId, cancellationToken);
         var now = clock.GetUtcNow();
         var local = ReceiptMailAddresses.NewLocalPart();
         return await addresses.ReplaceAsync(

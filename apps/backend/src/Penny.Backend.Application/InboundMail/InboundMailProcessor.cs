@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Penny.Backend.Application.Abstractions.InboundMail;
 using Penny.Backend.Application.Abstractions.Persistence;
 using Penny.Backend.Application.Diagnostics;
+using Penny.Backend.Application.Quotas;
 
 namespace Penny.Backend.Application.InboundMail;
 
@@ -16,6 +17,8 @@ public sealed class InboundMailProcessor(
     IReceiptInboxRepository inbox,
     InboundMailSettings settings,
     InboundMailProcessingSettings processing,
+    IUsageRepository usage,
+    QuotaSettings quotas,
     TimeProvider clock
 )
 {
@@ -147,6 +150,28 @@ public sealed class InboundMailProcessor(
             }
         }
         var finished = clock.GetUtcNow();
+        // MAZ-147: an emailed receipt that would take the account over its storage quota
+        // is refused like any other rejected message. Not locked: two messages finishing
+        // at the same moment may overshoot the quota by one message.
+        if (
+            !conversion.Rejected
+            && quotas.ReceiptStorageBytes is { } limit
+            && (
+                await usage.ReadAsync(
+                    work.UserId,
+                    QuotaSettings.MonthOf(finished),
+                    cancellationToken
+                )
+            ).ReceiptStorageBytes + conversion.Receipts.Sum(receipt => (long)receipt.Content.Length)
+                > limit
+        )
+        {
+            BackendTelemetry.QuotaRefused(UsageResource.ReceiptStorage);
+            conversion = MailConversion.Reject(
+                MailRejectReason.QuotaExceeded,
+                conversion.Authentication
+            );
+        }
         if (conversion.Rejected)
         {
             await queue.FinishAsync(

@@ -36,7 +36,7 @@ One `api` container runs every worker. Each worker claims rows with PostgreSQL l
 Supported topologies:
 
 - **One API container** (the default): the API serves HTTP and runs all workers.
-- **Several API containers** behind `web`, all with workers on, or a dedicated worker container (same image and settings, workers on, no traffic) with the HTTP containers set to `false`. Rate limits (sign-in, invites, search) are kept in memory per process, so each process allows the configured number. Keep the total pool size within PostgreSQL's `max_connections` ([pool sizing](operations.md#connections-and-pool-sizing)).
+- **Several API containers** behind `web`, all with workers on, or a dedicated worker container (same image and settings, workers on, no traffic) with the HTTP containers set to `false`. Rate limits (sign-in, invites, search) count in PostgreSQL since MAZ-147, so each limit holds across every process ([quotas and limits](quotas.md#rate-limits-across-containers)). Keep the total pool size within PostgreSQL's `max_connections` ([pool sizing](operations.md#connections-and-pool-sizing)).
 
 API replicas that start together migrate one at a time: the others wait for the advisory lock and then find nothing to apply. To migrate separately instead (for example before rolling out several replicas), set `Database__MigrateOnStartup=false` in `deploy/api.env` and run `docker compose -f deploy/compose.yaml run --rm api migrate` before `up`.
 
@@ -149,7 +149,9 @@ Copy `deploy/api.env.example` to `deploy/api.env` (mode 0600, git-ignored). It i
 | --- | --- | --- |
 | `Auth__AllowRegistration` | `true` | Password sign-up |
 | `Legal__PrivacyPolicyUrl` | unset | Your privacy policy, an absolute `https://` (or `http://`) URL without credentials. `GET /api/info` publishes it and the apps link it on sign-in, create account and Settings › Profile, opening it in the browser. Unset, they show no link. Set it before you open registration to anyone else |
-| `Auth__RateLimitPermits` / `Auth__InviteRateLimitPermits` | 40 / 20 | Sign-in attempts per client per 15 minutes / invite joins per client per 10 minutes, per process |
+| `Auth__RateLimitPermits` / `Auth__InviteRateLimitPermits` | 40 / 20 | Sign-in attempts per client per 15 minutes / invite joins per client per 10 minutes, shared by every API process |
+| `Auth__RegistrationsPerClientPerDay`, `Auth__NewAccountsPerDay`, `Auth__RequireVerifiedEmail` | off | Sign-up abuse controls for a server open to strangers ([quotas and limits](quotas.md#sign-up-controls)) |
+| `Quotas__ReceiptStorageMegabytes`, `Quotas__OcrJobsPerMonth`, `Quotas__EmbeddingsPerMonth` | off | Per-account quotas; usage is measured either way ([quotas and limits](quotas.md#quotas)) |
 | `Auth__PasswordResetHours` | 24 | Lifetime of operator-issued reset codes ([password reset](../reference/authentication.md#password-reset-maz-123)) |
 | `Oidc__Providers__<id>__*` (Google, Apple, your own SSO), or the single-provider `Oidc__Issuer`, `Oidc__ClientId`, `Oidc__ClientSecret`, `Oidc__RedirectUris`, `Oidc__Label`, `Oidc__AllowRegistration` | off | See [OIDC](#openid-connect-oidc-sign-in) |
 | `Push__Apns__TeamId`, `Push__Apns__KeyId`, `Push__Apns__Topic`, `Push__Apns__PrivateKey` | off | All four or none ([push](../reference/push.md)) |

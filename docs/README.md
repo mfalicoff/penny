@@ -21,6 +21,7 @@ Each folder holds one kind of document:
 - [Self-hosting and configuration](self-hosting/deployment.md): the .NET/PostgreSQL Compose stack, reverse proxies and HTTPS, configuration, external PostgreSQL, container images, upgrades and rollback, OIDC and push notifications.
 - [Self-hosting on NixOS](self-hosting/nixos.md): the flake packages and the `services.penny` / `programs.penny` NixOS module (PostgreSQL 18, migrations, the API and nginx), its options, secrets, external PostgreSQL and upgrades.
 - [Operations runbook](self-hosting/operations.md): health and readiness, JSON logs and request ids, connections and disk, backup and restore drills, index and search maintenance, PostgreSQL roles, extensions and version policy, write reconciliation, and failure runbooks.
+- [Quotas, shared rate limits and sign-up controls](self-hosting/quotas.md): per-account receipt storage, OCR and embedding quotas, limits on new accounts, rate limits across several API containers, and seeing usage per account (all off by default).
 - [Observability with Grafana](self-hosting/observability.md): the reference Alloy, Loki, Tempo, Prometheus and Grafana stack, connecting the API and the apps, client ingest, retention, security, dashboards, alerts and following a user-reported error end to end.
 
 ## Using Penny

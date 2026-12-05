@@ -1,5 +1,8 @@
 using System.Security.Cryptography;
 using Penny.Backend.Application.Abstractions.Persistence;
+using Penny.Backend.Application.Authentication;
+using Penny.Backend.Application.Diagnostics;
+using Penny.Backend.Application.Quotas;
 using Penny.Backend.Domain.Errors;
 using Penny.Backend.Domain.Ledgers;
 
@@ -7,13 +10,20 @@ namespace Penny.Backend.Application.Receipts;
 
 // Receipt upload and download (MAZ-60, raw-body uploads since MAZ-131). Messages and
 // check order are part of the client contract; see docs/reference/receipts.md.
-public sealed class ReceiptService(IReceiptRepository receipts, TimeProvider clock)
+public sealed class ReceiptService(
+    IReceiptRepository receipts,
+    QuotaSettings quotas,
+    VerifiedEmailRequirement verifiedEmail,
+    TimeProvider clock
+)
 {
     public const string InvalidUpload = "Choose a photo or PDF smaller than 10 MB.";
     public const string UnsupportedFile =
         "This file is not a supported photo or PDF, or exceeds 10 MB.";
     public const string NotFound = "Receipt not found.";
     public const string OutdatedClient = "Update Penny to upload receipts.";
+    public const string StorageFull =
+        "Your receipt storage is full. Remove receipts you no longer need, then try again.";
 
     public async Task<StoredReceiptInfo> UploadAsync(
         string userId,
@@ -60,13 +70,26 @@ public sealed class ReceiptService(IReceiptRepository receipts, TimeProvider clo
                 ErrorCodes.ReceiptUnsupportedFile,
                 UnsupportedFile
             );
+        // MAZ-147: after the file checks, so a bad file still says what is wrong with it.
+        await verifiedEmail.EnsureAsync(userId, cancellationToken);
         var id = RandomNumberGenerator.GetHexString(32, lowercase: true);
-        await receipts.CreateAsync(
-            userId,
-            new StoredReceipt(id, name, mime, content),
-            clock.GetUtcNow(),
-            cancellationToken
-        );
+        if (
+            !await receipts.CreateAsync(
+                userId,
+                new StoredReceipt(id, name, mime, content),
+                clock.GetUtcNow(),
+                quotas.ReceiptStorageBytes,
+                cancellationToken
+            )
+        )
+        {
+            BackendTelemetry.QuotaRefused(UsageResource.ReceiptStorage);
+            throw new BackendFailure(
+                FailureKind.Forbidden,
+                ErrorCodes.QuotaReceiptStorage,
+                StorageFull
+            );
+        }
         return new(id, name, mime);
     }
 

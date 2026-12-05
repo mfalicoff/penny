@@ -15,6 +15,7 @@ namespace Penny.Backend.Application.Households;
 public sealed class EmailInviteService(
     IHouseholdRepository households,
     MailPolicy mail,
+    VerifiedEmailRequirement verifiedEmail,
     TimeProvider clock
 )
 {
@@ -47,7 +48,7 @@ public sealed class EmailInviteService(
         );
     }
 
-    public Task<EmailInviteView> InviteAsync(
+    public async Task<EmailInviteView> InviteAsync(
         string householdId,
         string userId,
         string? email,
@@ -62,7 +63,10 @@ public sealed class EmailInviteService(
                 ErrorCodes.InviteInvalidEmail,
                 InvalidEmail
             );
-        return households.WriteAsync(
+        // MAZ-147: invitation emails go to strangers; with the requirement on, only a
+        // verified account sends them.
+        await verifiedEmail.EnsureAsync(userId, cancellationToken);
+        return await households.WriteAsync(
             async store =>
             {
                 await HouseholdService.RequireCreatorAsync(store, householdId, userId);
@@ -72,7 +76,7 @@ public sealed class EmailInviteService(
         );
     }
 
-    public Task<EmailInviteView> ResendAsync(
+    public async Task<EmailInviteView> ResendAsync(
         string householdId,
         string userId,
         string inviteId,
@@ -81,7 +85,8 @@ public sealed class EmailInviteService(
     )
     {
         RequireEnabled();
-        return households.WriteAsync(
+        await verifiedEmail.EnsureAsync(userId, cancellationToken);
+        return await households.WriteAsync(
             async store =>
             {
                 await HouseholdService.RequireCreatorAsync(store, householdId, userId);

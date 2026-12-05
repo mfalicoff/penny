@@ -55,6 +55,7 @@ public sealed class AuthController(
                 fields[1],
                 fields[2],
                 MailLocales.From(Request.Headers.AcceptLanguage),
+                AuthRateLimit.ClientKey(HttpContext.Connection.RemoteIpAddress),
                 cancellationToken
             );
         });

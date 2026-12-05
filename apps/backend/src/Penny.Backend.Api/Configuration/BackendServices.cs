@@ -14,6 +14,8 @@ using Penny.Backend.Api.InboundMail;
 using Penny.Backend.Api.Mail;
 using Penny.Backend.Api.Middleware;
 using Penny.Backend.Api.Push;
+using Penny.Backend.Api.Quotas;
+using Penny.Backend.Api.RateLimits;
 using Penny.Backend.Api.Rates;
 using Penny.Backend.Api.Receipts;
 using Penny.Backend.Api.Search;
@@ -33,6 +35,7 @@ using Penny.Backend.Application.Mail;
 using Penny.Backend.Application.Profiles;
 using Penny.Backend.Application.Purchases;
 using Penny.Backend.Application.Push;
+using Penny.Backend.Application.Quotas;
 using Penny.Backend.Application.Rates;
 using Penny.Backend.Application.Receipts;
 using Penny.Backend.Application.Search;
@@ -115,6 +118,12 @@ public static class BackendServices
         );
         builder.Services.AddOpenApi();
         builder.Services.AddLedgerResponseCompression();
+        // Per-account quotas and usage (MAZ-147). The gauges refresh only while telemetry is on.
+        builder.Services.AddSingleton(QuotaOptions.Read(configuration));
+        builder.Services.AddSingleton<IUsageRepository, PostgresUsageRepository>();
+        builder.Services.AddSingleton<UsageService>();
+        if (TelemetryOptions.Read(configuration).Enabled)
+            builder.Services.AddHostedService<UsageMetricsWorker>();
         AddAuthServices(builder.Services, AuthOptions.Read(configuration), configuration);
         AddLedgerServices(builder.Services, configuration);
         builder.Services.AddSingleton<IHouseholdRepository, PostgresHouseholdRepository>();
@@ -584,7 +593,19 @@ public static class BackendServices
     )
     {
         services.AddSingleton(auth);
-        services.AddSingleton(new RegistrationPolicy(auth.AllowRegistration));
+        services.AddSingleton(
+            new RegistrationPolicy(
+                auth.AllowRegistration,
+                auth.RequireVerifiedEmail,
+                auth.NewAccountsPerDay == 0 ? null : auth.NewAccountsPerDay,
+                auth.RegistrationsPerClientPerDay == 0 ? null : auth.RegistrationsPerClientPerDay
+            )
+        );
+        // Every rate limit and the sign-up limits count in PostgreSQL (MAZ-147).
+        services.AddSingleton<IRateLimitStore, PostgresRateLimitStore>();
+        services.AddHostedService<RateLimitCleanupWorker>();
+        services.AddSingleton<SignUpLimiter>();
+        services.AddSingleton<VerifiedEmailRequirement>();
         services.AddSingleton<IPasswordHasher>(_ => new IdentityPasswordHasher());
         services.AddSingleton<IAccountRepository, PostgresAccountRepository>();
         services.AddSingleton<ISessionRepository, PostgresSessionRepository>();

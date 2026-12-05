@@ -15,6 +15,8 @@ public struct APIErrorCode: RawRepresentable, Hashable, Sendable, Codable, Custo
     public static let accountUnsettled = APIErrorCode(rawValue: "account.unsettled")
     public static let accountWrongPassword = APIErrorCode(rawValue: "account.wrong_password")
     public static let authDuplicateEmail = APIErrorCode(rawValue: "auth.duplicate_email")
+    /// Contract 2.10.0 (MAZ-147): the server requires a verified email for this action.
+    public static let authEmailUnverified = APIErrorCode(rawValue: "auth.email_unverified")
     public static let authEmailInUse = APIErrorCode(rawValue: "auth.email_in_use")
     public static let authEmailManaged = APIErrorCode(rawValue: "auth.email_managed")
     public static let authInvalidCredentials = APIErrorCode(rawValue: "auth.invalid_credentials")
@@ -109,11 +111,17 @@ public struct APIErrorCode: RawRepresentable, Hashable, Sendable, Codable, Custo
     public static let purchaseInboxInvalidResolution = APIErrorCode(rawValue: "purchase_inbox.invalid_resolution")
     public static let purchaseInboxNotFound = APIErrorCode(rawValue: "purchase_inbox.not_found")
     public static let pushInvalidDevice = APIErrorCode(rawValue: "push.invalid_device")
+    /// Contract 2.10.0 (MAZ-147): a receipt upload over the account's storage quota.
+    public static let quotaReceiptStorage = APIErrorCode(rawValue: "quota.receipt_storage")
     public static let rateLimitAuth = APIErrorCode(rawValue: "rate_limit.auth")
     /// Contract 2.4.0: `GET /api/rates` with an unknown base or a bad date.
     public static let ratesInvalidRequest = APIErrorCode(rawValue: "rates.invalid_request")
     public static let rateLimitInboundMail = APIErrorCode(rawValue: "rate_limit.inbound_mail")
     public static let rateLimitInvite = APIErrorCode(rawValue: "rate_limit.invite")
+    /// Contract 2.10.0 (MAZ-147): the server's daily cap on new accounts.
+    public static let rateLimitNewAccounts = APIErrorCode(rawValue: "rate_limit.new_accounts")
+    /// Contract 2.10.0 (MAZ-147): too many sign-ups from this network today.
+    public static let rateLimitRegistration = APIErrorCode(rawValue: "rate_limit.registration")
     public static let rateLimitSearch = APIErrorCode(rawValue: "rate_limit.search")
     public static let rateLimitTelemetry = APIErrorCode(rawValue: "rate_limit.telemetry")
     public static let receiptChanged = APIErrorCode(rawValue: "receipt.changed")
@@ -166,6 +174,7 @@ public struct APIErrorCode: RawRepresentable, Hashable, Sendable, Codable, Custo
         .accountUnsettled,
         .accountWrongPassword,
         .authDuplicateEmail,
+        .authEmailUnverified,
         .authEmailInUse,
         .authEmailManaged,
         .authInvalidCredentials,
@@ -259,10 +268,13 @@ public struct APIErrorCode: RawRepresentable, Hashable, Sendable, Codable, Custo
         .purchaseInboxInvalidResolution,
         .purchaseInboxNotFound,
         .pushInvalidDevice,
+        .quotaReceiptStorage,
         .rateLimitAuth,
         .ratesInvalidRequest,
         .rateLimitInboundMail,
         .rateLimitInvite,
+        .rateLimitNewAccounts,
+        .rateLimitRegistration,
         .rateLimitSearch,
         .rateLimitTelemetry,
         .receiptChanged,

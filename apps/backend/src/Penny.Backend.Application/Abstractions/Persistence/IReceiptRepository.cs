@@ -20,11 +20,14 @@ public interface IReceiptRepository
 
     // Encrypts and writes the file, then commits its metadata row, so a row never
     // lacks its file. A rejected insert removes the file; an ambiguous failure may
-    // leave an unreferenced file for `receipts-sweep`.
-    Task CreateAsync(
+    // leave an unreferenced file for `receipts-sweep`. With `storageLimitBytes` set
+    // (MAZ-147), returns false and stores nothing when the owner's receipts plus this
+    // one would exceed it.
+    Task<bool> CreateAsync(
         string userId,
         StoredReceipt receipt,
         DateTimeOffset createdAt,
+        long? storageLimitBytes,
         CancellationToken cancellationToken
     );
 

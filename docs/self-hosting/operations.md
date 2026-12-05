@@ -78,7 +78,11 @@ Export runs in the background, in batches. A slow, failing or unreachable collec
   | Metric | Attributes | Meaning |
   | --- | --- | --- |
   | `penny.auth.sign_ins` | `penny.auth.method` (`password`, `oidc`, `registration`), `penny.outcome` (`success`, `failure`), and on failure `error.type` (`invalid`, `unauthorized`, `forbidden`, `not_found`, `conflict`, `error`) | Sign-in attempts |
-  | `penny.rate_limit.rejections` | `penny.rate_limit.policy` (`auth`, `invites`, `search`) | Requests refused with 429 |
+  | `penny.rate_limit.rejections` | `penny.rate_limit.policy` (`auth`, `invites`, `search`, `client-telemetry`, `inbound-mail-recipients`, and since MAZ-147 `registrations` and `new-accounts`) | Requests refused with 429 |
+  | `penny.rate_limit.store_errors` | `penny.rate_limit.policy` | Requests let through because the shared rate-limit store (PostgreSQL) could not be reached (MAZ-147) |
+  | `penny.quota.refusals` | `penny.usage.resource` (`receipt_storage`) | Receipt uploads and emailed receipts refused for the account's storage quota (MAZ-147) |
+  | `penny.usage.amount`, `penny.usage.accounts`, `penny.usage.at_quota` (gauges) | `penny.usage.resource` (`receipt_storage`, `ocr`, `embeddings`) | Server-wide usage: receipt bytes, this month's OCR jobs and embeddings, accounts, and accounts at each quota; refreshed every five minutes while telemetry is on ([quotas](quotas.md#seeing-usage)) |
+  | `penny.usage.top` (gauge) | `penny.usage.resource`, `penny.usage.rank` (`1`–`10`) | The ten largest accounts' usage by rank, never their ids |
   | `penny.ledger.conflicts` | none | `PUT /api/ledger` refused with 409 (stale revision) |
   | `penny.household.joins` | `penny.outcome`, and on failure `error.type` | Invite-code joins |
   | `penny.job.lag` (seconds, histogram) | `penny.job` (`push.delivery`, `search.embedding`, `recurrence`) | Time from when work became due (push message created, embedding owed, start of the occurrence's UTC day) to when a worker claimed it |
@@ -198,6 +202,8 @@ penny exec api dotnet Penny.Backend.Api.dll search-rebuild
 MAZ-125 makes the text of receipts searchable: search finds an entry or shared expense by what is printed on its receipt (a store name, an item), by substring, typo and meaning ([search](../reference/search.md#receipt-text-maz-125)).
 
 **Everything runs on this server.** Receipts are never sent to a third-party service. PDFs with an embedded text layer are read directly by poppler's `pdftotext`; photos (JPEG, PNG, GIF, WebP) are decoded by libvips and scanned PDF pages (fewer than 40 letters or digits of embedded text) are rendered by `pdftoppm`, then read by Tesseract. Each program runs as a short-lived child process fed through standard input and read from standard output, so the decrypted receipt exists only in the API's memory (its buffers, and every engine output buffer, are zeroed after use) and never on disk. HEIC/HEIF photos are not readable by Tesseract's image library and are marked `unsupported`.
+
+**Per-account quota (MAZ-147).** Each claimed attempt counts as one OCR job for the receipt owner's UTC month. With `Quotas__OcrJobsPerMonth` set, an account that reached it keeps its receipts `pending` until the next month, without holding up anyone else's ([quotas](quotas.md)). `receipts-ocr` is not limited.
 
 **Any file is read with bounded memory and CPU.** A file's size says nothing about its pixels: a 400-byte PDF can declare a 100-inch page and a 1 MB PNG 30000 × 30000 pixels, which rendered or decoded in full need gigabytes (measured: `pdftoppm -r 300` on such a page took 36 s and 1.78 GB, Tesseract on the bitmap 2.7 GB). Nothing is ever decoded at full size:
 

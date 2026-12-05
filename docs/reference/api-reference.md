@@ -38,7 +38,8 @@ Shared expense/rule edits and deletes carry the entity revision; creation begins
 - **Emailed receipts (MAZ-184, in progress).** `getApiReceiptEmail`, `postApiReceiptEmail` (create or rotate), `patchApiReceiptEmail` (`extend`, `allowedSenders`) and `deleteApiReceiptEmail` manage one live private address per user; GET reports `enabled: false` when `InboundMail__Enabled` is off, and the other operations then answer 404. `postApiInboundMail` and `getApiInboundMailRecipients` are for the Cloudflare Email Worker only: no session, an HMAC signature (`webhookSignature`), not routed by the public web proxy. `getApiReceiptInbox` lists the owner-only receipt inbox (newest first, `status=to_attach|attached`, `before` cursor); `deleteApiReceiptInboxId` discards an item and `postApiReceiptInboxIdDone` finishes a partly attached one, both deleting only files nothing links. Attaching uses the normal entry and shared expense saves with the file's `receiptId`; those saves keep the item's status in step. See [emailed receipts](../plans/email-receipts.md).
 - **Push devices (MAZ-61).** `postApiPushDevices` and `deleteApiPushDevices` register APNs device tokens (`provider: "apns"`, `environment` `sandbox` or `production`); a PostgreSQL-leased worker delivers. See [push](push.md).
 - **Search v1 (MAZ-121).** Authenticated `POST /api/v1/search/transactions` over personal entries and visible shared expenses: accent- and case-insensitive substring, typo-tolerant and meaning-based (on-server embedding) matching, relevance or date/amount sorting, authorization before count/page, keyset cursors and explicit local pending/offline scope. See [search](search.md).
-- **Exchange rates (MAZ-151).** Authenticated `GET /api/rates?base=CAD&date=YYYY-MM-DD` (`getApiRates`, schema `ExchangeRates`) answers the cached European Central Bank reference rates for a date in a base currency (`private, max-age=3600`); `400 Invalid exchange rate request.` (`rates.invalid_request`) for an unknown base or an invalid date. `enabled: false` with no rates when the operator turned fetching off. See [exchange rates](exchange-rates.md).
+- **Usage and quotas (MAZ-147).** Authenticated `GET /api/usage` (`getApiUsage`, schema `Usage`, contract 2.10.0): the account's receipt storage and this UTC month's OCR jobs and embeddings, each `{used, limit}` with `limit: null` when the server sets no quota, and `resetsAt`. See [quotas](#quotas-and-sign-up-limits) below.
+- **Exchange rates (MAZ-151). Authenticated `GET /api/rates?base=CAD&date=YYYY-MM-DD` (`getApiRates`, schema `ExchangeRates`) answers the cached European Central Bank reference rates for a date in a base currency (`private, max-age=3600`); `400 Invalid exchange rate request.` (`rates.invalid_request`) for an unknown base or an invalid date. `enabled: false` with no rates when the operator turned fetching off. See [exchange rates](exchange-rates.md).
 
 ## Participant count
 
@@ -119,6 +120,17 @@ Contract 2.7.0 (MAZ-151 phase 3).
 - The entries CSV (`GET /api/export/entries`, `entries.csv` in the full export) writes each amount with its currency's decimals (`1240` yen, `12.345` dinars, before always two), and fills `Original amount`, `Original currency` and `Exchange rate` for a shared expense paid in another currency than its household's too (the rate is household units per unit paid).
 - The server replaces the provisional rate of a shared expense with the published one once the rates worker has a publication for its date ([shared expenses](shared-expenses.md#provisional-rates)): `rate`, `rateStatus` (`published`), `rateDate`, `totalCents` and the splits change and the revision goes up, with an `expense.rate_published` audit event. Clients refresh the expense like any other change; a stale edit gets the usual `409 expense.changed`.
 
+## Quotas and sign-up limits
+
+Contract 2.10.0 (MAZ-147). Operators: [quotas and limits](../self-hosting/quotas.md). Every control is off by default, so a client sees these answers only from a server that turned them on.
+
+- `GET /api/usage` answers the signed-in account's `Usage`. Show it where storage or OCR is explained; an older server answers `404 API route not found.`
+- `POST /api/receipts` may answer `403 Your receipt storage is full. Remove receipts you no longer need, then try again.` (`quota.receipt_storage`). Nothing was stored; keep the pending receipt and let the person remove others.
+- Receipt text and meaning-search embeddings past a monthly quota wait for the next month. Nothing fails: the receipt is stored and attached, its text arrives later.
+- With `Auth__RequireVerifiedEmail` on a server that sends email, `POST /api/receipts`, `POST /api/receipt-email` and the invitation email operations answer `403 Verify your email address first. Open the link we sent you, or send a new one from Settings.` (`auth.email_unverified`) until the account's email is verified. Offer the existing Resend link.
+- `POST /api/auth/register` may answer `429` with `Retry-After`: `rate_limit.registration` (too many sign-ups from this network today) or `rate_limit.new_accounts` (the server's daily cap, also on a first sign-in with a provider). Both lift at the next UTC day.
+- Every rate limit is shared by all of the server's API processes; the answers are unchanged.
+
 ## Recurring rules in another currency
 
 Contract 2.8.0 (MAZ-151). Rules: [ledger](ledger.md#entries-in-several-currencies).
@@ -146,6 +158,7 @@ Messages ending in "…" are shortened here; `<household>` is the household's na
 | `account.unsettled` | 409 | Settle every monthly balance in <household> before you delete your account. |
 | `account.wrong_password` | 400 | Your password is incorrect. |
 | `auth.duplicate_email` | 409 | An account with this email already exists. Please sign in. |
+| `auth.email_unverified` | 403 | Verify your email address first. Open the link we sent you, or send a new one from Settings. |
 | `auth.email_in_use` | 409 | Another account already uses this email. |
 | `auth.email_managed` | 403 | Your sign-in provider manages your email. Change it with your provider. |
 | `auth.invalid_credentials` | 401 | Email or password is incorrect. |
@@ -232,9 +245,12 @@ Messages ending in "…" are shortened here; `<household>` is the household's na
 | `profile.picture_not_found` | 404 | Picture not found. |
 | `profile.unreadable_picture` | 400 | Penny couldn't read this picture. Choose another one. |
 | `push.invalid_device` | 400 | Invalid push device. |
+| `quota.receipt_storage` | 403 | Your receipt storage is full. Remove receipts you no longer need, then try again. |
 | `rate_limit.auth` | 429 | Too many attempts. Please try again in 15 minutes. |
 | `rate_limit.inbound_mail` | 429 | Too many recipient list requests. Try again later. |
 | `rate_limit.invite` | 429 | Too many invite attempts. Try again later. |
+| `rate_limit.new_accounts` | 429 | This server isn't accepting new accounts right now. Try again tomorrow. |
+| `rate_limit.registration` | 429 | Too many new accounts from this network today. Try again tomorrow. |
 | `rate_limit.search` | 429 | Too many searches. Try again in a minute. |
 | `rate_limit.telemetry` | 429 | Too many telemetry reports. Try again later. |
 | `receipt.changed` | 409 | A receipt changed while you were saving. Reload and try again. |

@@ -15,6 +15,7 @@ public sealed class AuthService(
     RegistrationPolicy policy,
     ProfileService profiles,
     EmailVerificationService verification,
+    SignUpLimiter signUps,
     TimeProvider clock
 )
 {
@@ -39,11 +40,14 @@ public sealed class AuthService(
     public const string NoPassword =
         "Your account signs in with your sign-in provider, so it has no password to change.";
 
+    // `clientKey` is the client's address group for the per-client sign-up limit
+    // (MAZ-147), or null where it doesn't apply (test controls).
     public async Task<IssuedSession> RegisterAsync(
         string? email,
         string? password,
         string? displayName,
         string locale,
+        string? clientKey,
         CancellationToken cancellationToken
     )
     {
@@ -74,6 +78,7 @@ public sealed class AuthService(
                 ErrorCodes.AuthDuplicateEmail,
                 DuplicateEmail
             );
+        await signUps.EnsureAsync(clientKey, cancellationToken);
         var userId = SessionTokens.NewId();
         var hash = passwords.Hash(credentials.Password);
         // Another registration may commit while the password is hashed.
@@ -169,6 +174,8 @@ public sealed class AuthService(
                 ErrorCodes.AuthOidcEmailInUse,
                 OidcEmailInUse
             );
+        // The server-wide cap on new accounts (MAZ-147); the provider verified the email.
+        await signUps.EnsureAsync(null, cancellationToken);
         var userId = SessionTokens.NewId();
         // OIDC-only accounts have an empty password, which never verifies.
         // The provider said the email is verified (MAZ-172).
