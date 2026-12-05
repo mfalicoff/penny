@@ -367,6 +367,23 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `ipad-ask-unchecked` | `CardCaptureTests` | The stand-in model adds a figure no tool gave: Penny leaves it out with the note; the guardrail is unit-tested (AskGuardrailTests, AskOpenEndedTests) (MAZ-298) | Covered |
 | `ipad-ask-out-of-scope` | `CardCaptureTests`, `AskJourneyTests` | Investing advice refused in Penny's words, with Try instead and Search for “ETF” (MAZ-298) | Covered |
 | `ipad-ask-siri-open` | — | The Ask Penny snippet is system UI XCUITest can't drive; the open-ended answer, its guardrail and Based on are unit-tested (AskOpenEndedTests, AskGuardrailTests) | Device-only (checklist) |
+| `iphone-welcome-local` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-settings-local` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-shared-local` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-backup` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-backup-share` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-restore-confirm` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-restore-done` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-restore-failed` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-move-cloud` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-move-progress` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-move-paused` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-move-existing` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-move-done` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `ipad-welcome-local` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `ipad-settings-local` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `ipad-restore-confirm` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `ipad-move-progress` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 

@@ -1,0 +1,87 @@
+<!-- @dsCard group="iPad" name="Move to Penny Cloud · moving" viewport="1290x914" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPad · Moving your ledger</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/ipad.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: icloud.and.arrow.up (moving to the cloud), iphone (this iPhone, the local ledger), checkmark.shield (nothing lost, nothing twice), archivebox (a backup), cloud (Penny Cloud); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"cloud-upload":"<path d=\"M320 367.79h76c55 0 100-29.21 100-83.6s-53-81.47-96-83.6c-8.89-85.06-71-136.8-144-136.8-69 0-113.44 45.79-128 91.2-60 5.7-112 43.88-112 106.4s54 106.4 120 106.4h56\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 255.79l-64-64-64 64M256 448.21V207.79\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","phone-portrait":"<rect x=\"128\" y=\"32\" width=\"256\" height=\"448\" rx=\"48\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M220 80h72\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","shield-checkmark":"<path d=\"M463.1 112.37C373.68 96.33 336.71 84.45 256 48c-80.71 36.45-117.68 48.33-207.1 64.37C32.7 369.13 240.58 457.79 256 464c15.42-6.21 223.3-94.87 207.1-351.63z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><polyline points=\"336 176 225.2 304 176 255.8\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","archive":"<path d=\"M80 152v256a40 40 0 0040 40h272a40 40 0 0040-40V152\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><rect x=\"48\" y=\"80\" width=\"416\" height=\"72\" rx=\"28\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 240l-64 64-64-64M256 300V208\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","cloud":"<path d=\"M400 240c-8.89-89.54-71-144-144-144-69 0-113.44 48.2-128 96-60 6-112 43.59-112 112 0 66 54 112 120 112h260c55 0 100-27.44 100-88 0-59.82-53-85.76-96-88z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .behind { position: absolute; border: 0; width: 1290px; height: 914px; left: -40px; top: -40px; pointer-events: none; }
+  .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 50; }
+  .fsheet { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 620px; height: 690px; border-radius: 38px; background: var(--bg); z-index: 60; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.25); }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 0; height: 66px; }
+  .bar h2 { font-size: 17px; font-weight: 600; }
+  .bar .sp { width: 44px; }
+  .gh { padding: 18px 32px 7px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; display: flex; justify-content: space-between; }
+  .gf { padding: 7px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .gf a { color: var(--tint-text); font-weight: 600; }
+  .glist { background: var(--surface); border-radius: 22px; margin: 0 16px; overflow: hidden; }
+  .sr { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 16px; position: relative; font-size: 17px; }
+  .sr + .sr::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid var(--separator); }
+  .sr.noi + .sr::before, .sr.noi::before { left: 16px; }
+  .si { width: 30px; height: 30px; border-radius: 8px; background: var(--fill); display: grid; place-items: center; color: var(--label); flex: none; }
+  .si [data-i] { width: 18px; height: 18px; --sw: 40px; }
+  .si.tint { background: var(--tint); color: #fff; }
+  .sr .tx { flex: 1; min-width: 0; } .sr .tx small { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; }
+  .sr .v { margin-left: auto; color: var(--label-2); display: flex; align-items: center; gap: 6px; font-size: 16px; white-space: nowrap; }
+  .sr .v [data-i] { width: 15px; height: 15px; }
+  .sr .act { color: var(--tint-text); font-weight: 500; }
+  .sw { width: 51px; height: 31px; border-radius: 16px; background: var(--fill); position: relative; flex: none; margin-left: auto; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .sw.on { background: var(--tint); } .sw.on::after { left: 22px; }
+  .danger { color: var(--danger); }
+  .stat { margin: 14px 16px 0; background: var(--surface); border-radius: 22px; padding: 16px; }
+  .stat .row1 { display: flex; align-items: center; gap: 14px; }
+  .stat .tile { width: 48px; height: 48px; border-radius: 14px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .stat .tile [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .stat .tile.gray { background: var(--fill); color: var(--label-2); }
+  .stat b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .stat span { display: block; font-size: 13px; color: var(--label-2); margin-top: 2px; line-height: 1.35; }
+  .pb { height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; background: var(--fill); color: var(--label); }
+  .pb [data-i] { width: 19px; height: 19px; --sw: 44px; }
+  .pb.primary { background: var(--tint); color: #fff; }
+  .pb.red { background: var(--danger); color: #fff; }
+  .pb.plain { background: none; color: var(--tint-text); }
+  .stat .pb { margin-top: 14px; }
+  .note { display: flex; gap: 10px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--fill); font-size: 14px; line-height: 1.4; }
+  .note [data-i] { width: 20px; height: 20px; color: var(--label-2); flex: none; margin-top: 1px; }
+  .steps .sr .v.ok { color: var(--tint); } .steps .sr .v.ok [data-i] { width: 20px; height: 20px; --sw: 48px; }
+  .steps .sr .v.wait { color: var(--label-3); }
+  .spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--fill); border-top-color: var(--tint); flex: none; }
+  .spin.still { border-top-color: var(--label-3); }
+  .bigbar { height: 8px; border-radius: 4px; background: var(--fill); overflow: hidden; margin-top: 14px; }
+  .bigbar i { display: block; height: 100%; background: var(--tint); border-radius: 4px; }
+  .bigbar.paused i { background: var(--label-3); }
+  .pct { display: flex; justify-content: space-between; font-size: 13px; color: var(--label-2); margin-top: 6px; }
+  .hero { text-align: center; padding: 26px 28px 0; }
+  .hero .tile { width: 64px; height: 64px; border-radius: 19px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; margin: 0 auto; }
+  .hero .tile [data-i] { width: 34px; height: 34px; --sw: 34px; }
+  .hero .tile.ok { background: color-mix(in srgb, var(--income) 16%, transparent); color: var(--income); }
+  .hero .tile.gray { background: var(--fill); color: var(--label-2); }
+  .hero h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 14px; line-height: 1.15; }
+  .hero p { font-size: 15px; color: var(--label-2); line-height: 1.4; margin-top: 6px; }
+  .foot { position: absolute; left: 16px; right: 16px; bottom: 28px; display: flex; flex-direction: column; gap: 8px; }
+</style></head>
+<body class="canvas">
+<div class="ipad">
+  <div class="status"><span>9:41  Mon Nov 9</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+<iframe class="behind" src="settings-local.html" scrolling="no"></iframe>
+  <div class="scrim"></div>
+  <div class="fsheet">
+    <div class="hero" style="padding-top:40px"><div class="tile"><i data-i="cloud-upload"></i></div><h1>Moving your ledger</h1><p>to max@example.com on Penny Cloud</p></div>
+    <div class="stat">
+      <div class="bigbar"><i style="width:72%"></i></div>
+      <div class="pct"><span>72%</span><span>About 1 minute left</span></div>
+    </div>
+    <div class="glist steps" style="margin-top:14px">
+      <div class="sr"><div class="si"><i data-i="list"></i></div><div class="tx">Entries and splits<small>412 of 412</small></div><span class="v ok"><i data-i="checkmark"></i></span></div>
+      <div class="sr"><div class="si"><i data-i="pricetag"></i></div><div class="tx">Categories and accounts</div><span class="v ok"><i data-i="checkmark"></i></span></div>
+      <div class="sr"><div class="si"><i data-i="repeat"></i></div><div class="tx">Recurring rules<small>6, with no repeated occurrences</small></div><span class="v ok"><i data-i="checkmark"></i></span></div>
+      <div class="sr"><div class="si"><i data-i="airplane"></i></div><div class="tx">Trips</div><span class="v ok"><i data-i="checkmark"></i></span></div>
+      <div class="sr"><div class="si"><i data-i="receipt"></i></div><div class="tx">Receipts<small>23 of 37</small></div><span class="v"><span class="spin"></span></span></div>
+      <div class="sr"><div class="si"><i data-i="cloud"></i></div><div class="tx">Switch this iPad to sync</div><span class="v wait">Next</span></div>
+    </div>
+    <div class="gf">You can leave Penny. If it closes, the move picks up where it stopped, and nothing is uploaded twice.</div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>
