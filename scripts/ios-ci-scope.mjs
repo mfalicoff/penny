@@ -11,6 +11,9 @@ import { pathToFileURL } from "node:url";
 //   this workflow.
 // - stack: the XCUITest smoke job, which also starts the real API (apps/backend), the test
 //   environment (scripts/test-env) and PostgreSQL from the Nix flake.
+// - coverage: on a push to master that changes the app's inputs, one iPhone simulator test run
+//   whose coverage SonarQube Cloud reads for master (MAZ-300). Pull requests get theirs from the
+//   Swift job, which runs anyway.
 //
 // Renovate's backend dependency updates don't run the smoke job: backend.yml's full-stack
 // suite covers the API they change. Release Please's branch only bumps versions and the
@@ -31,13 +34,13 @@ function isBackendInput(file) {
   return file.startsWith("apps/backend/") && !file.startsWith("apps/backend/tests/") && !file.endsWith(".md");
 }
 
-// files: paths the pull request changes. headRef: its branch. event: the event name, which in
+// files: paths the pull request (or the push) changes. headRef: its branch. event: the event name, which in
 // a called workflow (ios-testflight.yml) is the caller's.
 /** @param {{ event: string, headRef?: string, files?: string[] }} change */
 export function iosJobs({ event, headRef = "", files = [] }) {
-  if (event === "push") return { app: false, stack: false };
-  if (event !== "pull_request") return { app: true, stack: true };
-  if (headRef.startsWith("release-please--")) return { app: false, stack: false };
+  if (event === "push") return { app: false, stack: false, coverage: files.some(isAppInput) };
+  if (event !== "pull_request") return { app: true, stack: true, coverage: false };
+  if (headRef.startsWith("release-please--")) return { app: false, stack: false, coverage: false };
 
   const renovate = headRef.startsWith("renovate/");
   const app = files.some(isAppInput);
@@ -47,17 +50,17 @@ export function iosJobs({ event, headRef = "", files = [] }) {
       (file) =>
         stackFiles.includes(file) || file.startsWith("scripts/test-env/") || (!renovate && isBackendInput(file)),
     );
-  return { app, stack };
+  return { app, stack, coverage: false };
 }
 
 // CI: the changed paths on stdin (one per line), the event and branch through the environment.
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const event = process.env.EVENT_NAME ?? "";
-  const files = event === "pull_request" ? readFileSync(0, "utf8").split("\n").filter(Boolean) : [];
+  const files = event === "pull_request" || event === "push" ? readFileSync(0, "utf8").split("\n").filter(Boolean) : [];
   const jobs = iosJobs({ event, headRef: process.env.HEAD_REF ?? "", files });
   console.log(`${event} ${process.env.HEAD_REF ?? ""}: ${files.length} changed files`);
-  console.log(`app jobs: ${jobs.app}, full-stack smoke: ${jobs.stack}`);
+  console.log(`app jobs: ${jobs.app}, full-stack smoke: ${jobs.stack}, master coverage: ${jobs.coverage}`);
   if (process.env.GITHUB_OUTPUT) {
-    appendFileSync(process.env.GITHUB_OUTPUT, `app=${jobs.app}\nstack=${jobs.stack}\n`);
+    appendFileSync(process.env.GITHUB_OUTPUT, `app=${jobs.app}\nstack=${jobs.stack}\ncoverage=${jobs.coverage}\n`);
   }
 }

@@ -5,7 +5,8 @@ name: iOS checks
 # needs (scripts/ios-ci-scope.mjs, MAZ-201): macOS runners are scarce, so a backend-only change
 # runs only the full-stack smoke job, and Renovate's backend updates and Release Please's branch
 # run none. A skipped job reports "skipped", which branch rules count as passing. The TestFlight
-# release and manual runs always run every job.
+# release and manual runs always run every job. The iPhone tests also export their code coverage
+# for SonarQube Cloud (sonar.yml, MAZ-300).
 on:
   pull_request:
     paths:
@@ -23,9 +24,10 @@ on:
       - scripts/test-env/**
       - flake.nix
       - flake.lock
-  # On master only the Linux `search-model` job runs: it saves the search model to master's
-  # cache, which every pull request can restore. A pull request's own caches are visible only to
-  # that pull request, so before this each one downloaded the model again on macOS.
+  # On master the Linux `search-model` job saves the search model to master's cache, which every
+  # pull request can restore. A pull request's own caches are visible only to that pull request,
+  # so before this each one downloaded the model again on macOS. A push that changes the app's
+  # inputs also runs `coverage`, the iPhone tests whose coverage SonarQube Cloud reads for master.
   push:
     branches: [master]
   # The TestFlight release (ios-testflight.yml, MAZ-98) runs these same gates before archiving.
@@ -50,9 +52,11 @@ jobs:
     outputs:
       app: ${{ steps.scope.outputs.app }}
       stack: ${{ steps.scope.outputs.stack }}
+      coverage: ${{ steps.scope.outputs.coverage }}
     steps:
-      # The pull request's merge commit and its first parent (master), with trees but no file
-      # contents: enough for `git diff --name-only`.
+      # The pull request's merge commit (or the pushed commit) and its first parent, with trees
+      # but no file contents: enough for `git diff --name-only`. Pull requests are squash-merged,
+      # so a push to master is one commit.
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
@@ -69,7 +73,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
         run: |
-          if [ "$EVENT_NAME" = pull_request ]; then
+          if [ "$EVENT_NAME" = pull_request ] || [ "$EVENT_NAME" = push ]; then
             git diff --name-only HEAD^1 HEAD | node scripts/ios-ci-scope.mjs
           else
             node scripts/ios-ci-scope.mjs < /dev/null
@@ -137,6 +141,17 @@ jobs:
         run: apps/ios/scripts/ios.sh package-test
       - name: App and PennyKit tests on a clean ${{ matrix.label }} simulator
         run: apps/ios/scripts/ios.sh test
+      # SonarQube Cloud (sonar.yml) reads the newest ios-coverage artifact of this pull request.
+      - name: Code coverage for SonarQube Cloud
+        if: matrix.device == 'iphone'
+        run: apps/ios/scripts/ios.sh coverage
+      - name: Upload code coverage
+        if: matrix.device == 'iphone'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-coverage
+          path: test-results/coverage/ios/sonar.xml
+          if-no-files-found: error
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v7
@@ -144,6 +159,32 @@ jobs:
           name: ios-test-results-${{ matrix.device }}
           path: test-results/ios/
           if-no-files-found: warn
+
+  coverage:
+    # The Swift job doesn't run on master, so SonarQube Cloud's master analysis gets its iOS
+    # coverage from this job: the iPhone app and PennyKit tests of a push that changes the app's
+    # inputs (MAZ-300). sonar.yml runs again once this workflow finishes, with the new report.
+    name: iPhone tests with code coverage for SonarQube Cloud
+    needs: changes
+    if: needs.changes.outputs.coverage == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      PENNY_DEVICES: iphone
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: App and PennyKit tests on a clean iPhone simulator
+        run: apps/ios/scripts/ios.sh test
+      - name: Code coverage for SonarQube Cloud
+        run: apps/ios/scripts/ios.sh coverage
+      - name: Upload code coverage
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-coverage
+          path: test-results/coverage/ios/sonar.xml
+          if-no-files-found: error
 
   release:
     # Split from the job above (MAZ-163), which ran into its 60-minute limit with these steps:
