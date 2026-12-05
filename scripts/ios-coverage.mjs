@@ -52,7 +52,7 @@ const escapeXml = (text) =>
 /** @param {Map<string, Map<number, boolean>>} files */
 export function toGenericCoverage(files) {
   const out = ['<?xml version="1.0" encoding="UTF-8"?>', '<coverage version="1">'];
-  for (const file of [...files.keys()].sort()) {
+  for (const file of [...files.keys()].sort((a, b) => a.localeCompare(b))) {
     const lines = files.get(file) ?? new Map();
     if (lines.size === 0) continue;
     out.push(`  <file path="${escapeXml(file)}">`);
@@ -72,9 +72,10 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     process.exit(2);
   }
   const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+  // xcrun by its absolute path, so a writable directory on PATH can't stand in for it.
   const archives = bundles.map((bundle) =>
     JSON.parse(
-      execFileSync("xcrun", ["xccov", "view", "--archive", "--json", bundle], {
+      execFileSync("/usr/bin/xcrun", ["xccov", "view", "--archive", "--json", bundle], {
         encoding: "utf8",
         maxBuffer: 1 << 30,
       }),
