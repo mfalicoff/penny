@@ -1,0 +1,169 @@
+name: Code smells
+
+# SonarQube Cloud (sonarcloud.io) analysis: code smells, cognitive complexity, duplication,
+# bugs and security hotspots. One SonarQube project per app, each with its own quality gate on
+# new code, so a pull request is judged only on what it changes. Every app's settings are in its
+# sonar-project.properties, except the backend's, which SonarScanner for .NET takes on its begin
+# step below (it refuses a sonar-project.properties file).
+#
+# A pull request and a merge to master scan only the apps they change (`changes` job); a manual
+# run scans all of them. Without the SONAR_TOKEN secret (fork pull requests, or before the
+# project is set up) every scan is skipped and the jobs pass.
+on:
+  pull_request:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-smells-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Choose the apps to scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      web: ${{ steps.scope.outputs.web }}
+      site: ${{ steps.scope.outputs.site }}
+      email-worker: ${{ steps.scope.outputs.email-worker }}
+      scripts: ${{ steps.scope.outputs.scripts }}
+      ios: ${{ steps.scope.outputs.ios }}
+      backend: ${{ steps.scope.outputs.backend }}
+    steps:
+      # The commit and its first parent (master for a pull request's merge commit), with trees
+      # but no file contents: enough for `git diff --name-only`.
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: .github/workflows/code-smells.yml
+          sparse-checkout-cone-mode: false
+      - name: Changed files decide the apps
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          all=false
+          if [ "$EVENT_NAME" = workflow_dispatch ] || ! git rev-parse -q --verify HEAD^1 >/dev/null; then
+            all=true
+            changed=''
+          else
+            changed=$(git diff --name-only HEAD^1 HEAD)
+          fi
+          if printf '%s\n' "$changed" | grep -qx '.github/workflows/code-smells.yml'; then
+            all=true
+          fi
+          for app in web:apps/web/ site:apps/site/ email-worker:apps/email-worker/ scripts:scripts/ ios:apps/ios/ backend:apps/backend/; do
+            name=${app%%:*}
+            prefix=${app#*:}
+            if [ "$all" = true ] || printf '%s\n' "$changed" | grep -q "^$prefix"; then
+              echo "$name=true" >> "$GITHUB_OUTPUT"
+              echo "scan $name"
+            else
+              echo "$name=false" >> "$GITHUB_OUTPUT"
+            fi
+          done
+
+  # The TypeScript, JavaScript and Swift apps: the generic scanner reads the sources alone, no
+  # install or build (Swift included, so iOS runs on Linux without Xcode).
+  scan:
+    name: SonarQube ${{ matrix.app }}
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: web
+            dir: apps/web
+          - app: site
+            dir: apps/site
+          - app: email-worker
+            dir: apps/email-worker
+          - app: scripts
+            dir: scripts
+          - app: ios
+            dir: apps/ios
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # A job's `if` can't read the matrix, so an app this change doesn't touch skips its steps.
+      CHANGED: ${{ needs.changes.outputs[matrix.app] }}
+    steps:
+      - name: Skip without SONAR_TOKEN
+        if: env.CHANGED == 'true' && env.SONAR_TOKEN == ''
+        run: echo "::notice::SONAR_TOKEN is not set (a fork pull request, or SonarQube Cloud is not set up yet), so the ${{ matrix.app }} scan is skipped."
+      # Full history: SonarQube blames each line to tell new code from old.
+      - uses: actions/checkout@v7
+        if: env.CHANGED == 'true' && env.SONAR_TOKEN != ''
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Scan
+        if: env.CHANGED == 'true' && env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          projectBaseDir: ${{ matrix.dir }}
+
+  # C# needs SonarScanner for .NET around a build: begin, build, end.
+  backend:
+    name: SonarQube backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      NUGET_PACKAGES: ${{ github.workspace }}/.cache/backend/nuget
+    steps:
+      - name: Skip without SONAR_TOKEN
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::SONAR_TOKEN is not set (a fork pull request, or SonarQube Cloud is not set up yet), so the backend scan is skipped."
+      - uses: actions/checkout@v7
+        if: env.SONAR_TOKEN != ''
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v6
+        if: env.SONAR_TOKEN != ''
+        with:
+          global-json-file: apps/backend/global.json
+          cache: true
+          cache-dependency-path: |
+            apps/backend/src/**/packages.lock.json
+            apps/backend/tests/**/packages.lock.json
+            apps/backend/Directory.Packages.props
+            apps/backend/src/Penny.Backend.AppHost/Penny.Backend.AppHost.csproj
+      # dotnet-sonarscanner is pinned in apps/backend/.config/dotnet-tools.json.
+      - name: Restore pinned tools
+        if: env.SONAR_TOKEN != ''
+        run: bash apps/backend/dotnet.sh tool restore
+      - name: Restore locked packages
+        if: env.SONAR_TOKEN != ''
+        run: bash apps/backend/dotnet.sh restore Penny.Backend.slnx --locked-mode
+      # C# only (scanAll=false): the other apps have their own projects. EF Core migrations are
+      # generated. The test projects are recognised as tests from their project files.
+      - name: Begin analysis
+        if: env.SONAR_TOKEN != ''
+        run: >-
+          bash apps/backend/dotnet.sh sonarscanner begin
+          /o:mfalicoff
+          /k:mfalicoff_penny_backend
+          /n:"Penny backend"
+          /d:sonar.token="$SONAR_TOKEN"
+          /d:sonar.scanner.scanAll=false
+          '/d:sonar.exclusions=**/Migrations/**'
+      # The analysis build only: the Backend checks workflow enforces warnings as errors, and
+      # SonarQube's own analyzer warnings must not fail this build.
+      - name: Build
+        if: env.SONAR_TOKEN != ''
+        run: bash apps/backend/dotnet.sh build Penny.Backend.slnx --configuration Release --no-restore --no-incremental --disable-build-servers -p:TreatWarningsAsErrors=false
+      - name: End analysis
+        if: env.SONAR_TOKEN != ''
+        run: bash apps/backend/dotnet.sh sonarscanner end /d:sonar.token="$SONAR_TOKEN"
