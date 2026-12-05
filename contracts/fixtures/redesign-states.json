@@ -3757,6 +3757,193 @@
       "scenario": "searchable-household",
       "as": "alex",
       "view": "siri on iPad asks penny why I spent more this month, with Based on and Open in Penny"
+    },
+    {
+      "specimen": "iphone-welcome-local",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "first launch with no account: Start on this iPhone (a local ledger, no server), Sign in, Restore from a backup, and sample data"
+    },
+    {
+      "specimen": "iphone-settings-local",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "settings sheet in local-only mode: On this iPhone in place of the profile, Move to Penny Cloud, Your data with Backup and export, and no Server or Sign out"
+    },
+    {
+      "specimen": "iphone-shared-local",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "Shared tab in local-only mode: sharing needs Penny Cloud (households, shared trips, settle up) with Move to Penny Cloud, then personal splits and your own trips on this iPhone"
+    },
+    {
+      "specimen": "iphone-backup",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "backup and export: backed up today at 9:12 AM (412 entries, 37 receipts, 91.4 MB in iCloud Drive), Back up now, daily iCloud Drive backup keeping 7, save a backup file, CSV export, Restore from a backup"
+    },
+    {
+      "specimen": "iphone-backup-share",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "share sheet with Penny backup 2026-11-09.pennybackup (91.4 MB): AirDrop, Mail, Save to Files"
+    },
+    {
+      "specimen": "iphone-restore-confirm",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "restore over an existing ledger asks first: this iPhone now (412 entries) against the backup of Nov 2 (398 entries), Penny backs up first, Replace with backup or Cancel"
+    },
+    {
+      "specimen": "iphone-restore-done",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "restored from the Nov 2 backup: entries, categories and accounts, recurring rules, trips and receipts, the 2 recurring entries due since then added, and the ledger from before the restore kept as a backup"
+    },
+    {
+      "specimen": "iphone-restore-failed",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "a backup made with a newer Penny (3.8 on 3.6): nothing changed, Update Penny or Choose another backup"
+    },
+    {
+      "specimen": "iphone-move-cloud",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "move to Penny Cloud: what moves (412 entries and splits, 9 categories and 4 accounts, 6 recurring rules, 2 trips, 37 receipts), Create an account or I already have an account"
+    },
+    {
+      "specimen": "iphone-move-progress",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "moving the ledger to max@example.com: 72%, entries, categories and accounts, recurring rules and trips done, receipts 23 of 37, then switch to sync"
+    },
+    {
+      "specimen": "iphone-move-paused",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "the move paused offline at 72% with receipts 23 of 37: what's moved stays moved, Try now or Keep using Penny"
+    },
+    {
+      "specimen": "iphone-move-existing",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "the account already has 128 entries: add this iPhone's ledger to it (selected) or use another account"
+    },
+    {
+      "specimen": "iphone-move-done",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "the ledger is in Penny Cloud and this iPhone syncs with max@example.com: everything moved, start a household or share a trip, automatic backup off"
+    },
+    {
+      "specimen": "ipad-welcome-local",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "iPad first launch with no account: Start on this iPad, Sign in, Restore from a backup, and sample data"
+    },
+    {
+      "specimen": "ipad-settings-local",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "iPad Settings in local-only mode with Backup and export in the detail column, and the sidebar without households"
+    },
+    {
+      "specimen": "ipad-restore-confirm",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "iPad restore over an existing ledger asks first: this iPad now against the backup of Nov 2"
+    },
+    {
+      "specimen": "ipad-move-progress",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": null,
+      "client": "signed-out",
+      "view": "iPad moving the ledger to Penny Cloud as a form sheet over Settings: 72%, receipts 23 of 37"
     }
   ]
 }

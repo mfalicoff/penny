@@ -669,6 +669,42 @@ Open questions for the owner:
 
 **`iphone-ask-suggestions` and `ipad-ask-suggestions` are retired** (owner decision on MAZ-298, 2026-12-03). Their single Try asking list no longer describes Ask with the model: the open-ended suggestions cards (Ask anything above Quick answers) replace them. Without the model, the single list remains as `iphone-ask-unavailable` and `ipad-ask-unavailable` draw it. They are gone from the baseline, `redesign-states.json` and `visual-comparisons.json`.
 
+## Drafted cards: local-only mode, backup and moving to the cloud (MAZ-268, 2026-12-05)
+
+The free tier lets someone use Penny on one iPhone or iPad with no account and no server (local-only mode), back the ledger up to a file or iCloud Drive and restore it, and later move it into a Penny Cloud account. No card covered these screens, so these 17 cards (13 `iphone/`, 4 `ipad/`), light and dark, are **drafts for the owner's review**. They change no existing card. Every card is `not-built` on iOS (owned by the issues that build local-only mode, backup and restore, and the move) and `not-applicable` on the web, which always talks to a server. [Motion](motion.md#local-only-mode-backup-and-moving-to-the-cloud-maz-268) maps their moments to the existing tokens and haptics.
+
+The sample is Max on Monday, Nov 9 at 9:41 AM, CAD, with a local ledger of 412 entries, 9 categories, 4 accounts, 6 recurring rules, 2 trips and 37 receipts (86 MB). The last backup is today at 9:12 AM (91.4 MB, iCloud Drive › Penny); an older one is from Nov 2 (398 entries, 35 receipts). Every name and amount is made up.
+
+| State | Cards |
+| --- | --- |
+| **First launch.** Two choices on the welcome screen, after `iphone-sign-in`: **Use Penny on this iPhone** ("No account and no server…", **Start on this iPhone**, copper) and **Sign in or create an account** (sync, households and trips, **Sign in**, which opens the existing sign-in). **Restore from a backup** below, and the sample-data link and Privacy Policy as on sign-in. No server chip: choosing a server belongs to Sign in | `iphone-welcome-local`, `ipad-welcome-local` |
+| **Settings with no account.** "On this iPhone · No account · backed up today, 9:12 AM" in place of the profile; a **Move to Penny Cloud** row under it; Manage and Preferences unchanged; **Your data › Backup and export** in place of the Server group. No Sign out: there's nothing to sign out of. On iPad the sidebar's foot reads "This iPad · No account", Together is gone (Trips holds the personal trips), and Backup and export fills the detail column | `iphone-settings-local`, `ipad-settings-local` |
+| **Shared with no account.** The tab stays, so the app has the same four tabs in both modes. One card says sharing needs Penny Cloud (households, shared trips, settling up) with **Move to Penny Cloud**; under **On this iPhone**, personal splits and your own trips, which work without an account. Home, Activity, Insights and Trips are unchanged and aren't redrawn | `iphone-shared-local` |
+| **Backup and export.** The last backup with its size and place, **Back up now**; **Automatic**: Back up to iCloud Drive (once a day while charging), Keep the last 7; **Export**: Save a backup file (the share sheet), Export entries as CSV (no receipts); **Restore from a backup**. The footers say a backup isn't sync, and what a backup holds | `iphone-backup`, `ipad-settings-local` |
+| **Save a backup file.** The system share sheet with "Penny backup 2026-11-09.pennybackup", 91.4 MB: AirDrop, Mail, other apps, Save to Files | `iphone-backup-share` |
+| **Replace with a backup?** Restoring over a ledger asks first. The sheet compares the ledger on the device now (412 entries, changed today) with the backup (398 entries, made with Penny 3.6), says Penny backs up the device first, then **Replace with backup** (red) and Cancel. On iPad it's a centered alert over Settings | `iphone-restore-confirm`, `ipad-restore-confirm` |
+| **Restored.** "Your ledger is back", a checked count per kind (entries, categories and accounts, recurring rules, trips, receipts), the recurring entries that came due since the backup and were added, and where the ledger from before the restore was saved | `iphone-restore-done` |
+| **A backup from a newer Penny.** "This backup needs a newer Penny", with the two versions; "Nothing on this iPhone changed"; **Update Penny** and **Choose another backup**. A damaged file uses the same layout with "This file isn't a Penny backup" | `iphone-restore-failed` |
+| **Move to Penny Cloud.** "Your ledger becomes your account's ledger. Nothing is lost and nothing is added twice." Then what moves, with counts (receipts encrypted in cloud storage, recurring rules keep their next date), that Penny backs up first, and **Create an account** or **I already have an account**, which open the existing create-account and sign-in cards | `iphone-move-cloud` |
+| **Moving.** The account it moves to, a progress bar with the time left, one row per kind of data (done ones checked, receipts "23 of 37" with a spinner, "Switch this iPhone to sync" next), and "You can leave Penny…". On iPad a form sheet over Settings | `iphone-move-progress`, `ipad-move-progress` |
+| **Paused.** Offline at 72%: the gray cloud with a slash, "Waiting for a connection", the receipts row paused, "What's moved stays moved", **Try now** and **Keep using Penny**. Nothing in red: the connection dropped, the person did nothing wrong | `iphone-move-paused` |
+| **The account already has entries.** "max@example.com has 128 entries, from March to June 2025." Two choices: **Add this iPhone's ledger to it** (selected; both kept, same-name categories and accounts become one) or **Use another account**. Nothing on the device changes until the move starts, and the account's entries are never removed | `iphone-move-existing` |
+| **Moved.** "Your ledger is in Penny Cloud", "This iPhone now syncs with max@example.com", the checked counts, **Start a household**, and that automatic backup is now off | `iphone-move-done` |
+
+Behavior the cards propose:
+
+- **No network in local-only mode.** Nothing on these screens calls a server until the person taps Create an account or I already have an account. The Settings footer on iPad says so.
+- **A backup is one file** (`.pennybackup`, a versioned archive of the ledger and its receipts), never sync. Automatic backup writes it to the app's iCloud Drive folder once a day while charging and keeps the last 7; older ones are deleted. A backup from an older Penny always restores; one from a newer Penny is refused without changing anything.
+- **Restoring** always saves the current ledger as a backup first ("…, before restore"), then replaces it whole. Recurring rules then generate the occurrences due since the backup, as they would after the app was closed for that long.
+- **The move** backs up first, uploads each kind of data with stable ids so a retry or a resume never adds a second copy, and switches the device to sync only once everything is confirmed. Leaving or closing Penny pauses it; it resumes the next time Penny opens with a connection. Entries added during the move move too.
+- **Combining with an account that has entries** keeps every entry from both. Categories and accounts with the same name merge; recurring rules are kept as they are, so two rules for the same bill stay two rules for the person to review.
+
+Open questions for the owner:
+
+- **What to call the account.** The cards say "Penny Cloud". Should the move also offer a self-hosted server, as Sign in does?
+- **An account that already has entries:** combine, as drawn, or refuse and ask for an empty account?
+- **Automatic backup after the move:** off, as drawn, or kept on as a second copy?
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:

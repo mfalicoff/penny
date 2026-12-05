@@ -1,0 +1,45 @@
+<!-- @dsCard group="iPhone" name="Backup · replace with a backup?" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Replace with a backup</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: iphone (this iPhone, the local ledger), archivebox (a backup), checkmark.shield (nothing lost, nothing twice); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"phone-portrait":"<rect x=\"128\" y=\"32\" width=\"256\" height=\"448\" rx=\"48\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M220 80h72\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","archive":"<path d=\"M80 152v256a40 40 0 0040 40h272a40 40 0 0040-40V152\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><rect x=\"48\" y=\"80\" width=\"416\" height=\"72\" rx=\"28\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 240l-64 64-64-64M256 300V208\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","shield-checkmark":"<path d=\"M463.1 112.37C373.68 96.33 336.71 84.45 256 48c-80.71 36.45-117.68 48.33-207.1 64.37C32.7 369.13 240.58 457.79 256 464c15.42-6.21 223.3-94.87 207.1-351.63z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><polyline points=\"336 176 225.2 304 176 255.8\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .behind { position: absolute; border: 0; width: 482px; height: 954px; left: -40px; top: -40px; pointer-events: none; }
+  .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 30; }
+  .alert { position: absolute; left: 10px; right: 10px; bottom: 10px; border-radius: 40px; padding: 22px 18px 18px; z-index: 32; background: color-mix(in srgb, var(--surface) 94%, transparent); }
+  .alert h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; text-align: center; }
+  .alert > p { font-size: 14px; color: var(--label-2); line-height: 1.4; margin-top: 6px; text-align: center; }
+  .cmp { display: flex; flex-direction: column; gap: 0; margin-top: 16px; border-radius: 18px; background: var(--fill); overflow: hidden; }
+  .cmp > div { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .cmp > div + div { border-top: .5px solid var(--separator); }
+  .cmp .ci { width: 36px; height: 36px; border-radius: 11px; background: var(--surface); color: var(--label); display: grid; place-items: center; flex: none; }
+  .cmp .ci [data-i] { width: 20px; height: 20px; --sw: 36px; }
+  .cmp .tx { flex: 1; min-width: 0; }
+  .cmp b { display: block; font-size: 15px; font-weight: 600; } .cmp span { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; }
+  .cmp em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 600; color: var(--label-2); white-space: nowrap; }
+  .anote { display: flex; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--label-2); line-height: 1.4; padding: 0 4px; }
+  .anote [data-i] { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+  .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+  .b { height: 48px; border-radius: 24px; display: grid; place-items: center; font-size: 16px; font-weight: 600; background: var(--fill); color: var(--label); }
+  .b.red { background: var(--danger); color: #fff; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+<iframe class="behind" src="backup.html" scrolling="no"></iframe>
+  <div class="scrim"></div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="alert glass">
+    <h2>Replace this iPhone's ledger?</h2>
+    <p>Everything on this iPhone is replaced by the backup. Entries added since the backup won't be in it.</p>
+    <div class="cmp">
+      <div><div class="ci"><i data-i="phone-portrait"></i></div><div class="tx"><b>On this iPhone now</b><span>412 entries · 37 receipts · changed today, 9:30 AM</span></div></div>
+      <div><div class="ci"><i data-i="archive"></i></div><div class="tx"><b>Backup from Nov 2, 2026</b><span>398 entries · 35 receipts · 88.9 MB</span></div><em>Penny 3.6</em></div>
+    </div>
+    <div class="anote"><i data-i="shield-checkmark"></i><span>Penny backs up this iPhone first, so you can restore today's ledger if you change your mind.</span></div>
+    <div class="btns"><div class="b red">Replace with backup</div><div class="b">Cancel</div></div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>
