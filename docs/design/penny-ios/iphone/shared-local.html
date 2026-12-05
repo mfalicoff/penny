@@ -1,0 +1,57 @@
+<!-- @dsCard group="iPhone" name="Shared · no account" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Shared, no account</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: icloud.and.arrow.up (moving to the cloud), iphone (this iPhone, the local ledger); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"cloud-upload":"<path d=\"M320 367.79h76c55 0 100-29.21 100-83.6s-53-81.47-96-83.6c-8.89-85.06-71-136.8-144-136.8-69 0-113.44 45.79-128 91.2-60 5.7-112 43.88-112 106.4s54 106.4 120 106.4h56\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 255.79l-64-64-64 64M256 448.21V207.79\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","phone-portrait":"<rect x=\"128\" y=\"32\" width=\"256\" height=\"448\" rx=\"48\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M220 80h72\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .head { padding: 112px 20px 0; }
+  .head p { font-size: 15px; color: var(--label-2); margin-top: 4px; }
+  .empty { margin: 22px 16px 0; background: var(--surface); border-radius: var(--r-card); padding: 26px 22px 20px; text-align: center; }
+  .empty .tile { width: 64px; height: 64px; border-radius: 19px; background: var(--fill); color: var(--label-2); display: grid; place-items: center; margin: 0 auto; }
+  .empty .tile [data-i] { width: 32px; height: 32px; }
+  .empty b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -0.015em; margin-top: 14px; }
+  .empty p { font-size: 15px; color: var(--label-2); line-height: 1.4; margin-top: 6px; }
+  .feat { text-align: left; margin-top: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .feat div { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+  .feat [data-i] { width: 20px; height: 20px; color: var(--label-2); flex: none; }
+  .pb { height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; background: var(--tint); color: #fff; margin-top: 20px; }
+  .pb [data-i] { width: 20px; height: 20px; --sw: 40px; }
+  .lbl { padding: 20px 20px 8px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .row .ic.gray { background: var(--fill); color: var(--label); }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+<div class="island"></div>
+  <div class="status"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="scroll">
+    <div class="head"><div class="largetitle">Shared</div><p>Share expenses with the people you live or travel with</p></div>
+    <div class="empty">
+      <div class="tile"><i data-i="people"></i></div>
+      <b>Sharing needs Penny Cloud</b>
+      <p>Households, shared trips and settling up keep everyone's numbers in one place, so they need an account.</p>
+      <div class="feat">
+        <div><i data-i="home"></i>Split rent, bills and groceries every month</div>
+        <div><i data-i="airplane"></i>Share a trip and see who owes whom</div>
+        <div><i data-i="checkmark-circle"></i>Settle up at the end of the month</div>
+      </div>
+      <div class="pb"><i data-i="cloud-upload"></i>Move to Penny Cloud</div>
+    </div>
+    <div class="lbl">On this iPhone</div>
+    <div class="list">
+      <div class="row"><div class="ic gray"><i data-i="phone-portrait"></i></div><div class="t"><b>Split an expense just for you</b><span>Add an expense and choose Split: Penny keeps your share</span></div></div>
+      <div class="row"><div class="ic gray"><i data-i="airplane"></i></div><div class="t"><b>Your own trips</b><span>Group your travel spending under Trips</span></div><i data-i="chevron-forward" class="chev"></i></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tabs glass">
+      <div class="tab"><i data-i="home"></i>Home</div>
+      <div class="tab"><i data-i="list"></i>Activity</div>
+      <div class="tab on"><i data-i="people"></i>Shared</div>
+      <div class="tab"><i data-i="airplane"></i>Trips</div>
+    </div>
+    <div class="fab glass tinted"><i data-i="add"></i></div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

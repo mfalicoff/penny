@@ -1,0 +1,44 @@
+<!-- @dsCard group="iPhone" name="Backup · save a backup file" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Save a backup file</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: archivebox (a backup); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"archive":"<path d=\"M80 152v256a40 40 0 0040 40h272a40 40 0 0040-40V152\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><rect x=\"48\" y=\"80\" width=\"416\" height=\"72\" rx=\"28\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 240l-64 64-64-64M256 300V208\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .behind { position: absolute; border: 0; width: 482px; height: 954px; left: -40px; top: -40px; pointer-events: none; }
+  .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 5; }
+  .ss { position: absolute; left: 6px; right: 6px; top: 420px; bottom: 6px; border-radius: 40px; background: var(--surface-2); z-index: 10; overflow: hidden; }
+  .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--label-3); opacity: .5; margin: 7px auto 0; }
+  .hd { display: flex; align-items: center; gap: 12px; padding: 14px 18px 14px; border-bottom: .5px solid var(--separator); }
+  .fi { width: 48px; height: 48px; border-radius: 12px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .fi [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .hd .t { flex: 1; min-width: 0; } .hd b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hd span { font-size: 13px; color: var(--label-2); }
+  .hd .x { width: 30px; height: 30px; border-radius: 50%; background: var(--fill); display: grid; place-items: center; color: var(--label-2); flex: none; }
+  .hd .x [data-i] { width: 14px; height: 14px; --sw: 52px; }
+  .apps { display: flex; gap: 18px; padding: 18px 20px 6px; }
+  .apps div { width: 62px; text-align: center; font-size: 11.5px; color: var(--label); }
+  .apps i { display: block; width: 62px; height: 62px; border-radius: 16px; background: var(--fill); margin-bottom: 6px; }
+  .apps .air i { border-radius: 50%; }
+  .acts { margin: 14px 16px 0; background: var(--surface); border-radius: 14px; overflow: hidden; }
+  .acts div { display: flex; justify-content: space-between; align-items: center; height: 48px; padding: 0 16px; font-size: 16px; }
+  .acts div + div { border-top: .5px solid var(--separator); }
+  .acts [data-i] { width: 20px; height: 20px; color: var(--label); }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+<iframe class="behind" src="backup.html" scrolling="no"></iframe>
+  <div class="scrim"></div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="ss">
+    <div class="grabber"></div>
+    <div class="hd"><div class="fi"><i data-i="archive"></i></div><div class="t"><b>Penny backup 2026-11-09.pennybackup</b><span>Penny backup · 91.4 MB</span></div><div class="x"><i data-i="close"></i></div></div>
+    <div class="apps"><div class="air"><i></i>AirDrop</div><div><i></i>Mail</div><div><i></i>Google Drive</div><div><i></i>Dropbox</div><div><i></i>More</div></div>
+    <div class="acts">
+      <div>Save to Files<i data-i="folder"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M440 432H72a40 40 0 01-40-40V120a40 40 0 0140-40h75.89a40 40 0 0122.19 6.72l27.84 18.56a40 40 0 0022.19 6.72H440a40 40 0 0140 40v240a40 40 0 01-40 40zM32 192h448" style="fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)"/></svg></i></div>
+      <div>Copy<i data-i="copy"></i></div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

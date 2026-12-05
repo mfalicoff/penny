@@ -1,0 +1,58 @@
+<!-- @dsCard group="iPad" name="Welcome · use on this iPad" viewport="1290x914" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPad · Welcome, use on this iPad</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/ipad.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: iphone (this iPhone, the local ledger), cloud (Penny Cloud), arrow.down.doc (restore); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"phone-portrait":"<rect x=\"128\" y=\"32\" width=\"256\" height=\"448\" rx=\"48\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M220 80h72\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","cloud":"<path d=\"M400 240c-8.89-89.54-71-144-144-144-69 0-113.44 48.2-128 96-60 6-112 43.59-112 112 0 66 54 112 120 112h260c55 0 100-27.44 100-88 0-59.82-53-85.76-96-88z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","download":"<path d=\"M256 80v256M160 240l96 96 96-96M96 416h320\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .glow { top: -60px; }
+  .wrap { position: relative; z-index: 1; padding: 0 24px; }
+  .logo { width: 64px; height: 64px; border-radius: 19px; background: var(--tint); color: #fff; display: grid; place-items: center; margin: 0 auto; box-shadow: 0 10px 30px color-mix(in srgb, var(--tint) 35%, transparent); }
+  .logo [data-i] { width: 34px; height: 34px; --sw: 36px; }
+  h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; text-align: center; margin-top: 18px; }
+  .lede { font-size: 16px; color: var(--label-2); text-align: center; margin-top: 6px; line-height: 1.35; }
+  .choice { background: var(--surface); border-radius: 22px; padding: 18px; margin-top: 16px; }
+  .choice .top { display: flex; gap: 14px; align-items: flex-start; }
+  .choice .ci { width: 44px; height: 44px; border-radius: 13px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .choice .ci.gray { background: var(--fill); color: var(--label); }
+  .choice .ci [data-i] { width: 24px; height: 24px; --sw: 36px; }
+  .choice b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-top: 1px; }
+  .choice p { font-size: 14px; color: var(--label-2); line-height: 1.4; margin-top: 3px; }
+  .choice .pb { margin-top: 14px; }
+  .pb { height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; background: var(--fill); color: var(--label); }
+  .pb.primary { background: var(--tint); color: #fff; }
+  .link { text-align: center; font-size: 15px; color: var(--label-2); margin-top: 20px; display: flex; justify-content: center; align-items: center; gap: 6px; }
+  .link b { color: var(--tint-text); font-weight: 600; }
+  .link [data-i] { width: 17px; height: 17px; color: var(--tint); }
+  .demo { position: absolute; bottom: 74px; left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 600; color: var(--label); z-index: 1; display: flex; justify-content: center; }
+  .demo span { display: inline-flex; align-items: center; gap: 6px; }
+  .demo [data-i] { width: 18px; height: 18px; color: var(--tint); }
+  .legal { position: absolute; bottom: 40px; left: 40px; right: 40px; text-align: center; font-size: 13px; color: var(--label-2); line-height: 1.4; z-index: 1; }
+  .legal a { color: var(--label); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  .wrap { position: absolute; left: 50%; top: 96px; width: 460px; transform: translateX(-50%); padding: 0; }
+  .glow { left: 200px; right: 200px; }
+  .demo { bottom: 72px; } .legal { bottom: 40px; }
+</style></head>
+<body class="canvas">
+<div class="ipad">
+  <div class="status"><span>9:41  Mon Nov 9</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+<div class="glow"></div>
+  <div class="wrap">
+      <div class="logo"><i data-i="leaf"></i></div>
+      <h1>Welcome to Penny.</h1>
+      <p class="lede">Know what's left to spend this month.</p>
+      <div class="choice" style="margin-top:28px">
+        <div class="top"><div class="ci"><i data-i="phone-portrait"></i></div><div><b>Use Penny on this iPad</b><p>No account and no server. Your entries stay on this iPad, and you can back them up to a file or iCloud Drive.</p></div></div>
+        <div class="pb primary">Start on this iPad</div>
+      </div>
+      <div class="choice">
+        <div class="top"><div class="ci gray"><i data-i="cloud"></i></div><div><b>Sign in or create an account</b><p>Sync with your other devices and the web, and share expenses with a household or a trip.</p></div></div>
+        <div class="pb">Sign in</div>
+      </div>
+      <p class="link"><i data-i="download"></i><b>Restore from a backup</b></p>
+  </div>
+  <div class="demo"><span><i data-i="play"></i>Take a look around with sample data</span></div>
+  <div class="legal"><a>Privacy Policy</a></div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

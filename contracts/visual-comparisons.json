@@ -7282,6 +7282,261 @@
         "owner": null,
         "note": "Ask Penny is iPhone and iPad only, on the device (owner decision): no AI on the web. The card has no web owner."
       }
+    },
+    {
+      "id": "iphone-welcome-local",
+      "view": "first launch with no account: Start on this iPhone (a local ledger, no server), Sign in, Restore from a backup, and sample data",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-143",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-143"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-settings-local",
+      "view": "settings sheet in local-only mode: On this iPhone in place of the profile, Move to Penny Cloud, Your data with Backup and export, and no Server or Sign out",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-143",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-143"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-shared-local",
+      "view": "Shared tab in local-only mode: sharing needs Penny Cloud (households, shared trips, settle up) with Move to Penny Cloud, then personal splits and your own trips on this iPhone",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-143",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-143"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-backup",
+      "view": "backup and export: backed up today at 9:12 AM (412 entries, 37 receipts, 91.4 MB in iCloud Drive), Back up now, daily iCloud Drive backup keeping 7, save a backup file, CSV export, Restore from a backup",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-144",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-144"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-backup-share",
+      "view": "share sheet with Penny backup 2026-11-09.pennybackup (91.4 MB): AirDrop, Mail, Save to Files",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-144",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-144"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-restore-confirm",
+      "view": "restore over an existing ledger asks first: this iPhone now (412 entries) against the backup of Nov 2 (398 entries), Penny backs up first, Replace with backup or Cancel",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-144",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-144"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-restore-done",
+      "view": "restored from the Nov 2 backup: entries, categories and accounts, recurring rules, trips and receipts, the 2 recurring entries due since then added, and the ledger from before the restore kept as a backup",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-144",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-144"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-restore-failed",
+      "view": "a backup made with a newer Penny (3.8 on 3.6): nothing changed, Update Penny or Choose another backup",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-144",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-144"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-move-cloud",
+      "view": "move to Penny Cloud: what moves (412 entries and splits, 9 categories and 4 accounts, 6 recurring rules, 2 trips, 37 receipts), Create an account or I already have an account",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-149",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-149"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-move-progress",
+      "view": "moving the ledger to max@example.com: 72%, entries, categories and accounts, recurring rules and trips done, receipts 23 of 37, then switch to sync",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-149",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-149"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-move-paused",
+      "view": "the move paused offline at 72% with receipts 23 of 37: what's moved stays moved, Try now or Keep using Penny",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-149",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-149"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-move-existing",
+      "view": "the account already has 128 entries: add this iPhone's ledger to it (selected) or use another account",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-149",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-149"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "iphone-move-done",
+      "view": "the ledger is in Penny Cloud and this iPhone syncs with max@example.com: everything moved, start a household or share a trip, automatic backup off",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-149",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-149"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-welcome-local",
+      "view": "iPad first launch with no account: Start on this iPad, Sign in, Restore from a backup, and sample data",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-143",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-143"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-settings-local",
+      "view": "iPad Settings in local-only mode with Backup and export in the detail column, and the sidebar without households",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-144",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-144"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-restore-confirm",
+      "view": "iPad restore over an existing ledger asks first: this iPad now against the backup of Nov 2",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-144",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-144"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
+    },
+    {
+      "id": "ipad-move-progress",
+      "view": "iPad moving the ledger to Penny Cloud as a form sheet over Settings: 72%, receipts 23 of 37",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-149",
+        "note": "Draft card (MAZ-268) for the owner's review. Not built yet.",
+        "followUp": "MAZ-149"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": null,
+        "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
+      }
     }
   ]
 }

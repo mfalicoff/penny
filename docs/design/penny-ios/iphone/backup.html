@@ -1,0 +1,82 @@
+<!-- @dsCard group="iPhone" name="Settings · Backup and export" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Backup and export</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: archivebox (a backup), folder (iCloud Drive, Files), square.and.arrow.up (share sheet), tablecells (CSV), arrow.down.doc (restore); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"archive":"<path d=\"M80 152v256a40 40 0 0040 40h272a40 40 0 0040-40V152\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><rect x=\"48\" y=\"80\" width=\"416\" height=\"72\" rx=\"28\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 240l-64 64-64-64M256 300V208\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","folder":"<path d=\"M440 432H72a40 40 0 01-40-40V120a40 40 0 0140-40h75.89a40 40 0 0122.19 6.72l27.84 18.56a40 40 0 0022.19 6.72H440a40 40 0 0140 40v240a40 40 0 01-40 40zM32 192h448\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","share":"<path d=\"M336 192h40a40 40 0 0140 40v192a40 40 0 01-40 40H136a40 40 0 01-40-40V232a40 40 0 0140-40h40M336 128l-80-80-80 80M256 321V48\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","grid":"<path d=\"M96 96h112v112H96zM304 96h112v112H304zM96 304h112v112H96zM304 304h112v112H304z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","download":"<path d=\"M256 80v256M160 240l96 96 96-96M96 416h320\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .behind { position: absolute; inset: 0; background: var(--bg); }
+  .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 5; }
+  .sheet { position: absolute; left: 6px; right: 6px; top: 62px; bottom: 6px; border-radius: 44px; background: var(--bg); z-index: 10; overflow: hidden; }
+  .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--label-3); opacity: .5; margin: 7px auto 0; }
+  .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 0; height: 56px; }
+  .bar h2 { font-size: 17px; font-weight: 600; }
+  .bar .side { width: 96px; display: flex; gap: 8px; } .bar .side.r { justify-content: flex-end; width: auto; min-width: 96px; }
+  .lead { font-size: 15px; color: var(--label-2); line-height: 1.4; padding: 2px 22px 0; }
+  .gh { padding: 18px 32px 7px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; display: flex; justify-content: space-between; }
+  .gf { padding: 7px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .gf a { color: var(--tint-text); font-weight: 600; }
+  .glist { background: var(--surface); border-radius: 22px; margin: 0 16px; overflow: hidden; }
+  .sr { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 16px; position: relative; font-size: 17px; }
+  .sr + .sr::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid var(--separator); }
+  .sr.noi + .sr::before, .sr.noi::before { left: 16px; }
+  .si { width: 30px; height: 30px; border-radius: 8px; background: var(--fill); display: grid; place-items: center; color: var(--label); flex: none; }
+  .si [data-i] { width: 18px; height: 18px; --sw: 40px; }
+  .si.tint { background: var(--tint); color: #fff; }
+  .sr .tx { flex: 1; min-width: 0; } .sr .tx small { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; }
+  .sr .v { margin-left: auto; color: var(--label-2); display: flex; align-items: center; gap: 6px; font-size: 16px; white-space: nowrap; }
+  .sr .v [data-i] { width: 15px; height: 15px; }
+  .sr .act { color: var(--tint-text); font-weight: 500; }
+  .sw { width: 51px; height: 31px; border-radius: 16px; background: var(--fill); position: relative; flex: none; margin-left: auto; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .sw.on { background: var(--tint); } .sw.on::after { left: 22px; }
+  .danger { color: var(--danger); }
+  .stat { margin: 14px 16px 0; background: var(--surface); border-radius: 22px; padding: 16px; }
+  .stat .row1 { display: flex; align-items: center; gap: 14px; }
+  .stat .tile { width: 48px; height: 48px; border-radius: 14px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .stat .tile [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .stat .tile.gray { background: var(--fill); color: var(--label-2); }
+  .stat b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .stat span { display: block; font-size: 13px; color: var(--label-2); margin-top: 2px; line-height: 1.35; }
+  .pb { height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; background: var(--fill); color: var(--label); }
+  .pb [data-i] { width: 19px; height: 19px; --sw: 44px; }
+  .pb.primary { background: var(--tint); color: #fff; }
+  .pb.red { background: var(--danger); color: #fff; }
+  .pb.plain { background: none; color: var(--tint-text); }
+  .stat .pb { margin-top: 14px; }
+  .note { display: flex; gap: 10px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--fill); font-size: 14px; line-height: 1.4; }
+  .note [data-i] { width: 20px; height: 20px; color: var(--label-2); flex: none; margin-top: 1px; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+<div class="behind"><div class="glow"></div></div>
+  <div class="scrim"></div>
+  <div class="island"></div>
+  <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="sheet">
+    <div class="grabber"></div>
+    <div class="bar"><div class="side"><div class="glass gbtn"><i data-i="chevron-back"></i></div></div><h2>Backup and export</h2><div class="side r"></div></div>
+    <div class="stat">
+      <div class="row1"><div class="tile"><i data-i="archive"></i></div><div style="flex:1"><b>Backed up today, 9:12 AM</b><span>412 entries · 37 receipts · 91.4 MB</span><span>iCloud Drive › Penny</span></div></div>
+      <div class="pb primary">Back up now</div>
+    </div>
+    <div class="gh">Automatic</div>
+    <div class="glist">
+      <div class="sr"><div class="si"><i data-i="folder"></i></div><div class="tx">Back up to iCloud Drive<small>Once a day, while this iPhone charges</small></div><div class="sw on"></div></div>
+      <div class="sr"><div class="si"><i data-i="time"></i></div><div class="tx">Keep</div><span class="v">Last 7 backups <i data-i="chevron-down" class="chev"></i></span></div>
+    </div>
+    <div class="gf">A backup is one file. It isn't sync: your other devices don't see changes made here.</div>
+    <div class="gh">Export</div>
+    <div class="glist">
+      <div class="sr"><div class="si"><i data-i="share"></i></div><div class="tx">Save a backup file<small>To Files, AirDrop or another app</small></div><i data-i="chevron-forward" class="chev"></i></div>
+      <div class="sr"><div class="si"><i data-i="grid"></i></div><div class="tx">Export entries as CSV<small>For spreadsheets. Receipts aren't included</small></div><i data-i="chevron-forward" class="chev"></i></div>
+    </div>
+    <div class="gh">Restore</div>
+    <div class="glist">
+      <div class="sr"><div class="si"><i data-i="download"></i></div><div class="tx">Restore from a backup<small>Replaces what's on this iPhone</small></div><i data-i="chevron-forward" class="chev"></i></div>
+    </div>
+    <div class="gf">A backup holds your whole ledger: entries, categories, accounts, recurring rules, trips and receipts.</div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

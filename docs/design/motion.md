@@ -325,6 +325,25 @@ The [open-ended cards](visual-acceptance.md#drafted-cards-ask-penny-open-ended-q
 
 On iPad, a figure selected under Based on fills the detail column with that filter's entries using the list-to-detail transition Activity already uses; the cards show where each moment ends (`iphone-ask-investigating` without its spinner turning or its sweep).
 
+## Local-only mode, backup and moving to the cloud (MAZ-268)
+
+The [MAZ-268 cards](visual-acceptance.md#drafted-cards-local-only-mode-backup-and-moving-to-the-cloud-maz-268-2026-12-05) are settings pages, sheets and confirmations, so they use the system's own sheet, push and alert motion and the existing moments, with the same tokens; nothing gets its own timing. Backups and the move run for seconds or minutes, so their progress is quiet: a bar that fills, rows that check off, and the spinner is the only loop.
+
+| What | Motion | Token | Reduced | Haptic (iOS) |
+| --- | --- | --- | --- | --- |
+| **Start on this iPhone** (first launch) | The welcome screen crossfades to the empty Home, as signing in does today. The hero glow stays still. | `emphasized` crossfade | Crossfade (`quick`). | `.impact(weight: .light)` |
+| **Settings, Shared and the sidebar with no account** | Nothing new: the system's sheet and push. Move to Penny Cloud opens a sheet. | system | System. | `.selection` for a pushed page, as any |
+| **Back up now** | The button's label crossfades to a small spinner and "Backing up…"; when it's done, the status card's time and size crossfade to the new ones and the label returns. No toast: the card shows the result. | label and values `quick`; spinner 800 ms `linear`, repeating | Crossfades (`quick`); the spinner becomes a static dot and the label still says it's working. | `.success` when it finishes; `.error` if it fails |
+| **Automatic backup switch, Keep** | The system switch and menu. A backup that runs on its own changes the status card's text with a crossfade and plays nothing. | system; text `quick` | System; text at once. | System `.selection`; none for a backup on its own |
+| **Save a backup file, Export as CSV** | The system share sheet; Penny shows the same label spinner while it prepares the file. | system | System. | `.impact(weight: .light)` when the share sheet opens; `.success` when the save completes, none when cancelled |
+| **Replace with a backup?** | Penny's confirmation (Sheets, menus and disclosures › Penny's own confirmations): the scrim fades in and the sheet rises from the bottom (iPhone) or the alert fades and scales from 0.97 (iPad). | in `standard`; out `quick` + `exit` | Fades (`quick`). | `.warning` when it appears |
+| **Restoring and moving** (the progress sheet) | The bar fills continuously to each new value. A row whose step finishes crossfades its spinner to the copper check; the next row's spinner fades in. Counts ("23 of 37") change in place with tabular figures and don't count up. | bar `standard` per update, `linear` easing; check and spinner `quick`; spinner 800 ms `linear`, repeating | The bar jumps to each value; spinners become static dots; checks appear at once. VoiceOver announces each finished step once, and the percentage at most every 25%. | None while it runs: progress arrives on its own |
+| **Restored, moved** | The progress sheet's content crossfades to the result (the green check and the counts); the rows don't move, they already have their checks. Done dismisses the sheet with the system's motion. | `standard` crossfade | Crossfade (`quick`). | One `.success` when it finishes |
+| **Paused, can't restore** | The bar's copper crossfades to gray and the spinner to the pause glyph; the hero icon crossfades to the gray cloud. Try now's spinner is the label spinner above. Nothing shakes and nothing turns red. | `quick` | Crossfades (`quick`). | None when the connection drops on its own; `.error` when Try now or a restore the person started fails |
+| **The account already has entries** | The system push from create account or sign in; selecting a choice moves the copper ring and the radio's check with a crossfade. | push system; selection `quick` | System; selection at once. | `.selection` |
+
+The iPad uses the same moments: the restore confirmation is a centered alert and the move a form sheet over Settings. The cards' renderer turns animation off, so `iphone-move-progress` shows its spinner still and every card shows where its moment ends.
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:
@@ -349,6 +368,10 @@ On iOS, **every action the person takes that animates also plays a haptic**, so 
 | Split a merged purchase into two (MAZ-297) | `.impact(weight: .light)` |
 | Clear skipped notifications (MAZ-297) | `.impact(weight: .medium)` |
 | Switch the search field to Ask or back, pick a suggested question or a follow-up, Show in Activity from an answer, Stop a question, or tap a figure under Based on (MAZ-298) | `.selection`; an answer arriving plays none |
+| Start on this device, Back up now, or a backup or restore that finishes; a move to Penny Cloud that finishes (MAZ-268) | `.success` for the one that finishes; Start plays `.impact(weight: .light)`, as opening |
+| Replace with a backup, the destructive confirmation (MAZ-268) | `.warning` when it appears; `.success` when the restore finishes |
+| Turn automatic backup on or off, pick how many to keep, pick what to do with an account that has entries (MAZ-268) | `.selection` (system controls already play it) |
+| The move pauses, or a backup can't be restored (MAZ-268) | `.error` only if the person started it (Try now, Restore); none when the connection drops on its own |
 | **Month and period:** step to another month or period, pick one in the calendar | `.selection` |
 | Focus a chart element (a Sankey band or label, a category in Insights) | `.selection` |
 | **Lists:** delete an entry (after its confirmation, or a full swipe) | `.impact(weight: .medium)`; the system's own on a full swipe |

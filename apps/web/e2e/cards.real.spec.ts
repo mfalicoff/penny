@@ -1559,6 +1559,23 @@ const cards: Record<string, Card> = {
   "ipad-ask-unchecked": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
   "ipad-ask-out-of-scope": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
   "ipad-ask-siri-open": { skip: { status: "not-applicable", note: "Ask Penny is iPhone and iPad only, on the device (MAZ-298): no AI on the web. The card has no web owner." } },
+  "iphone-welcome-local": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-settings-local": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-shared-local": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-backup": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-backup-share": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-restore-confirm": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-restore-done": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-restore-failed": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-move-cloud": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-move-progress": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-move-paused": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-move-existing": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "iphone-move-done": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "ipad-welcome-local": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "ipad-settings-local": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "ipad-restore-confirm": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
+  "ipad-move-progress": { skip: { status: "not-applicable", note: "Local-only mode is iPhone and iPad only (MAZ-268): the web app always talks to a server. The card has no web owner." } },
 };
 
 /**

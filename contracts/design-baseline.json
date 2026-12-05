@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "e260a392fe3783465315d0810f4a515265a8db8dc15438f46b9bbd033a10cc62"
+      "sha256": "7da0c441154ce213b97fd3aab889cfb6b179a85f31c0a13603f81b909cb225a6"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "65c0f1c37d3177e154fc5255a318766f71a73bc92d7658f5b81cd0e4f36b32d4"
+      "sha256": "cbee710e1f9c3a1f504d42707ce27bdaafe5beccfcc1e29934bc0b55c5534883"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "de3f632fc2854ee064a56cbcc0a50b6bf95636fc961b52dc7e6d4fb4d59687e5"
+      "sha256": "a9c7133dfb1b273e7386cfb7d9db1b6b00393fbd88d266140bab31f2de5eb5f4"
     }
   ],
   "tokens": {
@@ -7875,6 +7875,397 @@
         "native": "MAZ-82",
         "web": null,
         "scenario": "Ask Penny open-ended questions on iPhone and iPad (on-device, Apple Intelligence): open-ended suggested questions beside quick answers, the progress while Penny looks into a question, a reasoned answer with Based on, a long answer, a figure left out because it couldn't be checked, a question outside Penny's data, and the Siri result"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-welcome-local",
+      "name": "Welcome · use on this iPhone",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Access & states",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/welcome-local.html",
+      "sha256": "ca0efd1e854d1b74969ee4d3c27e6624d24949c94729a1320956890faa20f6b1",
+      "nativeIssue": "MAZ-143",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-settings-local",
+      "name": "Settings · no account",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/settings-local.html",
+      "sha256": "c30eff028188b1301c08399d23cd7213184bc0fac673602cc199f3f09bcea4ee",
+      "nativeIssue": "MAZ-143",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-shared-local",
+      "name": "Shared · no account",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Shared",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/shared-local.html",
+      "sha256": "3294db4f0c3db3338eb6a432f7d25ffb052a30db389e71c72273dc7a1b1481d2",
+      "nativeIssue": "MAZ-143",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-backup",
+      "name": "Settings · Backup and export",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/backup.html",
+      "sha256": "03639175c86194b9d810744b5326ef963fb9d62e05fb6cdadb7c3f9c69f3d90c",
+      "nativeIssue": "MAZ-144",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-backup-share",
+      "name": "Backup · save a backup file",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/backup-share.html",
+      "sha256": "929b2f887d4a3129a0bf99de937c9838ebe03592cea2ee8497e5bd0973e5fae7",
+      "nativeIssue": "MAZ-144",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-restore-confirm",
+      "name": "Backup · replace with a backup?",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/restore-confirm.html",
+      "sha256": "3802b5d16850cbc9a2c3825595fdd00e8181e357fbe5a81b50ce8204d31d6617",
+      "nativeIssue": "MAZ-144",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-restore-done",
+      "name": "Backup · restored",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/restore-done.html",
+      "sha256": "9400f057b58c16f9b1d5480d6a464103bc11fcf8f5b04da5296dc95d5bd7587d",
+      "nativeIssue": "MAZ-144",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-restore-failed",
+      "name": "Backup · can't restore",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Organize & settings",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/restore-failed.html",
+      "sha256": "faa10cfa3c9397e451c9438ce1e61932728f6f57bf2b42ffeac79767c09a9583",
+      "nativeIssue": "MAZ-144",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-move-cloud",
+      "name": "Move to Penny Cloud",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Access & states",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/move-cloud.html",
+      "sha256": "667c842e18eb1c818a6c3451491a3ce69fadfe8ab79069f338aae27d7268c672",
+      "nativeIssue": "MAZ-149",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-move-progress",
+      "name": "Move to Penny Cloud · moving",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Access & states",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/move-progress.html",
+      "sha256": "0c54da7b1cf8ee8b1181e909054c8c7df5ae88a0e911da003dfdcad7d84fc0df",
+      "nativeIssue": "MAZ-149",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-move-paused",
+      "name": "Move to Penny Cloud · paused",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Access & states",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/move-paused.html",
+      "sha256": "6a44186614577708031aaf33700f7e6cd483eaf6c31be8661485fd662de91be7",
+      "nativeIssue": "MAZ-149",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-move-existing",
+      "name": "Move to Penny Cloud · account has entries",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Access & states",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/move-existing.html",
+      "sha256": "ed43b30b4d1a8859db15243674be200b388811f8507a07051b175c4020dddd38",
+      "nativeIssue": "MAZ-149",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-move-done",
+      "name": "Move to Penny Cloud · done",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Access & states",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/move-done.html",
+      "sha256": "cc39bb24afc8fc1e0ba53f980df4aaee9e1371afc504fceeebd75b9b2f03a012",
+      "nativeIssue": "MAZ-149",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-welcome-local",
+      "name": "Welcome · use on this iPad",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/welcome-local.html",
+      "sha256": "744d4f20ac4f2cff2c7631ee7628f822cc17fb3c2a1f36b212c0642e1b283d69",
+      "nativeIssue": "MAZ-143",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-settings-local",
+      "name": "Settings · no account, Backup and export",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/settings-local.html",
+      "sha256": "39d9134631299db13b6a2366d25be16f81f18d0d427768c86e4676ecc53bb08e",
+      "nativeIssue": "MAZ-144",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-restore-confirm",
+      "name": "Backup · replace with a backup?",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/restore-confirm.html",
+      "sha256": "b5c54b68cff3dca9d65a974af48363f0fad7d83d2a21a3fab692372bae31459c",
+      "nativeIssue": "MAZ-144",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-move-progress",
+      "name": "Move to Penny Cloud · moving",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/move-progress.html",
+      "sha256": "454f6d207f9930a1fdb093c6f9917ecf1907c55d6e27f57405c902be65e40ba1",
+      "nativeIssue": "MAZ-149",
+      "webIssue": null,
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": null,
+        "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
       },
       "status": "planned"
     }

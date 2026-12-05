@@ -1,0 +1,133 @@
+<!-- @dsCard group="iPad" name="Settings · no account, Backup and export" viewport="1290x914" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPad · Settings, no account</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/ipad.css"><script src="../assets/icons.js"></script>
+<script>/* Stand-ins for SF Symbols this card needs beyond assets/icons.js: iphone (this iPhone, the local ledger), icloud.and.arrow.up (moving to the cloud), archivebox (a backup), folder (iCloud Drive, Files), square.and.arrow.up (share sheet), tablecells (CSV), arrow.down.doc (restore); drawn by its DOMContentLoaded pass. */
+Object.assign(ICONS, {"phone-portrait":"<rect x=\"128\" y=\"32\" width=\"256\" height=\"448\" rx=\"48\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M220 80h72\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","cloud-upload":"<path d=\"M320 367.79h76c55 0 100-29.21 100-83.6s-53-81.47-96-83.6c-8.89-85.06-71-136.8-144-136.8-69 0-113.44 45.79-128 91.2-60 5.7-112 43.88-112 106.4s54 106.4 120 106.4h56\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 255.79l-64-64-64 64M256 448.21V207.79\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","archive":"<path d=\"M80 152v256a40 40 0 0040 40h272a40 40 0 0040-40V152\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><rect x=\"48\" y=\"80\" width=\"416\" height=\"72\" rx=\"28\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/><path d=\"M320 240l-64 64-64-64M256 300V208\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","folder":"<path d=\"M440 432H72a40 40 0 01-40-40V120a40 40 0 0140-40h75.89a40 40 0 0122.19 6.72l27.84 18.56a40 40 0 0022.19 6.72H440a40 40 0 0140 40v240a40 40 0 01-40 40zM32 192h448\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","share":"<path d=\"M336 192h40a40 40 0 0140 40v192a40 40 0 01-40 40H136a40 40 0 01-40-40V232a40 40 0 0140-40h40M336 128l-80-80-80 80M256 321V48\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","grid":"<path d=\"M96 96h112v112H96zM304 96h112v112H304zM96 304h112v112H96zM304 304h112v112H304z\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>","download":"<path d=\"M256 80v256M160 240l96 96 96-96M96 416h320\" style=\"fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)\"/>"});</script>
+<style>
+  .gh { padding: 18px 32px 7px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; display: flex; justify-content: space-between; }
+  .gf { padding: 7px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+  .gf a { color: var(--tint-text); font-weight: 600; }
+  .glist { background: var(--surface); border-radius: 22px; margin: 0 16px; overflow: hidden; }
+  .sr { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 8px 16px; position: relative; font-size: 17px; }
+  .sr + .sr::before { content: ""; position: absolute; top: 0; left: 58px; right: 0; border-top: .5px solid var(--separator); }
+  .sr.noi + .sr::before, .sr.noi::before { left: 16px; }
+  .si { width: 30px; height: 30px; border-radius: 8px; background: var(--fill); display: grid; place-items: center; color: var(--label); flex: none; }
+  .si [data-i] { width: 18px; height: 18px; --sw: 40px; }
+  .si.tint { background: var(--tint); color: #fff; }
+  .sr .tx { flex: 1; min-width: 0; } .sr .tx small { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; }
+  .sr .v { margin-left: auto; color: var(--label-2); display: flex; align-items: center; gap: 6px; font-size: 16px; white-space: nowrap; }
+  .sr .v [data-i] { width: 15px; height: 15px; }
+  .sr .act { color: var(--tint-text); font-weight: 500; }
+  .sw { width: 51px; height: 31px; border-radius: 16px; background: var(--fill); position: relative; flex: none; margin-left: auto; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .sw.on { background: var(--tint); } .sw.on::after { left: 22px; }
+  .danger { color: var(--danger); }
+  .prof { margin: 8px 16px 0; background: var(--surface); border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .prof .pi { width: 52px; height: 52px; border-radius: 50%; background: var(--fill); color: var(--label); display: grid; place-items: center; flex: none; }
+  .prof .pi [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .prof b { font-size: 19px; display: block; letter-spacing: -0.01em; }
+  .prof span { font-size: 14px; color: var(--label-2); display: flex; align-items: center; gap: 5px; margin-top: 2px; }
+  .prof span [data-i] { width: 16px; height: 16px; color: var(--label-2); }
+  .up { margin: 12px 16px 0; background: var(--surface); border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 14px; }
+  .up .ui { width: 40px; height: 40px; border-radius: 12px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .up .ui [data-i] { width: 22px; height: 22px; --sw: 36px; }
+  .up b { display: block; font-size: 16px; font-weight: 600; } .up span { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; line-height: 1.35; }
+  .gh { padding-top: 18px; }
+  .stat { margin: 14px 16px 0; background: var(--surface); border-radius: 22px; padding: 16px; }
+  .stat .row1 { display: flex; align-items: center; gap: 14px; }
+  .stat .tile { width: 48px; height: 48px; border-radius: 14px; background: var(--tint-soft); color: var(--tint); display: grid; place-items: center; flex: none; }
+  .stat .tile [data-i] { width: 26px; height: 26px; --sw: 36px; }
+  .stat .tile.gray { background: var(--fill); color: var(--label-2); }
+  .stat b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .stat span { display: block; font-size: 13px; color: var(--label-2); margin-top: 2px; line-height: 1.35; }
+  .pb { height: 50px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; background: var(--fill); color: var(--label); }
+  .pb [data-i] { width: 19px; height: 19px; --sw: 44px; }
+  .pb.primary { background: var(--tint); color: #fff; }
+  .pb.red { background: var(--danger); color: #fff; }
+  .pb.plain { background: none; color: var(--tint-text); }
+  .stat .pb { margin-top: 14px; }
+  .note { display: flex; gap: 10px; margin: 14px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--fill); font-size: 14px; line-height: 1.4; }
+  .note [data-i] { width: 20px; height: 20px; color: var(--label-2); flex: none; margin-top: 1px; }
+  .col { position: absolute; left: 0; top: 0; bottom: 0; width: 380px; border-right: .5px solid var(--separator); }
+  .col .ltitle { padding: 92px 22px 0; font-size: 34px; font-weight: 700; letter-spacing: -0.025em; }
+  .sr.sel { background: var(--tint); color: #fff; }
+  .sr.sel .si { background: rgba(255,255,255,.22); color: #fff; }
+  .sr.sel .v, .sr.sel .chev, .sr.sel .tx small { color: rgba(255,255,255,.85); }
+  .sr.sel::before, .sr.sel + .sr::before { display: none; }
+  .detail { position: absolute; left: 380px; right: 0; top: 0; bottom: 0; }
+  .detail .in { padding: 92px 48px 0; max-width: 640px; }
+  .detail .ltitle { font-size: 34px; font-weight: 700; letter-spacing: -0.025em; }
+  .detail .gh, .detail .gf { padding-left: 16px; padding-right: 16px; }
+  .detail .glist, .detail .stat { margin-left: 0; margin-right: 0; }
+  .detail .stat .pb { width: 220px; }
+  .col .prof, .col .up { margin-left: 16px; margin-right: 16px; }
+</style></head>
+<body class="canvas">
+<div class="ipad">
+  <div class="status"><span>9:41  Mon Nov 9</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+<div class="glass sidebar">
+    <div class="brand"><div class="logo"><i data-i="leaf"></i></div>penny.</div>
+    <div class="nav"><i data-i="home"></i>Home</div>
+    <div class="nav"><i data-i="list"></i>Activity</div>
+    <div class="nav"><i data-i="pie-chart"></i>Insights</div>
+    <div class="side-h">Trips</div>
+    <div class="nav"><i data-i="airplane"></i>Lisbon<span class="n">Nov 12</span></div>
+    <div class="nav"><i data-i="airplane"></i>All trips</div>
+    <div class="side-h">Manage</div>
+    <div class="nav"><i data-i="repeat"></i>Recurring</div>
+    <div class="nav"><i data-i="wallet"></i>Accounts</div>
+    <div class="nav"><i data-i="pricetag"></i>Categories</div>
+    <div class="side-foot" style="background:var(--fill);border-radius:14px"><div class="avatar" style="background:var(--surface);color:var(--label)"><i data-i="phone-portrait" style="width:18px;height:18px"></i></div><div><b>This iPad</b><span>No account</span></div><i data-i="settings" style="margin-left:auto;color:var(--tint)"></i></div>
+  </div>
+  <div class="main">
+    <div class="col">
+      <div class="ltitle">Settings</div>
+      <div class="prof" style="margin-top:16px"><div class="pi"><i data-i="phone-portrait"></i></div><div style="flex:1"><b>On this iPad</b><span>No account · backed up today, 9:12 AM</span></div></div>
+      <div class="up"><div class="ui"><i data-i="cloud-upload"></i></div><div style="flex:1"><b>Move to Penny Cloud</b><span>Sync with your iPhone and the web, and share with a household</span></div><i data-i="chevron-forward" class="chev"></i></div>
+      <div class="gh">Preferences</div>
+      <div class="glist">
+        <div class="sr"><div class="si"><i data-i="sunny"></i></div><div class="tx">Appearance</div><span class="v">System <i data-i="chevron-forward" class="chev"></i></span></div>
+        <div class="sr"><div class="si"><i data-i="cash"></i></div><div class="tx">Currency</div><span class="v">CAD <i data-i="lock-closed" style="width:14px;height:14px"></i></span></div>
+        <div class="sr"><div class="si"><i data-i="lock-closed"></i></div><div class="tx">Face ID lock</div><span class="v">On <i data-i="chevron-forward" class="chev"></i></span></div>
+        <div class="sr"><div class="si"><i data-i="notifications"><svg viewBox="0 0 512 512" aria-hidden="true"><path d="M427.68 351.43C402 320 383.87 304 383.87 217.35 383.87 138 343.35 109.73 310 96c-4.43-1.82-8.6-6-9.95-10.55C294.2 65.54 277.8 48 256 48s-38.21 17.55-44 37.47c-1.35 4.6-5.52 8.71-9.95 10.53-33.39 13.75-73.87 41.92-73.87 121.35C128.13 304 110 320 84.32 351.43 73.68 364.45 83 384 101.61 384h308.88c18.51 0 27.77-19.61 17.19-32.57zM320 384v16a64 64 0 01-128 0v-16" style="fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:var(--sw,32px)"/></svg></i></div><div class="tx">Notifications</div><span class="v"><i data-i="chevron-forward" class="chev"></i></span></div>
+      </div>
+      <div class="gh">Your data</div>
+      <div class="glist">
+        <div class="sr sel"><div class="si"><i data-i="archive"></i></div><div class="tx">Backup and export<small>iCloud Drive, daily</small></div><span class="v">Today <i data-i="chevron-forward" class="chev"></i></span></div>
+      </div>
+      <div class="gf">Your ledger is only on this iPad. Penny doesn't connect to a server until you move to Penny Cloud.</div>
+    </div>
+    <div class="detail">
+      <div class="toolbar" style="left:24px">
+        <div class="sp"></div>
+        <div class="glass gcap tinted"><i data-i="add" style="width:19px;height:19px;--sw:44px"></i>Add entry</div>
+      </div>
+      <div class="in">
+        <div class="ltitle">Backup and export</div>
+    <div class="stat">
+      <div class="row1"><div class="tile"><i data-i="archive"></i></div><div style="flex:1"><b>Backed up today, 9:12 AM</b><span>412 entries · 37 receipts · 91.4 MB</span><span>iCloud Drive › Penny</span></div></div>
+      <div class="pb primary">Back up now</div>
+    </div>
+    <div class="gh">Automatic</div>
+    <div class="glist">
+      <div class="sr"><div class="si"><i data-i="folder"></i></div><div class="tx">Back up to iCloud Drive<small>Once a day, while this iPad charges</small></div><div class="sw on"></div></div>
+      <div class="sr"><div class="si"><i data-i="time"></i></div><div class="tx">Keep</div><span class="v">Last 7 backups <i data-i="chevron-down" class="chev"></i></span></div>
+    </div>
+    <div class="gf">A backup is one file. It isn't sync: your other devices don't see changes made here.</div>
+    <div class="gh">Export</div>
+    <div class="glist">
+      <div class="sr"><div class="si"><i data-i="share"></i></div><div class="tx">Save a backup file<small>To Files, AirDrop or another app</small></div><i data-i="chevron-forward" class="chev"></i></div>
+      <div class="sr"><div class="si"><i data-i="grid"></i></div><div class="tx">Export entries as CSV<small>For spreadsheets. Receipts aren't included</small></div><i data-i="chevron-forward" class="chev"></i></div>
+    </div>
+    <div class="gh">Restore</div>
+    <div class="glist">
+      <div class="sr"><div class="si"><i data-i="download"></i></div><div class="tx">Restore from a backup<small>Replaces what's on this iPad</small></div><i data-i="chevron-forward" class="chev"></i></div>
+    </div>
+    <div class="gf">A backup holds your whole ledger: entries, categories, accounts, recurring rules, trips and receipts.</div>
+      </div>
+    </div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>
