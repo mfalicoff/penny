@@ -7,6 +7,12 @@ on:
   pull_request:
   push:
     branches: [master]
+  # iOS coverage comes from the macOS jobs of ios.yml (MAZ-300), which finish after this
+  # workflow's push run. When they upload a new report for master, analyse master again with it.
+  workflow_run:
+    workflows: [iOS checks]
+    types: [completed]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
@@ -20,18 +26,29 @@ jobs:
   enabled:
     # Analysis needs the SONAR_TOKEN repository secret, which the owner adds once the SonarQube
     # Cloud project exists. Pull requests from forks and from bots get no secrets. Without the
-    # token the analysis job below is skipped instead of failing.
+    # token the analysis job below is skipped instead of failing. After an iOS checks run on
+    # master, the analysis runs only if that run uploaded iOS coverage.
     name: SonarQube Cloud token
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      actions: read
     outputs:
       run: ${{ steps.token.outputs.run }}
     steps:
       - id: token
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          IOS_RUN_ID: ${{ github.event.workflow_run.id }}
+          IOS_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
         run: |
-          if [ -n "$SONAR_TOKEN" ]; then
+          if [ "$EVENT_NAME" = workflow_run ] && { [ "$IOS_CONCLUSION" != success ] ||
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$IOS_RUN_ID/artifacts?name=ios-coverage" --jq .total_count)" = 0 ]; }; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=SonarQube Cloud skipped::iOS checks run $IOS_RUN_ID ($IOS_CONCLUSION) uploaded no new iOS coverage."
+          elif [ -n "$SONAR_TOKEN" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -45,6 +62,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     permissions:
+      actions: read
       contents: read
       pull-requests: read
     env:
@@ -122,6 +140,32 @@ jobs:
       - name: Restore locked packages
         run: bash apps/backend/dotnet.sh restore Penny.Backend.slnx --locked-mode
 
+      # ios.yml's Swift job uploads ios-coverage (Sonar's generic coverage format, from
+      # `ios.sh coverage`) on its iPhone leg; on master its coverage job does. They need macOS, so
+      # this job reuses the newest report instead of running the iOS tests: a pull request's own
+      # (from an earlier push, as ios.yml usually finishes after this) or else master's. Artifacts
+      # last 90 days; running iOS checks by hand on master makes a new one.
+      - name: Latest iOS coverage report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          artifacts="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=ios-coverage&per_page=100" \
+            --jq '.artifacts[] | select(.expired | not) | select(.workflow_run.head_repository_id == .workflow_run.repository_id)
+                  | [.workflow_run.head_branch, .workflow_run.id, .workflow_run.head_sha] | @tsv')"
+          pick() { awk -F '\t' -v branch="$1" '$1 == branch { print $2 " " $3; exit }' <<< "$artifacts"; }
+          found=""
+          if [ "$EVENT_NAME" = pull_request ]; then found="$(pick "$HEAD_REF")"; fi
+          [ -n "$found" ] || found="$(pick master)"
+          if [ -z "$found" ]; then
+            echo "::notice title=No iOS coverage::No ios-coverage artifact for this pull request or master; Swift is analysed without coverage."
+            exit 0
+          fi
+          read -r run_id sha <<< "$found"
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name ios-coverage --dir test-results/coverage/ios
+          echo "iOS coverage from run $run_id (commit $sha)"
+
       # The .NET scanner analyses C# through the build, and every other file under the repository
       # root (TypeScript, Swift and the rest) in the end step (sonar.scanner.scanAll). It doesn't
       # read sonar-project.properties, so the settings live here.
@@ -129,7 +173,12 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
+          ios_coverage=()
+          if [ -f test-results/coverage/ios/sonar.xml ]; then
+            ios_coverage=(/d:sonar.coverageReportPaths=test-results/coverage/ios/sonar.xml)
+          fi
           dotnet-sonarscanner begin \
+            "${ios_coverage[@]}" \
             /k:"$SONAR_PROJECT_KEY" \
             /o:"$SONAR_ORGANIZATION" \
             /d:sonar.host.url=https://sonarcloud.io \
@@ -139,7 +188,7 @@ jobs:
             /d:sonar.cs.vscoveragexml.reportsPaths='test-results/coverage/backend/*.xml' \
             /d:sonar.javascript.lcov.reportPaths=apps/web/coverage/lcov.info,apps/email-worker/coverage/lcov.info,scripts/coverage/lcov.info \
             /d:sonar.exclusions='**/node_modules/**,**/bin/**,**/obj/**,.cache/**,test-results/**,**/dist/**,**/coverage/**,**/*.gen.ts,**/__snapshots__/**,contracts/fixtures/**,contracts/design-baseline.json,contracts/visual-comparisons.json,docs/**,.design-sync/**,apps/backend/src/Penny.Backend.Persistence/Migrations/**,apps/backend/tests/Penny.Backend.IntegrationTests/Fixtures/**,apps/web/e2e/fixtures/**,apps/web/scripts/fixtures/**,apps/site/public/**,apps/site/src/assets/**' \
-            /d:sonar.coverage.exclusions='**/*.test.ts,**/*.test.tsx,**/*.test.mjs,**/*.spec.ts,apps/web/tests/**,apps/web/e2e/**,apps/email-worker/test/**,scripts/tests/**,apps/site/**,apps/ios/**,design-kit/**,**/*.config.ts,**/*.config.js,**/eslint.config.*,apps/backend/src/Penny.Backend.AppHost/**' \
+            /d:sonar.coverage.exclusions='**/*.test.ts,**/*.test.tsx,**/*.test.mjs,**/*.spec.ts,apps/web/tests/**,apps/web/e2e/**,apps/email-worker/test/**,scripts/tests/**,apps/ios/PennyTests/**,apps/ios/PennyUITests/**,apps/ios/Packages/PennyKit/Tests/**,apps/site/**,design-kit/**,**/*.config.ts,**/*.config.js,**/eslint.config.*,apps/backend/src/Penny.Backend.AppHost/**' \
             /d:sonar.cpd.exclusions='**/*.test.ts,**/*.test.tsx,**/*.spec.ts,apps/web/tests/**,apps/web/e2e/**,scripts/tests/**'
       - name: Build
         run: bash apps/backend/dotnet.sh build Penny.Backend.slnx --configuration Release --no-restore

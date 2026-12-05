@@ -19,7 +19,7 @@ test("app, contract and workflow changes run every job", () => {
     ".github/workflows/ios.yml",
     "scripts/ios-ci-scope.mjs",
   ]) {
-    assert.deepEqual(pr(["apps/web/src/app.tsx", file]), { app: true, stack: true }, file);
+    assert.deepEqual(pr(["apps/web/src/app.tsx", file]), { app: true, stack: true, coverage: false }, file);
   }
 });
 
@@ -32,7 +32,7 @@ test("backend, test environment and flake changes run only the full-stack smoke 
     "flake.nix",
     "flake.lock",
   ]) {
-    assert.deepEqual(pr([file]), { app: false, stack: true }, file);
+    assert.deepEqual(pr([file]), { app: false, stack: true, coverage: false }, file);
   }
 });
 
@@ -48,9 +48,9 @@ test("web, site, docs, backend tests and contract notes run nothing on macOS", (
       "contracts/visual-comparisons.json",
       ".github/workflows/web.yml",
     ]),
-    { app: false, stack: false },
+    { app: false, stack: false, coverage: false },
   );
-  assert.deepEqual(pr([]), { app: false, stack: false });
+  assert.deepEqual(pr([]), { app: false, stack: false, coverage: false });
 });
 
 test("Renovate's backend updates skip the smoke job; its flake and app updates don't", () => {
@@ -58,22 +58,33 @@ test("Renovate's backend updates skip the smoke job; its flake and app updates d
   assert.deepEqual(pr(["apps/backend/Directory.Packages.props", "apps/backend/src/Penny.Api/packages.lock.json"], renovate), {
     app: false,
     stack: false,
+    coverage: false,
   });
-  assert.deepEqual(pr(["flake.lock"], "renovate/lock-file-maintenance"), { app: false, stack: true });
-  assert.deepEqual(pr([".github/workflows/ios.yml"], "renovate/github-actions-(non-major)"), { app: true, stack: true });
+  assert.deepEqual(pr(["flake.lock"], "renovate/lock-file-maintenance"), { app: false, stack: true, coverage: false });
+  assert.deepEqual(pr([".github/workflows/ios.yml"], "renovate/github-actions-(non-major)"), { app: true, stack: true, coverage: false });
 });
 
 test("Release Please's branch runs nothing; the TestFlight workflow runs the gates before archiving", () => {
   assert.deepEqual(
     pr(["apps/ios/Configuration/Version.xcconfig", "CHANGELOG.md", ".release-please-manifest.json"], "release-please--branches--master"),
-    { app: false, stack: false },
+    { app: false, stack: false, coverage: false },
   );
 });
 
 test("called, dispatched and pushed runs", () => {
-  assert.deepEqual(iosJobs({ event: "release" }), { app: true, stack: true });
-  assert.deepEqual(iosJobs({ event: "workflow_dispatch" }), { app: true, stack: true });
-  assert.deepEqual(iosJobs({ event: "push" }), { app: false, stack: false });
+  assert.deepEqual(iosJobs({ event: "release" }), { app: true, stack: true, coverage: false });
+  assert.deepEqual(iosJobs({ event: "workflow_dispatch" }), { app: true, stack: true, coverage: false });
+  assert.deepEqual(iosJobs({ event: "push" }), { app: false, stack: false, coverage: false });
+});
+
+test("a push to master that changes the app's inputs runs only the coverage job", () => {
+  const push = (files: string[]) => iosJobs({ event: "push", files });
+  for (const file of ["apps/ios/Penny/App.swift", "contracts/openapi.json", ".github/workflows/ios.yml"]) {
+    assert.deepEqual(push(["apps/web/src/app.tsx", file]), { app: false, stack: false, coverage: true }, file);
+  }
+  for (const file of ["apps/web/src/app.tsx", "apps/backend/src/Penny.Api/Program.cs", "flake.lock", "contracts/README.md"]) {
+    assert.deepEqual(push([file]), { app: false, stack: false, coverage: false }, file);
+  }
 });
 
 // GitHub's path globs: `**` crosses folders (`**/` also matches no folder), `*` doesn't.
@@ -163,3 +174,24 @@ test("lint, host tests and the Release and TestFlight checks run on one leg only
     assert.match(steps[0][1], /if: matrix\.device == '(iphone|ipad)'/, `ios.sh ${command} runs on one leg`);
   }
 });
+
+test("the iPhone tests upload the coverage SonarQube Cloud reads, and master's coverage job does too", () => {
+  const jobs = workflowJobs();
+  const ios = jobs.get("ios") ?? "";
+  assert.match(ios, /if: matrix\.device == 'iphone'\n\s+run: apps\/ios\/scripts\/ios\.sh coverage\n/, "the iPhone leg exports coverage");
+  const coverage = jobs.get("coverage") ?? "";
+  assert.match(coverage, /if: needs\.changes\.outputs\.coverage == 'true'/, "coverage runs when the scope asks for it");
+  assert.match(coverage, /PENNY_DEVICES: iphone\n/, "coverage boots only an iPhone");
+  assert.match(coverage, /run: apps\/ios\/scripts\/ios\.sh test\n[\s\S]*run: apps\/ios\/scripts\/ios\.sh coverage\n/);
+  for (const job of [ios, coverage]) assert.match(job, /name: ios-coverage\n\s+path: test-results\/coverage\/ios\/sonar\.xml\n/);
+  const sonar = readFileSync(new URL("../../.github/workflows/sonar.yml", import.meta.url), "utf8");
+  assert.match(sonar, /name=ios-coverage/, "sonar.yml looks up the ios-coverage artifact");
+  assert.match(sonar, /sonar\.coverageReportPaths=test-results\/coverage\/ios\/sonar\.xml/, "sonar.yml reads the report");
+  assert.match(sonar, /workflows: \[iOS checks\]/, "sonar.yml runs again after iOS checks");
+  assert.match(workflowName(), /^iOS checks$/, "the workflow_run trigger names ios.yml");
+});
+
+function workflowName() {
+  const workflow = readFileSync(new URL("../../.github/workflows/ios.yml", import.meta.url), "utf8");
+  return /^name: (.+)$/m.exec(workflow)?.[1] ?? "";
+}
