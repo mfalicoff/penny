@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Penny API",
-    "version": "2.9.0",
+    "version": "2.10.0",
     "description": "The HTTP API that the .NET backend serves and the iOS and web apps call. See docs/reference/.",
     "license": {
       "name": "MIT",
@@ -264,7 +264,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Rate limit exceeded, or since contract 2.10.0 a new account while the server reached its daily cap (rate_limit.new_accounts, with Retry-After).",
             "content": {
               "application/json": {
                 "schema": {
@@ -814,7 +814,7 @@
             }
           },
           "429": {
-            "description": "Rate limit exceeded.",
+            "description": "Rate limit exceeded: the sign-in limit (rate_limit.auth), or since contract 2.10.0 the sign-up limits with Retry-After: `Too many new accounts from this network today. Try again tomorrow.` (rate_limit.registration, Auth__RegistrationsPerClientPerDay) or `This server isn't accepting new accounts right now. Try again tomorrow.` (rate_limit.new_accounts, Auth__NewAccountsPerDay).",
             "content": {
               "application/json": {
                 "schema": {
@@ -1346,7 +1346,7 @@
             }
           },
           "403": {
-            "description": "Forbidden or untrusted origin.",
+            "description": "Forbidden or untrusted origin; since contract 2.10.0 also `Your receipt storage is full. Remove receipts you no longer need, then try again.` (code quota.receipt_storage, Quotas__ReceiptStorageMegabytes) or `Verify your email address first. Open the link we sent you, or send a new one from Settings.` (code auth.email_unverified) while the server requires a verified email (Auth__RequireVerifiedEmail, contract 2.10.0).",
             "content": {
               "application/json": {
                 "schema": {
@@ -4898,7 +4898,7 @@
             }
           },
           "403": {
-            "description": "Forbidden or untrusted origin.",
+            "description": "Forbidden or untrusted origin, or `Verify your email address first. Open the link we sent you, or send a new one from Settings.` (code auth.email_unverified) while the server requires a verified email (Auth__RequireVerifiedEmail, contract 2.10.0).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6318,7 +6318,7 @@
             }
           },
           "403": {
-            "description": "`Only the household creator can manage members.` or untrusted origin.",
+            "description": "`Only the household creator can manage members.`, untrusted origin, or `Verify your email address first. Open the link we sent you, or send a new one from Settings.` (code auth.email_unverified) while the server requires a verified email (Auth__RequireVerifiedEmail, contract 2.10.0).",
             "content": {
               "application/json": {
                 "schema": {
@@ -6420,7 +6420,7 @@
             }
           },
           "403": {
-            "description": "`Only the household creator can manage members.` or untrusted origin.",
+            "description": "`Only the household creator can manage members.`, untrusted origin, or `Verify your email address first. Open the link we sent you, or send a new one from Settings.` (code auth.email_unverified) while the server requires a verified email (Auth__RequireVerifiedEmail, contract 2.10.0).",
             "content": {
               "application/json": {
                 "schema": {
@@ -7673,6 +7673,55 @@
         }
       }
     },
+    "/api/usage": {
+      "get": {
+        "summary": "The signed-in account's usage and quotas",
+        "operationId": "getApiUsage",
+        "description": "Contract 2.10.0 (MAZ-147). Receipt storage, and this UTC month's receipt text extractions and search embeddings, each with the server's quota (null: no quota, the default). Receipt uploads over the storage quota are refused (403 quota.receipt_storage); receipts and passages past the monthly quotas wait for the next month (resetsAt) and are not extracted or embedded until then. See docs/self-hosting/quotas.md.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Usage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or expired session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/purchase-inbox": {
       "get": {
         "summary": "List captured purchases in the Inbox",
@@ -8324,6 +8373,7 @@
               "auth.duplicate_email",
               "auth.email_in_use",
               "auth.email_managed",
+              "auth.email_unverified",
               "auth.invalid_credentials",
               "auth.invalid_new_password",
               "auth.invalid_registration",
@@ -8415,9 +8465,12 @@
               "purchase_inbox.invalid_resolution",
               "purchase_inbox.not_found",
               "push.invalid_device",
+              "quota.receipt_storage",
               "rate_limit.auth",
               "rate_limit.inbound_mail",
               "rate_limit.invite",
+              "rate_limit.new_accounts",
+              "rate_limit.registration",
               "rate_limit.search",
               "rate_limit.telemetry",
               "rates.invalid_request",
@@ -12475,6 +12528,61 @@
           "totalCents",
           "shareCents"
         ]
+      },
+      "UsageMeasure": {
+        "type": "object",
+        "description": "Contract 2.10.0 (MAZ-147). One resource's use and the server's quota for it.",
+        "properties": {
+          "used": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "limit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 0,
+            "description": "Null when the server sets no quota for this resource."
+          }
+        },
+        "required": [
+          "used",
+          "limit"
+        ],
+        "additionalProperties": false
+      },
+      "Usage": {
+        "type": "object",
+        "description": "Contract 2.10.0 (MAZ-147). The signed-in account's usage against the server's quotas.",
+        "properties": {
+          "receiptStorageBytes": {
+            "$ref": "#/components/schemas/UsageMeasure",
+            "description": "Bytes of every receipt the account owns."
+          },
+          "ocrJobs": {
+            "$ref": "#/components/schemas/UsageMeasure",
+            "description": "Receipt text extraction attempts this UTC month."
+          },
+          "embeddings": {
+            "$ref": "#/components/schemas/UsageMeasure",
+            "description": "Passages embedded for meaning search this UTC month."
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the monthly counts start again: the first instant of the next UTC month."
+          }
+        },
+        "required": [
+          "receiptStorageBytes",
+          "ocrJobs",
+          "embeddings",
+          "resetsAt"
+        ],
+        "additionalProperties": false
       }
     }
   }

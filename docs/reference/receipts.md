@@ -9,7 +9,7 @@ Receipt upload and download (MAZ-60) run on the encrypted file store ([receipt s
 | `postApiReceipts` | `POST /api/receipts` with the file as the body, `Content-Type: <mime>` and `Content-Disposition: attachment; filename*=UTF-8''<name>` | `201 {id, name, mime, uri}`; `id` is 32 lowercase hex characters, `uri` is `/api/receipts/<id>` |
 | `getApiReceiptsId` | `GET /api/receipts/{id}` | `200` with the original bytes |
 
-Both require a session (cookie or bearer); `POST` also passes the origin check for non-GET requests. The `uri` is the same path a ledger entry or shared expense returns for the receipt, so existing receipt URLs keep working.
+Both require a session (cookie or bearer); `POST` also passes the origin check for non-GET requests. Since MAZ-147 an upload that would take the account over `Quotas__ReceiptStorageMegabytes` gets `403 Your receipt storage is full. Remove receipts you no longer need, then try again.` (`quota.receipt_storage`), and with `Auth__RequireVerifiedEmail` on a server that sends email an unverified account gets `403 Verify your email address first…` (`auth.email_unverified`); both after the file checks, and nothing is stored ([quotas](../self-hosting/quotas.md)). The `uri` is the same path a ledger entry or shared expense returns for the receipt, so existing receipt URLs keep working.
 
 ### Upload checks, in order
 

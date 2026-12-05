@@ -66,6 +66,83 @@ public static class BackendTelemetry
         "Requests refused with 429 by rate-limit policy."
     );
 
+    public const string ResourceAttribute = "penny.usage.resource";
+    public const string RankAttribute = "penny.usage.rank";
+
+    private static readonly Counter<long> RateLimitStoreErrors = Meter.CreateCounter<long>(
+        "penny.rate_limit.store_errors",
+        "{request}",
+        "Requests let through because the shared rate-limit store could not be reached (MAZ-147)."
+    );
+
+    private static readonly Counter<long> QuotaRefusals = Meter.CreateCounter<long>(
+        "penny.quota.refusals",
+        "{request}",
+        "Receipts refused because the account reached its storage quota (MAZ-147), by resource."
+    );
+
+    private static UsageMetrics? usageMetrics;
+
+    private static readonly ObservableGauge<long> UsageTotals = Meter.CreateObservableGauge<long>(
+        "penny.usage.amount",
+        () =>
+            Volatile.Read(ref usageMetrics) is { } metrics
+                ? metrics.Totals.Select(total => new Measurement<long>(
+                    total.Value,
+                    new KeyValuePair<string, object?>(ResourceAttribute, total.Key)
+                ))
+                : Array.Empty<Measurement<long>>(),
+        "{unit}",
+        "Usage across every account: receipt bytes stored, and this month's OCR jobs and embeddings (MAZ-147)."
+    );
+
+    private static readonly ObservableGauge<long> UsageAccounts = Meter.CreateObservableGauge<long>(
+        "penny.usage.accounts",
+        () =>
+            Volatile.Read(ref usageMetrics) is { } metrics
+                ? [new Measurement<long>(metrics.Accounts)]
+                : Array.Empty<Measurement<long>>(),
+        "{account}",
+        "Accounts on the server, deleted ones excluded (MAZ-147)."
+    );
+
+    private static readonly ObservableGauge<long> UsageAtQuota = Meter.CreateObservableGauge<long>(
+        "penny.usage.at_quota",
+        () =>
+            Volatile.Read(ref usageMetrics) is { } metrics
+                ? metrics.AtQuota.Select(count => new Measurement<long>(
+                    count.Value,
+                    new KeyValuePair<string, object?>(ResourceAttribute, count.Key)
+                ))
+                : Array.Empty<Measurement<long>>(),
+        "{account}",
+        "Accounts that reached a configured quota, by resource (MAZ-147)."
+    );
+
+    private static readonly ObservableGauge<long> UsageTop = Meter.CreateObservableGauge<long>(
+        "penny.usage.top",
+        () =>
+            Volatile.Read(ref usageMetrics) is { } metrics
+                ? metrics.Top.SelectMany(resource =>
+                    resource.Value.Select(
+                        (amount, index) =>
+                            new Measurement<long>(
+                                amount,
+                                new KeyValuePair<string, object?>(ResourceAttribute, resource.Key),
+                                new KeyValuePair<string, object?>(
+                                    RankAttribute,
+                                    (index + 1).ToString(
+                                        System.Globalization.CultureInfo.InvariantCulture
+                                    )
+                                )
+                            )
+                    )
+                )
+                : Array.Empty<Measurement<long>>(),
+        "{unit}",
+        "Usage of the largest accounts by rank (1 is the largest), by resource; `usage --top` names them (MAZ-147)."
+    );
+
     private static readonly Counter<long> LedgerConflicts = Meter.CreateCounter<long>(
         "penny.ledger.conflicts",
         "{conflict}",
@@ -228,6 +305,18 @@ public static class BackendTelemetry
 
     public static void RateLimitRejected(string policy) =>
         RateLimitRejections.Add(1, new KeyValuePair<string, object?>(PolicyAttribute, policy));
+
+    // MAZ-147: the shared rate-limit store could not be reached; the request was let through.
+    public static void RateLimitStoreFailed(string policy) =>
+        RateLimitStoreErrors.Add(1, new KeyValuePair<string, object?>(PolicyAttribute, policy));
+
+    // MAZ-147: a write refused because the account reached a quota.
+    public static void QuotaRefused(string resource) =>
+        QuotaRefusals.Add(1, new KeyValuePair<string, object?>(ResourceAttribute, resource));
+
+    // MAZ-147: the latest usage snapshot (UsageMetricsWorker).
+    public static void UsageSnapshot(UsageMetrics metrics) =>
+        Volatile.Write(ref usageMetrics, metrics);
 
     public static void LedgerConflict() => LedgerConflicts.Add(1);
 

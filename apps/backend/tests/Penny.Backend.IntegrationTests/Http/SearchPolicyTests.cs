@@ -55,6 +55,7 @@ public sealed class SearchPolicyTests(ApiFixture fixture) : SearchTestBase(fixtu
             Fixture.Connection,
             new Dictionary<string, string> { ["Search:RateLimitPermits"] = "30" }
         );
+        factory.Clock.Freeze();
         using var client = CreateClient(factory);
         var (token, _) = await AccountAsync("limited@example.test");
         var (other, _) = await AccountAsync("unlimited@example.test");

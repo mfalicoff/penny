@@ -43,7 +43,7 @@ Errors use `{error: string}`. Request bodies: unknown keys are ignored, optional
 | Leave | current member (`404`) → creator with other current members (`409 The creator cannot leave while other members remain.`) → caller settled in every month, or across the whole trip for a shared trip (`409 Settle every monthly balance before leaving.`) |
 | Remove | caller is a current member (`404`) → caller is creator (`403`) → target is not the creator (`400 The creator cannot remove themselves.`) → target is a current member (`404`) → target settled (`409 Settle every monthly balance before leaving.`) |
 
-`POST /api/households/join` has its own fixed 10-minute window of 20 attempts per client (the same client key as the sign-in limit; IPv6 grouped by /56): `429 Too many invite attempts. Try again later.` with `Retry-After`. `Auth__InviteRateLimitPermits` (default 20, 1–10,000) sets the budget. As with sign-in, the draft-8 `RateLimit` headers are not sent and counters are per process.
+`POST /api/households/join` has its own fixed 10-minute window of 20 attempts per client (the same client key as the sign-in limit; IPv6 grouped by /56): `429 Too many invite attempts. Try again later.` with `Retry-After`. `Auth__InviteRateLimitPermits` (default 20, 1–10,000) sets the budget. As with sign-in, the draft-8 `RateLimit` headers are not sent, and since MAZ-147 the counters are in PostgreSQL, shared by every API process ([shared rate limits](authentication.md#shared-rate-limits-maz-147)).
 
 ## Membership rules
 

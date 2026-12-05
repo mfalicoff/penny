@@ -82,6 +82,13 @@ public sealed partial class ApiBoundaryMiddleware(
             // A dependency timeout (search statement timeout) is retryable.
             if (status == 503)
                 context.Response.Headers.RetryAfter = "1";
+            // A limit that lifts by itself (MAZ-147: sign-up limits) says when.
+            if (error is BackendFailure { RetryAfter: { } retryAfter })
+                context.Response.Headers.RetryAfter = Math.Max(
+                        1,
+                        (int)Math.Ceiling(retryAfter.TotalSeconds)
+                    )
+                    .ToString(System.Globalization.CultureInfo.InvariantCulture);
             await ApiErrors.WriteAsync(context, status, code, message);
         }
     }

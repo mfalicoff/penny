@@ -36,7 +36,7 @@ Make the value with `printf '%s:%s' <instanceID> <token> | base64`. Then restart
 
 **Web and iOS apps.** See [Client telemetry](#client-telemetry): the API forwards the apps' reports to Cloud with a URL or key only the server holds, so nothing secret goes into an app.
 
-**Dashboards and alerts.** `node scripts/grafana-dashboards.mjs --push` creates or updates the six dashboards and every alert rule in a **Penny** folder through Grafana's HTTP API. It is idempotent: run it again after each change to the generator. It needs only Node, no install.
+**Dashboards and alerts.** `node scripts/grafana-dashboards.mjs --push` creates or updates the seven dashboards and every alert rule in a **Penny** folder through Grafana's HTTP API. It is idempotent: run it again after each change to the generator. It needs only Node, no install.
 
 1. **Service account.** In your stack open **Administration → Users and access → Service accounts**, add one (for example `penny-push`) with the **Editor** role, and create a token. Editor can create the folder, the dashboards and the alert rules. The token is a secret: keep it out of the repository and shell history.
 2. **Push** from a checkout:
@@ -215,6 +215,7 @@ All are in the **Penny** folder and linked from each other's **Penny dashboards*
 | **Penny auth and rate limits** | Sign-ins by method and outcome, failure kinds, rejections per rate-limit policy, session and authorization results, 401/403/429 by route, ledger save conflicts, household joins, account deletions (done and refused) and data exports |
 | **Penny background jobs** | Items and failures per job, lag from due to claimed (p50/p95), the email outbox (sent, deferred, failed, dropped, by kind), receipt text results and time, emailed receipts (received, refused signatures, conversions, backlog), provider calls (OIDC, APNs), and worker-pass traces |
 | **Penny .NET runtime** | CPU, memory (working set and GC heap), garbage collection, allocation, thread pool, lock contention, exceptions by type, Kestrel connections |
+| **Penny usage and cost** | Accounts, receipt storage, this month's OCR jobs and embeddings, accounts at a quota, receipts refused for storage, the largest accounts by rank (named by the `usage` command), and requests let through while the rate-limit store was unreachable ([quotas](quotas.md#seeing-usage)) |
 | **Penny clients** | Errors and crashes from the web and iOS apps, top exceptions, errors and crashes by app version, recent error lines, web vitals (p75) and activity, what the API's telemetry endpoint accepted, forwarded and refused (400, 401, 404, 413, 415, 429), failed client operations and slow API calls seen from the client |
 
 Vertical purple markers show API starts.

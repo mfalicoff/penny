@@ -1039,7 +1039,67 @@ function clients() {
   );
 }
 
-export const dashboards = { "penny-api.json": apiOverview, "penny-database.json": database, "penny-auth.json": auth, "penny-jobs.json": jobs, "penny-runtime.json": runtime, "penny-clients.json": clients };
+// --- Usage and cost (MAZ-147) ---------------------------------------------------------------
+
+// The API refreshes these gauges every five minutes (UsageMetricsWorker); every replica reports
+// the same server-wide numbers, so panels take the maximum. Accounts are never labels: the
+// largest ones appear by rank, and `usage --top` names them (docs/self-hosting/quotas.md).
+function usage() {
+  const b = new Board();
+  const amount = (resource) => `max(penny_usage_amount{${F}, penny_usage_resource="${resource}"})`;
+  const top = (resource) => `max by (penny_usage_rank) (penny_usage_top{${F}, penny_usage_resource="${resource}"})`;
+  const rank = [{ matcher: { id: "byName", options: "penny_usage_rank" }, properties: [{ id: "displayName", value: "Rank" }] }];
+  b.row("This month");
+  b.stat("Accounts", 4, `max(penny_usage_accounts{${F}})`, { decimals: 0, graph: "none", description: "Accounts on the server, deleted ones excluded." });
+  b.stat("Receipt storage", 5, amount("receipt_storage"), { unit: "bytes", graph: "none", description: "Bytes of every stored receipt (photos, PDFs, emailed receipts)." });
+  b.stat("OCR jobs", 5, amount("ocr"), { decimals: 0, graph: "none", description: "Receipt text extraction attempts this UTC month. Each costs CPU (Tesseract, poppler)." });
+  b.stat("Embeddings", 5, amount("embeddings"), { decimals: 0, graph: "none", description: "Passages embedded for meaning search this UTC month. Each costs CPU (the ONNX model)." });
+  b.stat("Accounts at a quota", 5, `sum(max by (penny_usage_resource) (penny_usage_at_quota{${F}}))`, {
+    decimals: 0,
+    graph: "none",
+    steps: [["green", null], ["orange", 1]],
+    description: "Accounts that reached a configured quota (Quotas__*). Always 0 while no quota is set.",
+  });
+  b.row("Largest accounts");
+  b.text("The largest accounts by rank (1 is the largest). Their ids are not exported: run `usage --top 10` on the API container to name them, and `usage --user ID` for one account.", 24, 2);
+  b.table("Receipt storage by account", 8, 8, [[top("receipt_storage"), "Bytes"]], {
+    overrides: [...rank, { matcher: { id: "byName", options: "Bytes" }, properties: [{ id: "unit", value: "bytes" }] }],
+    sortBy: [{ displayName: "Bytes", desc: true }],
+  });
+  b.table("OCR jobs by account", 8, 8, [[top("ocr"), "Jobs"]], { overrides: rank, sortBy: [{ displayName: "Jobs", desc: true }] });
+  b.table("Embeddings by account", 8, 8, [[top("embeddings"), "Passages"]], { overrides: rank, sortBy: [{ displayName: "Passages", desc: true }] });
+  b.row("Over time");
+  b.series("Receipt storage", 12, 8, [[amount("receipt_storage"), "all accounts"], [`max(penny_usage_top{${F}, penny_usage_resource="receipt_storage", penny_usage_rank="1"})`, "largest account"]], {
+    unit: "bytes",
+    calcs: ["lastNotNull", "max"],
+  });
+  b.series("OCR jobs and embeddings this month", 12, 8, [[amount("ocr"), "OCR jobs"], [amount("embeddings"), "embeddings"]], {
+    calcs: ["lastNotNull", "max"],
+    description: "Monthly counts: they drop back to zero at the start of each UTC month.",
+  });
+  b.row("Quotas and limits");
+  b.series("Accounts at quota", 8, 8, [[`max by (penny_usage_resource) (penny_usage_at_quota{${F}})`, "{{penny_usage_resource}}"]], {
+    calcs: ["lastNotNull", "max"],
+    description: "OCR and embedding work of these accounts waits for the next month; storage refuses new receipts.",
+  });
+  b.counts("Receipts refused for storage", 8, 8, [[`sum by (penny_usage_resource) (increase(penny_quota_refusals_total{${F}}[$__interval]))`, "{{penny_usage_resource}}"]], {
+    description: "Uploads answered 403 quota.receipt_storage, and emailed receipts rejected as quota_exceeded.",
+  });
+  b.counts("Rate limit store unavailable", 8, 8, [[`sum by (penny_rate_limit_policy) (increase(penny_rate_limit_store_errors_total{${F}}[$__interval]))`, "{{penny_rate_limit_policy}}"]], {
+    overrides: [red(".*")],
+    description: "Requests let through because PostgreSQL could not count them. Limits hold again once the database answers.",
+  });
+  return dashboard(
+    "penny-usage",
+    "Penny usage and cost",
+    "Per-account receipt storage, OCR and embedding use, quotas, and the largest accounts (MAZ-147).",
+    b,
+    apiVariables(),
+    { tags: ["cost"] },
+  );
+}
+
+export const dashboards = { "penny-api.json": apiOverview, "penny-database.json": database, "penny-auth.json": auth, "penny-jobs.json": jobs, "penny-runtime.json": runtime, "penny-clients.json": clients, "penny-usage.json": usage };
 
 // --- Alert rules ----------------------------------------------------------------------------
 

@@ -109,5 +109,13 @@ export default defineConfig({
     include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
     restoreMocks: true,
     unstubGlobals: true,
+    // `npm run test:coverage`: lcov in coverage/ (read by SonarQube Cloud) and a summary.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/**/*.test.{ts,tsx}", "src/routeTree.gen.ts"],
+      reporter: ["text-summary", "lcov"],
+      reportsDirectory: "coverage",
+    },
   },
 });

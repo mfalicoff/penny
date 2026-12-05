@@ -53,6 +53,8 @@ public sealed class PennyDbContext(DbContextOptions<PennyDbContext> options) : D
     public DbSet<CapturedPurchase> CapturedPurchases => Set<CapturedPurchase>();
     public DbSet<CapturedPurchaseSource> CapturedPurchaseSources => Set<CapturedPurchaseSource>();
     public DbSet<CardAccount> CardAccounts => Set<CardAccount>();
+    public DbSet<RateLimitWindow> RateLimitWindows => Set<RateLimitWindow>();
+    public DbSet<AccountUsage> AccountUsage => Set<AccountUsage>();
 
     public static PennyDbContext Create(NpgsqlDataSource source) =>
         new(Configure(new DbContextOptionsBuilder<PennyDbContext>(), source).Options);

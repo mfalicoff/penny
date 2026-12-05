@@ -50,10 +50,15 @@ public sealed class PostgresReceiptRepository(NpgsqlDataSource source, ReceiptFi
     // lacks its file. The file is removed only when PostgreSQL definitely rejected the
     // insert; after an ambiguous failure (connection lost, possibly after commit) it
     // stays, and `receipts-sweep` removes it later if no row references it.
-    public async Task CreateAsync(
+    //
+    // With a storage quota (MAZ-147) the insert runs under the owner's `users` row lock
+    // after summing their receipts, so concurrent uploads can't overshoot it together;
+    // an upload over the quota inserts nothing, removes its file and returns false.
+    public async Task<bool> CreateAsync(
         string userId,
         StoredReceipt receipt,
         DateTimeOffset createdAt,
+        long? storageLimitBytes,
         CancellationToken cancellationToken
     )
     {
@@ -69,12 +74,35 @@ public sealed class PostgresReceiptRepository(NpgsqlDataSource source, ReceiptFi
         try
         {
             await using var context = PennyDbContext.Create(source);
+            await using var transaction = await context.Database.BeginTransactionAsync(
+                CancellationToken.None
+            );
+            if (storageLimitBytes is { } limit)
+            {
+                await context
+                    .Users.Where(user => user.Id == userId)
+                    .ExecuteUpdateAsync(
+                        set => set.SetProperty(user => user.Email, user => user.Email),
+                        CancellationToken.None
+                    );
+                var used = await context
+                    .Receipts.Where(stored => stored.UserId == userId)
+                    .SumAsync(stored => (long?)stored.SizeBytes, CancellationToken.None);
+                if ((used ?? 0) + encrypted.Row.SizeBytes > limit)
+                {
+                    await transaction.RollbackAsync(CancellationToken.None);
+                    files.Delete(encrypted.Row.StoragePath);
+                    return false;
+                }
+            }
             context.Receipts.Add(encrypted.Row);
             // MAZ-125: text extraction is queued in the same insert and runs after the
             // commit in the background; the upload never waits for it.
             context.ReceiptTexts.Add(ReceiptTextIndex.Pending(encrypted.Row.Id));
             // Not cancellable: once the file is in place, the outcome must be known.
             await context.SaveChangesAsync(CancellationToken.None);
+            await transaction.CommitAsync(CancellationToken.None);
+            return true;
         }
         catch (Exception error)
             when (error is PostgresException

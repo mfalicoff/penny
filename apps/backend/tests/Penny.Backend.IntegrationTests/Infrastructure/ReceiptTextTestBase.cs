@@ -64,6 +64,7 @@ public abstract class ReceiptTextTestBase(ApiFixture fixture) : SearchTestBase(f
                 userId,
                 new StoredReceipt(id, name, mime, content),
                 Fixture.Factory.Clock.GetUtcNow(),
+                null,
                 Ct
             );
         return id;

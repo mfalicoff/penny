@@ -11,7 +11,10 @@ public sealed record AuthOptions(
     IReadOnlyList<IPNetwork> TrustedProxies,
     int RateLimitPermits,
     int PasswordResetHours,
-    int InviteRateLimitPermits
+    int InviteRateLimitPermits,
+    bool RequireVerifiedEmail = false,
+    int NewAccountsPerDay = 0,
+    int RegistrationsPerClientPerDay = 0
 )
 {
     public const string DefaultOrigins = "http://localhost:4173,http://127.0.0.1:4173";
@@ -26,7 +29,17 @@ public sealed record AuthOptions(
             // Operator-issued reset codes (MAZ-123): 24 hours by default, at most 7 days.
             BackendOptions.ReadBounded(configuration, "Auth:PasswordResetHours", 24, 1, 168),
             // Invite limit (MAZ-56): 20 join attempts per 10 minutes per client.
-            BackendOptions.ReadBounded(configuration, "Auth:InviteRateLimitPermits", 20, 1, 10_000)
+            BackendOptions.ReadBounded(configuration, "Auth:InviteRateLimitPermits", 20, 1, 10_000),
+            // Sign-up abuse controls (MAZ-147), all off by default: 0 means no limit.
+            ReadBoolean(configuration, "Auth:RequireVerifiedEmail", false),
+            BackendOptions.ReadBounded(configuration, "Auth:NewAccountsPerDay", 0, 0, 1_000_000),
+            BackendOptions.ReadBounded(
+                configuration,
+                "Auth:RegistrationsPerClientPerDay",
+                0,
+                0,
+                10_000
+            )
         );
 
     private static bool ReadBoolean(IConfiguration configuration, string key, bool fallback)
