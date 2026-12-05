@@ -38,6 +38,7 @@
 # iphone-create-account-providers),
 # PENNY_STACK_TELEMETRY=1 (the server offers crash and performance reports: the
 # iphone-monitoring-prompt and iphone-privacy cards, MAZ-129),
+# PENNY_STACK_EMAIL=1 (emailed receipts through the Email Worker: the receipt inbox journeys, MAZ-301),
 # PENNY_UPGRADE_FROM_APP (a previous Penny.app to upgrade from), PENNY_UI_STALL_SECONDS (silence that
 # counts as a hang, default 720).
 # archive/export/upload: PENNY_TEAM_ID, PENNY_BUILD_NUMBER, PENNY_ASC_KEY_PATH, PENNY_ASC_KEY_ID,
@@ -659,6 +660,9 @@ cmd_ui_test() {
   [[ "${PENNY_STACK_TELEMETRY:-0}" == 1 ]] && args+=(--telemetry)
   # MAZ-151: exchange rates from synthetic per-euro quotes, for the shared trip currency cards.
   [[ "${PENNY_STACK_RATES:-0}" == 1 ]] && args+=(--rates)
+  # MAZ-184: emailed receipts end to end (penny-render and the Email Worker), for the receipt
+  # inbox journeys (MAZ-301).
+  [[ "${PENNY_STACK_EMAIL:-0}" == 1 ]] && args+=(--email)
   # MAZ-170: Apple and Google listed before the SSO (local providers), for the provider cards.
   # =brands lists Apple and Google without the SSO (iphone-create-account-providers).
   case "${PENNY_STACK_OIDC_PROVIDERS:-0}" in
@@ -788,6 +792,7 @@ ui_xcodebuild() {
   shift 3
   TEST_RUNNER_PENNY_API_URL="$PENNY_API_URL" TEST_RUNNER_PENNY_TEST_TOKEN="$PENNY_TEST_TOKEN" \
     TEST_RUNNER_PENNY_TEST_RUN="${PENNY_TEST_RUN:-local}" TEST_RUNNER_PENNY_OIDC_ISSUER="${PENNY_OIDC_ISSUER:-}" \
+    TEST_RUNNER_PENNY_EMAIL_WORKER="${PENNY_EMAIL_WORKER:-}" \
     TEST_RUNNER_PENNY_UITEST_REQUIRE_STACK=1 TEST_RUNNER_PENNY_UITEST_UPGRADE="${PENNY_UPGRADE_FROM_APP:+1}" \
     TEST_RUNNER_PENNY_RECEIPT_FIXTURES="$RECEIPT_FIXTURES" \
     XCB_SCHEME=PennyUITests xcb -configuration Debug -destination "id=$id" -testPlan "$testplan" \

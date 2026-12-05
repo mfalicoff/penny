@@ -76,6 +76,13 @@ test("runner environment exposes the API and control token, never database crede
   assert.equal(run.PENNY_API_CERTIFICATE, "/run/certificate.pem");
   assert.equal(run.NODE_EXTRA_CA_CERTS, "/run/trust.pem");
   assert.ok(!Object.values(run).includes("/run/key.pem"), "the private key never leaves the run");
+  // --email (MAZ-184): runners deliver receipt emails through the Worker, never with its secret.
+  const email = runnerEnvironment({
+    runId: "r1", apiUrl: "http://127.0.0.1:1", controlToken: "t",
+    email: { domain: "receipts.penny.test", secret: "webhook-secret", workerUrl: "http://127.0.0.1:3" },
+  });
+  assert.equal(email.PENNY_EMAIL_WORKER, "http://127.0.0.1:3");
+  assert.ok(!Object.values(email).includes("webhook-secret"), "the webhook secret stays in the run");
 });
 
 test("each run gets its own id, and allows its own web port next to the dev server's", () => {
