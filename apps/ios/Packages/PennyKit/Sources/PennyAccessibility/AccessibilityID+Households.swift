@@ -109,6 +109,8 @@ extension AccessibilityID {
         public static let expenseHistory = "sharedExpense.history"
         public static let expenseMore = "sharedExpense.more"
         public static let expenseRule = "sharedExpense.rule"
+        /// The Receipt row of a shared expense with a receipt.
+        public static let expenseReceipt = "sharedExpense.receipt"
         public static func share(_ userId: String) -> String { "sharedExpense.share.\(userId)" }
         public static func markPaid(_ userId: String) -> String { "sharedExpense.markPaid.\(userId)" }
 
@@ -170,6 +172,7 @@ extension AccessibilityID {
                 inviteEmailShareCode,
                 scannerPreview,
                 scannerDenied, scannerTypeCode, scannerClose, expenseTotal, expenseShare, expenseEdit, expenseDelete,
+                expenseReceipt,
                 expenseMore, expenseRule,
                 expenseHistory, formAmount, formTitle, formDate, formMode, formYourShare, formAccount, formNote,
                 formRepeat, formSave, formClose, formCategory, formActive, formProblem, formError, formReviewLatest,

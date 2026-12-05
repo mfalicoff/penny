@@ -235,12 +235,17 @@ private struct ExpensePage: View {
             }
             if expense.receipt != nil || expense.receiptId != nil {
                 LabeledContent("Receipt") {
-                    Label(
-                        expense.receipt.map { $0.mime.hasPrefix("image/") ? "1 photo" : $0.name } ?? "Attached",
-                        systemImage: "doc.text.image"
-                    )
+                    // One line, like the note: a long emailed file name that wrapped here made the
+                    // row hundreds of points tall after an edit, hiding Shares, the actions and
+                    // Changes under it (MAZ-301).
+                    Label {
+                        Text(Self.receiptName(expense)).lineLimit(1).truncationMode(.middle)
+                    } icon: {
+                        Image(systemName: "doc.text.image")
+                    }
                     .foregroundStyle(PennyColor.label)
                 }
+                .accessibilityIdentifier("sharedExpense.receipt")
             }
         } footer: {
             Text(
@@ -277,6 +282,11 @@ enum HouseholdExpenseDetailLines {
 }
 
 extension ExpensePage {
+    /// The Receipt row's value: "1 photo", the file's name, or "Attached" before its details load.
+    static func receiptName(_ expense: WireSharedExpense) -> String {
+        expense.receipt.map { $0.mime.hasPrefix("image/") ? "1 photo" : $0.name } ?? "Attached"
+    }
+
     /// "European Central Bank · Nov 3", "Provisional · Nov 6" or "Your rate".
     static func rateSource(_ expense: WireSharedExpense, source: String?) -> String {
         let date = expense.rateDate.flatMap(CalendarDate.init)
