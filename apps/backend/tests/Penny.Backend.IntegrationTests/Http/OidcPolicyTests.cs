@@ -19,6 +19,7 @@ public sealed class OidcPolicyTests(ApiFixture fixture, FakeOidcProvider provide
         var settings = FakeOidcProvider.Settings();
         settings["Auth:RateLimitPermits"] = "4";
         await using var api = Provider.CreateApi(Fixture.Connection, settings);
+        api.Clock.Freeze();
         using var client = CreateClient(api);
         using (var login = await client.PostAsJsonAsync("/api/auth/login", new { }, Ct))
             login.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);

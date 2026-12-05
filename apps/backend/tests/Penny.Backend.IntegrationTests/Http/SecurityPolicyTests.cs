@@ -78,6 +78,7 @@ public sealed class SecurityPolicyTests(ApiFixture fixture) : IntegrationTestBas
             Fixture.Connection,
             new Dictionary<string, string> { ["Auth:RateLimitPermits"] = "40" }
         );
+        factory.Clock.Freeze();
         factory.UseKestrel(0);
         using var client = CreateClient(factory);
         using (var register = await client.PostAsJsonAsync("/api/auth/register", new { }, Ct))
@@ -120,6 +121,7 @@ public sealed class SecurityPolicyTests(ApiFixture fixture) : IntegrationTestBas
                 ["Auth:TrustedProxies"] = trustedProxies,
             }
         );
+        factory.Clock.Freeze();
         factory.UseKestrel(0);
         using var client = CreateClient(factory);
         (await AttemptAsync(client, "198.51.100.1")).ShouldBe(HttpStatusCode.Unauthorized);

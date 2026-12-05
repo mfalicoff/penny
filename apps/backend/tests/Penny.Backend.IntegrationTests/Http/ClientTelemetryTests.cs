@@ -437,6 +437,7 @@ public sealed class ClientTelemetryTests(ApiFixture fixture) : IntegrationTestBa
     {
         var collector = new CapturingCollector();
         await using var factory = Host(collector, Settings(permits: 2));
+        factory.Clock.Freeze();
         using var client = CreateClient(factory);
         var token = await RegisterAsync("telemetry-limit@example.test", client);
         for (var attempt = 0; attempt < 2; attempt++)

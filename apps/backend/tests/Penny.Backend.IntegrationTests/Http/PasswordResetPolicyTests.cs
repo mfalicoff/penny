@@ -25,6 +25,7 @@ public sealed class PasswordResetPolicyTests(ApiFixture fixture) : IntegrationTe
             Fixture.Connection,
             new Dictionary<string, string> { ["Auth:RateLimitPermits"] = "3" }
         );
+        factory.Clock.Freeze();
         using var client = CreateClient(factory);
         using (var login = await client.PostAsJsonAsync("/api/auth/login", new { }, Ct))
             login.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);

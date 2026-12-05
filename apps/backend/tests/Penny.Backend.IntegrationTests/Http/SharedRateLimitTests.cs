@@ -22,8 +22,19 @@ public sealed class SharedRateLimitTests(ApiFixture fixture) : IntegrationTestBa
 {
     private const string Password = "a secure test password";
 
-    private TestApiFactory Host(params (string Key, string Value)[] settings) =>
-        new(Fixture.Connection, settings.ToDictionary(setting => setting.Key, s => s.Value));
+    // Every host in a test shares one frozen instant, so a test's requests all fall in the
+    // same epoch-aligned window, however long they take.
+    private readonly DateTimeOffset now = DateTimeOffset.UtcNow;
+
+    private TestApiFactory Host(params (string Key, string Value)[] settings)
+    {
+        var host = new TestApiFactory(
+            Fixture.Connection,
+            settings.ToDictionary(setting => setting.Key, s => s.Value)
+        );
+        host.Clock.Set(now);
+        return host;
+    }
 
     private static async Task<HttpResponseMessage> RegisterWithAsync(
         HttpClient client,

@@ -18,6 +18,7 @@ public sealed class HouseholdPolicyTests(ApiFixture fixture) : IntegrationTestBa
             Fixture.Connection,
             new Dictionary<string, string> { ["Auth:InviteRateLimitPermits"] = "3" }
         );
+        factory.Clock.Freeze();
         factory.UseKestrel(0);
         using var client = CreateClient(factory);
         var token = await RegisterAsync("guesser@example.test", client);

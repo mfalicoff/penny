@@ -42,6 +42,7 @@ public sealed class TelemetryTests(ApiFixture fixture) : IntegrationTestBase(fix
             settings,
             capture.Configure
         );
+        factory.Clock.Freeze();
         using var client = CreateClient(factory);
         var secrets = new List<string>
         {
