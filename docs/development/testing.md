@@ -49,7 +49,16 @@ For everyday changes, run the relevant layer while iterating, then the checks of
 
 ## Code coverage
 
-Each app measures its own coverage. The shared rules' reference tests run in the web app's Vitest suite. [SonarQube Cloud](#sonarqube-cloud) collects coverage for the backend, the web app, the Email Worker and the repository tooling.
+Each package measures its own coverage with its own test runner. Coverage reports are written to `coverage/` (ignored by git) unless noted otherwise:
+
+| Package | Command | Report |
+| --- | --- | --- |
+| `apps/web` | `npm run test:coverage` | Vitest with `@vitest/coverage-v8`: a summary, plus lcov and HTML in `apps/web/coverage/`. Covers `src/`, including the shared rules (`src/domain`), whose reference tests run in this suite. Excludes tests and the generated route tree. |
+| `apps/email-worker` | `npm run test:coverage` | The same, for `src/`. |
+| `scripts` | `npm run test:coverage` | Node's built-in test coverage: a table, plus lcov in `scripts/coverage/lcov.info`. Excludes `tests/`. |
+| `apps/backend` | `bash apps/backend/dotnet.sh test --solution Penny.Backend.slnx --coverage --coverage-output-format xml` | `Microsoft.Testing.Extensions.CodeCoverage` in both test projects: one Visual Studio coverage XML per test project in its results directory (`--results-directory` to choose). `--coverage-output-format cobertura` also works for other tools. |
+
+The iOS app doesn't collect coverage yet. [SonarQube Cloud](#sonarqube-cloud) reads the other four reports.
 
 ## Browser setup
 
@@ -71,8 +80,8 @@ The native SwiftUI app has its own workflow, `.github/workflows/ios.yml` (MAZ-66
 
 `.github/workflows/sonar.yml` runs a SonarQube Cloud analysis on every pull request and push to `master`: bugs, code smells, duplication and coverage. The result is reported on the pull request only. The quality gate isn't a required check.
 
-- **C#** (`apps/backend`): the SonarScanner for .NET wraps the Release build of `Penny.Backend.slnx`. The unit and real PostgreSQL integration tests run under `dotnet-coverage`, which writes Visual Studio coverage XML. Both tools are pinned in the workflow and installed for that job only.
-- **TypeScript** (`apps/web`, `apps/email-worker`, `scripts`): the scanner analyses every file under the repository root that isn't part of an MSBuild project (`sonar.scanner.scanAll`). The Vitest suites write lcov with `@vitest/coverage-v8`, installed for that job only at the package's Vitest version, so the lockfiles and Nix package lists don't change. The tooling tests use Node's own lcov reporter. The workflow rewrites each lcov report's paths relative to the repository root.
+- **C#** (`apps/backend`): the SonarScanner for .NET wraps the Release build of `Penny.Backend.slnx`. The scanner is pinned in the workflow and installed for that job only. The unit and real PostgreSQL integration tests run with `--coverage` ([code coverage](#code-coverage)).
+- **TypeScript** (`apps/web`, `apps/email-worker`, `scripts`): the scanner analyses every file under the repository root that isn't part of an MSBuild project (`sonar.scanner.scanAll`). Coverage comes from each package's `npm run test:coverage`. The workflow rewrites each lcov report's paths relative to the repository root.
 - **Swift** (`apps/ios`): analysed from source, without a build and without coverage, which would need the macOS jobs.
 - **Excluded**: generated files (`*.gen.ts`, snapshots), `contracts/fixtures` and the design baselines, `docs/`, EF Core migrations, test fixtures, and the product page's assets. Tests, the iOS app, the product page, `design-kit` and the AppHost are left out of the coverage figure.
 

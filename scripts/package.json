@@ -15,6 +15,7 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
+    "test:coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-exclude='tests/**' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info tests/*.test.ts",
     "test:fullstack": "node --test --test-concurrency=1 tests/fullstack/*.test.mjs",
     "test-env": "node test-env/penny-env.mjs",
     "dashboards:generate": "node grafana-dashboards.mjs",

@@ -2,10 +2,14 @@ import "@testing-library/jest-dom/vitest";
 // IndexedDB for the durable offline store (MAZ-87); a fresh, empty database for every test.
 import "fake-indexeddb/auto";
 import { IDBFactory } from "fake-indexeddb";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeEach, vi } from "vitest";
 import { stopDemo } from "../src/demo/demo";
 import { draftStore } from "../src/features/entries/drafts";
+
+// Coverage instrumentation (`npm run test:coverage`) slows rendering enough that findBy* and
+// waitFor can miss the default 1 s on a busy machine. Plain `npm test` keeps the default.
+if (import.meta.env.PENNY_TEST_COVERAGE) configure({ asyncUtilTimeout: 5000 });
 
 // Any console error or warning during a test is a failure: rendering must be clean.
 let messages: string[] = [];

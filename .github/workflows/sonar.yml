@@ -82,39 +82,32 @@ jobs:
         with:
           path: .cache/sonar
           key: sonar-${{ runner.os }}-12.1.0
-      - name: Install the scanner and the coverage collector
+      - name: Install the scanner
         run: |
           dotnet tool install dotnet-sonarscanner --version 12.1.0 --tool-path .cache/sonar-tools
-          dotnet tool install dotnet-coverage --version 18.12.0 --tool-path .cache/sonar-tools
           echo "$GITHUB_WORKSPACE/.cache/sonar-tools" >> "$GITHUB_PATH"
 
-      # TypeScript coverage as lcov. The coverage provider is installed for this job only, matching
-      # each package's pinned Vitest, so the lockfiles and the Nix package lists stay unchanged.
-      # lcov paths are relative to each package and are rewritten relative to the repository root.
+      # Each package's own `npm run test:coverage` writes lcov to its coverage/ folder
+      # (docs/development/testing.md#code-coverage). lcov paths are relative to the package, so
+      # they're rewritten relative to the repository root.
       - name: Web unit and component tests with coverage
         working-directory: apps/web
         run: |
           npm ci --no-audit --no-fund
-          npm install --no-save --no-audit --no-fund "@vitest/coverage-v8@$(node -p 'require("vitest/package.json").version')"
-          npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.include='src/**' --coverage.reportsDirectory=../../test-results/coverage/web
-          sed -i 's|^SF:|SF:apps/web/|' ../../test-results/coverage/web/lcov.info
+          npm run test:coverage
+          sed -i 's|^SF:|SF:apps/web/|' coverage/lcov.info
       - name: Email Worker tests with coverage
         working-directory: apps/email-worker
         run: |
           npm ci --no-audit --no-fund
-          npm install --no-save --no-audit --no-fund "@vitest/coverage-v8@$(node -p 'require("vitest/package.json").version')"
-          npx vitest run --coverage.enabled --coverage.provider=v8 --coverage.reporter=lcov --coverage.include='src/**' --coverage.reportsDirectory=../../test-results/coverage/email-worker
-          sed -i 's|^SF:|SF:apps/email-worker/|' ../../test-results/coverage/email-worker/lcov.info
+          npm run test:coverage
+          sed -i 's|^SF:|SF:apps/email-worker/|' coverage/lcov.info
       - name: Tooling tests with coverage
         working-directory: scripts
         run: |
           npm ci --no-audit --no-fund
-          mkdir -p ../test-results/coverage/scripts
-          node --test --experimental-test-coverage --test-coverage-exclude='tests/**' \
-            --test-reporter=dot --test-reporter-destination=stdout \
-            --test-reporter=lcov --test-reporter-destination=../test-results/coverage/scripts/lcov.info \
-            tests/*.test.ts
-          sed -i -e 's|^SF:\.\./|SF:|' -e 't' -e 's|^SF:|SF:scripts/|' ../test-results/coverage/scripts/lcov.info
+          npm run test:coverage
+          sed -i -e 's|^SF:\.\./|SF:|' -e 't' -e 's|^SF:|SF:scripts/|' coverage/lcov.info
 
       # The backend tests need the same search model and receipt engines as backend.yml.
       - name: Cache search model
@@ -143,18 +136,17 @@ jobs:
             /d:sonar.token="$SONAR_TOKEN" \
             /d:sonar.projectBaseDir="$GITHUB_WORKSPACE" \
             /d:sonar.scanner.scanAll=true \
-            /d:sonar.cs.vscoveragexml.reportsPaths=test-results/coverage/backend/coverage.xml \
-            /d:sonar.javascript.lcov.reportPaths=test-results/coverage/web/lcov.info,test-results/coverage/email-worker/lcov.info,test-results/coverage/scripts/lcov.info \
+            /d:sonar.cs.vscoveragexml.reportsPaths='test-results/coverage/backend/*.xml' \
+            /d:sonar.javascript.lcov.reportPaths=apps/web/coverage/lcov.info,apps/email-worker/coverage/lcov.info,scripts/coverage/lcov.info \
             /d:sonar.exclusions='**/node_modules/**,**/bin/**,**/obj/**,.cache/**,test-results/**,**/dist/**,**/coverage/**,**/*.gen.ts,**/__snapshots__/**,contracts/fixtures/**,contracts/design-baseline.json,contracts/visual-comparisons.json,docs/**,.design-sync/**,apps/backend/src/Penny.Backend.Persistence/Migrations/**,apps/backend/tests/Penny.Backend.IntegrationTests/Fixtures/**,apps/web/e2e/fixtures/**,apps/web/scripts/fixtures/**,apps/site/public/**,apps/site/src/assets/**' \
             /d:sonar.coverage.exclusions='**/*.test.ts,**/*.test.tsx,**/*.test.mjs,**/*.spec.ts,apps/web/tests/**,apps/web/e2e/**,apps/email-worker/test/**,scripts/tests/**,apps/site/**,apps/ios/**,design-kit/**,**/*.config.ts,**/*.config.js,**/eslint.config.*,apps/backend/src/Penny.Backend.AppHost/**' \
             /d:sonar.cpd.exclusions='**/*.test.ts,**/*.test.tsx,**/*.spec.ts,apps/web/tests/**,apps/web/e2e/**,scripts/tests/**'
       - name: Build
         run: bash apps/backend/dotnet.sh build Penny.Backend.slnx --configuration Release --no-restore
+      # Microsoft.Testing.Extensions.CodeCoverage in each test project writes one Visual Studio
+      # coverage XML per project.
       - name: Unit and real PostgreSQL integration tests with coverage
-        run: |
-          dotnet-coverage collect \
-            --output test-results/coverage/backend/coverage.xml --output-format xml \
-            "bash apps/backend/dotnet.sh test --solution Penny.Backend.slnx --configuration Release --no-build --no-restore"
+        run: bash apps/backend/dotnet.sh test --solution Penny.Backend.slnx --configuration Release --no-build --no-restore --coverage --coverage-output-format xml --results-directory ../../test-results/coverage/backend
       - name: End analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
