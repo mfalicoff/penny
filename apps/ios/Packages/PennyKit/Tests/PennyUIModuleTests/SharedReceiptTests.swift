@@ -90,4 +90,29 @@ struct SharedReceiptTests {
             category: .other, frequency: "monthly", nextDate: "2026-12-01")
         #expect(SharedFormText.detailsTitle(SharedExpenseDraft(editing: rule, viewerId: "u-me")) == "Repeat, note")
     }
+
+    /// A save that links another receipt (From inbox) or removes one reads the receipt inbox again,
+    /// so the email leaves or returns to To review (MAZ-301).
+    @Test("whenTheReceiptChanges_ChangesReceipt_ShouldBeTrueOnlyThen")
+    func changesReceipt() {
+        let stored = WireReceipt(id: "r-9", name: "bill.pdf", mime: "application/pdf", uri: "/api/receipts/r-9")
+        var edited = SharedExpenseDraft(editing: expense(receiptId: "r-9", receipt: stored), viewerId: "u-me")
+        #expect(!SharedFormText.changesReceipt(edited))
+        edited.title = "Hydro (Nov)"
+        #expect(!SharedFormText.changesReceipt(edited), "editing other fields keeps the same link")
+        edited.receipt = receipt
+        #expect(SharedFormText.changesReceipt(edited), "another file is linked")
+        edited.receipt = nil
+        #expect(SharedFormText.changesReceipt(edited), "the receipt is removed")
+
+        var unlinked = SharedExpenseDraft(editing: expense(receiptId: nil, receipt: nil), viewerId: "u-me")
+        #expect(!SharedFormText.changesReceipt(unlinked))
+        unlinked.receipt = receipt
+        #expect(SharedFormText.changesReceipt(unlinked), "a receipt is added to an expense without one")
+
+        var new = newDraft()
+        #expect(!SharedFormText.changesReceipt(new))
+        new.receipt = receipt
+        #expect(SharedFormText.changesReceipt(new))
+    }
 }

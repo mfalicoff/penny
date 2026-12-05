@@ -12,6 +12,15 @@ enum SharedFormText {
         return draft.original == nil ? "Receipt, repeat, note" : "Receipt, note"
     }
 
+    /// Whether saving `draft` links a different receipt than the expense has (or removes it), so
+    /// an emailed receipt may leave or return to the inbox's To review (MAZ-301).
+    static func changesReceipt(_ draft: SharedExpenseDraft) -> Bool {
+        guard !draft.isRule else { return false }
+        var linked: String?
+        if case .expense(let expense) = draft.original { linked = expense.receiptId ?? expense.receipt?.id }
+        return draft.receipt?.id != linked
+    }
+
     static func frequency(_ frequency: RecurrenceFrequency) -> String {
         switch frequency {
         case .weekly: "Weekly"
@@ -456,8 +465,12 @@ private struct SharedExpenseForm: View {
 
     private func save() async {
         focus = nil
+        let receiptChanged = SharedFormText.changesReceipt(form.draft)
         if await form.save() != nil {
             if let notice = form.notice { shell.notify("Expense saved", detail: notice) }
+            // A receipt chosen From inbox (or removed) moves its email in or out of To review:
+            // read the inbox again, as a personal save does once it syncs.
+            if receiptChanged { Task { await shell.receiptInbox.linksChanged() } }
             saved = true
             restored = false
             close()

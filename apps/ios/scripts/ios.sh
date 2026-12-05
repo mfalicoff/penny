@@ -7,7 +7,9 @@
 #   lint           swift-format --strict, module boundaries, App Intents metadata and plist checks
 #   package-test   PennyKit unit tests on the macOS host (fast, no simulator)
 #   build          Debug build for the iOS simulator
-#   test           app and PennyKit tests on clean iPhone and iPad simulators
+#   test           app and PennyKit tests on clean iPhone and iPad simulators, with code coverage
+#   coverage       merge the coverage of the last `test` run into test-results/coverage/ios/sonar.xml
+#                  (SonarQube Cloud generic coverage, scripts/ios-coverage.mjs)
 #   release-check  Release build; verifies production settings and no test controls
 #   launch         install and launch on clean iPhone and iPad simulators, with screenshots
 #   ci             lint, package-test, test, release-check and distribution-test
@@ -36,6 +38,7 @@
 # iphone-create-account-providers),
 # PENNY_STACK_TELEMETRY=1 (the server offers crash and performance reports: the
 # iphone-monitoring-prompt and iphone-privacy cards, MAZ-129),
+# PENNY_STACK_EMAIL=1 (emailed receipts through the Email Worker: the receipt inbox journeys, MAZ-301),
 # PENNY_UPGRADE_FROM_APP (a previous Penny.app to upgrade from), PENNY_UI_STALL_SECONDS (silence that
 # counts as a hang, default 720).
 # archive/export/upload: PENNY_TEAM_ID, PENNY_BUILD_NUMBER, PENNY_ASC_KEY_PATH, PENNY_ASC_KEY_ID,
@@ -285,14 +288,22 @@ cmd_test() {
   mkdir -p "$RESULTS"
   rm -rf "$RESULTS"/*.xcresult
   local id name
-  xcb -configuration Debug -destination "id=$BUILD_ID" build-for-testing
-  xcb_package -configuration Debug -destination "id=$BUILD_ID" build-for-testing
+  xcb -configuration Debug -destination "id=$BUILD_ID" build-for-testing -enableCodeCoverage YES
+  xcb_package -configuration Debug -destination "id=$BUILD_ID" build-for-testing -enableCodeCoverage YES
   for name in $DEVICE_NAMES; do
     id="$(device_id "$name")"
-    xcb -configuration Debug -destination "id=$id" test-without-building -resultBundlePath "$RESULTS/app-$name.xcresult"
-    xcb_package -configuration Debug -destination "id=$id" test-without-building \
+    xcb -configuration Debug -destination "id=$id" test-without-building -enableCodeCoverage YES -resultBundlePath "$RESULTS/app-$name.xcresult"
+    xcb_package -configuration Debug -destination "id=$id" test-without-building -enableCodeCoverage YES \
       -resultBundlePath "$RESULTS/pennykit-$name.xcresult"
   done
+}
+
+# Line coverage of the app and PennyKit sources from the last `test` run, for SonarQube Cloud
+# (docs/development/testing.md#code-coverage). Tests are left out.
+cmd_coverage() {
+  local bundles=("$RESULTS"/app-*.xcresult "$RESULTS"/pennykit-*.xcresult)
+  [[ -e ${bundles[0]} ]] || { echo "error: no test results in $RESULTS; run ios.sh test first" >&2; exit 1; }
+  node "$ROOT/scripts/ios-coverage.mjs" "$ROOT/test-results/coverage/ios/sonar.xml" "${bundles[@]}"
 }
 
 # Test controls must be compiled out: neither the type nor its launch variable may remain
@@ -649,6 +660,9 @@ cmd_ui_test() {
   [[ "${PENNY_STACK_TELEMETRY:-0}" == 1 ]] && args+=(--telemetry)
   # MAZ-151: exchange rates from synthetic per-euro quotes, for the shared trip currency cards.
   [[ "${PENNY_STACK_RATES:-0}" == 1 ]] && args+=(--rates)
+  # MAZ-184: emailed receipts end to end (penny-render and the Email Worker), for the receipt
+  # inbox journeys (MAZ-301).
+  [[ "${PENNY_STACK_EMAIL:-0}" == 1 ]] && args+=(--email)
   # MAZ-170: Apple and Google listed before the SSO (local providers), for the provider cards.
   # =brands lists Apple and Google without the SSO (iphone-create-account-providers).
   case "${PENNY_STACK_OIDC_PROVIDERS:-0}" in
@@ -778,6 +792,7 @@ ui_xcodebuild() {
   shift 3
   TEST_RUNNER_PENNY_API_URL="$PENNY_API_URL" TEST_RUNNER_PENNY_TEST_TOKEN="$PENNY_TEST_TOKEN" \
     TEST_RUNNER_PENNY_TEST_RUN="${PENNY_TEST_RUN:-local}" TEST_RUNNER_PENNY_OIDC_ISSUER="${PENNY_OIDC_ISSUER:-}" \
+    TEST_RUNNER_PENNY_EMAIL_WORKER="${PENNY_EMAIL_WORKER:-}" \
     TEST_RUNNER_PENNY_UITEST_REQUIRE_STACK=1 TEST_RUNNER_PENNY_UITEST_UPGRADE="${PENNY_UPGRADE_FROM_APP:+1}" \
     TEST_RUNNER_PENNY_RECEIPT_FIXTURES="$RECEIPT_FIXTURES" \
     XCB_SCHEME=PennyUITests xcb -configuration Debug -destination "id=$id" -testPlan "$testplan" \
@@ -851,6 +866,7 @@ main() {
     package-test) cmd_package_test ;;
     build) cmd_build ;;
     test) cmd_test ;;
+    coverage) cmd_coverage ;;
     release-check) cmd_release_check ;;
     launch) cmd_launch ;;
     ui-test) cmd_ui_test "${2:-smoke}" ;;
@@ -861,7 +877,7 @@ main() {
     distribution-test) cmd_distribution_test ;;
     ci) cmd_lint; cmd_package_test; cmd_test; cmd_release_check; cmd_distribution_test ;;
     push) cmd_push "${2:-}" "${3:-booted}" ;;
-    *) sed -n '2,35p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
+    *) sed -n '2,37p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 2 ;;
   esac
 }
 

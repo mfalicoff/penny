@@ -35,7 +35,8 @@ apps/ios/scripts/ios.sh format         # rewrite Swift files with swift-format
 apps/ios/scripts/ios.sh lint           # swift-format --strict, module boundaries, plist lint
 apps/ios/scripts/ios.sh package-test   # PennyKit tests on the Mac (seconds, no simulator)
 apps/ios/scripts/ios.sh build          # Debug build for the simulator
-apps/ios/scripts/ios.sh test           # app + PennyKit tests on clean iPhone and iPad simulators
+apps/ios/scripts/ios.sh test           # app + PennyKit tests on clean iPhone and iPad simulators, with coverage
+apps/ios/scripts/ios.sh coverage       # that run's coverage as test-results/coverage/ios/sonar.xml (SonarQube Cloud)
 apps/ios/scripts/ios.sh release-check  # Release build: production settings, no test controls
 apps/ios/scripts/ios.sh launch         # install, launch and screenshot on clean iPhone and iPad simulators
 apps/ios/scripts/ios.sh ci             # lint, package-test, test, release-check
@@ -51,7 +52,7 @@ apps/ios/scripts/ios.sh distribution-test  # the archive/IPA checks refuse bad b
 
 `test` and `launch` create new simulators from the newest installed iOS runtime and delete them afterwards, so no state carries over between runs. They use the newest iPhone Pro and iPad Pro 11-inch device types; set `PENNY_DEVICES` to `iphone` or `ipad` to run on one of them only, or `PENNY_IPHONE` or `PENNY_IPAD` to a device type name from `xcrun simctl list devicetypes` to choose others.
 
-In Xcode, open `Penny.xcodeproj`, choose the **Penny** scheme and an iPhone or iPad simulator, and run (⌘R) or test (⌘U); its test action runs the app-hosted `PennyTests`. To run the PennyKit tests in Xcode, open `Packages/PennyKit` and test the **PennyKit-Package** scheme. `ios.sh test` runs both on each simulator; results are `test-results/ios/app-<device>.xcresult` and `pennykit-<device>.xcresult`.
+In Xcode, open `Penny.xcodeproj`, choose the **Penny** scheme and an iPhone or iPad simulator, and run (⌘R) or test (⌘U); its test action runs the app-hosted `PennyTests`. To run the PennyKit tests in Xcode, open `Packages/PennyKit` and test the **PennyKit-Package** scheme. `ios.sh test` runs both on each simulator; results are `test-results/ios/app-<device>.xcresult` and `pennykit-<device>.xcresult`. Both record line coverage; `ios.sh coverage` merges them into SonarQube Cloud's generic format, leaving the tests out ([code coverage](../../docs/development/testing.md#code-coverage)).
 
 CI runs the same steps on the GitHub `xcode-27` (Apple Silicon) image in [`.github/workflows/ios.yml`](../../.github/workflows/ios.yml), one simulator per runner: the tests, the launch and the XCUITest smoke each run as an iPhone job and an iPad job (`PENNY_DEVICES`), because a 7 GB runner can't hold both simulators. Lint and the PennyKit host tests run in the iPhone test job, which uploads `ios-test-results-iphone` (the iPad one uploads `ios-test-results-ipad`). The Release check and the TestFlight archive checks run once, in the iPad launch job; the launch jobs upload `ios-launch-screenshots-iphone` and `-ipad`.
 

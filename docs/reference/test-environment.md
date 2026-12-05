@@ -123,6 +123,8 @@ Browsers must ignore HTTPS errors for the provider origin (Playwright `ignoreHTT
 - the API with `InboundMail__*` on and a throwaway webhook secret;
 - the real Cloudflare Email Worker (`apps/email-worker`) under `wrangler dev` (workerd), pointed at that API.
 
+Runners get the Worker's URL as `PENNY_EMAIL_WORKER` (`penny-env env`), so the iOS UI tests deliver mail the same way (`PENNY_STACK_EMAIL=1`, [native UI tests](../ios/ui-tests.md)).
+
 `mail` hands a raw message to the Worker through wrangler's local email handler, exactly as Cloudflare Email Routing would, and prints the Worker's answer (accepted, or the SMTP reject reason).
 
 ```sh

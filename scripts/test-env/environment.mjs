@@ -169,6 +169,8 @@ export function runnerEnvironment(state) {
     ...(state.tls ? { PENNY_API_CERTIFICATE: state.tls.certificate, NODE_EXTRA_CA_CERTS: state.tls.trustBundle } : {}),
     // The provider's public, throwaway certificate: simulators trust it (scripts/ios.sh ui-test).
     ...(state.oidc ? { PENNY_OIDC_ISSUER: state.oidc.issuer, PENNY_OIDC_CERTIFICATE: state.oidc.certificate } : {}),
+    // The Email Worker (--email, MAZ-184): runners deliver receipt emails through it.
+    ...(state.email?.workerUrl ? { PENNY_EMAIL_WORKER: state.email.workerUrl } : {}),
   };
 }
 

@@ -10,6 +10,8 @@ struct StackConfiguration: Sendable {
     let controlToken: String
     let runID: String
     let oidcIssuer: URL?
+    /// The run's Email Worker (`penny-env --email`, `PENNY_STACK_EMAIL=1`): nil without it.
+    var emailWorker: URL? = nil
 
     /// From the runner's environment (`scripts/ios.sh ui-test` passes `TEST_RUNNER_PENNY_*`,
     /// which xcodebuild hands to this process without the prefix), else from the environment
@@ -21,7 +23,8 @@ struct StackConfiguration: Sendable {
         {
             return StackConfiguration(
                 apiURL: api, controlToken: token, runID: environment["PENNY_TEST_RUN"] ?? "local",
-                oidcIssuer: environment["PENNY_OIDC_ISSUER"].flatMap(URL.init(string:)))
+                oidcIssuer: environment["PENNY_OIDC_ISSUER"].flatMap(URL.init(string:)),
+                emailWorker: environment["PENNY_EMAIL_WORKER"].flatMap { $0.isEmpty ? nil : URL(string: $0) })
         }
         return fromCheckout()
     }
@@ -40,7 +43,9 @@ struct StackConfiguration: Sendable {
             let token = state["controlToken"] as? String, let runID = state["runId"] as? String
         else { return nil }
         let issuer = ((state["oidc"] as? [String: Any])?["issuer"] as? String).flatMap(URL.init(string:))
-        return StackConfiguration(apiURL: api, controlToken: token, runID: runID, oidcIssuer: issuer)
+        let worker = ((state["email"] as? [String: Any])?["workerUrl"] as? String).flatMap(URL.init(string:))
+        return StackConfiguration(
+            apiURL: api, controlToken: token, runID: runID, oidcIssuer: issuer, emailWorker: worker)
     }
 }
 
