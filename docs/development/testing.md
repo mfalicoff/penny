@@ -49,7 +49,7 @@ For everyday changes, run the relevant layer while iterating, then the checks of
 
 ## Code coverage
 
-Each app measures its own coverage. The shared rules' reference tests run in the web app's Vitest suite.
+Each app measures its own coverage. The shared rules' reference tests run in the web app's Vitest suite. [SonarQube Cloud](#sonarqube-cloud) collects coverage for the backend, the web app, the Email Worker and the repository tooling.
 
 ## Browser setup
 
@@ -66,6 +66,28 @@ Native tests belong to `apps/ios`. Its [README](../../apps/ios/README.md) covers
 `.github/workflows/backend.yml` builds and tests the .NET API on real PostgreSQL and runs the full-stack suite and the Swift contract fixtures. `.github/workflows/backend-images.yml` builds the `penny-api` and `penny-web` images on amd64 and arm64, runs the production-container and observability smoke tests, and publishes them outside pull requests. Backend checks and web checks also run on every push to `master`, which checks the merged result and saves the caches every pull request restores. `.github/workflows/web.yml` runs the web app's checks. Signed iOS builds and TestFlight uploads stay limited to published releases and manual runs, never pull requests.
 
 The native SwiftUI app has its own workflow, `.github/workflows/ios.yml` (MAZ-66), on the GitHub `xcode-27` image. It runs on pull requests that touch `apps/ios/`, `contracts/`, `docs/ios/ipa.md`, `apps/backend/`, `scripts/test-env/`, the Nix flake or the iOS workflows, and the TestFlight workflow calls it before archiving with every job. macOS runners are the scarcest in CI, so a first Linux job (`scripts/ios-ci-scope.mjs`) picks the macOS jobs a pull request needs: app, contract and iOS workflow changes run all three, while backend, test environment and flake changes run only the XCUITest smoke job. Renovate's backend updates (covered by `backend.yml`'s full-stack suite) and Release Please's version bumps run none. A skipped job reports "skipped", which branch rules count as passing. On pushes to `master` it only saves the search model to `master`'s cache, which every pull request's smoke job restores. It runs swift-format and module-boundary lint, PennyKit tests on the macOS host, app and PennyKit tests on newly created iPhone and iPad simulators and, in parallel jobs, a launch with screenshots, a Release build that must exclude test controls and the TestFlight archive checks. Each simulator job (tests, launch, XCUITest smoke) runs once per device on its own runner, an iPhone job and an iPad job, because a 7 GB runner can't hold both simulators (`PENNY_DEVICES`); the steps that need no simulator run in one of them. It uploads `ios-test-results-<device>`, `ios-launch-screenshots-<device>` and `ios-ui-smoke-<device>`. Run the same steps locally with `apps/ios/scripts/ios.sh ci` ([native app](../../apps/ios/README.md#commands)). Sign-in and session tests are listed in [native sign-in](../ios/authentication.md#tests-and-configuration); XCUITest journeys are in [native UI tests](../ios/ui-tests.md).
+
+### SonarQube Cloud
+
+`.github/workflows/sonar.yml` runs a SonarQube Cloud analysis on every pull request and push to `master`: bugs, code smells, duplication and coverage. The result is reported on the pull request only. The quality gate isn't a required check.
+
+- **C#** (`apps/backend`): the SonarScanner for .NET wraps the Release build of `Penny.Backend.slnx`. The unit and real PostgreSQL integration tests run under `dotnet-coverage`, which writes Visual Studio coverage XML. Both tools are pinned in the workflow and installed for that job only.
+- **TypeScript** (`apps/web`, `apps/email-worker`, `scripts`): the scanner analyses every file under the repository root that isn't part of an MSBuild project (`sonar.scanner.scanAll`). The Vitest suites write lcov with `@vitest/coverage-v8`, installed for that job only at the package's Vitest version, so the lockfiles and Nix package lists don't change. The tooling tests use Node's own lcov reporter. The workflow rewrites each lcov report's paths relative to the repository root.
+- **Swift** (`apps/ios`): analysed from source, without a build and without coverage, which would need the macOS jobs.
+- **Excluded**: generated files (`*.gen.ts`, snapshots), `contracts/fixtures` and the design baselines, `docs/`, EF Core migrations, test fixtures, and the product page's assets. Tests, the iOS app, the product page, `design-kit` and the AppHost are left out of the coverage figure.
+
+The analysis is a separate job, so the backend and web checks don't get slower. It repeats the backend and TypeScript test runs to collect coverage.
+
+The SonarScanner for .NET doesn't read `sonar-project.properties`, so the settings are the `begin` step's arguments in the workflow.
+
+#### Owner setup
+
+The analysis job is skipped, not failed, until all of this is done. Pull requests from forks and from bots get no secrets, so it's always skipped for them.
+
+1. In SonarQube Cloud, import the GitHub organization and create the project for `mfalicoff/penny` (free plan, public project).
+2. In the project's settings, turn off **Automatic Analysis**: it can't run alongside CI analysis.
+3. Add the `SONAR_TOKEN` repository secret: a SonarQube Cloud token with permission to analyse the project.
+4. If the organization key isn't `mfalicoff` or the project key isn't `mfalicoff_penny`, set the `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY` repository variables. The workflow uses these placeholders when the variables aren't set.
 
 ## Adding or changing tests
 
