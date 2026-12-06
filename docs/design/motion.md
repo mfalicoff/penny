@@ -344,6 +344,24 @@ The [MAZ-268 cards](visual-acceptance.md#drafted-cards-local-only-mode-backup-an
 
 The iPad uses the same moments: the restore confirmation is a centered alert and the move a form sheet over Settings. The cards' renderer turns animation off, so `iphone-move-progress` shows its spinner still and every card shows where its moment ends.
 
+## Spread an income or expense over several months (MAZ-302)
+
+The [MAZ-302 cards](visual-acceptance.md#drafted-cards-spread-an-income-or-expense-over-several-months-maz-302-2026-12-06) add a row, a page and a few new numbers to screens that already move, so every moment below reuses those screens' motion and tokens; nothing gets its own timing. The one new idea is that a change to one entry changes **several months at once**: that's shown with the totals' existing count and crossfade on the month the person is looking at, never by animating other months into view.
+
+| What | Motion | Token | Reduced | Haptic (iOS) |
+| --- | --- | --- | --- | --- |
+| **Open Spread over** (the row on the add, edit or iPad sheet) | iOS: the system's push inside the sheet, as Receipt, repeat, trip. Web: the row is a disclosure; its chevron turns and the months stepper, start menu and month strip grow in place (Sheets, menus and disclosures › Disclosures). | iOS system; web chevron `quick`, height `standard` | iOS system; web: chevron and content at once. | `.selection` |
+| **Turn spreading on or off** (the switch on the Spread over page) | The system switch. Turning it on, the Months, Starts and Each month rows appear with the list insert (Lists › Insert); turning it off, they leave with the list delete. Back on the sheet, the row's value crossfades ("Off" ↔ "6 months · from Nov"). | switch system; rows `standard`; value `quick` | Switch system; rows appear and leave at once with a `quick` fade; value crossfades (`quick`). | System `.selection` |
+| **Change the months** (the stepper) | Each Each month row's amount changes in place with tabular figures (no counting: the stepper can be tapped fast). A month that joins is inserted at the bottom, one that leaves is removed, with the list motion; the total row doesn't move. On the web the strip's segments resize to the new number of columns. | amounts `quick` crossfade; rows `standard`; web strip `standard` | Amounts and rows change at once; rows fade (`quick`). | `.selection` per step (the system stepper already plays it) |
+| **Pick a start month** (the Starts menu) | The system menu (iOS) or the web menu. The month names in Each month crossfade to the new range. | system / web menu `quick`; names `quick` | System; names change at once. | System `.selection` |
+| **Save a spread entry** (add or edit) | Saving, as for any entry: the row arrives or moves in Activity with the highlight; the toast. Home's hero, the flow card and Insights' bars count or move to the month's new values, including only the month's share. | as Saving (`standard`; totals `emphasized`; highlight `linger`) | As Saving reduced. | `.success` (one, as any save) |
+| **Every month changes** (the edit sheet's note after changing months, start or amount) | The note under the rows crossfades in, and its amounts change in place; the changed row's `tint-soft` background fades in. Nothing animates in other months: they show their new figures when the person goes there. | `quick` | Note and background appear at once. | None (the stepper or menu already played one) |
+| **Delete a spread entry** | Penny's confirmation (Sheets, menus and disclosures › Penny's own confirmations): the scrim fades in and the sheet rises from the bottom (iPhone), the alert fades and scales from 0.97 (iPad), the web dialog's motion. After Delete entry, Lists › Delete, then the totals count down as Saving. | in `standard`; out `quick` + `exit`; row `standard`; totals `emphasized` | Fades (`quick`); the row fades out and the space closes at once; totals at once. | `.warning` when it appears; `.impact(weight: .medium)` on Delete entry, as any delete |
+| **Open a spread entry** (Activity, Recent, Spread from earlier months, the calendar's day list) | The system push on iPhone, the detail column on iPad, the web detail panel (Navigation). The This month badge is drawn with the screen, not animated. | system; web panel `emphasized` | System; web fade (`quick`). | `.selection` |
+| **Step to another month** (Home, Activity, Insights, the calendar) | Month and period changes, unchanged. A spread entry's share is part of the month's content: it arrives with it, and Activity's **Spread from earlier months** group slides in with the rest of the month. | `emphasized` | As Month and period changes reduced. | `.selection` |
+
+The iPad and the web use the same moments; the web plays no haptics. The cards' renderer turns animation off, so each card shows where its moment ends.
+
 ## Haptics (iOS)
 
 On iOS, **every action the person takes that animates also plays a haptic**, so it's felt as well as seen. The rule:
@@ -372,6 +390,8 @@ On iOS, **every action the person takes that animates also plays a haptic**, so 
 | Replace with a backup, the destructive confirmation (MAZ-268) | `.warning` when it appears; `.success` when the restore finishes |
 | Turn automatic backup on or off, pick how many to keep, pick what to do with an account that has entries (MAZ-268) | `.selection` (system controls already play it) |
 | The move pauses, or a backup can't be restored (MAZ-268) | `.error` only if the person started it (Try now, Restore); none when the connection drops on its own |
+| Open Spread over, step its months, or pick its start month (MAZ-302) | `.selection` (the system stepper and menu already play it) |
+| Save, edit or delete a spread entry (MAZ-302) | As any entry: `.success` on save, `.warning` when the delete confirmation appears, `.impact(weight: .medium)` on delete; one haptic, however many months change |
 | **Month and period:** step to another month or period, pick one in the calendar | `.selection` |
 | Focus a chart element (a Sankey band or label, a category in Insights) | `.selection` |
 | **Lists:** delete an entry (after its confirmation, or a full swipe) | `.impact(weight: .medium)`; the system's own on a full swipe |

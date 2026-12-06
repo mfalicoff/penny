@@ -705,6 +705,47 @@ Open questions for the owner:
 - **An account that already has entries:** combine, as drawn, or refuse and ask for an empty account?
 - **Automatic backup after the move:** off, as drawn, or kept on as a second copy?
 
+## Drafted cards: spread an income or expense over several months (MAZ-302, 2026-12-06)
+
+Some money arrives or leaves once but belongs to several months: a contract paid up front, a yearly insurance bill. The owner decided (2026-12-06) that one entry can be **spread** over a number of months, on income and on expenses: Activity shows it once, each month counts only its share, and editing or deleting it changes every month at once. It starts in the entry's month by default, and the person can pick another start month. No card covered this, so these 18 cards (12 `iphone/`, 2 `ipad/`, 4 `web/`), light and dark, are **drafts for the owner's review**. They change no existing card. Every card is `not-built` on its platform, owned by MAZ-302 (phase 1 builds the shared rule, the API and the web; phase 2 the iOS app). [Motion](motion.md#spread-an-income-or-expense-over-several-months-maz-302) maps their moments to the existing tokens and haptics.
+
+The sample is Max on Monday, Nov 9, 2026 at 9:41 AM, CAD, on the same November as `iphone-home`, plus two spread entries: **Contract payment**, +$20,000.00 into Main chequing on Nov 2, spread over 6 months (November to April), and **Car insurance**, −$1,440.00 on Visa on Nov 3, spread over 12 months (November to October) at $120.00 a month. November therefore counts $3,333.34 more income and $120.00 more spending than `iphone-home`: Left to spend $4,329.99, projected $6,579.99, came in $6,533.34, spent $2,003.35, Transport $276.00. Every name and amount is made up.
+
+| State | Cards |
+| --- | --- |
+| **Add income, spread.** A **Spread over** row on the add sheet, between Account and Repeat, reads "6 months · from Nov". A note under the rows says it's one entry of $20,000.00 and each month from November to April counts its share, about $3,333.33. On iPad the form sheet shows each month's share under Details; on the web the row opens in place with the months stepper, the start month and a strip of the six shares | `iphone-spread-add`, `ipad-spread-add`, `web-spread-add` |
+| **Spread over.** The row opens a page: a switch, **Months** as a stepper (2 to 24), **Starts** as a menu (the entry's month by default), then **Each month** with every share and the total. The footer says the first months take the cents left over | `iphone-spread-months` |
+| **Add expense, spread.** The same row on an expense, with the keypad: "12 months · $120.00/mo". Each month counts $120.00 toward Spent and Left to spend | `iphone-spread-expense` |
+| **What a spread entry can't also do.** Receipt, repeat, trip on a spread entry: Repeat, Trip and Household are dimmed, and a note says the entry is spread, so it can't also repeat, be in a trip or be shared with a household, with **Stop spreading** to use them. A personal split (Just me, or N ways with a head count) stays available: the person's share is what's spread | `iphone-spread-extras` |
+| **Activity.** The entry appears once, on its date, with the total as its amount and "$3,333.34 in Nov" under it; the subtitle says "over 6 months" after the spread glyph. The day's total and the month's totals count the share, so the list adds up to Home. Edit and Delete are the usual swipe actions. iPad and the web show the same row, with the detail beside it | `iphone-spread-activity`, `ipad-spread-activity`, `web-spread-activity` |
+| **A later month.** In December, Activity starts with **Spread from earlier months**: the same entries (not copies) with December's share, "month 2 of 6" and "of $20,000.00". Opening one opens the entry | `iphone-spread-activity-later` |
+| **Entry detail.** The total, "Spread over 6 months · $3,333.34 in November", then **Each month** from November 2026 to April 2027 with **This month** on November, then the details | `iphone-spread-detail`, `ipad-spread-activity`, `web-spread-activity` |
+| **Home and Insights.** Every figure counts only the month's share. Recent shows the share with "of $20,000.00" and "1 of 6 months". Insights adds the share to its category, with "$120.00 of Car insurance" under Transport. On the web Home the share is a source in the money flow ("Contract, 1 of 6") and a line under the stats names the spread entries the month includes | `iphone-spread-home`, `iphone-spread-insights`, `web-spread-home` |
+| **Calendar.** A later month's shares sit on its 1st, with the usual meaning colors: a green dot for the income share, a gray one for the expense share. They're already paid, so they count as came in or spent, never as expected (no amber ring) | `iphone-spread-calendar` |
+| **Change the months.** Editing the entry from 6 to 12 months highlights the row and says "Every month changes": about $1,666.67 a month from November 2026 to October 2027, instead of $3,333.34 to April 2027, and November's Home and Insights change too. Amount, start month and date edits work the same way | `iphone-spread-edit`, `web-spread-edit` |
+| **Delete.** One confirmation: "Delete “Contract payment”?", the six months it covers, and that its share leaves all of them. **Delete entry** (red) and Cancel | `iphone-spread-delete` |
+
+Answers the cards propose to the issue's questions:
+
+- **Rounding:** the total in cents is divided by the number of months and rounded down; the cents left over go **one each to the first months**. Months differ by at most one cent, always add up to the entry exactly, and the first month never shows less than the others. $20,000.00 over 6 months is $3,333.34 in November and December and $3,333.33 from January to April; over 12 months it's $1,666.67 for the first 8 and $1,666.66 for the last 4.
+- **Combinations:** a spread entry **can't also repeat, be in a trip or be in a household**, and the cards say so (`iphone-spread-extras`). Repeating would need one spread per occurrence, overlapping months; trips total by trip and households settle by month with other people, so a share moving into later months would change their balances. A **personal split** is allowed: the person's share is spread. Investments (the Invest type) don't offer Spread over: the issue covers income and expenses.
+- **How many months:** **2 to 24**. One month is an ordinary entry, so the switch turns it off. Two years covers a yearly bill and a prepaid contract with room to spare.
+- **Exports (CSV):** **one row per entry**, with the total on its date, plus two columns, *Spread months* (empty or 2–24) and *Spread from* (`YYYY-MM`). That keeps the export a list of what actually moved, so it matches the accounts and imports back; each month's figures are what Home and Insights show.
+
+Behavior the cards propose:
+
+- **Where a share sits:** the first month's share on the entry's date when the spread starts in the entry's month; otherwise, and for every later month, on the month's 1st. That's where the calendar marks it and where Activity's later months list it.
+- **Start month:** the entry's month by default; the menu offers from 12 months before to 12 months after it. Starting earlier lets a payment that arrives late cover the months it was for.
+- **Paid, not expected:** the money moved on the entry's date, so each share counts as came in or spent in its month, toward Left to spend and Projected, in a month that hasn't started yet too. Nothing about a spread entry is "expected".
+- **One entry everywhere:** search, Activity's filters and selection find it once; bulk actions treat it as one entry; Recurring suggestions ignore spread entries.
+- **Another currency:** the entry is converted once, at its own rate, and the converted total is spread.
+
+Open questions for the owner:
+
+- **A bill that repeats every year** (the insurance renews): spread each occurrence too, or keep Repeat and Spread over apart as drawn?
+- **Later months in Activity:** the pinned **Spread from earlier months** group, as drawn, or list the entry only on its own date?
+- **Later months' shares on the 1st**, as drawn, or on the same day of the month as the entry?
+
 ## Changed cards: trips settle as a whole, and any currency joins (MAZ-151, 2026-11-28)
 
 The owner's decisions on MAZ-151 (2026-11-28) redraw ten cards; the app changed with them in the same pull request:
