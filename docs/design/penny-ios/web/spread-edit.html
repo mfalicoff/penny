@@ -1,0 +1,82 @@
+<!-- @dsCard group="Web" name="Edit entry · change the months" viewport="1520x980" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · Web · Edit a spread entry</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/web.css">
+<script src="../assets/icons.js"></script>
+<script>Object.assign(ICONS, {"spread":"<rect x=\"48\" y=\"112\" width=\"416\" height=\"288\" rx=\"48\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M186.67 112v288M325.33 112v288\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/>", "chevron-expand":"<path d=\"M136 208l120-104 120 104M136 304l120 104 120-104\" stroke=\"currentColor\" fill=\"none\" style=\"stroke-width:var(--sw,36px)\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"});</script><script src="../assets/sankey.js"></script><script src="../assets/web.js"></script>
+<style>
+  .modal { left: 50%; top: 120px; transform: translateX(-50%); width: 760px; }
+  .mb { display: grid; grid-template-columns: 1fr 1fr; }
+  .mb > div { padding: 18px; }
+  .mb > div + div { border-left: .5px solid var(--separator); background: var(--surface-2); }
+  .seg { display: flex; background: var(--fill); border-radius: 10px; padding: 3px; height: 34px; }
+  .seg div { flex: 1; display: grid; place-items: center; font-size: 13.5px; font-weight: 600; border-radius: 8px; }
+  .seg .on { background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+  .amtin { margin-top: 18px; font-size: 52px; font-weight: 700; letter-spacing: -0.04em; }
+  .amtin .c { opacity: .35; } .amtin .caret { display: inline-block; width: 3px; height: 44px; background: var(--tint); vertical-align: -5px; margin-left: 3px; border-radius: 2px; }
+  .field { margin-top: 12px; height: 40px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 .5px var(--separator); display: flex; align-items: center; padding: 0 12px; font-size: 15px; }
+  .lab { font-size: 12px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 8px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chips .wchip [data-i] { width: 14px; height: 14px; }
+  .drow { display: flex; align-items: center; gap: 10px; height: 42px; border-top: .5px solid var(--separator); font-size: 14.5px; }
+  .drow:first-child { border-top: 0; }
+  .drow [data-i] { width: 17px; height: 17px; color: var(--label-2); }
+  .drow .v { margin-left: auto; color: var(--label-2); display: flex; align-items: center; gap: 4px; }
+  .drow .v b { color: var(--tint-text); }
+  .drop { margin-top: 12px; height: 74px; border-radius: 12px; border: 1.5px dashed var(--label-3); display: grid; place-items: center; font-size: 13px; color: var(--label-2); }
+  .amtin { color: var(--income); white-space: nowrap; }
+  .sbox { border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 .5px var(--separator); padding: 10px 12px; margin-bottom: 8px; }
+  .sline { display: flex; align-items: center; gap: 10px; font-size: 14px; height: 34px; }
+  .sline .lbl2 { color: var(--label-2); width: 56px; }
+  .stp { display: inline-flex; align-items: center; border-radius: 8px; box-shadow: inset 0 0 0 .5px var(--separator); height: 28px; }
+  .stp span { width: 28px; display: grid; place-items: center; font-size: 16px; color: var(--label-2); }
+  .stp b { min-width: 28px; text-align: center; font-size: 14px; border-left: .5px solid var(--separator); border-right: .5px solid var(--separator); line-height: 28px; }
+  .sel { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 .5px var(--separator); font-size: 14px; }
+  .sel [data-i] { width: 13px; height: 13px; color: var(--label-2); }
+  .mstrip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 6px; }
+  .mstrip div { font-size: 11.5px; color: var(--label-2); text-align: center; }
+  .mstrip div i { display: block; height: 5px; border-radius: 3px; background: var(--income); opacity: .75; margin-bottom: 4px; }
+  .mstrip div b { display: block; font-size: 12px; color: var(--label); font-weight: 600; }
+  .sft { font-size: 12.5px; color: var(--label-2); margin-top: 8px; line-height: 1.4; }
+  .chg { display: flex; gap: 10px; margin: 0 18px 14px; padding: 10px 12px; border-radius: 10px; background: var(--tint-soft); font-size: 13.5px; line-height: 1.4; }
+  .chg [data-i] { width: 16px; height: 16px; color: var(--tint-text); margin-top: 2px; flex: none; }
+  .chg s { color: var(--label-2); }
+  .mstrip { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 8px; }
+  .mb { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+</style></head>
+<body class="canvas">
+<div class="browser" data-active="activity" data-url="penny.example.com/activity?edit=contract-payment-nov-2">
+  <main class="wmain">
+    <div class="wtop"><h1>Activity</h1><div class="sp"></div>
+      <div class="wsearch"><i data-i="search"></i>Search entries<kbd>⌘K</kbd></div>
+      <div class="btn primary"><i data-i="add"></i>Add entry <kbd>N</kbd></div></div>
+  </main>
+  <div class="scrimw"></div>
+  <div class="modal">
+    <div class="mh"><h3>Edit entry</h3><div class="seg" style="width:260px"><div>Expense</div><div class="on">Income</div><div>Invest</div></div><div class="btn icon" style="margin-left:8px"><i data-i="close"></i></div></div>
+    <div class="mb">
+      <div>
+        <div class="amtin num"><span class="c">+$</span>20,000.00</div>
+        <div class="field">Contract payment</div>
+        <div class="lab">Category</div>
+        <div class="chips">
+          <span class="wchip"><i data-i="briefcase"></i>Salary</span>
+          <span class="wchip" style="background:var(--income);color:#fff"><i data-i="laptop"></i>Freelance</span><span class="wchip"><i data-i="gift"></i>Gifts</span><span class="wchip">All…</span>
+        </div>
+      </div>
+      <div>
+        <div class="drow"><i data-i="calendar"></i>Date<span class="v">Mon, Nov 2 <i data-i="chevron-down" style="width:13px;height:13px"></i></span></div>
+        <div class="drow"><i data-i="wallet"></i>Account<span class="v">Main chequing <i data-i="chevron-down" style="width:13px;height:13px"></i></span></div>
+        <div class="drow"><i data-i="spread"></i>Spread over<span class="v"><b>12 months</b> <i data-i="chevron-down" style="width:13px;height:13px;transform:rotate(180deg)"></i></span></div>
+        <div class="sbox">
+          <div class="sline"><span class="lbl2">Months</span><span class="stp"><span>−</span><b class="num">12</b><span>+</span></span><span class="lbl2" style="margin-left:14px;width:auto">Starts</span><span class="sel">Nov 2026 <i data-i="chevron-down"></i></span></div>
+          <div class="mstrip"><div><i></i>Nov<b class="num">$1,666.67</b></div><div><i></i>Dec<b class="num">$1,666.67</b></div><div><i></i>Jan<b class="num">$1,666.67</b></div><div><i></i>Feb<b class="num">$1,666.67</b></div><div><i></i>Mar<b class="num">$1,666.67</b></div><div><i></i>Apr<b class="num">$1,666.67</b></div><div><i></i>May<b class="num">$1,666.67</b></div><div><i></i>Jun<b class="num">$1,666.67</b></div><div><i></i>Jul<b class="num">$1,666.66</b></div><div><i></i>Aug<b class="num">$1,666.66</b></div><div><i></i>Sep<b class="num">$1,666.66</b></div><div><i></i>Oct<b class="num">$1,666.66</b></div></div>
+        </div>
+        <div class="drow"><i data-i="repeat"></i>Repeat<span class="v">Never</span></div>
+      </div>
+    </div>
+    <div class="chg"><i data-i="spread"></i><span><b>Every month changes.</b> About <b class="num">$1,666.67</b> a month from November 2026 to October 2027, instead of <s class="num">$3,333.34</s> to April 2027. November's Home and Insights change too.</span></div>
+    <div class="mf"><span class="hint"><kbd>Tab</kbd> next field · <kbd>⌘↵</kbd> save · <kbd>Esc</kbd> cancel</span><span style="flex:1"></span><span class="btn">Cancel</span><span class="btn primary">Save <kbd>⌘↵</kbd></span></div>
+  </div>
+</div>
+</body></html>

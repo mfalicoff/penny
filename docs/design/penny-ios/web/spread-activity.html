@@ -1,0 +1,99 @@
+<!-- @dsCard group="Web" name="Activity · spread entry + detail" viewport="1520x980" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · Web · Activity, spread entry</title>
+<link rel="stylesheet" href="../assets/penny.css"><link rel="stylesheet" href="../assets/web.css">
+<script src="../assets/icons.js"></script>
+<script>Object.assign(ICONS, {"spread":"<rect x=\"48\" y=\"112\" width=\"416\" height=\"288\" rx=\"48\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M186.67 112v288M325.33 112v288\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/>", "chevron-expand":"<path d=\"M136 208l120-104 120 104M136 304l120 104 120-104\" stroke=\"currentColor\" fill=\"none\" style=\"stroke-width:var(--sw,36px)\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"});</script><script src="../assets/web.js"></script>
+<style>
+  .split { display: grid; grid-template-columns: minmax(0,1fr) 320px; gap: 18px; }
+  .bar2 { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .bar2 .sp { flex: 1; }
+  .sum { font-size: 13px; color: var(--label-2); }
+  .sum b { color: var(--label); }
+  .det h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; margin-top: 10px; }
+  .det .amt { font-size: 40px; font-weight: 700; letter-spacing: -0.04em; margin-top: 12px; }
+  .det .amt small { font-size: 14px; color: var(--label-2); font-weight: 500; letter-spacing: 0; margin-left: 6px; }
+  .kv { display: flex; justify-content: space-between; padding: 9px 0; font-size: 14px; border-top: .5px solid var(--separator); }
+  .kv span { color: var(--label-2); }
+  .receipt { height: 96px; border-radius: 12px; margin-top: 12px; background: repeating-linear-gradient(180deg, var(--surface-2) 0 12px, var(--surface) 12px 14px); box-shadow: inset 0 0 0 .5px var(--separator); display: grid; place-items: center; color: var(--label-2); font-size: 13px; }
+  .acts { display: flex; gap: 8px; margin-top: 16px; }
+  .rowacts { display: inline-flex; gap: 2px; color: var(--label-2); }
+  .rowacts [data-i] { width: 15px; height: 15px; }
+  .tbl td .sub { display: block; font-size: 12px; color: var(--label-2); font-weight: 500; }
+  .tag .si, .tag [data-i="spread"] { width: 12px; height: 12px; }
+  .det .amt { color: var(--income); }
+  .det .amt small { display: block; margin: 6px 0 0; }
+  .mo { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 13.5px; border-top: .5px solid var(--separator); }
+  .mo .num { margin-left: auto; font-weight: 600; }
+  .mo.later { color: var(--label-2); }
+  .mo .now { font-size: 11px; font-weight: 600; color: var(--tint-text); background: var(--tint-soft); padding: 1px 7px; border-radius: 7px; }
+  .dh { font-size: 12px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 4px; display: flex; justify-content: space-between; }
+  .dh em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; }
+</style></head>
+<body class="canvas">
+<div class="browser" data-active="activity" data-url="penny.example.com/activity?entry=contract-payment-nov-2">
+  <main class="wmain">
+    <div class="wtop">
+      <h1>Activity</h1>
+      <div class="month"><i><i data-i="chevron-back"></i></i><span>November 2026</span><i><i data-i="chevron-forward"></i></i></div>
+      <div class="sp"></div>
+      <div class="wsearch"><i data-i="search"></i>Search entries<kbd>⌘K</kbd></div>
+      <div class="btn primary"><i data-i="add"></i>Add entry <kbd>N</kbd></div>
+    </div>
+    <div class="wbody">
+      <div class="split">
+        <div>
+          <div class="bar2">
+            <div class="wchips"><span class="wchip on">All</span><span class="wchip">Expenses</span><span class="wchip">Income</span><span class="wchip">Investments</span><span class="wchip"><i data-i="options"></i>Filters</span></div>
+            <div class="sp"></div>
+            <span class="sum">26 entries · spent <b class="num">$2,003.35</b> · in <b class="num pos">$6,533.34</b></span>
+            <div class="btn icon"><i data-i="document-text"></i></div>
+          </div>
+          <div class="panel" style="padding:12px 4px;overflow:hidden">
+            <table class="tbl">
+              <thead><tr><th style="width:34px"></th><th>Entry</th><th>Account</th><th>Split</th><th class="r">Amount</th><th style="width:40px"></th></tr></thead>
+              <tbody>
+                <tr class="group"><td colspan="5">Today · Monday, Nov 9</td><td class="r num">−$55.30</td></tr>
+                <tr class="hover"><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--c-groceries)"><i data-i="basket"></i></div><b>Groceries</b></div></td><td class="muted">Main chequing</td><td class="muted">—</td><td class="r num"><b>−$48.90</b></td><td class="r"><span class="rowacts"><i data-i="create"></i><i data-i="trash"></i></span></td></tr>
+                <tr><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--c-food)"><i data-i="cafe"></i></div><b>Coffee with Mira</b></div></td><td class="muted">Visa</td><td class="muted">2 people</td><td class="r num"><b>−$6.40</b></td><td></td></tr>
+                <tr class="group"><td colspan="5">Friday, Nov 6</td><td class="r num">−$262.00</td></tr>
+                <tr><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--invest)"><i data-i="trending-up"></i></div><b>TFSA contribution</b><span class="tag"><i data-i="repeat"></i>Monthly</span></div></td><td class="muted">Main chequing</td><td class="muted">—</td><td class="r num inv"><b>$200.00</b></td><td></td></tr>
+                <tr><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--c-transport)"><i data-i="bus"></i></div><b>Transit pass</b><span class="tag"><i data-i="repeat"></i>Monthly</span></div></td><td class="muted">Visa</td><td class="muted">—</td><td class="r num"><b>−$62.00</b></td><td></td></tr>
+                <tr class="group"><td colspan="5">Tuesday, Nov 3</td><td class="r num">−$120.00</td></tr>
+                <tr><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--c-transport)"><i data-i="bus"></i></div><b>Car insurance</b><span class="tag"><i data-i="spread"></i>12 months</span></div></td><td class="muted">Visa</td><td class="muted">—</td><td class="r num"><b>−$1,440.00</b><span class="sub">$120.00 in Nov</span></td><td></td></tr>
+                <tr class="group"><td colspan="5">Monday, Nov 2</td><td class="r num pos">+$3,333.34</td></tr>
+                <tr class="sel"><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--income)"><i data-i="laptop"></i></div><b>Contract payment</b><span class="tag"><i data-i="spread"></i>6 months</span></div></td><td class="muted">Main chequing</td><td class="muted">—</td><td class="r num pos"><b>+$20,000.00</b><span class="sub">$3,333.34 in Nov</span></td><td></td></tr>
+                <tr class="group"><td colspan="5">Sunday, Nov 1</td><td class="r num pos">+$1,750.00</td></tr>
+                <tr><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--income)"><i data-i="briefcase"></i></div><b>Payday</b></div></td><td class="muted">Main chequing</td><td class="muted">—</td><td class="r num pos"><b>+$3,200.00</b></td><td></td></tr>
+                <tr><td><span class="chk"></span></td><td><div class="cell"><div class="ic" style="background:var(--c-home)"><i data-i="home"></i></div><b>Rent</b><span class="tag">Apartment</span></div></td><td class="muted">Main chequing</td><td class="muted">You paid</td><td class="r num"><b>−$1,450.00</b></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="hint" style="margin-top:12px"><kbd>↑</kbd><kbd>↓</kbd> move · <kbd>↵</kbd> open · <kbd>E</kbd> edit · <kbd>⌫</kbd> delete · <kbd>X</kbd> select</div>
+        </div>
+
+        <aside class="panel det">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div class="ic" style="width:44px;height:44px;border-radius:13px;background:var(--income)"><i data-i="laptop" style="width:22px;height:22px"></i></div>
+            <div class="btn icon"><i data-i="close"></i></div>
+          </div>
+          <h2>Contract payment</h2>
+          <div style="font-size:14px;color:var(--label-2)">Freelance · Mon, Nov 2</div>
+          <div class="amt num">+$20,000.00<small>spread over 6 months · <b style="color:var(--label)">$3,333.34</b> in November</small></div>
+          <div class="dh"><span>Each month</span><em>Nov 2026 – Apr 2027</em></div>
+          <div class="mo">November 2026 <span class="now">This month</span><span class="num">$3,333.34</span></div>
+          <div class="mo later">December 2026<span class="num">$3,333.34</span></div>
+          <div class="mo later">January 2027<span class="num">$3,333.33</span></div>
+          <div class="mo later">February 2027<span class="num">$3,333.33</span></div>
+          <div class="mo later">March 2027<span class="num">$3,333.33</span></div>
+          <div class="mo later">April 2027<span class="num">$3,333.33</span></div>
+          <div class="dh"><span>Details</span></div>
+          <div class="kv"><span>Account</span><b>Main chequing</b></div>
+          <div class="kv"><span>Repeats</span><b>Never</b></div>
+          <div class="acts"><div class="btn" style="flex:1;justify-content:center"><i data-i="create"></i>Edit <kbd>E</kbd></div><div class="btn icon danger"><i data-i="trash"></i></div></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</div>
+</body></html>

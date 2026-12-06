@@ -7537,6 +7537,284 @@
         "owner": null,
         "note": "Local-only mode is iPhone and iPad only: the web app always talks to a server. The card has no web owner."
       }
+    },
+    {
+      "id": "iphone-spread-add",
+      "view": "new income draft: Contract payment +$20,000.00 into Main chequing on Nov 2, Spread over 6 months from November (about $3,333.33 a month)",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "The web counterpart is web-spread-add."
+      }
+    },
+    {
+      "id": "iphone-spread-months",
+      "view": "Spread over page: switch on, 6 months (2 to 24), starts November 2026, each month's share Nov and Dec $3,333.34, Jan to Apr $3,333.33, total $20,000.00",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "iphone-spread-expense",
+      "view": "new expense draft: Car insurance $1,440.00 on Visa on Nov 3, just me, Spread over 12 months at $120.00 a month",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "iphone-spread-extras",
+      "view": "Receipt, repeat, trip on a spread entry: Repeat, Trip and Household turned off, with Stop spreading to use them",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "iphone-spread-activity",
+      "view": "November activity with two spread entries: Contract payment +$20,000.00 ($3,333.34 in Nov) and Car insurance −$1,440.00 ($120.00 in Nov); day totals count the share",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "The web counterpart is web-spread-activity."
+      }
+    },
+    {
+      "id": "iphone-spread-activity-later",
+      "view": "December activity: Spread from earlier months with Contract payment +$3,333.34 (2 of 6) and Car insurance −$120.00 (2 of 12), nothing else yet",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "iphone-spread-detail",
+      "view": "spread entry detail: Contract payment +$20,000.00, spread over 6 months, each month's share from November 2026 to April 2027 with This month",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "iphone-spread-home",
+      "view": "November Home counting only November's shares: Left to spend $4,329.99, projected $6,579.99, Recent with Car insurance −$120.00 and Contract payment +$3,333.34",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "The web counterpart is web-spread-home."
+      }
+    },
+    {
+      "id": "iphone-spread-insights",
+      "view": "November Insights: $2,003 spent, Transport $276.00 with $120.00 of Car insurance",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "iphone-spread-calendar",
+      "view": "December calendar with Dec 1 selected: the later months' shares of Contract payment and Car insurance sit on the 1st",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "iphone-spread-edit",
+      "view": "edit a spread entry from 6 to 12 months: every month changes to about $1,666.67, November 2026 to October 2027",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "The web counterpart is web-spread-edit."
+      }
+    },
+    {
+      "id": "iphone-spread-delete",
+      "view": "delete a spread entry: Contract payment, its share leaves all 6 months, November to April",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "ipad-spread-add",
+      "view": "iPad add income form sheet: Contract payment +$20,000.00, Spread over 6 months from November, each month's share",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "The web counterpart is web-spread-add."
+      }
+    },
+    {
+      "id": "ipad-spread-activity",
+      "view": "iPad activity with Contract payment selected: +$20,000.00 spread over 6 months, Details and Each month",
+      "native": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      },
+      "web": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "The web counterpart is web-spread-activity."
+      }
+    },
+    {
+      "id": "web-spread-add",
+      "view": "web new income dialog: Contract payment +$20,000.00, Spread over open with 6 months, starts November 2026, and each month's share",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "Desktop browser card; the native counterpart is iphone-spread-add."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "web-spread-activity",
+      "view": "web activity with Car insurance and Contract payment as spread entries, Contract payment in the detail panel with each month",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "Desktop browser card; the native counterpart is iphone-spread-activity."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "web-spread-home",
+      "view": "web Home for November counting only November's shares: $4,329.99 left, came in $6,533.34, the contract share in the money flow, Transport with $120.00 of Car insurance",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "Desktop browser card; the native counterpart is iphone-spread-home."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
+    },
+    {
+      "id": "web-spread-edit",
+      "view": "web edit dialog changing Contract payment from 6 to 12 months: every month changes to about $1,666.67",
+      "native": {
+        "status": "not-applicable",
+        "owner": "MAZ-302",
+        "note": "Desktop browser card; the native counterpart is iphone-spread-edit."
+      },
+      "web": {
+        "status": "not-built",
+        "owner": "MAZ-302",
+        "note": "Draft card (MAZ-302, 2026-12-06) for the owner's review. Spreading an entry over several months isn't built yet.",
+        "followUp": "MAZ-302"
+      }
     }
   ]
 }

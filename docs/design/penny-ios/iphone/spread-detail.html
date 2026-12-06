@@ -1,0 +1,76 @@
+<!-- @dsCard group="iPhone" name="Entry detail · spread entry" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Spread entry detail</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>Object.assign(ICONS, {"spread":"<rect x=\"48\" y=\"112\" width=\"416\" height=\"288\" rx=\"48\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M186.67 112v288M325.33 112v288\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/>", "chevron-expand":"<path d=\"M136 208l120-104 120 104M136 304l120 104 120-104\" stroke=\"currentColor\" fill=\"none\" style=\"stroke-width:var(--sw,36px)\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"});</script>
+<style>
+  .glow { --glow-1: rgba(224, 82, 156, .35); --glow-2: rgba(255, 170, 200, .30); --glow-3: rgba(255, 190, 150, .25); }
+  .top { position: relative; z-index: 1; padding: 118px 24px 0; }
+  .top .ic { width: 52px; height: 52px; border-radius: 16px; }
+  .top .ic [data-i] { width: 26px; height: 26px; }
+  .top h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin-top: 14px; }
+  .top .meta { font-size: 15px; color: var(--label-2); margin-top: 2px; }
+  .amt-h { font-size: 52px; font-weight: 700; letter-spacing: -0.04em; margin-top: 16px; line-height: 1; }
+  .amt-h small { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; color: var(--label-2); margin-top: 8px; }
+  .grp-h { padding: 22px 32px 6px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
+  .kv { display: flex; justify-content: space-between; align-items: center; padding: 0 16px; height: 48px; font-size: 16px; position: relative; }
+  .kv + .kv::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--separator); }
+  .kv span { color: var(--label-2); }
+  .kv b { font-weight: 500; }
+  .glow { --glow-1: rgba(30, 142, 78, .30); --glow-2: rgba(120, 210, 150, .26); --glow-3: rgba(190, 230, 160, .22); }
+  .amt-h { color: var(--income); }
+  .amt-h small .si { display: inline-block; width: 15px; height: 15px; vertical-align: -2px; margin-right: 4px; }
+  .grp-h { display: flex; justify-content: space-between; }
+  .grp-h em { font-style: normal; text-transform: none; letter-spacing: 0; font-weight: 500; }
+  .mo { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 44px; font-size: 16px; position: relative; }
+  .mo + .mo::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; border-top: .5px solid var(--separator); }
+  .mo .num { margin-left: auto; font-weight: 500; }
+  .mo .now { font-size: 12px; font-weight: 600; color: var(--tint-text); background: var(--tint-soft); padding: 2px 8px; border-radius: 8px; }
+  .mo.later { color: var(--label-2); }
+  .ftr { padding: 8px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+  <div class="scroll">
+    <div class="glow"></div>
+    <div class="navbar">
+      <div class="glass gbtn"><i data-i="chevron-back"></i></div>
+      <div class="grp"><div class="glass gbtn" style="color:var(--danger)"><i data-i="trash"></i></div><div class="glass gcap"><i data-i="create" style="width:18px;height:18px"></i>Edit</div></div>
+    </div>
+    <div class="top">
+      <div class="ic" style="background:var(--income)"><i data-i="laptop"></i></div>
+      <h1>Contract payment</h1>
+      <div class="meta">Freelance · Monday, Nov 2</div>
+      <div class="amt-h num">+$20,000.00<small><i data-i="spread" class="si"></i>Over 6 months · <b class="num" style="color:var(--label)">$3,333.34</b> this month</small></div>
+    </div>
+
+    <div class="grp-h"><span>Each month</span><em>Nov 2026 – Apr 2027</em></div>
+    <div class="list">
+      <div class="mo">November 2026 <span class="now">This month</span><span class="num">$3,333.34</span></div>
+      <div class="mo later">December 2026<span class="num">$3,333.34</span></div>
+      <div class="mo later">January 2027<span class="num">$3,333.33</span></div>
+      <div class="mo later">February 2027<span class="num">$3,333.33</span></div>
+      <div class="mo later">March 2027<span class="num">$3,333.33</span></div>
+      <div class="mo later">April 2027<span class="num">$3,333.33</span></div>
+    </div>
+    <div class="ftr">Each month's Home, Projected and Insights count only its share.</div>
+
+    <div class="grp-h"><span>Details</span></div>
+    <div class="list">
+      <div class="kv"><span>Account</span><b>Main chequing</b></div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <div class="tabs glass">
+      <div class="tab"><i data-i="home"></i>Home</div>
+      <div class="tab on"><i data-i="list"></i>Activity</div>
+      <div class="tab"><i data-i="people"></i>Shared</div>
+      <div class="tab"><i data-i="airplane"></i>Trips</div>
+    </div>
+    <div class="fab glass tinted"><i data-i="add"></i></div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>
