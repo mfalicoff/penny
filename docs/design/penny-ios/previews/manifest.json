@@ -3766,6 +3766,258 @@
       ]
     },
     {
+      "id": "iphone-spread-activity-later",
+      "source": "docs/design/penny-ios/iphone/spread-activity-later.html",
+      "sourceSha256": "f2cfbd491938dd4a245061230da0205fb0c0e4d1f1e17fe0c075f30edb99d312",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-activity-later.light.png",
+          "sha256": "f57be7bf7626017a30ba6f10bf6c797ba32d7a434679632fc9a18274ddedbf98"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-activity-later.dark.png",
+          "sha256": "596a60480d8866526cdf5753e46a50e0a7c7f1fd738a91429482627e6b4942d5"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-activity",
+      "source": "docs/design/penny-ios/iphone/spread-activity.html",
+      "sourceSha256": "e1c5524150138f14c4721bf78654e49f1782bc2499ef8b12ccdf252bcc56cd21",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-activity.light.png",
+          "sha256": "c7a487f3a5c64c516309d012d2ee080ac1e1f4a301e874faa2b7c1413805ee4f"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-activity.dark.png",
+          "sha256": "1d4cd9c6e83fea503825c8c7895767bb0201a60c8d1cac03337bea5dcaeb6717"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-add",
+      "source": "docs/design/penny-ios/iphone/spread-add.html",
+      "sourceSha256": "79afd56a9984f85e369fbd13c4eafcb9908f0e575592d1979db1487e120d1e62",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-add.light.png",
+          "sha256": "1c1fae1676ffc3c362a6bc0a6b949badaab7b9afec5e84e3c64f1605558e12b3"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-add.dark.png",
+          "sha256": "fa754a5dff841103095f46ae4fe10c797c010fce292730743936120335bea9ba"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-calendar",
+      "source": "docs/design/penny-ios/iphone/spread-calendar.html",
+      "sourceSha256": "b46b560293b047c0a569140df607cfbc594d9834854dc0d51bb9a9eb17602ff3",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-calendar.light.png",
+          "sha256": "a19212df32af3c1a3fcbbd04cb64ca7a3c8d9ff359fe696d1c98cc5339f60747"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-calendar.dark.png",
+          "sha256": "7ef6e281e653224e0de1fcd3c55805839d24d6a7138d39f698bf58bac023fdc2"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-delete",
+      "source": "docs/design/penny-ios/iphone/spread-delete.html",
+      "sourceSha256": "02671cc609729012e3c80c1d486ec1dc481d94280362517b74eb0e6228d2c063",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-delete.light.png",
+          "sha256": "bbefde86462b82f54d24556ce25104b1e7c3952b790340ce74b8da38a9205420"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-delete.dark.png",
+          "sha256": "643ddf3cf31d35ee2046febbd6c2fa9b4ce44ae23290b8360fbb2015c4191233"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-detail",
+      "source": "docs/design/penny-ios/iphone/spread-detail.html",
+      "sourceSha256": "fddb88de0f48a040d426e508f91bdb23f2de3a4f48c78b15fdd44185eb79950b",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-detail.light.png",
+          "sha256": "c1053a09485549afa9d0a3d58305edd162ff100257f6dbd88d8641b97063ea7b"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-detail.dark.png",
+          "sha256": "eb7b871e4136e2b6c6470cc9c1860a58cf1526656a34c2614d59acc0bace4f73"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-edit",
+      "source": "docs/design/penny-ios/iphone/spread-edit.html",
+      "sourceSha256": "36fd968e7417f120f384ac44379eb47c06d4cca59fdcf32935573b698a8ddaa4",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-edit.light.png",
+          "sha256": "96d5b054357b19cb402fd8783d538e043412b38bec45f9aa40e38afa45516e7c"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-edit.dark.png",
+          "sha256": "80f1f2003646bfea109e4b81367e90293ec73c656a037d45a4219feb33a990d2"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-expense",
+      "source": "docs/design/penny-ios/iphone/spread-expense.html",
+      "sourceSha256": "d807765ca999ceae27c761d2426a7af81c5c48416449ec08b7aa2238b9afd0fd",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-expense.light.png",
+          "sha256": "8cd56cbda61fbe76f662df6e4670eb1089597dbcb249a05a100753edef7e6796"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-expense.dark.png",
+          "sha256": "186429619cae45aa9799a2222831cd4a34d32846e3e8e7991d0f72f3cf24dea0"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-extras",
+      "source": "docs/design/penny-ios/iphone/spread-extras.html",
+      "sourceSha256": "c1c1175fdffb7d7a1b0afa7ef6fc8bb988830788e4dc91868b837f3660093175",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-extras.light.png",
+          "sha256": "a537a8add083e163bd2fca1aad943ba221fec85ba6db56cc2761ae0dcb871ab1"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-extras.dark.png",
+          "sha256": "6cdef58c70b7a054a7f8d1dd6192cd08f7776ff7f59b740b8938e2f85f82d01d"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-home",
+      "source": "docs/design/penny-ios/iphone/spread-home.html",
+      "sourceSha256": "a0fec7ef34dffedd2c0d8911ee76b09f6979389c2758ef39d182be568cd4a971",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-home.light.png",
+          "sha256": "725954d973cc267c3f97d1e2067e2a62b14cc39d91d39dba32ca98312b4f7f6e"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-home.dark.png",
+          "sha256": "5fb7cf93f68140f83a6be96d032601e3631c0ddca92feaa316d64cb3b3a9b854"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-insights",
+      "source": "docs/design/penny-ios/iphone/spread-insights.html",
+      "sourceSha256": "086d7844802783c2d5b80042d7c3d034d0bf7f5ad2d4d9b6c3d007f8ea277823",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-insights.light.png",
+          "sha256": "e778f1842e44334ede13b6fb73879e3ccf8c080c79bfc3cb201b77a05e4b8755"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-insights.dark.png",
+          "sha256": "0c757de5f70bf5ca9121e0d9c2f95789f7946e87737fc6ad57d8997ce269f642"
+        }
+      ]
+    },
+    {
+      "id": "iphone-spread-months",
+      "source": "docs/design/penny-ios/iphone/spread-months.html",
+      "sourceSha256": "eb160630d564bea35f5fd79603f3e2c4a2c9c914ec2d9a0dafe2aec827d9e350",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/iphone-spread-months.light.png",
+          "sha256": "61d365ba8831cdd2ec3d2534d948e773c0c6a1cf1584fb62c99a4e6bd7af56bc"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/iphone-spread-months.dark.png",
+          "sha256": "faf3835f574a07d9afd5bc30c377c4926b7f16c5f4b06c16035a2c7159bd44db"
+        }
+      ]
+    },
+    {
       "id": "iphone-suggestion-dismissed-toast",
       "source": "docs/design/penny-ios/iphone/suggestion-dismissed-toast.html",
       "sourceSha256": "a62797e068f8d030704a37fc2b3357df128af270cfe5bbcfe1ae2ee19c7f01a5",
@@ -5190,6 +5442,48 @@
           "appearance": "dark",
           "file": "previews/ipad-shortcuts-settings.dark.png",
           "sha256": "af47f7875fd83c022d20f21b9032c1b4b2d8ec7fc5513bd99ef6fb01ddf5566e"
+        }
+      ]
+    },
+    {
+      "id": "ipad-spread-activity",
+      "source": "docs/design/penny-ios/ipad/spread-activity.html",
+      "sourceSha256": "4ed16a783b9a77632f4d93a1348b464e2776ca8acadf36035d7cb86646d2b6de",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-spread-activity.light.png",
+          "sha256": "ef038d4e6f936c4476fb60ffc6c552252e0891df736d270306db06db5fbf9b37"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-spread-activity.dark.png",
+          "sha256": "49bd8808b931074ce009c2dcb5fc09641f48da2760a688ea16ce9143b6ea5c11"
+        }
+      ]
+    },
+    {
+      "id": "ipad-spread-add",
+      "source": "docs/design/penny-ios/ipad/spread-add.html",
+      "sourceSha256": "2b4a460cc4d0f0496a31c5186c4abb43ef1b3704008af2cccc420dfab8feeeca",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/ipad-spread-add.light.png",
+          "sha256": "50929418ffb72d10d081de6bf2ef3e315981ee88132ec0c8cb7734194f71276a"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/ipad-spread-add.dark.png",
+          "sha256": "4094e10efefd8b8f2ada3daaa571b80e011d85a28d5d58d3623eed4c4173c489"
         }
       ]
     },
@@ -6933,6 +7227,90 @@
           "appearance": "dark",
           "file": "previews/web-sign-in.dark.png",
           "sha256": "1287150ca33f5c6c401fa21eabe08ffba2892d96dc21c91c0d58021810908e99"
+        }
+      ]
+    },
+    {
+      "id": "web-spread-activity",
+      "source": "docs/design/penny-ios/web/spread-activity.html",
+      "sourceSha256": "b21ee98b7fd58f7c46a99c061b7cf2bd5ac051d6dae53dccaf6dbd235ec79be0",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-spread-activity.light.png",
+          "sha256": "c1884fa76fdd71a7b5131691f666829550d7101364a8e646903d55fc413b1ef9"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-spread-activity.dark.png",
+          "sha256": "645fab03a8bac7d6c32a8051cd89b60b1ee7b799c3a96ee8d4d926a9cd95e83a"
+        }
+      ]
+    },
+    {
+      "id": "web-spread-add",
+      "source": "docs/design/penny-ios/web/spread-add.html",
+      "sourceSha256": "826417455d98294a723d88ca9265fb0f558583fa134bb922fdb3b069c6fa7250",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-spread-add.light.png",
+          "sha256": "16e7afc19d55687d1cccf4cbc1aa1d62e51e4abffcf8d1b31de71abb2ca38825"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-spread-add.dark.png",
+          "sha256": "69d9f919ff8c2d80e19f5912013ae5a96dfacf32d7ef41f6e3b8049ce1bacdd5"
+        }
+      ]
+    },
+    {
+      "id": "web-spread-edit",
+      "source": "docs/design/penny-ios/web/spread-edit.html",
+      "sourceSha256": "8528823092f4508f2c87b0773a29a18362192f0c70a4996ca64212c7816dd3b0",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-spread-edit.light.png",
+          "sha256": "2b8cbd76a1e2474716d2ec7bfa9d01f9d996e709c1a7e2e7f7c939b83d5dd6c6"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-spread-edit.dark.png",
+          "sha256": "de703263b0b7f484b136e834477abfadb8815288ccfd5f73b736906e17e16937"
+        }
+      ]
+    },
+    {
+      "id": "web-spread-home",
+      "source": "docs/design/penny-ios/web/spread-home.html",
+      "sourceSha256": "1ed21315606e76d7578ffc68db8ebfb0198fcb75cff818b3b72bd189c9b44b1b",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "images": [
+        {
+          "appearance": "light",
+          "file": "previews/web-spread-home.light.png",
+          "sha256": "2d856a13c1a06432113e535366610305035dad266ab8a2b24f1de6d744369054"
+        },
+        {
+          "appearance": "dark",
+          "file": "previews/web-spread-home.dark.png",
+          "sha256": "a11774a2b26f804969e04644d5e14b69929e21af612d473da8fe8e5a7cc57ea4"
         }
       ]
     },

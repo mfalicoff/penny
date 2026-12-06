@@ -1,0 +1,41 @@
+<!-- @dsCard group="iPhone" name="Delete a spread entry" viewport="482x954" -->
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Penny · iPhone · Delete a spread entry</title>
+<link rel="stylesheet" href="../assets/penny.css"><script src="../assets/icons.js"></script>
+<script>Object.assign(ICONS, {"spread":"<rect x=\"48\" y=\"112\" width=\"416\" height=\"288\" rx=\"48\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/><path d=\"M186.67 112v288M325.33 112v288\" fill=\"none\" stroke=\"currentColor\" style=\"stroke-width:var(--sw,32px)\"/>", "chevron-expand":"<path d=\"M136 208l120-104 120 104M136 304l120 104 120-104\" stroke=\"currentColor\" fill=\"none\" style=\"stroke-width:var(--sw,36px)\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"});</script>
+<style>
+  .behind { position: absolute; border: 0; width: 482px; height: 954px; left: -40px; top: -40px; pointer-events: none; }
+
+  .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 30; }
+  .alert { position: absolute; left: 34px; right: 34px; top: 50%; transform: translateY(-50%); border-radius: 34px; padding: 24px 20px 18px; z-index: 32; background: color-mix(in srgb, var(--surface) 94%, transparent); text-align: center; }
+  .alert .ai { width: 48px; height: 48px; border-radius: 15px; margin: 0 auto 12px; display: grid; place-items: center; }
+  .alert .ai [data-i] { width: 26px; height: 26px; }
+  .alert h2 { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .alert p { font-size: 14px; color: var(--label-2); line-height: 1.4; margin-top: 8px; }
+  .btns { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+  .b { height: 48px; border-radius: 24px; display: grid; place-items: center; font-size: 16px; font-weight: 600; background: var(--fill); color: var(--label); }
+  .b.red { background: var(--danger); color: #fff; }
+  .b.tint { background: var(--tint); color: #fff; }
+  .b.redtext { color: var(--danger); }
+  .sheet { position: absolute; left: 10px; right: 10px; bottom: 10px; border-radius: 40px; padding: 22px 18px 18px; z-index: 32; background: color-mix(in srgb, var(--surface) 94%, transparent); }
+  .sheet .who { display: flex; gap: 12px; align-items: center; }
+  .sheet .who b { font-size: 17px; display: block; } .sheet .who span { font-size: 13px; color: var(--label-2); }
+  .sheet .note { display: flex; gap: 10px; margin-top: 16px; padding: 12px 14px; border-radius: 16px; background: var(--fill); font-size: 14px; line-height: 1.4; }
+  .sheet .note [data-i] { width: 20px; height: 20px; color: var(--label-2); flex: none; margin-top: 1px; }
+  .months { display: flex; gap: 4px; margin-top: 12px; }
+  .months div { flex: 1; text-align: center; font-size: 12px; font-weight: 600; color: var(--label-2); }
+  .months div i { display: block; height: 6px; border-radius: 3px; background: var(--income); opacity: .75; margin-bottom: 5px; }
+</style></head>
+<body class="canvas">
+<div class="iphone">
+  <iframe class="behind" src="spread-detail.html" scrolling="no"></iframe>
+  <div class="scrim"></div>
+  <div class="sheet glass">
+    <div class="who"><div class="ic" style="background:var(--income)"><i data-i="laptop"></i></div><div style="flex:1"><b>Delete “Contract payment”?</b><span><span class="num">+$20,000.00</span> · Nov 2 · spread over 6 months</span></div></div>
+    <div class="months"><div><i></i>Nov</div><div><i></i>Dec</div><div><i></i>Jan</div><div><i></i>Feb</div><div><i></i>Mar</div><div><i></i>Apr</div></div>
+    <div class="note"><i data-i="spread"></i><span>Deleting it takes its share out of all 6 months, November to April. Each month's Home, Projected and Insights change.</span></div>
+    <div class="btns"><div class="b red">Delete entry</div><div class="b">Cancel</div></div>
+  </div>
+  <div class="home-ind"></div>
+</div>
+</body></html>

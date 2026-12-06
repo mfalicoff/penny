@@ -3944,6 +3944,204 @@
       "scenario": null,
       "client": "signed-out",
       "view": "iPad moving the ledger to Penny Cloud as a form sheet over Settings: 72%, receipts 23 of 37"
+    },
+    {
+      "specimen": "iphone-spread-add",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "new income draft: Contract payment +$20,000.00 into Main chequing on Nov 2, Spread over 6 months from November (about $3,333.33 a month)"
+    },
+    {
+      "specimen": "iphone-spread-months",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Spread over page: switch on, 6 months (2 to 24), starts November 2026, each month's share Nov and Dec $3,333.34, Jan to Apr $3,333.33, total $20,000.00"
+    },
+    {
+      "specimen": "iphone-spread-expense",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "new expense draft: Car insurance $1,440.00 on Visa on Nov 3, just me, Spread over 12 months at $120.00 a month"
+    },
+    {
+      "specimen": "iphone-spread-extras",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "Receipt, repeat, trip on a spread entry: Repeat, Trip and Household turned off, with Stop spreading to use them"
+    },
+    {
+      "specimen": "iphone-spread-activity",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "November activity with two spread entries: Contract payment +$20,000.00 ($3,333.34 in Nov) and Car insurance −$1,440.00 ($120.00 in Nov); day totals count the share"
+    },
+    {
+      "specimen": "iphone-spread-activity-later",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "December activity: Spread from earlier months with Contract payment +$3,333.34 (2 of 6) and Car insurance −$120.00 (2 of 12), nothing else yet"
+    },
+    {
+      "specimen": "iphone-spread-detail",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "spread entry detail: Contract payment +$20,000.00, spread over 6 months, each month's share from November 2026 to April 2027 with This month"
+    },
+    {
+      "specimen": "iphone-spread-home",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "November Home counting only November's shares: Left to spend $4,329.99, projected $6,579.99, Recent with Car insurance −$120.00 and Contract payment +$3,333.34"
+    },
+    {
+      "specimen": "iphone-spread-insights",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "November Insights: $2,003 spent, Transport $276.00 with $120.00 of Car insurance"
+    },
+    {
+      "specimen": "iphone-spread-calendar",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "December calendar with Dec 1 selected: the later months' shares of Contract payment and Car insurance sit on the 1st"
+    },
+    {
+      "specimen": "iphone-spread-edit",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "edit a spread entry from 6 to 12 months: every month changes to about $1,666.67, November 2026 to October 2027"
+    },
+    {
+      "specimen": "iphone-spread-delete",
+      "platform": "iPhone",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "delete a spread entry: Contract payment, its share leaves all 6 months, November to April"
+    },
+    {
+      "specimen": "ipad-spread-add",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad add income form sheet: Contract payment +$20,000.00, Spread over 6 months from November, each month's share"
+    },
+    {
+      "specimen": "ipad-spread-activity",
+      "platform": "iPad",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "iPad activity with Contract payment selected: +$20,000.00 spread over 6 months, Details and Each month"
+    },
+    {
+      "specimen": "web-spread-add",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web new income dialog: Contract payment +$20,000.00, Spread over open with 6 months, starts November 2026, and each month's share"
+    },
+    {
+      "specimen": "web-spread-activity",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web activity with Car insurance and Contract payment as spread entries, Contract payment in the detail panel with each month"
+    },
+    {
+      "specimen": "web-spread-home",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web Home for November counting only November's shares: $4,329.99 left, came in $6,533.34, the contract share in the money flow, Transport with $120.00 of Car insurance"
+    },
+    {
+      "specimen": "web-spread-edit",
+      "platform": "Web",
+      "appearances": [
+        "light",
+        "dark"
+      ],
+      "scenario": "searchable-household",
+      "as": "alex",
+      "view": "web edit dialog changing Contract payment from 6 to 12 months: every month changes to about $1,666.67"
     }
   ]
 }

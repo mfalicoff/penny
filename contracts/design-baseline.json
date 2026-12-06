@@ -75,7 +75,7 @@
   "sources": [
     {
       "path": "docs/design/penny-ios/README.md",
-      "sha256": "7da0c441154ce213b97fd3aab889cfb6b179a85f31c0a13603f81b909cb225a6"
+      "sha256": "c7e964f1465e74738801945216984490502321dfb0d500c16ed44e8ac6732e8f"
     },
     {
       "path": "docs/design/penny-ios/render.mjs",
@@ -143,7 +143,7 @@
     },
     {
       "path": ".design-sync/NOTES.md",
-      "sha256": "cbee710e1f9c3a1f504d42707ce27bdaafe5beccfcc1e29934bc0b55c5534883"
+      "sha256": "0e6639937b868907bf022222989ed428baf2f2a481840a645e577a23555063fd"
     },
     {
       "path": "docs/design/penny-ios/compare.mjs",
@@ -155,7 +155,7 @@
     },
     {
       "path": "docs/design/visual-acceptance.md",
-      "sha256": "a9c7133dfb1b273e7386cfb7d9db1b6b00393fbd88d266140bab31f2de5eb5f4"
+      "sha256": "c9320783e79da09cf2266af9ffbdf919b4e651debcfad57093bf3a17d7f8b218"
     }
   ],
   "tokens": {
@@ -8266,6 +8266,420 @@
         "native": "MAZ-82",
         "web": null,
         "scenario": "Local-only mode, backup and moving to the cloud on iPhone and iPad (no account, no server): first launch on this device, Settings and Shared with no account, backup to iCloud Drive or a file, CSV export, restore with confirmation, a backup from a newer version, and the move to a Penny Cloud account with progress, a pause, an account that already has entries, and done"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-add",
+      "name": "Add income · spread over months",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-add.html",
+      "sha256": "79afd56a9984f85e369fbd13c4eafcb9908f0e575592d1979db1487e120d1e62",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-months",
+      "name": "Spread over · months and start",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-months.html",
+      "sha256": "eb160630d564bea35f5fd79603f3e2c4a2c9c914ec2d9a0dafe2aec827d9e350",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-expense",
+      "name": "Add expense · spread over months",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-expense.html",
+      "sha256": "d807765ca999ceae27c761d2426a7af81c5c48416449ec08b7aa2238b9afd0fd",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-extras",
+      "name": "Receipt, repeat, trip · spread entry",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-extras.html",
+      "sha256": "c1c1175fdffb7d7a1b0afa7ef6fc8bb988830788e4dc91868b837f3660093175",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-activity",
+      "name": "Activity · spread entries",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-activity.html",
+      "sha256": "e1c5524150138f14c4721bf78654e49f1782bc2499ef8b12ccdf252bcc56cd21",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-activity-later",
+      "name": "Activity · a later month's shares",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-activity-later.html",
+      "sha256": "f2cfbd491938dd4a245061230da0205fb0c0e4d1f1e17fe0c075f30edb99d312",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-detail",
+      "name": "Entry detail · spread entry",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-detail.html",
+      "sha256": "fddb88de0f48a040d426e508f91bdb23f2de3a4f48c78b15fdd44185eb79950b",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-home",
+      "name": "Home · a month's share of spread entries",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-home.html",
+      "sha256": "a0fec7ef34dffedd2c0d8911ee76b09f6979389c2758ef39d182be568cd4a971",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-insights",
+      "name": "Insights · a month's share of spread entries",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-insights.html",
+      "sha256": "086d7844802783c2d5b80042d7c3d034d0bf7f5ad2d4d9b6c3d007f8ea277823",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-calendar",
+      "name": "Calendar · a later month's shares",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Daily money",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-calendar.html",
+      "sha256": "b46b560293b047c0a569140df607cfbc594d9834854dc0d51bb9a9eb17602ff3",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-edit",
+      "name": "Edit entry · change the months",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-edit.html",
+      "sha256": "36fd968e7417f120f384ac44379eb47c06d4cca59fdcf32935573b698a8ddaa4",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "iphone-spread-delete",
+      "name": "Delete a spread entry",
+      "group": "iPhone",
+      "platform": "iPhone",
+      "category": "Entries",
+      "viewport": {
+        "w": 482,
+        "h": 954
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/iphone/spread-delete.html",
+      "sha256": "02671cc609729012e3c80c1d486ec1dc481d94280362517b74eb0e6228d2c063",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-spread-add",
+      "name": "Add income · spread over months",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/spread-add.html",
+      "sha256": "2b4a460cc4d0f0496a31c5186c4abb43ef1b3704008af2cccc420dfab8feeeca",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "ipad-spread-activity",
+      "name": "Activity + detail · spread entry",
+      "group": "iPad",
+      "platform": "iPad",
+      "category": "iPad",
+      "viewport": {
+        "w": 1290,
+        "h": 914
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/ipad/spread-activity.html",
+      "sha256": "4ed16a783b9a77632f4d93a1348b464e2776ca8acadf36035d7cb86646d2b6de",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-spread-add",
+      "name": "Add income · spread over months",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/spread-add.html",
+      "sha256": "826417455d98294a723d88ca9265fb0f558583fa134bb922fdb3b069c6fa7250",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-spread-activity",
+      "name": "Activity · spread entry + detail",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/spread-activity.html",
+      "sha256": "b21ee98b7fd58f7c46a99c061b7cf2bd5ac051d6dae53dccaf6dbd235ec79be0",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/transactions",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-spread-home",
+      "name": "Home · a month's share of spread entries",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/spread-home.html",
+      "sha256": "1ed21315606e76d7578ffc68db8ebfb0198fcb75cff818b3b72bd189c9b44b1b",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
+      },
+      "status": "planned"
+    },
+    {
+      "id": "web-spread-edit",
+      "name": "Edit entry · change the months",
+      "group": "Web",
+      "platform": "Web",
+      "category": "Web",
+      "viewport": {
+        "w": 1520,
+        "h": 980
+      },
+      "theme": "light",
+      "sourcePath": "docs/design/penny-ios/web/spread-edit.html",
+      "sha256": "8528823092f4508f2c87b0773a29a18362192f0c70a4996ca64212c7816dd3b0",
+      "nativeIssue": "MAZ-302",
+      "webIssue": "MAZ-302",
+      "route": "/entries/new",
+      "acceptance": {
+        "native": "MAZ-82",
+        "web": "MAZ-96",
+        "scenario": "Spread an income or expense over several months: the Spread over control (months and start month) on income and expense, a spread entry in Activity, its detail with each month's share, a later month's shares, Home, Insights and the calendar counting only a month's share, changing the months, deleting, rounding, and the entries it isn't offered on (repeating, trips, households)"
       },
       "status": "planned"
     }
