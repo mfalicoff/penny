@@ -384,6 +384,24 @@ Every card in [design-baseline.json](../../contracts/design-baseline.json) whose
 | `ipad-settings-local` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
 | `ipad-restore-confirm` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
 | `ipad-move-progress` | — | Draft card (MAZ-268), waiting for the owner's review: local-only mode isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-add` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-months` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-expense` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-extras` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-activity` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-activity-later` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-detail` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-home` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-insights` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-calendar` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-edit` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `iphone-spread-delete` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `ipad-spread-add` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `ipad-spread-activity` | — | Draft card (MAZ-302), waiting for the owner's review: spreading an entry over several months isn't built yet | Gap: draft card, not built yet |
+| `web-spread-add` | — | Web-only draft reference (MAZ-302, 2026-12-06): native behavior is traced through `iphone-spread-add`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-spread-activity` | — | Web-only draft reference (MAZ-302, 2026-12-06): native behavior is traced through `iphone-spread-detail`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-spread-home` | — | Web-only draft reference (MAZ-302, 2026-12-06): native behavior is traced through `iphone-spread-home`; the browser journeys are MAZ-96 | Not applicable to native |
+| `web-spread-edit` | — | Web-only draft reference (MAZ-302, 2026-12-06): native behavior is traced through `iphone-spread-edit`; the browser journeys are MAZ-96 | Not applicable to native |
 
 Justified native adaptations are recorded in [redesign](../reference/redesign.md#native-implementation-notes-maz-69). Android has no card (the Android app is retired, MAZ-98), and the desktop-only `web-*` cards have no native screen.
 
