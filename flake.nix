@@ -32,12 +32,12 @@
           # DatabaseSchema.cs), since nixpkgs' can trail it; change the three together.
           test-postgres = pkgs.postgresql_18.withPackages (ps: [
             (ps.pgvector.overrideAttrs (_: rec {
-              version = "0.8.7";
+              version = "1.0.0";
               src = pkgs.fetchFromGitHub {
                 owner = "pgvector";
                 repo = "pgvector";
                 tag = "v${version}";
-                hash = "sha256-YYXz8zqiuqYWpJwImAhMry/QTLHKOP5MzuY0Of+aflc=";
+                hash = "sha256-2Sg2nO76JnVFho3TVLmmLsHKCB4uZh7+FlL1Otw+kyw=";
               };
             }))
           ]);

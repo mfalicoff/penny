@@ -303,14 +303,14 @@ The lock belongs to that session and is released when it ends. Terminate it (`SE
 
 ### Extensions
 
-`pg_trgm` (keyword and typo matching) and `vector` (pgvector 0.8 or later, meaning search) must exist in `public`. The bundled image ships both (pgvector 0.8.7), and the API creates them on its first start as the container's superuser. When the API's login may not create them (`vector` needs a superuser), run `CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA public; CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;` as an administrator once. Check:
+`pg_trgm` (keyword and typo matching) and `vector` (pgvector 0.8 or later, meaning search) must exist in `public`. The bundled image ships both (pgvector 1.0.0), and the API creates them on its first start as the container's superuser. When the API's login may not create them (`vector` needs a superuser), run `CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA public; CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;` as an administrator once. Check:
 
 ```sql
 SELECT extname, extversion FROM pg_extension WHERE extname IN ('pg_trgm', 'vector');
 SELECT name, default_version FROM pg_available_extensions WHERE name IN ('pg_trgm', 'vector');
 ```
 
-To upgrade pgvector within a release: `ALTER EXTENSION vector UPDATE;` after the server has the newer library.
+To upgrade pgvector within a release: `ALTER EXTENSION vector UPDATE;` after the server has the newer library. A database created with an older bundled image keeps its extension version until then: after moving to the pgvector 1.0.0 image, run it once as the container's superuser (`extversion` then reads `1.0.0`). Penny sets `hnsw.iterative_scan` itself and filters by similarity after ranking, so pgvector 1.0's new defaults change nothing in search.
 
 ### Managed PostgreSQL hosts
 

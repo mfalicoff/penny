@@ -12,7 +12,7 @@ Penny v2 runs as a .NET API with PostgreSQL 18, behind an nginx front end that s
 | --- | --- | --- | --- |
 | `web` | `ghcr.io/<owner>/penny-web` | Unprivileged nginx: the v2 web app (`apps/web`), SPA fallback, and a same-origin proxy for `/api/` ([web app](#the-web-app)) | The only published port (default `127.0.0.1:8080`) |
 | `api` | `ghcr.io/<owner>/penny-api` | ASP.NET Core API plus the background workers (shared recurrence, push delivery, search embeddings). Applies pending database migrations on startup, before it serves | Internal network only |
-| `postgres` | `pgvector/pgvector:0.8.7-pg18-trixie` (digest pinned) | PostgreSQL 18.6 with `pg_trgm` and pgvector 0.8.7; profile `bundled-postgres` | Internal |
+| `postgres` | `pgvector/pgvector:1.0.0-pg18-trixie` (digest pinned) | PostgreSQL 18.7 with `pg_trgm` and pgvector 1.0.0; profile `bundled-postgres` | Internal |
 
 Persistent data lives in two named volumes: `penny-postgres` (the database) and `penny-receipts` (encrypted receipt files at `/var/lib/penny/receipts`). The receipt master key lives in `deploy/.env` and **must be backed up separately**; without it, receipts can't be decrypted.
 
