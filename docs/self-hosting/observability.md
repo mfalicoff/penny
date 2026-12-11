@@ -129,11 +129,11 @@ web/iOS ──▶ API ──────▶│       │ ──metrics─▶ Pro
 
 | Service | Image (pinned by digest) | Role | Default memory limit |
 | --- | --- | --- | --- |
-| `alloy` | `grafana/alloy` v1.21.1 | One collector for every signal: OTLP from the API, and client telemetry the API forwards | 512 MiB |
-| `loki` | `grafana/loki` 3.6.19, single binary | Logs, filesystem storage | 1 GiB |
-| `tempo` | `grafana/tempo` 2.10.10, single binary | Traces, local storage | 1 GiB |
-| `prometheus` | `prom/prometheus` v3.15.1 | Metrics through its native OTLP receiver (nothing is scraped) | 768 MiB |
-| `grafana` | `grafana/grafana` 13.2.5 | Data sources, dashboards and alert rules provisioned from files | 512 MiB |
+| `alloy` | `grafana/alloy` v1.22.1 | One collector for every signal: OTLP from the API, and client telemetry the API forwards | 512 MiB |
+| `loki` | `grafana/loki` 3.7.11, single binary | Logs, filesystem storage | 1 GiB |
+| `tempo` | `grafana/tempo` 3.1.2, single binary | Traces, local storage | 1 GiB |
+| `prometheus` | `prom/prometheus` v3.16.0 | Metrics through its native OTLP receiver (nothing is scraped) | 768 MiB |
+| `grafana` | `grafana/grafana` 13.4.0 | Data sources, dashboards and alert rules provisioned from files | 512 MiB |
 
 The files live in `apps/backend/development/observability/`: `compose.yaml`, `.env.example`, the Alloy, Loki, Tempo and Prometheus configs, and `grafana/` (provisioning and dashboards). Local development uses the same files ([Local development](#local-development)), so there is one copy of each.
 
