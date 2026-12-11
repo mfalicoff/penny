@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.7.0](https://github.com/mfalicoff/penny/compare/v3.6.0...v3.7.0) (2026-12-11)
+
+
+### Features
+
+* **backend:** account quotas, shared rate limits and SonarQube Cloud analysis ([#312](https://github.com/mfalicoff/penny/issues/312)) ([049cd31](https://github.com/mfalicoff/penny/commit/049cd31ebc6c12753199d661f3181355460244be))
+
+
+### Bug Fixes
+
+* **deps:** pin Microsoft.Bcl.Cryptography, refresh lock files, Nix deps and AppHost image pins ([248caea](https://github.com/mfalicoff/penny/commit/248caeaee7fed1558b8d446e35e3fcbc823fa669))
+* **ios:** attach emailed receipts from the Inbox and report iOS test coverage to SonarQube Cloud ([#315](https://github.com/mfalicoff/penny/issues/315)) ([219859c](https://github.com/mfalicoff/penny/commit/219859c298e0b007c9d3f48115383e52a9194172))
+
 ## [3.6.0](https://github.com/mfalicoff/penny/compare/v3.5.0...v3.6.0) (2026-12-03)
 
 
