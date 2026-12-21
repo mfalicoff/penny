@@ -36,7 +36,7 @@ test("PENNY_POSTGRES picks the container by default and native only when asked",
   assert.throws(() => postgresMode({ PENNY_POSTGRES: "external" }), /container" or "native/);
 });
 
-test("native mode requires PostgreSQL 18 binaries before creating a cluster", () => {
+test("native mode requires PostgreSQL 18 or 19 binaries before creating a cluster", () => {
   const directory = mkdtempSync(join(tmpdir(), "penny-pg-bin-"));
   try {
     assert.throws(() => nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), /initdb is missing/);
@@ -47,11 +47,15 @@ test("native mode requires PostgreSQL 18 binaries before creating a cluster", ()
     tool("pg_ctl", "");
     tool("psql", "");
     tool("initdb", "initdb (PostgreSQL) 17.4");
-    assert.throws(() => nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), /PostgreSQL 18 is required/);
+    assert.throws(() => nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), /PostgreSQL 18 or 19 is required/);
     tool("initdb", "initdb (PostgreSQL) 17.18"); // a minor version 18 is not major 18
-    assert.throws(() => nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), /PostgreSQL 18 is required/);
-    tool("initdb", "initdb (PostgreSQL) 18.6");
-    assert.equal(nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), directory);
+    assert.throws(() => nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), /PostgreSQL 18 or 19 is required/);
+    for (const supported of ["18.6", "19.0"]) {
+      tool("initdb", `initdb (PostgreSQL) ${supported}`);
+      assert.equal(nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), directory);
+    }
+    tool("initdb", "initdb (PostgreSQL) 20.1");
+    assert.throws(() => nativePostgresBin({ PENNY_POSTGRES_BIN: directory }), /PostgreSQL 18 or 19 is required/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

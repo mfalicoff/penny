@@ -1,6 +1,6 @@
 # PostgreSQL storage and recovery contract
 
-The .NET API stores everything in PostgreSQL, except receipt bytes, which live encrypted on the filesystem. PostgreSQL **18** is required; the image digest, Npgsql and EF Core versions are pinned.
+The .NET API stores everything in PostgreSQL, except receipt bytes, which live encrypted on the filesystem. PostgreSQL **18 or 19** is required (the pinned image runs 19); the image digest, Npgsql and EF Core versions are pinned.
 
 The schema is defined in code with **EF Core** (`Npgsql.EntityFrameworkCore.PostgreSQL`) and changed only through EF migrations. Raw SQL is kept to the short, documented list in [Raw SQL inventory](#raw-sql-inventory).
 
@@ -65,7 +65,7 @@ Every schema change is an EF Core migration. The model (`Schema/Entities`, `Sche
 5. **Test.** `MigrationModelTests.whenModelComparedToSnapshot_PendingModelChanges_ShouldBeNone` fails if the model changed without a migration. Integration tests apply all migrations to real PostgreSQL. Add tests for new constraints and for data migrations against real rows.
 6. **Apply.** The API applies pending migrations on startup with its own database user (or operators run `migrate` when `Database__MigrateOnStartup=false`). There are no grants to maintain: the same user owns the schema and every table. Readiness returns 503 (`schema`) until the database's applied migrations exactly match the build.
 
-The migration (`DatabaseMigrator`, on startup and in `migrate`) takes an advisory lock, checks PostgreSQL 18, refuses a database whose history contains migrations unknown to this build, creates missing search extensions when the user may, and calls `MigrateAsync` (EF also locks the history table). EF refuses to migrate when the model has changes without a migration.
+The migration (`DatabaseMigrator`, on startup and in `migrate`) takes an advisory lock, checks PostgreSQL 18 or 19, refuses a database whose history contains migrations unknown to this build, creates missing search extensions when the user may, and calls `MigrateAsync` (EF also locks the history table). EF refuses to migrate when the model has changes without a migration.
 
 ### Raw SQL inventory
 
@@ -138,7 +138,7 @@ Recovery is forward-only: PostgreSQL point-in-time recovery (WAL archiving) plus
 
 ## PostgreSQL backup and restore
 
-Use the pinned PostgreSQL 18 client tools, a restricted password file or injected secrets, verified TLS and encrypted backup storage. Never put connection strings or passwords on command lines.
+Use client tools of the server's PostgreSQL major or newer, a restricted password file or injected secrets, verified TLS and encrypted backup storage. Never put connection strings or passwords on command lines.
 
 ```sh
 pg_dump --format=custom --file=/restricted/penny.dump --dbname=penny

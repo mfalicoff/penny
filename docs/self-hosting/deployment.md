@@ -2,7 +2,7 @@
 
 [App showcase](../../README.md) · [Documentation](../README.md) · [Operations runbook](operations.md)
 
-Penny v2 runs as a .NET API with PostgreSQL 18, behind an nginx front end that serves the web app and forwards `/api/` on the same origin. This page covers installing, configuring, upgrading and rolling back that stack. Day-to-day monitoring, backups, PostgreSQL maintenance and incident runbooks are in [Operations](operations.md). For local development, see [Development](../development/setup.md). On NixOS, use the flake's module instead: [Self-hosting on NixOS](nixos.md).
+Penny v2 runs as a .NET API with PostgreSQL, behind an nginx front end that serves the web app and forwards `/api/` on the same origin. This page covers installing, configuring, upgrading and rolling back that stack. Day-to-day monitoring, backups, PostgreSQL maintenance and incident runbooks are in [Operations](operations.md). For local development, see [Development](../development/setup.md). On NixOS, use the flake's module instead: [Self-hosting on NixOS](nixos.md).
 
 `deploy/compose.yaml` is self-contained: a server needs only that file, `deploy/.env` (from `deploy/.env.example`) and the optional `deploy/api.env`, in one directory. No checkout or script is required. The commands below run from a checkout's root, where `-f deploy/compose.yaml` points at it. From a directory holding just those files, plain `docker compose` works.
 
@@ -12,7 +12,7 @@ Penny v2 runs as a .NET API with PostgreSQL 18, behind an nginx front end that s
 | --- | --- | --- | --- |
 | `web` | `ghcr.io/<owner>/penny-web` | Unprivileged nginx: the v2 web app (`apps/web`), SPA fallback, and a same-origin proxy for `/api/` ([web app](#the-web-app)) | The only published port (default `127.0.0.1:8080`) |
 | `api` | `ghcr.io/<owner>/penny-api` | ASP.NET Core API plus the background workers (shared recurrence, push delivery, search embeddings). Applies pending database migrations on startup, before it serves | Internal network only |
-| `postgres` | `pgvector/pgvector:0.8.7-pg18-trixie` (digest pinned) | PostgreSQL 18.6 with `pg_trgm` and pgvector 0.8.7; profile `bundled-postgres` | Internal |
+| `postgres` | `pgvector/pgvector:0.8.7-pg19-trixie` (digest pinned) | PostgreSQL 19.0 with `pg_trgm` and pgvector 0.8.7; profile `bundled-postgres` | Internal |
 
 Persistent data lives in two named volumes: `penny-postgres` (the database) and `penny-receipts` (encrypted receipt files at `/var/lib/penny/receipts`). The receipt master key lives in `deploy/.env` and **must be backed up separately**; without it, receipts can't be decrypted.
 
@@ -181,7 +181,7 @@ Keep secrets out of the image, the repository and command lines. If your platfor
 
 ### External PostgreSQL
 
-Requirements: PostgreSQL **18** (the API refuses other majors), with `pg_trgm` and pgvector **0.8 or later** available. The API needs one login that can create the `penny` schema; it never needs an administrator. Once, as an administrator:
+Requirements: PostgreSQL **18 or 19** (the API refuses other majors), with `pg_trgm` and pgvector **0.8 or later** available. The API needs one login that can create the `penny` schema; it never needs an administrator. Once, as an administrator:
 
 ```sql
 CREATE ROLE penny LOGIN PASSWORD '…';           -- or let your provider create the user
@@ -209,6 +209,15 @@ Every release is forward-only. Read the release notes first: they state whether 
 2. Set `PENNY_API_IMAGE` and `PENNY_WEB_IMAGE` to the new **exact** version tags in `deploy/.env`, and use `deploy/compose.yaml` from the same release.
 3. `docker compose -f deploy/compose.yaml pull && docker compose -f deploy/compose.yaml up -d --wait`. Compose recreates `api`, which applies new migrations before it serves, then `web`. The old API keeps serving until the new one is ready only if you run more than one replica; otherwise expect a short gap.
 4. Check `/api/ready`, sign in, open a ledger and a household, and download a receipt. Watch the logs for errors ([monitoring](operations.md#monitoring)).
+
+### PostgreSQL 19
+
+The bundled `postgres` service moved from PostgreSQL 18 to 19. A volume created by 18 needs a one-time upgrade: until then the new image refuses to start on it ("there appears to be PostgreSQL data in: /var/lib/postgresql/18/docker") and leaves the data untouched. Before you run `up` with the new `compose.yaml`, either:
+
+- follow [Upgrade PostgreSQL](operations.md#upgrade-postgresql), or
+- keep running 18, which Penny still supports, by setting `PENNY_POSTGRES_IMAGE` in `deploy/.env` to the image in `.env.example`.
+
+New installs, external servers and NixOS hosts need no action.
 
 ### Upgrading to 3.0
 

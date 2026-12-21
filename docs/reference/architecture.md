@@ -4,7 +4,7 @@ These decisions (MAZ-50, accepted 2026-11-07) still shape v2: the native iOS app
 
 ## ADR 001: preserve the public boundary; PostgreSQL storage
 
-**PostgreSQL 18 is the server database.** Device and browser durable stores remain local; they never connect to PostgreSQL.
+**PostgreSQL is the server database** (19 bundled, 18 supported). Device and browser durable stores remain local; they never connect to PostgreSQL.
 
 The API keeps `/api` paths, camelCase JSON, ledger v4, arbitrary existing string IDs, integer revisions, session hashes/expiry, receipt IDs/bytes and shared visibility. JSON key order is not a contract; array order and absent/null distinctions are. Search v1 is additive, defined in [search.md](search.md).
 

@@ -1,4 +1,4 @@
-# NixOS module for self-hosting Penny v2: PostgreSQL 18 (with pg_trgm and pgvector), the
+# NixOS module for self-hosting Penny v2: PostgreSQL 18 by default (with pg_trgm and pgvector), the
 # .NET API (it migrates the database on startup) and nginx serving the web app with a same-origin
 # /api/ proxy. The same topology as deploy/compose.yaml, as native systemd services.
 #
@@ -466,7 +466,7 @@ in
         type = types.bool;
         default = true;
         description = ''
-          Run PostgreSQL 18 on this host (`services.postgresql`) with pg_trgm and pgvector,
+          Run PostgreSQL (18 by default) on this host (`services.postgresql`) with pg_trgm and pgvector,
           and create the database, its user, schema and extensions. The service user connects
           over the Unix socket with peer authentication, so no passwords are involved.
         '';
@@ -551,8 +551,8 @@ in
   config = mkIf cfg.enable {
     assertions = [
       {
-        assertion = localDatabase -> lib.versions.major config.services.postgresql.package.version == "18";
-        message = "Penny requires PostgreSQL 18; services.postgresql.package is ${config.services.postgresql.package.version}. See docs/self-hosting/operations.md for upgrading an existing cluster.";
+        assertion = localDatabase -> lib.elem (lib.versions.major config.services.postgresql.package.version) [ "18" "19" ];
+        message = "Penny requires PostgreSQL 18 or 19; services.postgresql.package is ${config.services.postgresql.package.version}. See docs/self-hosting/operations.md for upgrading an existing cluster.";
       }
       {
         assertion = localDatabase -> lib.hasPrefix "/" db.host;
@@ -591,7 +591,8 @@ in
 
     services.postgresql = mkIf localDatabase {
       enable = true;
-      # Stronger than the stateVersion default, weaker than a plain definition.
+      # Stronger than the stateVersion default, weaker than a plain definition. Still 18:
+      # nixos-26.05 has no postgresql_19, and a new major would start an empty cluster.
       package = lib.mkOverride 900 pkgs.postgresql_18;
       extensions = ps: [ ps.pgvector ];
       # A statement whose client gave up (a timed-out command whose cancellation wasn't

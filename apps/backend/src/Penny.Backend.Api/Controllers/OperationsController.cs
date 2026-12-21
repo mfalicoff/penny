@@ -61,7 +61,7 @@ public sealed class OperationsController(
         {
             "postgres-version" => (
                 ErrorCodes.HealthPostgresVersion,
-                "The backend requires PostgreSQL 18."
+                "The backend requires PostgreSQL 18 or 19."
             ),
             "schema" => (
                 ErrorCodes.HealthSchema,

@@ -5,10 +5,10 @@
 // external connection string: every run creates, uses and destroys its own database,
 // so a test run cannot reach development or production data.
 //
-// PENNY_POSTGRES=native replaces the container with a private PostgreSQL 18 cluster that
+// PENNY_POSTGRES=native replaces the container with a private PostgreSQL 18 or 19 cluster that
 // the run initializes in its own state directory, listening only on 127.0.0.1 and removed
 // with the run, for hosts that cannot run Linux containers (GitHub-hosted macOS runners).
-// It needs PostgreSQL 18 with pgvector 0.8+ binaries: PENNY_POSTGRES_BIN, or `pg_config`
+// It needs PostgreSQL 18 or 19 with pgvector 0.8+ binaries: PENNY_POSTGRES_BIN, or `pg_config`
 // on PATH. The guarantee is the same: it never connects to a server it did not create.
 import { apiEmailEnvironment, emailSettings, startRenderer, startWorker, stopWorker } from "./email.mjs";
 import { trustCertificate, writeCertificate } from "./tls.mjs";
@@ -76,7 +76,7 @@ export function postgresMode(environment = process.env) {
 }
 
 /**
- * The directory holding PostgreSQL 18's initdb, pg_ctl and psql for native mode:
+ * The directory holding PostgreSQL's (18 or 19) initdb, pg_ctl and psql for native mode:
  * PENNY_POSTGRES_BIN, else `pg_config --bindir`. The API refuses other major versions too;
  * checking here fails before a cluster is created.
  * @param {Record<string, string | undefined>} [environment]
@@ -86,7 +86,7 @@ export function nativePostgresBin(environment = process.env) {
   if (!directory) {
     const probe = spawnSync("pg_config", ["--bindir"], { encoding: "utf8" });
     if (probe.status !== 0) {
-      throw new Error("PENNY_POSTGRES=native needs PostgreSQL 18: set PENNY_POSTGRES_BIN or put pg_config on PATH.");
+      throw new Error("PENNY_POSTGRES=native needs PostgreSQL 18 or 19: set PENNY_POSTGRES_BIN or put pg_config on PATH.");
     }
     directory = probe.stdout.trim();
   }
@@ -94,7 +94,7 @@ export function nativePostgresBin(environment = process.env) {
     if (!existsSync(join(directory, tool))) throw new Error(`${join(directory, tool)} is missing (PENNY_POSTGRES_BIN).`);
   }
   const version = spawnSync(join(directory, "initdb"), ["--version"], { encoding: "utf8" }).stdout ?? "";
-  if (!/\(PostgreSQL\) 18(\.|\s|$)/.test(version)) throw new Error(`PostgreSQL 18 is required for native mode, found: ${version.trim()}`);
+  if (!/\(PostgreSQL\) 1[89](\.|\s|$)/.test(version)) throw new Error(`PostgreSQL 18 or 19 is required for native mode, found: ${version.trim()}`);
   return directory;
 }
 

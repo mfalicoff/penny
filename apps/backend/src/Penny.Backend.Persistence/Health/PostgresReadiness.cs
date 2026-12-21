@@ -15,7 +15,7 @@ public sealed class PostgresReadiness(NpgsqlDataSource source) : IStorageReadine
             await using var context = PennyDbContext.Create(source);
             await context.Database.OpenConnectionAsync(cancellationToken);
             var connection = (NpgsqlConnection)context.Database.GetDbConnection();
-            if (connection.PostgreSqlVersion.Major != DatabaseSchema.PostgresMajor)
+            if (!DatabaseSchema.SupportsPostgres(connection.PostgreSqlVersion))
                 return new(false, "postgres-version");
             if (!await SearchExtensions.AvailableAsync(connection, cancellationToken))
                 return new(false, "search-extensions");

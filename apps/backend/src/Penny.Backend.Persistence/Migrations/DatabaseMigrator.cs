@@ -16,9 +16,9 @@ public static class DatabaseMigrator
     )
     {
         await using var guard = await source.OpenConnectionAsync(cancellationToken);
-        if (guard.PostgreSqlVersion.Major != DatabaseSchema.PostgresMajor)
+        if (!DatabaseSchema.SupportsPostgres(guard.PostgreSqlVersion))
             throw new DatabaseSetupException(
-                "PostgreSQL 18 is required. No migration was applied."
+                "PostgreSQL 18 or 19 is required. No migration was applied."
             );
         await AcquireLockAsync(guard, cancellationToken);
         try

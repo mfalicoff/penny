@@ -94,7 +94,7 @@ All options live under `services.penny` (or `programs.penny`).
 | `ocr.tesseract` / `ocr.poppler` / `ocr.vips` | `pkgs.tesseract` with `ocr.languages` / `pkgs.poppler-utils` / `pkgs.vips` | The local OCR programs (`Ocr__Tesseract`, `Ocr__PopplerDirectory`, `Ocr__VipsDirectory`); receipts never leave the host. Engines run under util-linux `prlimit` (`Ocr__Prlimit`) |
 | `ocr.engineMemoryMegabytes` | `1024` | Address space of each OCR engine process (`Ocr__EngineMemoryMegabytes`) |
 | `memoryMax` / `tasksMax` | `"3G"` / `1024` | systemd `MemoryMax=` / `TasksMax=` of `penny.service` (API, search model and OCR engines); `null` removes the limit. Raise `memoryMax` by about `ocr.engineMemoryMegabytes` per extra `Ocr__Concurrency` ([receipt OCR](operations.md#receipt-text-ocr)) |
-| `database.createLocally` | `true` | Run and configure PostgreSQL 18 on this host |
+| `database.createLocally` | `true` | Run and configure PostgreSQL (18 by default) on this host |
 | `database.name` / `host` / `port` | `penny` / `/run/postgresql` / `5432` | Database location; `host` may be a socket directory |
 | `database.user` | `penny` | The one database user: it owns the `penny` schema, and the API migrates and serves with it. `database.migrationUser` is a renamed alias; `runtimeUser` was removed |
 | `database.passwordFile` | `null` | External databases only. `database.migrationPasswordFile` is a renamed alias; `runtimePasswordFile` was removed |
@@ -152,7 +152,7 @@ Upgrading from a release with separate roles needs no manual step on a local dat
 
 ## PostgreSQL version
 
-Penny needs PostgreSQL 18; its startup migration and readiness check reject other majors. The module sets `services.postgresql.package` to `postgresql_18`. That's stronger than the `system.stateVersion` default but weaker than a plain definition, and evaluation fails if the result isn't version 18. If this host already runs an older PostgreSQL cluster for other services, upgrade that cluster first (see the NixOS manual, "Upgrading PostgreSQL"), or run Penny against an [external PostgreSQL](#external-postgresql).
+Penny needs PostgreSQL 18 or 19; its startup migration and readiness check reject other majors. The module sets `services.postgresql.package` to `postgresql_18`. That's stronger than the `system.stateVersion` default but weaker than a plain definition, and evaluation fails if the result isn't version 18 or 19. The default stays 18 because nixos-26.05 has no `postgresql_19`; to run 19, set the package from a nixpkgs that has it and upgrade the cluster first (NixOS starts an empty cluster for a new major). If this host already runs an older PostgreSQL cluster for other services, upgrade that cluster first (see the NixOS manual, "Upgrading PostgreSQL"), or run Penny against an [external PostgreSQL](#external-postgresql).
 
 ## External PostgreSQL
 

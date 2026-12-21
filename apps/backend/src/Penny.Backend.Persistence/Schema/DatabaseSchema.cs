@@ -2,11 +2,17 @@ namespace Penny.Backend.Persistence.Schema;
 
 public static class DatabaseSchema
 {
-    public const int PostgresMajor = 18;
+    // The bundled image runs the newest supported major; the older one stays supported so
+    // servers can move at their own pace (docs/self-hosting/operations.md#upgrade-postgresql).
+    public const int MinimumPostgresMajor = 18;
+    public const int MaximumPostgresMajor = 19;
     public const long MigrationLock = 0x50454E4E59;
 
-    // The official pgvector image (PostgreSQL 18.6 with pgvector 0.8.7, Debian trixie),
+    public static bool SupportsPostgres(Version version) =>
+        version.Major is >= MinimumPostgresMajor and <= MaximumPostgresMajor;
+
+    // The official pgvector image (PostgreSQL 19.0 with pgvector 0.8.7, Debian trixie),
     // pinned by its multi-platform index digest; Compose uses the same reference.
     public const string Image =
-        "docker.io/pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa";
+        "docker.io/pgvector/pgvector:0.8.7-pg19-trixie@sha256:ace863afa68a13560603dc7366fad0adb4f5ddd0a21c8f06418195f32e03fa08";
 }
