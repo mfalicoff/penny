@@ -355,7 +355,7 @@ test("a purchase split equally in Apartment says who owes whom, and Jo can be th
 test("Just me keeps the purchase personal, split 3 ways with only your share in your spending", async ({ context, page }) => {
   const server = await mockApi(context, TO_REVIEW());
   const sheet = await openMetro(page);
-  await expect(sheet.getByText("All yours: the whole $54.18 counts toward your spending.")).toBeVisible();
+  await expect(sheet.getByText("All of it counts toward your spending.")).toBeVisible();
   await sheet.getByRole("radio", { name: "Equally" }).check();
   await sheet.getByRole("button", { name: "More people" }).click();
   await expect(sheet.getByLabel("People, including you")).toHaveValue("3");

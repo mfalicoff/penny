@@ -3,6 +3,7 @@ import { formatCents } from "../src/design/Money";
 import {
   apportion,
   assignedText,
+  carryExact,
   doneGroups,
   equalPercents,
   householdShares,
@@ -11,9 +12,12 @@ import {
   nameList,
   offText,
   owesClause,
+  personalInputFor,
   personalNote,
+  personalReady,
   previewShares,
   sharedMoney,
+  sharedReady,
   splitFooter,
   startShares,
   wentLine,
@@ -149,7 +153,7 @@ describe("the footer", () => {
 
   it("explains Just me's split", () => {
     expect(personalNote("equal", 3, "$54.18")).toBe("Split 3 ways with people outside Penny. Only your share counts toward your spending; the $54.18 total stays on the entry.");
-    expect(personalNote("full", null, "$54.18")).toBe("All yours: the whole $54.18 counts toward your spending.");
+    expect(personalNote("full", null, "$54.18")).toBe("All of it counts toward your spending.");
     expect(personalNote("amount", null, "$54.18")).toBe("Only your share counts toward your spending; the $54.18 total stays on the entry.");
   });
 });
@@ -201,5 +205,68 @@ describe("where it went (Done)", () => {
       ["Yesterday", ["b"]],
       ["Earlier", ["c"]],
     ]);
+  });
+});
+
+describe("what the Split view can confirm", () => {
+  it("lets a personal split through without an amount only when it needs no total", () => {
+    expect(personalReady({ mode: "full", input: "" }, false)).toBe(true);
+    expect(personalReady({ mode: "equal", input: "3" }, false)).toBe(true);
+    expect(personalReady({ mode: "amount", input: "10" }, false)).toBe(false);
+    expect(personalReady({ mode: "percent", input: "50" }, false)).toBe(false);
+  });
+
+  it("refuses a head count that isn't 2 to 100 whole people, and an empty share", () => {
+    for (const input of ["", " ", "1", "101", "2.5", "three"]) expect(personalReady({ mode: "equal", input }, true)).toBe(false);
+    expect(personalReady({ mode: "equal", input: "100" }, true)).toBe(true);
+    expect(personalReady({ mode: "amount", input: " " }, true)).toBe(false);
+    expect(personalReady({ mode: "amount", input: "12.50" }, true)).toBe(true);
+    expect(personalReady({ mode: "percent", input: "" }, true)).toBe(false);
+  });
+
+  it("starts each personal mode from its usual input", () => {
+    expect(personalInputFor({ mode: "full", input: "" }, "equal")).toBe("2");
+    expect(personalInputFor({ mode: "equal", input: "4" }, "equal")).toBe("4");
+    expect(personalInputFor({ mode: "equal", input: "4" }, "percent")).toBe("50");
+    expect(personalInputFor({ mode: "amount", input: "12" }, "full")).toBe("");
+    expect(personalInputFor({ mode: "percent", input: "40" }, "amount")).toBe("40");
+  });
+
+  it("lets a household split through without an amount only when it is equal", () => {
+    const empty = previewShares(null, "CAD", FOUR, split());
+    expect(sharedReady({ hasAmount: false, ids: FOUR, split: split(), preview: empty })).toBe(true);
+    expect(sharedReady({ hasAmount: false, ids: FOUR, split: split({ mode: "exact" }), preview: empty })).toBe(false);
+    expect(sharedReady({ hasAmount: false, ids: FOUR, split: split({ mode: "percent", percent: { you: "25", jo: "25", mira: "25", sam: "25" } }), preview: empty })).toBe(false);
+  });
+
+  it("needs the shares to add up and the payer to be one of the people", () => {
+    const off = split({ mode: "exact", exact: { you: "20", jo: "10", mira: "10", sam: "10" } });
+    expect(sharedReady({ hasAmount: true, ids: FOUR, split: off, preview: previewShares(5418, "CAD", FOUR, off) })).toBe(false);
+    const bad = split({ mode: "exact", exact: { you: "abc" } });
+    expect(sharedReady({ hasAmount: true, ids: FOUR, split: bad, preview: previewShares(5418, "CAD", FOUR, bad) })).toBe(false);
+    const ok = split({ mode: "exact", exact: { you: "24.18", jo: "10", mira: "10", sam: "10" } });
+    expect(sharedReady({ hasAmount: true, ids: FOUR, split: ok, preview: previewShares(5418, "CAD", FOUR, ok) })).toBe(true);
+    expect(sharedReady({ hasAmount: true, ids: FOUR, split: { ...ok, payerUserId: "gone" }, preview: previewShares(5418, "CAD", FOUR, ok) })).toBe(false);
+    expect(sharedReady({ hasAmount: true, ids: [], split: split(), preview: previewShares(5418, "CAD", [], split()) })).toBe(false);
+  });
+});
+
+describe("amounts carried to the household's currency", () => {
+  it("apportions shares typed in the currency paid to the converted total, so they add up to it", () => {
+    // CA$100.00 typed as 50 / 30 / 20 in a EUR household where it counts as €68.44.
+    const carried = carryExact({ you: "50", jo: "30.00", mira: "20" }, "CAD", ["you", "jo", "mira"], 6844, "EUR");
+    expect(carried).toEqual({ you: "34.22", jo: "20.53", mira: "13.69" });
+    expect(Object.values(carried ?? {}).reduce((sum, value) => sum + Math.round(Number(value) * 100), 0)).toBe(6844);
+  });
+
+  it("writes the amounts with the target currency's decimals, a blank share as nothing", () => {
+    expect(carryExact({ you: "10.00", jo: "" }, "CAD", ["you", "jo"], 1100, "JPY")).toEqual({ you: "1100", jo: "0" });
+  });
+
+  it("carries nothing when a share isn't an amount, nothing is assigned, or there is no total", () => {
+    expect(carryExact({ you: "abc", jo: "10" }, "CAD", ["you", "jo"], 500, "EUR")).toBeNull();
+    expect(carryExact({}, "CAD", ["you", "jo"], 500, "EUR")).toBeNull();
+    expect(carryExact({ you: "10" }, "CAD", ["you", "jo"], 0, "EUR")).toBeNull();
+    expect(carryExact({ you: "10" }, "CAD", [], 500, "EUR")).toBeNull();
   });
 });

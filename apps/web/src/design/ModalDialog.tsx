@@ -124,6 +124,8 @@ function leaveBehind(host: HTMLElement) {
 
 interface DialogProps {
   title: string;
+  /** A second line under the title: what the dialog is about ("Dinner with friends · $74.40"). */
+  subtitle?: string | undefined;
   /** Short text under the title; announced as the dialog's description. */
   description?: ReactNode;
   onClose: () => void;
@@ -143,7 +145,7 @@ interface DialogProps {
 }
 
 /** The web dialog from the design kit: header with a close button, body, footer with actions. */
-export function Dialog({ title, description, onClose, initialFocus, actions, hint, wide, grouped, icon, className, children }: DialogProps) {
+export function Dialog({ title, subtitle, description, onClose, initialFocus, actions, hint, wide, grouped, icon, className, children }: DialogProps) {
   const titleId = useId();
   const descriptionId = useId();
   return (
@@ -156,7 +158,14 @@ export function Dialog({ title, description, onClose, initialFocus, actions, hin
     >
       <div className="pk-dialog__head">
         {icon}
-        <h2 id={titleId}>{title}</h2>
+        {subtitle ? (
+          <div className="pk-dialog__titles">
+            <h2 id={titleId}>{title}</h2>
+            <p className="pk-dialog__sub">{subtitle}</p>
+          </div>
+        ) : (
+          <h2 id={titleId}>{title}</h2>
+        )}
         <button type="button" className="wbtn wbtn--icon" aria-label="Close" onClick={onClose}>
           <Icon name="close" size={16} weight={44} />
         </button>

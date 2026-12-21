@@ -89,13 +89,38 @@ struct PurchasePagesTextTests {
 
     @Test("whenSharesDontAddUp_SplitText_ShouldSayWhatsLeft")
     func left() {
-        let item = Self.item(outcome: nil)
         // Amounts as MoneyFormat writes them in this locale ("$4.18" in Canada, "CA$4.18" elsewhere).
         let left = MoneyFormat.amount(418, currency: "CAD")
         let over = MoneyFormat.amount(100, currency: "CAD")
-        #expect(PurchaseSplitText.left(.exactRemaining(418), item: item) == "\(left) left to assign")
-        #expect(PurchaseSplitText.left(.exactRemaining(-100), item: item) == "\(over) too much")
-        #expect(PurchaseSplitText.left(.percentRemaining(2000), item: item) == "20% left to assign")
-        #expect(PurchaseSplitText.left(.title, item: item) == nil)
+        #expect(SplitText.left(.exactRemaining(418), currency: "CAD") == "\(left) left to assign")
+        #expect(SplitText.left(.exactRemaining(-100), currency: "CAD") == "\(over) too much")
+        #expect(SplitText.left(.percentRemaining(2000), currency: "CAD") == "20% left to assign")
+        #expect(SplitText.left(.title, currency: "CAD") == nil)
+    }
+
+    private static func receipt(_ files: [(String, String)]) -> WireReceiptInboxItem {
+        WireReceiptInboxItem(
+            id: "r-1", from: "Acme Store", subject: "Order 4412", receivedAt: 0, status: "to_attach",
+            senderVerified: true, expiresAt: nil,
+            files: files.map { id, kind in
+                WireReceiptInboxFile(
+                    receiptId: id, kind: kind, name: "\(id).pdf", mime: "application/pdf", sizeBytes: 1024,
+                    linked: false, uri: "/api/receipts/\(id)")
+            })
+    }
+
+    @Test("whenAnEmailedReceiptHasSeveralAttachments_Attach_ShouldOfferEachOne")
+    func severalAttachments() {
+        let receipt = Self.receipt([("mail", "email"), ("a", "attachment"), ("b", "attachment")])
+        #expect(Set(PurchaseReceiptInboxSheet.choices(receipt).map(\.receiptId)) == ["a", "b"])
+    }
+
+    @Test("whenAnEmailedReceiptHasOneFile_Attach_ShouldTakeItWithoutAsking")
+    func oneFile() {
+        #expect(
+            PurchaseReceiptInboxSheet.choices(Self.receipt([("mail", "email"), ("a", "attachment")])).map(\.receiptId)
+                == ["a"])
+        #expect(PurchaseReceiptInboxSheet.choices(Self.receipt([("mail", "email")])).map(\.receiptId) == ["mail"])
+        #expect(PurchaseReceiptInboxSheet.choices(Self.receipt([])).isEmpty)
     }
 }

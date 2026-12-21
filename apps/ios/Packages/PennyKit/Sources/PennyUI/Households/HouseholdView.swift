@@ -1689,26 +1689,12 @@ struct HouseholdMonthPicker: View {
 
     var body: some View {
         let current = MonthKey(shell.today)
-        Menu {
-            Picker(
-                "Month",
-                selection: Binding(
-                    get: { model.month },
-                    set: { month in Task { await model.show(month: month, current: current) } })
-            ) {
-                ForEach(Self.months(showing: model.month, through: current), id: \.self) { month in
-                    Text(MonthPicker.title(month, long: true)).tag(month)
-                }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text(MonthPicker.title(model.month, long: showsYear))
-                Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
-            }
-            .foregroundStyle(PennyColor.label)
-        }
-        .tint(PennyColor.label)
-        .accessibilityLabel("Month, \(HouseholdText.month(model.month))")
+        MonthMenu(
+            month: Binding(
+                get: { model.month },
+                set: { month in Task { await model.show(month: month, current: current) } }),
+            months: Self.months(showing: model.month, through: current), showsYear: showsYear
+        )
         .accessibilityIdentifier("household.month")
     }
 

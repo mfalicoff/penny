@@ -148,6 +148,8 @@ struct PurchaseFacts: Identifiable {
 final class PurchaseRates {
     private(set) var found: [String: RateChoice] = [:]
     private(set) var sources: [String: String] = [:]
+    /// What was looked up, kept when the person types their own rate so the sheet can offer it back.
+    private(set) var publishedRates: [String: RateChoice] = [:]
     @ObservationIgnored private var asked: Set<String> = []
 
     static func key(_ currency: String, _ day: CalendarDate) -> String { "\(currency)|\(day)" }
@@ -168,12 +170,17 @@ final class PurchaseRates {
             guard asked.insert(key).inserted else { continue }
             if case .found(let choice, let source) = await model.lookup(item.currency, home: home, date: day) {
                 found[key] = choice
+                publishedRates[key] = choice
                 sources[key] = source
             }
         }
     }
 
-    /// The person typed a rate in the sheet.
+    func published(for item: WirePurchaseInboxItem) -> RateChoice? {
+        publishedRates[Self.key(item.currency, PurchaseInboxRules.day(item.capturedAt))]
+    }
+
+    /// The person typed a rate in the sheet, or went back to the published one.
     func set(_ choice: RateChoice, for item: WirePurchaseInboxItem) {
         found[Self.key(item.currency, PurchaseInboxRules.day(item.capturedAt))] = choice
     }

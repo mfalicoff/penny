@@ -18,7 +18,9 @@ import { currencySymbolFor, currencyUses, displayRate, fitAmount, resolveRate, t
 import { RateNote, RateRow, useRateLookup, useShownRate, type RateMode } from "../entries/RateRow";
 import { CategoryPickerDialog } from "../entries/pickers";
 import { AmountHero, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, useEntryLayout } from "../entries/EntryParts";
-import { HouseholdField, type EntrySeed, type HouseholdScope } from "../entries/scope";
+import { HouseholdRowList, sharedHint, type EntrySeed, type HouseholdScope } from "../entries/scope";
+import { carryExact } from "../purchaseInbox/split";
+import { SplitDialog, type SplitResult } from "../purchaseInbox/SplitDialog";
 import { ReceiptField } from "../receipts/ReceiptField";
 import { receiptExists } from "../../api/receipts";
 
@@ -55,6 +57,11 @@ interface Draft {
   payerUserId: string;
   splitMode: SplitMode;
   exact: Record<string, string>;
+  /**
+   * Amounts chosen in the Split view in the currency paid, when that isn't the household's: they
+   * become `exact` (`carryExact`) once the rate gives the household's total, so they add up to it.
+   */
+  exactPaid: { code: string; exact: Record<string, string> } | null;
   percent: Record<string, string>;
   accountId: string;
   note: string;
@@ -125,6 +132,7 @@ function draftFrom(target: FormTarget, meId: string | undefined, fallbackCategor
       payerUserId: expense.payerUserId,
       splitMode: expense.splitMode,
       ...allocationInputs(householdCurrency, expense.allocations, expense.splits),
+      exactPaid: null,
       accountId: expense.accountId ?? "",
       note: expense.note,
       repeat: "none",
@@ -146,6 +154,7 @@ function draftFrom(target: FormTarget, meId: string | undefined, fallbackCategor
       payerUserId: rule.payerUserId,
       splitMode: rule.splitMode,
       ...allocationInputs(householdCurrency, rule.allocations),
+      exactPaid: null,
       accountId: rule.accountId ?? "",
       note: rule.note,
       repeat: rule.frequency,
@@ -158,6 +167,9 @@ function draftFrom(target: FormTarget, meId: string | undefined, fallbackCategor
   const account = seed?.accountId && accounts.some((item) => item.id === seed.accountId && item.synced) ? seed.accountId : "";
   // What was typed in the personal form keeps its currency; the household's is the default.
   const seeded = seed?.currency && seed.currency !== householdCurrency ? seed.currency : null;
+  // Who paid and the shares chosen in the Split view; amounts typed in another currency wait for the rate.
+  const shares = seed?.sharedSplit;
+  const carried = shares !== undefined && shares.currency !== householdCurrency;
   return {
     title: seed?.title ?? "",
     amount: seed?.amount ?? "",
@@ -166,11 +178,13 @@ function draftFrom(target: FormTarget, meId: string | undefined, fallbackCategor
     storedRate: null,
     date: seed?.date ?? localDate(),
     category: seed?.categoryName ?? fallbackCategory,
-    payerUserId: meId ?? "",
-    splitMode: "equal",
-    exact: {},
-    percent: {},
-    accountId: account,
+    payerUserId: shares?.payerUserId || (meId ?? ""),
+    splitMode: shares?.mode ?? "equal",
+    exact: shares && !carried ? { ...shares.exact } : {},
+    exactPaid: shares && carried ? { code: shares.currency, exact: { ...shares.exact } } : null,
+    percent: shares ? { ...shares.percent } : {},
+    // Only the payer's own account goes with it.
+    accountId: shares && shares.payerUserId !== meId ? "" : account,
     note: seed?.note ?? "",
     repeat: "none",
     active: true,
@@ -184,8 +198,9 @@ function draftFrom(target: FormTarget, meId: string | undefined, fallbackCategor
  * the amount; the title with the category as a pill in its field (it opens every category); Paid by
  * as filled pills; the split mode and each person's share (everyone on the date is included); your share; then
  * Date, your account and the "Receipt, repeat, note" row, which opens repeat, note and receipt in
- * place (MAZ-278). Save is in the footer (also ⌘↵ or Ctrl+Enter). A new one opened from Add entry (`scope`) also shows the type
- * and Household, so it can go back to being a personal entry without losing what was typed.
+ * place (MAZ-278). Save is in the footer (also ⌘↵ or Ctrl+Enter). A new one opened from Add entry (`scope`) also shows
+ * Household, which opens the Split view (`SplitDialog`): another household, or Just me to go back
+ * to a personal entry without losing what was typed.
  *
  * The preview mirrors the server's split rules; the server validates and computes the stored
  * shares. On any failure the dialog stays open with the draft. A stale edit (409) keeps the draft
@@ -213,6 +228,10 @@ export function ExpenseFormDialog({
   // Categories come from the personal ledger; All categories can create one there (MAZ-89), then it is chosen here and the draft stays.
   const workspace = useLedgerWorkspace();
   const [picking, setPicking] = useState(false);
+  // The Split view, with the amounts it opened on (in the currency paid).
+  const [splitAt, setSplitAt] = useState<{ exact: Record<string, string> } | null>(null);
+  // The personal split chosen before coming here, kept for going back to Just me.
+  const [personalSplit, setPersonalSplit] = useState(seed?.personalSplit);
   const meId = view.who.meId;
   const [draft, setDraft] = useState<Draft>(() => draftFrom(target, meId, choices.categories[0]?.name ?? "Other", view.currency, seed, choices.accounts));
   const [more, setMore] = useState(() => target.kind === "rule" || Boolean(draft.note || draft.receipt));
@@ -268,6 +287,15 @@ export function ExpenseFormDialog({
   // The total in the household's currency: what the splits, balances and the server use.
   const totalCents = !foreign ? parseIn(draft.amount, householdCurrency) : originalAmount !== null && conversionRate ? convertAmount(originalAmount, code, conversionRate, householdCurrency) : null;
   const splitAmount = (text: string) => parseIn(text, householdCurrency);
+  // Amounts from the Split view in the currency paid become the household's once its total is known for sure.
+  if (draft.exactPaid) {
+    const pending = draft.exactPaid;
+    if (!foreign || pending.code !== code) setDraft((previous) => ({ ...previous, exactPaid: null }));
+    else if (totalCents !== null && totalCents >= 1 && participantIds.length && !(draft.rateInput === null && rateMode.mode === "auto" && rateMode.refreshing)) {
+      const carried = carryExact(pending.exact, code, participantIds, totalCents, householdCurrency);
+      setDraft((previous) => ({ ...previous, exactPaid: null, exact: carried ?? previous.exact }));
+    }
+  }
   const preview = (() => {
     if (totalCents === null || totalCents < 1 || !participantIds.length) return null;
     if (draft.splitMode === "equal") return { shares: equalSplit(totalCents, participantIds), status: "ok" as const };
@@ -439,7 +467,53 @@ export function ExpenseFormDialog({
       note: draft.note,
       receipt: draft.receipt,
       currency: code,
+      ...(personalSplit ? { personalSplit } : {}),
     };
+  }
+
+  /** The shares as the Split view types them: in the currency paid. */
+  function openSplit() {
+    const exact = !foreign
+      ? draft.exact
+      : draft.exactPaid?.code === code
+        ? draft.exactPaid.exact
+        : originalAmount !== null && originalAmount >= 1
+          ? (carryExact(draft.exact, householdCurrency, participantIds, originalAmount, code) ?? {})
+          : {};
+    setSplitAt({ exact });
+  }
+
+  function onSplitDone(result: SplitResult) {
+    const opened = splitAt;
+    setSplitAt(null);
+    if (!newScope || !opened) return;
+    if (!result.household) {
+      newScope.onChoose({ householdId: null }, { ...seedFromDraft(), personalSplit: result.personal });
+      return;
+    }
+    if (result.household.id !== view.householdId) {
+      newScope.onChoose({ householdId: result.household.id }, { ...seedFromDraft(), personalSplit: result.personal, sharedSplit: { ...result.shared, currency: code } });
+      return;
+    }
+    // The same household: who paid and the shares come back to this form.
+    const { payerUserId, mode, exact, percent } = result.shared;
+    const unchanged = JSON.stringify(Object.entries(exact).sort()) === JSON.stringify(Object.entries(opened.exact).sort());
+    setPersonalSplit(result.personal);
+    setDraft((previous) => ({
+      ...previous,
+      payerUserId,
+      accountId: payerUserId === meId ? previous.accountId : "",
+      splitMode: mode,
+      percent,
+      // Untouched amounts stay as they are, to the cent; changed ones are the household's again.
+      ...(unchanged ? {} : foreign ? { exactPaid: { code, exact } } : { exact, exactPaid: null }),
+    }));
+    setErrors((previous) => {
+      const next = { ...previous };
+      delete next.payer;
+      delete next.split;
+      return next;
+    });
   }
 
   async function submit() {
@@ -710,7 +784,7 @@ export function ExpenseFormDialog({
                         aria-describedby={ids.splitStatus}
                         onChange={(event) => {
                           const value = event.currentTarget.value;
-                          setDraft((previous) => ({ ...previous, exact: { ...previous.exact, [member.userId]: value } }));
+                          setDraft((previous) => ({ ...previous, exactPaid: null, exact: { ...previous.exact, [member.userId]: value } }));
                         }}
                       />
                     ) : (
@@ -843,10 +917,37 @@ export function ExpenseFormDialog({
               </p>
             ) : null}
           </div>
-          {newScope ? <section className="entry-section">{<HouseholdField scope={newScope} seed={seedFromDraft} />}</section> : null}
+          {newScope ? (
+            <section className="entry-section">
+              <HouseholdRowList value={view.detail.household.name} hint={sharedHint(view.detail.household.name)} onOpen={openSplit} />
+              <span className="form-hint">{sharedHint(view.detail.household.name)}</span>
+            </section>
+          ) : null}
         </>
       }
     >
+      {splitAt && newScope ? (
+        <SplitDialog
+          home={home ?? householdCurrency}
+          subject={draft.title}
+          // This household stays a choice while the list is still loading.
+          choices={newScope.households.some((household) => household.id === view.householdId) ? newScope.households : [view.detail.household, ...newScope.households]}
+          amount={draft.amount}
+          code={code}
+          date={draft.date}
+          rateInput={draft.rateInput ?? stored?.rate ?? null}
+          rateInputBase={householdCurrency}
+          start={{
+            targetId: view.householdId,
+            shared: { payerUserId: draft.payerUserId, mode: draft.splitMode, exact: splitAt.exact, percent: draft.percent },
+            ...(personalSplit ? { personal: personalSplit } : {}),
+          }}
+          onDone={onSplitDone}
+          onClose={() => {
+            setSplitAt(null);
+          }}
+        />
+      ) : null}
       {picking && workspace.ledger ? (
         <CategoryPickerDialog
           kind="expense"

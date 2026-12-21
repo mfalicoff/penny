@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Visual comparison of the iOS and web apps with each redesign card (MAZ-122). Method, statuses and re-sync steps: docs/design/visual-acceptance.md. Approved deviations are in docs/reference/redesign.md; follow-ups name their issue.",
-  "reviewedAt": "2026-11-29",
+  "reviewedAt": "2026-12-21",
   "cards": [
     {
       "id": "system-foundations",
@@ -326,7 +326,7 @@
         ],
         "deviations": [
           {
-            "summary": "Your share is a section of the form with Discard and Keep draft, not a stacked Split sheet",
+            "summary": "The Split view is a centred dialog with the title on the left, a close button and a Cancel and Done footer, not a sheet with the close button, the centred title and the copper check",
             "kind": "approved",
             "ref": "docs/reference/redesign.md#web-conventions-maz-227"
           }
@@ -1543,7 +1543,7 @@
     },
     {
       "id": "iphone-household-picker",
-      "view": "household picker from a new expense: Personal, Maison and Lisbon trip",
+      "view": "Split view from a new expense's Household row: Just me, Maison and Lisbon trip",
       "native": {
         "status": "matches",
         "owner": "MAZ-73",
@@ -1554,10 +1554,20 @@
         ]
       },
       "web": {
-        "status": "not-built",
+        "status": "deviates",
         "owner": "MAZ-88",
-        "note": "The web picks the household with a native select in the entry form (a platform picker), so it has no household list to compare.",
-        "followUp": "MAZ-238"
+        "capture": "402x874",
+        "appearances": [
+          "light",
+          "dark"
+        ],
+        "deviations": [
+          {
+            "summary": "The Split view is a centred dialog with the title on the left, a close button and a Cancel and Done footer, not a sheet with the close button, the centred title and the copper check",
+            "kind": "approved",
+            "ref": "docs/reference/redesign.md#web-conventions-maz-227"
+          }
+        ]
       }
     },
     {

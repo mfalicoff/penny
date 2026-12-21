@@ -139,10 +139,8 @@ struct ShortcutsSettingsView: View {
         }
         .sheet(isPresented: $choosingCategory) {
             if let ledger {
-                EntryCategoryPickerSheet(kind: .expense, selection: defaultCategory(inbox), ledger: ledger) {
-                    choosingCategory = false
-                }
-                .environment(shell)
+                EntryCategoryPickerSheet(kind: .expense, selection: defaultCategory(inbox), ledger: ledger)
+                    .environment(shell)
             }
         }
         .accessibilityIdentifier("screen.shortcuts")

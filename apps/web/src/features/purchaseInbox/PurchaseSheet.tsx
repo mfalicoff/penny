@@ -1,34 +1,27 @@
-import { entryAmounts, parseAmount } from "@domain/currency.ts";
 import type { Category, Ledger } from "@domain/ledger.ts";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState, type KeyboardEvent, type SyntheticEvent } from "react";
 import { ApiError } from "../../api/client";
-import { householdDetailQuery } from "../../api/households";
-import type { HouseholdMember, PurchaseInboxItem, SplitMode } from "../../api/schemas";
+import type { PurchaseInboxItem } from "../../api/schemas";
 import { useAccountEmail, useAccountMe } from "../../auth/account";
 import { categoryTint } from "../../design/categoryTint";
 import { Button, Kbd } from "../../design/controls";
 import { Icon } from "../../design/Icon";
-import { formatCents } from "../../design/Money";
 import { Banner, useToast } from "../../design/states";
 import { currencySymbolFor, displayRate, formatMinor } from "../entries/currency";
 import { ConversionLine } from "../entries/ConversionLine";
 import { AmountHero, CategoryChips, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, repeatText, useEntryLayout } from "../entries/EntryParts";
-import { categoryIcon, minorToInput, mostUsedCategories, today, type EntryDraft, type Repeat, type ShareMode } from "../entries/model";
+import { categoryIcon, mostUsedCategories, today, type EntryDraft, type Repeat } from "../entries/model";
 import { CategoryPickerDialog } from "../entries/pickers";
-import { RateRow, useRateLookup, useShownRate, type RateMode } from "../entries/RateRow";
+import { RateRow } from "../entries/RateRow";
 import { useHouseholdChoices } from "../entries/scope";
 import type { LedgerWriter } from "../entries/writer";
-import { eligibleMembers, memberName } from "../households/model";
 import { PurchaseDetailsPage } from "./DetailsPage";
 import { accountForCard, capturedText, mergedText, sheetSourceText, suggestCategory } from "./model";
-import { previewShares, sharedMoney, splitFooter, startShares, type SharedSplit, type SplitRate } from "./split";
 import { SplitPage } from "./SplitPage";
 import { addPersonal, addShared, afterTriage, purchaseDraft, TriageError } from "./triage";
 import { useCardAccounts } from "./usePurchases";
-
-/** A member as the Split page names them: "You", else their first name ("Jo"), else their email. */
-const shortName = (member: HouseholdMember, meId: string | undefined) => (member.userId === meId ? "You" : member.displayName && !member.deleted ? (member.displayName.split(/\s+/)[0] ?? member.displayName) : memberName(member));
+import { useSplit } from "./useSplit";
 
 /**
  * Add a captured purchase (cards `web-capture-add`, `web-capture-split-shares`,
@@ -64,12 +57,10 @@ export function PurchaseSheet({
   const cards = useCardAccounts();
   const choices = useHouseholdChoices();
   const [draft, setDraft] = useState<EntryDraft>(() => purchaseDraft(ledger, item, cards));
-  const [householdId, setHouseholdId] = useState<string | null>(null);
   const [page, setPage] = useState<"main" | "split" | "extras">("main");
   const [receiptBusy, setReceiptBusy] = useState(false);
   // Back from the phone page slides the purchase in from the leading edge (motion.md).
   const [returned, setReturned] = useState(false);
-  const [shared, setShared] = useState<SharedSplit>(() => ({ payerUserId: meId ?? "", mode: "equal", exact: {}, percent: {} }));
   const [picker, setPicker] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -83,28 +74,22 @@ export function PurchaseSheet({
   const [accountTouched, setAccountTouched] = useState(false);
   if (!accountTouched && mapped && draft.accountId !== mapped) setDraft((previous) => ({ ...previous, accountId: mapped }));
 
-  const household = householdId ? choices.find((choice) => choice.id === householdId) : undefined;
-  const detail = useQuery({ ...householdDetailQuery(email, householdId ?? ""), enabled: Boolean(householdId) });
-  const base = household?.currency ?? ledger.currency;
   const home = ledger.currency;
   const code = item.currency;
-  const foreign = code !== base;
-  const lookup = useRateLookup(base, code, draft.date, foreign);
-  const shown = useShownRate(lookup);
-  const rateMode: RateMode = !foreign
-    ? { mode: "loading" }
-    : lookup.state === "manual" && draft.rateInput === null
-      ? { mode: "manual", reason: lookup.reason }
-      : draft.rateInput !== null
-        ? { mode: "edited", published: lookup.state === "rate" ? lookup.rate : null }
-        : lookup.state === "rate"
-          ? { mode: "auto", rate: lookup.rate, refreshing: false }
-          : shown.rate
-            ? { mode: "auto", rate: shown.rate, refreshing: true }
-            : { mode: "loading" };
-  const typedRate = draft.rateInput !== null ? validRate(draft.rateInput) : null;
-  const rate = !foreign ? null : draft.rateInput !== null ? typedRate : rateMode.mode === "auto" ? rateMode.rate.rate : null;
-  const splitRate: SplitRate | null = !foreign ? null : typedRate ? { rate: typedRate, status: "edited" } : rateMode.mode === "auto" ? { rate: rateMode.rate.rate, status: rateMode.rate.status, rateDate: rateMode.rate.rateDate } : null;
+  // Where it goes and how it's split (`useSplit`): a new target looks its rate up again.
+  const split = useSplit({
+    home,
+    choices,
+    amount: draft.amount,
+    code,
+    date: draft.date,
+    rateInput: draft.rateInput,
+    start: { personal: { mode: draft.split, input: draft.shareInput } },
+    onTarget: () => {
+      setDraft((previous) => ({ ...previous, rateInput: null }));
+    },
+  });
+  const { household, base, foreign, rateMode, rate, splitRate, amountMinor, shared, preview, money } = split;
 
   const suggestion = suggestCategory(ledger, item.merchant);
   const expenseCategories = ledger.categories.filter((category) => category.kind === "expense");
@@ -115,43 +100,7 @@ export function PurchaseSheet({
     setDraft((previous) => ({ ...previous, [key]: value }));
   };
 
-  const canSplit = Boolean(meId) && choices.length > 0;
-  const amountMinor = safeAmount(draft.amount, code);
   const purchaseMoney = (value: number) => formatMinor(value, code, home);
-  const anyMoney = (value: number, currency: string) => (currency === code ? purchaseMoney(value) : formatCents(value, currency));
-
-  // Who the expense is split among: you first, then everyone in it on the purchase's date.
-  const members = (() => {
-    if (!household || !detail.data || detail.data.household.id !== household.id) return null;
-    const eligible = /^\d{4}-\d{2}-\d{2}$/.test(draft.date) ? eligibleMembers(detail.data, draft.date) : detail.data.members;
-    return [...eligible.filter((member) => member.userId === meId), ...eligible.filter((member) => member.userId !== meId)];
-  })();
-  const memberIds = members?.map((member) => member.userId) ?? [];
-  const preview = previewShares(amountMinor, code, memberIds, shared);
-  const payerIn = memberIds.includes(shared.payerUserId);
-  const money = household && amountMinor !== null && payerIn ? sharedMoney({ amount: amountMinor, code, householdCurrency: household.currency, ids: memberIds, split: shared, rate: splitRate }) : null;
-  const nameOf = (userId: string) => {
-    const member = members?.find((candidate) => candidate.userId === userId);
-    return member ? shortName(member, meId) : "Someone";
-  };
-  const footer =
-    household && members && meId && amountMinor !== null
-      ? splitFooter({ household, code, amount: amountMinor, rate: splitRate, ids: memberIds, meId, split: shared, preview, name: nameOf, money: anyMoney })
-      : null;
-  const mine = preview.status === "ok" && meId ? (preview.shares.find((share) => share.userId === meId)?.amount ?? null) : null;
-
-  // Just me: the entry form's personal split, worked out as it will be saved.
-  const personal = (() => {
-    if (draft.split === "full") return { share: amountMinor === null ? null : foreign ? null : amountMinor, error: null };
-    try {
-      if (amountMinor === null || (foreign && !rate)) return { share: null, error: null };
-      const amounts = entryAmounts({ amount: draft.amount, currency: code, home, rate: rate ?? undefined, mode: draft.split, split: draft.shareInput });
-      return { share: amounts.share, error: null };
-    } catch (error) {
-      return { share: null, error: draft.shareInput.trim() ? (error instanceof Error ? error.message : "Check your share.") : null };
-    }
-  })();
-  const personalShare = draft.split === "full" && foreign && amountMinor !== null && rate ? safeConvert(draft.amount, code, home, rate) : personal.share;
 
   // Receipt, repeat, trip: repeating stays in the currency it's recorded in, as on iOS.
   const repeatBlocked = foreign ? `Paid in ${code}, it can't repeat: repeating expenses stay in ${base}.` : null;
@@ -161,12 +110,6 @@ export function PurchaseSheet({
   const trip = household ? undefined : ownTrips.find((choice) => choice.id === draft.tripId);
   // "Receipt · Monthly · Montréal weekend · Note", as on iOS.
   const extrasValue = [draft.receipt ? "Receipt" : null, repeat !== "none" ? repeatText(repeat, draft.date).split(" ")[0] : null, trip?.name ?? null, draft.note.trim() ? "Note" : null].filter(Boolean).join(" · ");
-
-  function chooseTarget(id: string | null) {
-    setHouseholdId(id);
-    setShared({ payerUserId: meId ?? "", mode: "equal", exact: {}, percent: {} });
-    set("rateInput", null);
-  }
 
   async function submit() {
     if (busy) return;
@@ -202,7 +145,7 @@ export function PurchaseSheet({
       } else {
         const looked = rateMode.mode === "auto" ? { rate: rateMode.rate.rate, status: rateMode.rate.status, rateDate: rateMode.rate.rateDate } : null;
         // A purchase in another currency can't repeat.
-        const { offline } = await addPersonal(writer, item, { ...draft, repeat }, looked);
+        const { offline } = await addPersonal(writer, item, { ...draft, split: split.personal.mode, shareInput: split.personal.input, repeat }, looked);
         toast.show({
           title: "Expense added",
           detail: offline ? "Saved on this device. It syncs when you're back online." : `${draft.title.trim()} · ${formatMinor(item.amount, code, ledger.currency)}`,
@@ -299,7 +242,7 @@ export function PurchaseSheet({
     />
   ) : null;
 
-  const splitValue = household ? household.name : draft.split === "full" ? "Just me" : "Just me, split";
+  const splitValue = household ? household.name : split.personal.mode === "full" ? "Just me" : "Just me, split";
   // Opening a page unmounts the row that opened it: focus goes to the same row in the left column
   // (desktop) or to back (phone width), so it stays in the dialog.
   const open = (next: "split" | "extras", focus: string) => {
@@ -444,47 +387,7 @@ export function PurchaseSheet({
 
   const details = onSplit ? (
     <div className="purchase-sheet__page" key="split">
-      <SplitPage
-        choices={choices}
-        targetId={householdId}
-        onTarget={chooseTarget}
-        code={code}
-        total={amountMinor}
-        money={purchaseMoney}
-        homeMoney={(value) => formatCents(value, home)}
-        canShare={canSplit}
-        symbol={currencySymbolFor(code, home)}
-        shared={
-          household && meId
-            ? {
-                household,
-                members,
-                meId,
-                split: shared,
-                preview,
-                mine,
-                footer,
-                name: (member: HouseholdMember) => shortName(member, meId),
-                onSplit: setShared,
-                onMode: (mode: SplitMode) => {
-                  setShared((previous) => startShares(previous, mode, amountMinor, memberIds, (value) => minorToInput(value, code)));
-                },
-              }
-            : null
-        }
-        personal={{
-          mode: draft.split,
-          input: draft.shareInput,
-          share: personalShare,
-          error: personal.error,
-          onMode: (mode: ShareMode) => {
-            setDraft((previous) => ({ ...previous, split: mode, shareInput: mode === "equal" ? (previous.split === "equal" ? previous.shareInput : "2") : mode === "percent" ? "50" : mode === "full" ? "" : previous.shareInput }));
-          },
-          onInput: (value: string) => {
-            set("shareInput", value);
-          },
-        }}
-      />
+      <SplitPage {...split.page} />
     </div>
   ) : onExtras ? (
     <div className="purchase-sheet__page" key="extras">
@@ -602,28 +505,6 @@ function chipCategories(ledger: Pick<Ledger, "categories" | "transactions">, sel
   for (const category of mostUsedCategories(ledger, "expense", 6)) add(category);
   for (const category of ledger.categories) add(category);
   return out.slice(0, 3);
-}
-
-function safeAmount(value: string, code: string): number | null {
-  try {
-    const amount = parseAmount(value, code);
-    return amount > 0 ? amount : null;
-  } catch {
-    return null;
-  }
-}
-
-function safeConvert(amount: string, code: string, home: string, rate: string): number | null {
-  try {
-    return entryAmounts({ amount, currency: code, home, rate, mode: "full", split: "" }).total;
-  } catch {
-    return null;
-  }
-}
-
-function validRate(value: string): string | null {
-  const trimmed = value.trim();
-  return /^\d{1,9}(\.\d{1,8})?$/.test(trimmed) && Number(trimmed) > 0 ? trimmed : null;
 }
 
 export function failureText(error: unknown): string {

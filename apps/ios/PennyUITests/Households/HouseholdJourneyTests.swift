@@ -7,6 +7,52 @@ private typealias IDs = AccessibilityID.Households
 /// Two-person household journeys on the real API (MAZ-75, Full plan): the app is one member,
 /// the stack's HTTP API is the other member's device. Nothing is mocked.
 final class HouseholdJourneyTests: PennyUITestCase {
+    /// Add entry's Split is the Inbox's Split view: Add to offers the household, and Done hands
+    /// the expense to the shared form with what was typed. Just me, chosen there again, brings
+    /// the personal form back.
+    @MainActor
+    func test_whenANewExpenseIsSplitFromAddEntry_SplitView_ShouldOfferHouseholdsAndSaveTheSharedExpense()
+        async throws
+    {
+        let stack = try await stack()
+        let account = try await makeAccount("add-entry-split")
+        let household = try await stack.createHousehold(token: account.token, name: "Flat \(Device.name)")
+        let penny = try await launch()
+        try penny.signIn(email: account.email, password: account.password)
+        try penny.openAddEntry()
+        try penny.enterAmount("24.00")
+        try penny.type("Dinner", into: AccessibilityID.EntryForm.title)
+
+        try penny.tapFormRow(AccessibilityID.Cards.entrySplit, opening: AccessibilityID.Screen.split)
+        try penny.wait(for: AccessibilityID.Split.justMe)
+        try penny.tap(AccessibilityID.Split.household(household), timeout: 20)
+        try penny.wait(for: AccessibilityID.Split.sharedMode, timeout: 30)
+        screenshot("add-entry-split-household")
+        try penny.tap(AccessibilityID.Split.done)
+        try penny.waitForAbsence(of: AccessibilityID.Screen.split)
+        // The shared form, with the amount and name carried over.
+        try penny.wait(for: IDs.formYourShare, timeout: 20)
+        XCTAssertEqual(try penny.value(of: IDs.formTitle), "Dinner")
+
+        // Its Household row opens the same view; Just me goes back to the personal form.
+        try penny.tap(IDs.formHousehold)
+        try penny.wait(for: AccessibilityID.Screen.split)
+        try penny.tap(AccessibilityID.Split.justMe)
+        try penny.tap(AccessibilityID.Split.done)
+        try penny.wait(for: AccessibilityID.Cards.entrySplit, timeout: 20)
+        XCTAssertEqual(try penny.value(of: AccessibilityID.EntryForm.title), "Dinner")
+
+        // And to the household again, saved this time.
+        try penny.tapFormRow(AccessibilityID.Cards.entrySplit, opening: AccessibilityID.Screen.split)
+        try penny.tap(AccessibilityID.Split.household(household), timeout: 20)
+        try penny.wait(for: AccessibilityID.Split.sharedMode, timeout: 30)
+        try penny.tap(AccessibilityID.Split.done)
+        try penny.tap(IDs.formSave, timeout: 20)
+        let expenses = try await stack.waitForExpenses(token: account.token, household: household) { !$0.isEmpty }
+        XCTAssertEqual(expenses.first?["title"] as? String, "Dinner")
+        XCTAssertEqual(expenses.first?["totalCents"] as? Int, 2400)
+    }
+
     /// Create → invite (code and QR) → the other person joins with the code → add an equal
     /// expense → they record their share as paid → the app shows it repaid → a concurrent edit
     /// is refused with Review latest → the creator can't leave while others remain.

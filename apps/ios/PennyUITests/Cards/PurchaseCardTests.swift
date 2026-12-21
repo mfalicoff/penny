@@ -138,11 +138,12 @@ extension CardCaptureTests {
             try card.openPurchase(merchant: "Metro")
             try card.penny.tap(Purchases.split)
             let household = card.app.buttons
-                .matching(NSPredicate(format: "identifier BEGINSWITH %@", Purchases.splitHousehold(""))).firstMatch
+                .matching(NSPredicate(format: "identifier BEGINSWITH %@", AccessibilityID.Split.household("")))
+                .firstMatch
             XCTAssertTrue(household.waitForExistence(timeout: 15))
             household.tap()
-            try card.penny.wait(for: Purchases.splitMode, timeout: 30)
-            try card.penny.tap(Purchases.splitDone)
+            try card.penny.wait(for: AccessibilityID.Split.sharedMode, timeout: 30)
+            try card.penny.tap(AccessibilityID.Split.done)
             try card.penny.wait(for: Purchases.splitShare, timeout: 20)
         }
     }

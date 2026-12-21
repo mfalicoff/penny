@@ -65,6 +65,55 @@ struct EntryHandoffTests {
         #expect(editor.isDirty)
     }
 
+    @Test("whenTheSplitViewChoseAHousehold_SharedDraft_ShouldKeepWhoPaidTheSharesAndTheCurrencyPaid")
+    func splitChoiceGoesToTheHousehold() {
+        var chosen = SharedExpenseDraft(householdId: "h-1", payerId: "u-me", today: today, category: .other)
+        chosen.currency = "CAD"
+        chosen.setPaidCurrency("EUR")
+        chosen.applyRate(RateChoice(rate: "1.5", status: .published, date: today))
+        chosen.choosePayer("u-bea", viewerId: "u-me")
+        chosen.mode = .percent
+        chosen.percentTexts = ["u-me": "40", "u-bea": "60"]
+        var handoff = EntryHandoff(personalDraft().draft, ledger: ledger)
+        handoff.shared = chosen
+
+        var shared = SharedExpenseDraft(householdId: "h-1", payerId: "u-me", today: today, category: .other)
+        shared.currency = "CAD"
+        handoff.apply(to: &shared, ledger: ledger)
+        #expect(shared.payerId == "u-bea")
+        #expect(shared.accountId == nil, "someone else paid, so your account isn't on it")
+        #expect(shared.mode == .percent)
+        #expect(shared.percentTexts == ["u-me": "40", "u-bea": "60"])
+        #expect(shared.paidCurrency == "EUR")
+        #expect(shared.rate == "1.5")
+        #expect(shared.totalCents == 6375, "€42.50 at 1.5")
+
+        // A split chosen for another household doesn't follow the expense to this one.
+        var other = SharedExpenseDraft(householdId: "h-2", payerId: "u-me", today: today, category: .other)
+        handoff.apply(to: &other, ledger: ledger)
+        #expect(other.payerId == "u-me")
+        #expect(other.mode == .equal)
+        #expect(other.paidCurrency == nil)
+    }
+
+    @Test("whenTheSplitViewChoseJustMe_Entry_ShouldKeepThePersonalSplit")
+    func splitChoiceGoesBackToPersonal() {
+        var shared = SharedExpenseDraft(householdId: "h-1", payerId: "u-me", today: today, category: .other)
+        shared.amountText = "60"
+        var handoff = EntryHandoff(shared, viewerId: "u-me")
+        handoff.personal = EntryHandoff.PersonalSplit(mode: .equal, input: "3")
+        var editor = EntryEditor(new: .expense, today: today, ledger: ledger)
+        handoff.apply(to: &editor, ledger: ledger)
+        #expect(editor.draft.split == .equal)
+        #expect(editor.draft.shareInput == "3")
+
+        // Income has no split to keep.
+        handoff.kind = .income
+        var income = EntryEditor(new: .expense, today: today, ledger: ledger)
+        handoff.apply(to: &income, ledger: ledger)
+        #expect(income.draft.split == .full)
+    }
+
     @Test("whenSomeoneElsePays_Handoff_ShouldNotCarryAPrivateAccount")
     func otherPayerKeepsNoAccount() {
         var shared = SharedExpenseDraft(householdId: "h-1", payerId: "u-me", today: today, category: .other)

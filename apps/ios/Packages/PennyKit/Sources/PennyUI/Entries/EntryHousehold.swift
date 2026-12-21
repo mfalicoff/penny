@@ -19,6 +19,16 @@ struct EntryHandoff: Equatable {
     var receipt: ReceiptReference?
     /// The kind the personal form opens on (Expense, unless Income or Investment was chosen).
     var kind: EntryKind = .expense
+    /// The Split view's choice for a household: who paid, the shares, and the currency paid with
+    /// its rate (`SplitModel.householdDraft`). Applied to that household's form only.
+    var shared: SharedExpenseDraft?
+    /// The Split view's choice for Just me: the mode and its head count, amount or percentage.
+    var personal: PersonalSplit?
+
+    struct PersonalSplit: Equatable {
+        var mode: Money.SplitMode
+        var input: String
+    }
 
     init(_ draft: EntryDraft, ledger: Ledger) {
         amount = draft.amount
@@ -54,6 +64,19 @@ struct EntryHandoff: Equatable {
         if let accountId, ledger?.account(id: accountId) != nil { draft.accountId = accountId }
         draft.note = note
         draft.receipt = receipt
+        guard let shared, shared.householdId == draft.householdId else { return }
+        if let paid = shared.paidCurrency {
+            draft.setPaidCurrency(paid)
+            if let rate = shared.rate {
+                draft.applyRate(RateChoice(rate: rate, status: shared.rateStatus ?? .edited, date: shared.rateDate))
+            }
+        }
+        // Someone else paid: your account isn't on it.
+        if shared.payerId != draft.payerId, shared.accountId == nil { draft.accountId = nil }
+        draft.payerId = shared.payerId
+        draft.mode = shared.mode
+        draft.exactTexts = shared.exactTexts
+        draft.percentTexts = shared.percentTexts
     }
 
     /// Fills a new personal entry of `kind`.
@@ -70,10 +93,15 @@ struct EntryHandoff: Equatable {
         if let accountId, ledger.account(id: accountId) != nil { editor.draft.accountId = accountId }
         editor.draft.note = note
         if kind == .expense { editor.draft.receipt = receipt }
+        if kind == .expense, let personal {
+            editor.draft.split = personal.mode
+            editor.draft.shareInput = personal.input
+        }
     }
 }
 
-/// Add entry's choice of where a new expense goes: Personal (`nil`) or a household.
+/// Add entry's choice of where a new expense goes: Personal (`nil`) or a household. It is made
+/// in the Split view (`SplitPage`, Add to), from the personal form and the shared one alike.
 struct EntryScope {
     /// The households and shared trips the account belongs to.
     let households: [WireHousehold]
@@ -91,95 +119,5 @@ struct EntryScope {
     func name(of id: String?) -> String {
         guard let id else { return "Personal" }
         return households.first { $0.id == id }?.name ?? "Shared"
-    }
-}
-
-/// The Household picker (`iphone-household-picker`): Personal ("Only you", with your monogram),
-/// then each household and shared trip under Split with, on icon tiles. Picking one closes the
-/// sheet; the form switches once it has gone (`onDismiss`), keeping what was typed.
-struct EntryHouseholdSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let households: [WireHousehold]
-    let current: String?
-    /// The account's picture or monogram on the Personal row.
-    var face = PersonFace(initials: "?")
-    let choose: (String?) -> Void
-
-    var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    row(nil, title: "Personal", detail: "Only you", symbol: nil)
-                } footer: {
-                    Text("Your share counts in your spending either way.")
-                }
-                if !households.isEmpty {
-                    Section {
-                        ForEach(households) { household in
-                            let members = "\(household.memberCount) members"
-                            row(
-                                household.id, title: household.name,
-                                detail: household.trip == nil ? members : "Shared trip · \(members)",
-                                symbol: household.trip == nil ? "house" : "airplane")
-                        }
-                    } header: {
-                        Text("Split with").cardSectionHeader()
-                    } footer: {
-                        Text("Everyone in the household sees the full amount. Shared expenses need a connection.")
-                    }
-                }
-            }
-            .insetGroupedList()
-            .contentMargins(.top, 4, for: .scrollContent)
-            .background(PennyColor.background)
-            .navigationTitle("Household")
-            .toolbarTitleDisplayModeInline()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "xmark") { dismiss() }
-                        .neutralToolbarGlyph()
-                }
-            }
-            .pennySolidBars()
-        }
-        .presentationDetents([.medium, .large])
-        .presentationBackground(PennyColor.background)
-        .accessibilityIdentifier("screen.householdPicker")
-    }
-
-    /// `symbol` nil: the account's monogram (Personal).
-    private func row(_ id: String?, title: String, detail: String, symbol: String?) -> some View {
-        let selected = id == current
-        let option = id ?? "personal"
-        return Button {
-            choose(id)
-            dismiss()
-        } label: {
-            HStack(spacing: 12) {
-                if let symbol {
-                    Image(systemName: symbol)
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(PennyColor.label)
-                        .frame(width: 34, height: 34)
-                        .background(PennyColor.fill, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                        .accessibilityHidden(true)
-                } else {
-                    Monogram(face: face)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).foregroundStyle(PennyColor.label)
-                    Text(detail).font(.footnote).foregroundStyle(PennyColor.secondaryLabel)
-                }
-                Spacer(minLength: 8)
-                if selected {
-                    Image(systemName: "checkmark").foregroundStyle(PennyColor.tint).accessibilityHidden(true)
-                }
-            }
-            .frame(minHeight: Metrics.minTouchTarget)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-        .accessibilityIdentifier("householdPicker.\(option)")
     }
 }
