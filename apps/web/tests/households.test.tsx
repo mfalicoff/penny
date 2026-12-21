@@ -14,8 +14,12 @@ const CAM = "cam@example.test";
 let server: HouseholdServer;
 
 /** Routes /api/ledger and /api/households… to the fake as Alex; everything else as the usual signed-in stub. */
-function serve(options: { offline?: () => boolean; unreachable?: (method: string, url: string) => boolean } = {}) {
+function serve(options: { offline?: () => boolean; unreachable?: (method: string, url: string) => boolean; /** `GET /api/rates` in CAD: 1 EUR = 1.4612 CAD, published for the day asked. */ rates?: boolean } = {}) {
   return stubServer((url, init) => {
+    if (options.rates && url.startsWith("/api/rates?")) {
+      const date = new URL(url, "http://x").searchParams.get("date") ?? "2026-10-20";
+      return json({ enabled: true, source: "European Central Bank", base: "CAD", date, rateDate: date, provisional: false, latestDate: date, rates: { EUR: "1.4612" } });
+    }
     if (!url.startsWith("/api/households") && url !== "/api/ledger") return undefined;
     if (options.offline?.() || options.unreachable?.(init?.method ?? "GET", url)) throw new TypeError("Failed to fetch");
     const result = server.handle(ALEX, init?.method ?? "GET", url, (bodyOf(init) ?? {}) as Record<string, unknown>);
@@ -608,30 +612,84 @@ describe("Add entry with a household", () => {
     return screen.findByRole("form", { name: "New entry" });
   }
 
-  /** The Household choice sits under "Receipt, repeat, trip" on phones (as MAZ-255 decided for iOS). */
-  async function chooseHousehold(user: UserEvent, form: HTMLElement, name: string) {
+  const splitView = () => screen.findByRole("dialog", { name: "Split" });
+  const done = (split: HTMLElement) => within(split).getByRole("button", { name: "Done" });
+  const household = (form: HTMLElement) => within(form).getByRole("button", { name: /^Household/ });
+
+  /** The Household row sits under "Receipt, repeat, trip" on phones (as MAZ-255 decided for iOS); it opens the Split view. */
+  async function openHousehold(user: UserEvent, form: HTMLElement) {
     await user.click(within(form).getByRole("button", { name: /^Receipt, repeat, trip/ }));
-    await user.selectOptions(within(form).getByLabelText("Household"), await within(form).findByRole("option", { name }));
+    await user.click(await within(form).findByRole("button", { name: /^Household/ }));
+    return splitView();
   }
 
-  it("draws Household as a row between Trip and Note, as iphone-entry-extras does", async () => {
+  /** Split › Add to › the household, as far as its people. */
+  async function addTo(user: UserEvent, split: HTMLElement, name: RegExp) {
+    await user.click(await within(within(split).getByRole("group", { name: "Add to" })).findByRole("radio", { name }));
+    await within(split).findByRole("list", { name: "Shares" });
+  }
+
+  async function chooseHousehold(user: UserEvent, form: HTMLElement, name: RegExp) {
+    const split = await openHousehold(user, form);
+    await addTo(user, split, name);
+    await user.click(done(split));
+  }
+
+  it("draws Household as a row between Trip and Note, as iphone-entry-extras does, and opens the Split view from it", async () => {
     seed();
     serve();
     const user = userEvent.setup();
     renderApp("/");
     const form = await openAdd(user);
     await user.click(within(form).getByRole("button", { name: /^Receipt, repeat, trip/ }));
-    const household = await within(form).findByRole("combobox", { name: "Household" });
-    expect(household).toHaveValue("");
-    expect(within(household).getByRole("option", { name: "Personal" })).toBeInTheDocument();
-    expect(household).toHaveAccessibleDescription("Choose a household to split this expense with its members.");
+    const row = await within(form).findByRole("button", { name: /^Household/ });
+    expect(row).toHaveTextContent("Personal");
+    expect(row).toHaveAccessibleDescription("Choose a household to split this expense with its members.");
+    // One control for where it goes: no menu of its own.
+    expect(within(form).queryByRole("combobox", { name: "Household" })).not.toBeInTheDocument();
     const trip = within(form).getByRole("group", { name: "Trip" });
     const note = within(form).getByLabelText("Note");
-    expect(trip.compareDocumentPosition(household) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(household.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(trip.compareDocumentPosition(row) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(row.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await user.click(row);
+    const split = await splitView();
+    expect(within(split).getByRole("radio", { name: /^Just me/ })).toBeChecked();
+    expect(await within(split).findByRole("radio", { name: /^Maison Household · You, .+ and .+ · CAD$/ })).toBeInTheDocument();
+    expect(within(split).getByRole("radio", { name: "All mine" })).toBeChecked();
   });
 
-  it("lists shared trips below your own trips and moves the expense to the one picked", async () => {
+  it("opens the same Split view from the Split row, with Add to", async () => {
+    seed();
+    serve();
+    const user = userEvent.setup();
+    renderApp("/");
+    const form = await openAdd(user);
+    await user.type(within(form).getByLabelText("Amount (CAD)"), "100");
+    await user.click(within(form).getByRole("button", { name: /^Split/ }));
+    const split = await splitView();
+    await addTo(user, split, /^Maison/);
+    expect(within(split).getByLabelText("Paid by")).toHaveValue(ids().alex);
+    const rows = within(within(split).getByRole("list", { name: "Shares" })).getAllByRole("listitem").map((row) => row.textContent);
+    expect(rows).toEqual([expect.stringContaining("You"), expect.stringContaining("$33.33"), expect.stringContaining("$33.33")]);
+    // Back on Just me, it is the personal split again.
+    await user.click(within(split).getByRole("radio", { name: /^Just me/ }));
+    expect(within(split).getByRole("radio", { name: "All mine" })).toBeInTheDocument();
+    expect(within(split).queryByLabelText("Paid by")).not.toBeInTheDocument();
+  });
+
+  it("offers no Split or Household row for an income", async () => {
+    seed();
+    serve();
+    const user = userEvent.setup();
+    renderApp("/");
+    const form = await openAdd(user);
+    await user.click(within(form).getByRole("radio", { name: "Income" }));
+    expect(within(form).queryByRole("button", { name: /^Split/ })).not.toBeInTheDocument();
+    expect(within(form).queryByRole("button", { name: /^Household/ })).not.toBeInTheDocument();
+  });
+
+  it("lists shared trips below your own trips and opens the Split view on the one picked", async () => {
     seed();
     const created = server.handle(ALEX, "POST", "/api/households/trips", { name: "Tokyo spring", currency: "CAD", startDate: "2026-11-01", endDate: "2026-11-09" }).body as { household: { id: string } };
     serve();
@@ -650,8 +708,12 @@ describe("Add entry with a household", () => {
     expect(options[options.length - 1]).toBe(shared);
 
     await user.click(shared);
+    const split = await splitView();
+    expect(within(within(split).getByRole("group", { name: "Add to" })).getByRole("radio", { checked: true })).toHaveAttribute("value", created.household.id);
+    await within(split).findByRole("list", { name: "Shares" });
+    await user.click(done(split));
     const sharedForm = await screen.findByRole("form", { name: "New expense" });
-    expect(within(sharedForm).getByLabelText("Household")).toHaveValue(created.household.id);
+    expect(household(sharedForm)).toHaveTextContent("Tokyo spring");
     expect(within(sharedForm).getByLabelText("Title")).toHaveValue("Ramen");
     expect(within(sharedForm).getByLabelText("Amount (CAD)")).toHaveValue("30");
   });
@@ -664,13 +726,14 @@ describe("Add entry with a household", () => {
     const form = await openAdd(user);
     await user.type(within(form).getByLabelText("Amount (CAD)"), "100");
     await user.type(within(form).getByLabelText("Title"), "Groceries run");
-    await chooseHousehold(user, form, "Maison");
+    await chooseHousehold(user, form, /^Maison/);
 
     // The same dialog now holds the shared form, laid out like the personal one, with the typing kept.
     const shared = await screen.findByRole("form", { name: "New expense" });
     expect(within(shared).getByRole("group", { name: "Paid by" })).toBeInTheDocument();
-    expect(within(shared).getByLabelText("Household")).toHaveValue(id);
-    expect(within(shared).getByLabelText("Household")).toHaveAccessibleDescription(/Shared with Maison/);
+    expect(household(shared)).toHaveTextContent("Maison");
+    expect(household(shared)).toHaveAccessibleDescription(/Shared with Maison/);
+    expect(within(shared).queryByRole("combobox", { name: "Household" })).not.toBeInTheDocument();
     expect(within(shared).getByLabelText("Amount (CAD)")).toHaveValue("100");
     expect(within(shared).getByLabelText("Title")).toHaveValue("Groceries run");
     expect(shared.querySelector(".your-share")).toHaveTextContent("$33.34");
@@ -681,7 +744,142 @@ describe("Add entry with a household", () => {
     expect(bodyOf(post)).toMatchObject({ title: "Groceries run", totalCents: 10000, splitMode: "equal", payerUserId: ids().alex });
   });
 
-  it("goes back to a personal entry with the typing kept", async () => {
+  it("carries who paid and the shares chosen in the Split view to the shared form", async () => {
+    const id = seed();
+    const fetchMock = serve();
+    const user = userEvent.setup();
+    renderApp("/");
+    const form = await openAdd(user);
+    await user.type(within(form).getByLabelText("Amount (CAD)"), "100");
+    await user.type(within(form).getByLabelText("Title"), "Groceries run");
+    const split = await openHousehold(user, form);
+    await addTo(user, split, /^Maison/);
+    await user.selectOptions(within(split).getByLabelText("Paid by"), ids().bea);
+    await user.click(within(split).getByRole("radio", { name: "Amounts" }));
+    const mine = within(split).getByLabelText("Your share in CAD");
+    // Amounts start from the equal split; shares that don't add up can't be confirmed.
+    expect(mine).toHaveValue("33.34");
+    await user.clear(mine);
+    await user.type(mine, "50");
+    expect(done(split)).toBeDisabled();
+    expect(within(split).getByText(/\$16\.66 too much\. The shares have to add up to \$100\.00\./)).toBeInTheDocument();
+    const others = within(split).getAllByLabelText(/'s share in CAD$/);
+    await user.clear(others[0] as HTMLElement);
+    await user.type(others[0] as HTMLElement, "30");
+    await user.clear(others[1] as HTMLElement);
+    await user.type(others[1] as HTMLElement, "20");
+    expect(done(split)).toBeEnabled();
+    await user.click(done(split));
+
+    const shared = await screen.findByRole("form", { name: "New expense" });
+    const payer = within(shared).getByRole("group", { name: "Paid by" });
+    expect(within(payer).getByRole("radio", { checked: true }).closest("label")).toHaveTextContent(/bea/i);
+    expect(within(shared).getByRole("radio", { name: "Amounts" })).toBeChecked();
+    expect(within(shared).getByLabelText("Your share in CAD")).toHaveValue("50");
+    expect(shared.querySelector(".your-share")).toHaveTextContent("$50.00");
+
+    await user.click(within(dialogOf(shared)).getByRole("button", { name: /^(Save|Add expense)$/ }));
+    expect(await screen.findByText("Groceries run added")).toBeInTheDocument();
+    const post = bodyOf(callsTo(fetchMock, `/api/households/${id}/expenses`).find((init) => init?.method === "POST")) as { allocations: { userId: string; amountCents: number }[] };
+    expect(post).toMatchObject({ totalCents: 10000, splitMode: "exact", payerUserId: ids().bea });
+    expect(post.allocations.find((item) => item.userId === ids().alex)?.amountCents).toBe(5000);
+    expect(post.allocations.reduce((sum, item) => sum + item.amountCents, 0)).toBe(10000);
+  });
+
+  it("carries amounts typed in the currency paid to the household's, so they add up to its total", async () => {
+    const id = seed();
+    const fetchMock = serve({ rates: true });
+    const user = userEvent.setup();
+    renderApp("/");
+    const form = await openAdd(user);
+    await user.type(within(form).getByLabelText("Amount (CAD)"), "100");
+    await user.type(within(form).getByLabelText("Title"), "Museum passes");
+    await user.click(within(form).getByRole("button", { name: /^Currency: / }));
+    await user.keyboard("eur{Enter}");
+    expect(await within(form).findByText("≈ $146.12 CAD")).toBeInTheDocument();
+
+    const split = await openHousehold(user, form);
+    await addTo(user, split, /^Maison/);
+    await user.click(within(split).getByRole("radio", { name: "Amounts" }));
+    // Typed in euros, as paid: 50 / 30 / 20 of €100.00.
+    const fields = [within(split).getByLabelText("Your share in EUR"), ...within(split).getAllByLabelText(/'s share in EUR$/)] as HTMLElement[];
+    for (const [index, value] of ["50", "30", "20"].entries()) {
+      await user.clear(fields[index] as HTMLElement);
+      await user.type(fields[index] as HTMLElement, value);
+    }
+    expect(await within(split).findByText(/In Maison's balances it counts as \$146\.12/)).toBeInTheDocument();
+    await user.click(done(split));
+
+    // The shared form keeps euros for the amount and holds the shares in the household's dollars.
+    const shared = await screen.findByRole("form", { name: "New expense" });
+    expect(within(shared).getByLabelText("Amount (EUR)")).toHaveValue("100");
+    await waitFor(() => {
+      expect(within(shared).getByLabelText("Your share in CAD")).toHaveValue("73.06");
+    });
+    expect(within(shared).getAllByLabelText(/'s share in CAD$/).map((field) => (field as HTMLInputElement).value)).toEqual(["43.84", "29.22"]);
+    expect(within(shared).getByText("Adds up to $146.12.")).toBeInTheDocument();
+
+    await user.click(within(dialogOf(shared)).getByRole("button", { name: /^(Save|Add expense)$/ }));
+    expect(await screen.findByText("Museum passes added")).toBeInTheDocument();
+    const post = bodyOf(callsTo(fetchMock, `/api/households/${id}/expenses`).find((init) => init?.method === "POST")) as { allocations: { amountCents: number }[] };
+    expect(post).toMatchObject({ totalCents: 14612, splitMode: "exact", originalAmount: 10000, originalCurrency: "EUR", rate: "1.4612", rateStatus: "published" });
+    expect(post.allocations.map((item) => item.amountCents).sort((a, b) => b - a)).toEqual([7306, 4384, 2922]);
+  });
+
+  it("with no amount yet, confirms only an equal household split", async () => {
+    seed();
+    serve();
+    const user = userEvent.setup();
+    renderApp("/");
+    const form = await openAdd(user);
+    const split = await openHousehold(user, form);
+    await addTo(user, split, /^Maison/);
+    expect(done(split)).toBeEnabled();
+    for (const mode of ["Amounts", "Percent"]) {
+      await user.click(within(split).getByRole("radio", { name: mode }));
+      expect(done(split)).toBeDisabled();
+      expect(done(split)).toHaveAccessibleDescription("Enter the amount first. Without it, only an equal split can be set.");
+    }
+    await user.click(within(split).getByRole("radio", { name: "Equally" }));
+    await user.click(done(split));
+    const shared = await screen.findByRole("form", { name: "New expense" });
+    expect(within(shared).getByLabelText("Amount (CAD)")).toHaveValue("");
+    expect(within(shared).getByRole("radio", { name: "Equally" })).toBeChecked();
+  });
+
+  it("changes who paid and the shares of the shared form from its Household row", async () => {
+    const id = seed();
+    serve();
+    const user = userEvent.setup();
+    renderApp("/");
+    const form = await openAdd(user);
+    await user.type(within(form).getByLabelText("Amount (CAD)"), "90");
+    await chooseHousehold(user, form, /^Maison/);
+    const shared = await screen.findByRole("form", { name: "New expense" });
+    await user.click(household(shared));
+    const split = await splitView();
+    expect(within(within(split).getByRole("group", { name: "Add to" })).getByRole("radio", { checked: true })).toHaveAttribute("value", id);
+    await within(split).findByRole("list", { name: "Shares" });
+    await user.selectOptions(within(split).getByLabelText("Paid by"), ids().cam);
+    await user.click(within(split).getByRole("radio", { name: "Percent" }));
+    // Cancel changes nothing.
+    await user.click(within(split).getByRole("button", { name: "Cancel" }));
+    expect(within(shared).getByRole("radio", { name: "Equally" })).toBeChecked();
+
+    await user.click(household(shared));
+    const again = await splitView();
+    await within(again).findByRole("list", { name: "Shares" });
+    await user.selectOptions(within(again).getByLabelText("Paid by"), ids().cam);
+    await user.click(within(again).getByRole("radio", { name: "Percent" }));
+    await user.click(done(again));
+    const same = await screen.findByRole("form", { name: "New expense" });
+    expect(within(same).getByRole("radio", { name: "Percent" })).toBeChecked();
+    expect(within(within(same).getByRole("group", { name: "Paid by" })).getByRole("radio", { checked: true }).closest("label")).toHaveTextContent(/cam/i);
+    expect(within(same).getByLabelText("Your share in percent")).toHaveValue("33.34");
+    expect(within(same).getByLabelText("Amount (CAD)")).toHaveValue("90");
+  });
+
+  it("goes back to a personal entry with the typing and the personal split kept", async () => {
     seed();
     serve();
     const user = userEvent.setup();
@@ -689,16 +887,23 @@ describe("Add entry with a household", () => {
     const form = await openAdd(user);
     await user.type(within(form).getByLabelText("Amount (CAD)"), "12");
     await user.type(within(form).getByLabelText("Title"), "Lunch");
-    await chooseHousehold(user, form, "Maison");
+    await chooseHousehold(user, form, /^Maison/);
     const shared = await screen.findByRole("form", { name: "New expense" });
     await within(shared).findByRole("group", { name: "Paid by" });
 
-    await user.selectOptions(within(shared).getByLabelText("Household"), "Personal");
+    await user.click(household(shared));
+    const split = await splitView();
+    await user.click(within(split).getByRole("radio", { name: /^Just me/ }));
+    await user.click(within(split).getByRole("radio", { name: "Equally" }));
+    await user.click(within(split).getByRole("button", { name: "More people" }));
+    await user.click(done(split));
     const personal = await screen.findByRole("form", { name: "New entry" });
     expect(within(personal).queryByRole("group", { name: "Paid by" })).not.toBeInTheDocument();
     expect(within(personal).getByLabelText("Amount (CAD)")).toHaveValue("12");
     expect(within(personal).getByLabelText("Title")).toHaveValue("Lunch");
-    expect(within(personal).getByLabelText("Household")).toHaveValue("");
+    expect(within(personal).getByRole("button", { name: /^Split/ })).toHaveTextContent("3 ways · $4.00 yours");
+    await user.click(within(personal).getByRole("button", { name: /^Receipt, repeat, trip/ }));
+    expect(household(personal)).toHaveTextContent("Personal");
   });
 });
 

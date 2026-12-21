@@ -40,22 +40,17 @@ import {
   type DraftField,
   type EntryDraft,
   type Repeat,
-  type ShareMode,
 } from "./model";
-import { addLabel, amountPlaceholder, AmountHero, CategoryChips, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, KindControl, repeatText, useEntryLayout } from "./EntryParts";
+import { addLabel, AmountHero, CategoryChips, DateRowInput, DetailList, DetailRow, EntryDialog, isMac, KindControl, repeatText, useEntryLayout } from "./EntryParts";
 import { CategoryPickerDialog, NewAccountDialog } from "./pickers";
-import { HouseholdField, HouseholdRowList, type EntrySeed, type HouseholdScope, type ScopeChoice } from "./scope";
+import { HouseholdField, HouseholdRowList, PERSONAL_HINT, type EntrySeed, type HouseholdScope } from "./scope";
+import { personalReady } from "../purchaseInbox/split";
+import { SplitDialog, type SplitResult } from "../purchaseInbox/SplitDialog";
 import { shake } from "../../design/motion";
 import { useLedgerWriter, type LedgerWriter } from "./writer";
 
 /** `tripId` starts a new expense on that trip (MAZ-93: Trip expense), apart from any kept draft. */
 export type EntryTarget = { kind: "new"; entryKind?: Kind; tripId?: string } | { kind: "edit"; entry: Transaction };
-
-const SHARE_LABEL: Record<Exclude<ShareMode, "full">, string> = {
-  equal: "People, including you",
-  amount: "Your share",
-  percent: "Your percentage",
-};
 
 /** The Account menu's last option: opens New account instead of choosing. */
 const NEW_ACCOUNT = "__new-account";
@@ -63,8 +58,10 @@ const NEW_ACCOUNT = "__new-account";
 /**
  * Add or edit a personal entry (specimens `add-expense`, `add-income`, `add-investment`,
  * `entry-extras`, `split`, `edit-entry`, `save-error`, `saved`). Expense, income or investment;
- * frequent categories inline with All categories behind them; labelled date and account; split,
- * repeat, trip, note and receipt under More details. Save sits in the dialog footer, also on ⌘↵ or
+ * frequent categories inline with All categories behind them; labelled date and account; repeat,
+ * trip, note and receipt under More details. The Split row opens the Split view (`SplitDialog`,
+ * the purchase inbox's Split page): the personal split, and for a new expense where it goes (Just
+ * me, a household or a shared trip) with who paid and each share; the Household row opens the same view. Save sits in the dialog footer, also on ⌘↵ or
  * Ctrl+Enter. The save goes to the durable offline store, so it works offline; any failure keeps
  * the dialog open with the draft and names the next step.
  */
@@ -153,7 +150,8 @@ function EntryForm({
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const [more, setMore] = useState(() => Boolean(tripId) || Boolean(editing && (editing.note || editing.tripId || editing.share !== editing.total || editing.receipt)) || Boolean(restored && (restored.note || restored.tripId || restored.split !== "full" || restored.repeat !== "none" || restored.receipt)));
-  const [splitOpen, setSplitOpen] = useState(false);
+  // The Split view, open on a target (null: as the draft stands, Just me).
+  const [splitAt, setSplitAt] = useState<{ targetId: string | null; focusShare?: boolean } | null>(null);
   const [receiptOpen, setReceiptOpen] = useState(() => Boolean(draft.receipt));
   const layout = useEntryLayout();
   const navigate = useNavigate();
@@ -171,7 +169,6 @@ function EntryForm({
     trip: useId(),
     note: useId(),
     more: useId(),
-    split: useId(),
     receipt: useId(),
     error: useId(),
     category: useId(),
@@ -228,9 +225,13 @@ function EntryForm({
   const householdScope = scope && target.kind === "new" && !tripId && draft.kind === "expense" && scope.households.length ? scope : undefined;
 
   function focusField(field: DraftField) {
-    if (field === "share") setSplitOpen(true);
+    if (field === "share") {
+      // The split is chosen in the Split view: it opens on the refused field, with why.
+      setSplitAt({ targetId: null, focusShare: true });
+      return;
+    }
     if (field === "trip" || field === "note") setMore(true);
-    // After Split or More details opens.
+    // After More details opens.
     setTimeout(() => {
       const element = document.getElementById(ids[field]);
       if (element instanceof HTMLFieldSetElement) element.querySelector<HTMLInputElement>("input:checked, input")?.focus();
@@ -343,9 +344,7 @@ function EntryForm({
 
   const isNew = target.kind === "new";
   const dialogTitle = isNew ? "New entry" : "Edit entry";
-  const shareMode = draft.kind === "expense" ? draft.split : "full";
   const expense = draft.kind === "expense";
-  const total = preview?.total ?? null;
 
   const extrasSummary = moreSummary(draft, ledger, isNew);
   const restoredDraft = Boolean(restored && isNew && hasContent(draft));
@@ -419,19 +418,26 @@ function EntryForm({
     />
   );
 
-  const householdProps = householdScope
-    ? {
-        scope: {
-          ...householdScope,
-          onChoose: (choice: ScopeChoice, next: EntrySeed) => {
-            // The shared form takes over what was typed, so the kept draft can't come back as a duplicate.
-            draftStore.clear(email);
-            householdScope.onChoose(choice, next);
-          },
-        },
-        seed: () => seedFrom(draft, ledger),
-      }
-    : null;
+  const openSplit = (targetId: string | null = null) => {
+    setSplitAt({ targetId });
+  };
+
+  function onSplitDone(result: SplitResult) {
+    setSplitAt(null);
+    if (!result.household) {
+      setDraft((previous) => ({ ...previous, split: result.personal.mode, shareInput: result.personal.input }));
+      setErrors((previous) => {
+        const next = { ...previous };
+        delete next.share;
+        return next;
+      });
+      return;
+    }
+    if (!householdScope) return;
+    // The shared form takes over what was typed, so the kept draft can't come back as a duplicate.
+    draftStore.clear(email);
+    householdScope.onChoose({ householdId: result.household.id }, { ...seedFrom(draft, ledger), personalSplit: result.personal, sharedSplit: { ...result.shared, currency: code } });
+  }
 
   const rows = (
     <DetailList>
@@ -462,7 +468,7 @@ function EntryForm({
         />
       ) : null}
       {expense ? (
-        <button type="button" className="entry-row entry-row--button" aria-expanded={splitOpen} aria-controls={ids.split} onClick={() => { setSplitOpen((open) => !open); }}>
+        <button type="button" className="entry-row entry-row--button" aria-haspopup="dialog" onClick={() => { openSplit(); }}>
           <Icon name="people" size={18} />
           <span className="entry-row__label">Split</span>
           <span className="entry-row__value">
@@ -504,7 +510,7 @@ function EntryForm({
               {tripSelect}
             </DetailRow>
           ) : null}
-          {householdProps ? <HouseholdField {...householdProps} variant="row" {...(layout === "tablet" ? { chevron: "forward" as const } : {})} /> : null}
+          {householdScope ? <HouseholdField value="Personal" hint={PERSONAL_HINT} onOpen={() => { openSplit(); }} {...(layout === "tablet" ? { chevron: "forward" as const } : {})} /> : null}
           {expense && layout === "tablet" ? (
             <button type="button" className="entry-row entry-row--button" aria-expanded={receiptOpen} aria-controls={ids.receipt} onClick={() => { setReceiptOpen((open) => !open); }}>
               <Icon name="receipt" size={18} />
@@ -519,60 +525,6 @@ function EntryForm({
       )}
     </DetailList>
   );
-
-  const split = expense ? (
-    <div id={ids.split} className="entry-split" hidden={!splitOpen}>
-      <ChoiceGroup<ShareMode>
-        legend="Split"
-        hideLegend
-        name="entry-split"
-        value={draft.split}
-        onChange={(mode) => {
-          setDraft((previous) => ({ ...previous, split: mode, shareInput: mode === "equal" ? (previous.split === "equal" ? previous.shareInput : "2") : mode === "percent" ? "50" : mode === "full" ? "" : previous.shareInput }));
-        }}
-        options={[
-          { value: "full", label: "All mine" },
-          { value: "equal", label: "Equally" },
-          { value: "amount", label: "Amount" },
-          { value: "percent", label: "Percent" },
-        ]}
-      />
-      {shareMode === "equal" ? (
-        <div className="entry-split__field">
-          <label htmlFor={ids.share}>People, including you</label>
-          <span className="entry-stepper">
-            <button type="button" aria-label="Fewer people" disabled={peopleCount(draft.shareInput) <= 2} onClick={() => { set("shareInput", String(Math.max(2, peopleCount(draft.shareInput) - 1))); }}>
-              −
-            </button>
-            <input id={ids.share} inputMode="numeric" autoComplete="off" value={draft.shareInput} onChange={(event) => { set("shareInput", event.currentTarget.value); }} {...invalid("share")} />
-            <button type="button" aria-label="More people" disabled={peopleCount(draft.shareInput) >= 100} onClick={() => { set("shareInput", String(Math.min(100, peopleCount(draft.shareInput) + 1))); }}>
-              +
-            </button>
-          </span>
-        </div>
-      ) : shareMode !== "full" ? (
-        <div className="entry-split__field">
-          <label htmlFor={ids.share}>{SHARE_LABEL[shareMode]}</label>
-          <span className="entry-split__input">
-            <input id={ids.share} inputMode="decimal" autoComplete="off" placeholder={shareMode === "amount" ? amountPlaceholder(code) : "50"} value={draft.shareInput} onChange={(event) => { set("shareInput", event.currentTarget.value); }} {...invalid("share")} />
-            {shareMode === "percent" ? <span aria-hidden="true">%</span> : null}
-          </span>
-        </div>
-      ) : null}
-      {errorText("share")}
-      <div className="entry-share" role="status">
-        <span className="entry-label">Your share</span>
-        {total === null || !preview ? (
-          <span className="note">Enter the amount first.</span>
-        ) : (
-          <>
-            <span className="entry-share__amount pk-num">{money(preview.share)}</span>
-            <span className="note">Only your share counts toward your spending. The {money(total)} total stays on the entry.</span>
-          </>
-        )}
-      </div>
-    </div>
-  ) : null;
 
   const extras =
     layout === "phone" && expense ? (
@@ -612,11 +564,11 @@ function EntryForm({
               </label>
             ))}
             {/* The shared trips a new expense can go to, below your own (`iphone-entry-extras`): picking one
-                moves what was typed to that trip's shared form, as the Household row does. */}
-            {householdProps
-              ? sharedTripsOf(householdProps.scope.households).map((trip) => (
+                opens the Split view on that trip, as the Household row does. */}
+            {householdScope
+              ? sharedTripsOf(householdScope.households).map((trip) => (
                   <label key={trip.id} className="entry-trip entry-trip--shared">
-                    <input type="radio" name="entry-trip" value={trip.id} checked={false} onChange={() => { householdProps.scope.onChoose({ householdId: trip.id }, householdProps.seed()); }} />
+                    <input type="radio" name="entry-trip" value={trip.id} checked={false} onChange={() => { openSplit(trip.id); }} />
                     <Icon name="airplane" size={18} />
                     <span className="entry-trip__name">
                       {trip.name}
@@ -628,7 +580,7 @@ function EntryForm({
           </div>
           {errorText("trip")}
         </fieldset>
-        {householdProps ? <HouseholdRowList {...householdProps} /> : null}
+        {householdScope ? <HouseholdRowList value="Personal" hint={PERSONAL_HINT} onOpen={() => { openSplit(); }} /> : null}
         <section className="entry-section">
           <label htmlFor={ids.note} className="entry-label">
             Note
@@ -672,6 +624,7 @@ function EntryForm({
     <>
       {errorText("date")}
       {errorText("account")}
+      {errorText("share")}
       {layout === "phone" ? null : errorText("trip")}
     </>
   );
@@ -682,7 +635,6 @@ function EntryForm({
         {rows}
         {rateNote}
         {fieldErrors}
-        {split}
         {extras}
         {notes}
       </>
@@ -692,7 +644,6 @@ function EntryForm({
         {rows}
         {rateNote}
         {fieldErrors}
-        {split}
         {expense && layout === "tablet" ? (
           <div id={ids.receipt} className="entry-section" hidden={!receiptOpen}>
             {receiptField("card")}
@@ -885,6 +836,26 @@ function EntryForm({
           }}
         />
       ) : null}
+      {splitAt && expense ? (
+        <SplitDialog
+          home={currency}
+          subject={draft.title}
+          choices={householdScope?.households ?? []}
+          amount={draft.amount}
+          code={code}
+          date={draft.date}
+          // A typed rate, else an edited entry's own: both are home units per unit.
+          rateInput={draft.rateInput ?? stored?.rate ?? null}
+          rateInputBase={currency}
+          start={{ targetId: splitAt.targetId, personal: { mode: draft.split, input: draft.shareInput } }}
+          problem={errors.share}
+          focusShare={Boolean(splitAt.focusShare)}
+          onDone={onSplitDone}
+          onClose={() => {
+            setSplitAt(null);
+          }}
+        />
+      ) : null}
       {picker === "account" && writer.save ? (
         <NewAccountDialog
           save={writer.save}
@@ -913,6 +884,7 @@ function seedFrom(draft: EntryDraft, ledger: Ledger): EntrySeed {
     accountId: draft.accountId,
     note: draft.note,
     receipt: draft.receipt,
+    personalSplit: { mode: draft.split, input: draft.shareInput },
   };
 }
 
@@ -928,6 +900,8 @@ function seededDraft(ledger: Ledger, seed: EntrySeed, kind: Kind = "expense"): E
     note: seed.note,
     accountId: ledger.accounts.some((item) => item.id === seed.accountId) ? seed.accountId : "",
     receipt: kind === "expense" ? seed.receipt : null,
+    // The personal split chosen in the Split view (Just me) comes back with it.
+    ...(kind === "expense" && seed.personalSplit ? { split: seed.personalSplit.mode, shareInput: seed.personalSplit.input } : {}),
     ...(category ? { categoryId: category.id } : {}),
   };
 }
@@ -973,10 +947,10 @@ function moreSummary(draft: EntryDraft, ledger: Ledger, isNew: boolean): string 
   return parts.join(" · ");
 }
 
-/** The Split row: "Just me", "3 ways · $24.80 yours" (the web card: "3 people"), "$30.00 yours". */
+/** The Split row: "Just me", "3 ways · $24.80 yours" (the web card: "3 people"), "$30.00 yours"; "3 ways" alone before there is an amount. */
 function splitValue(draft: EntryDraft, share: number | undefined, money: (cents: number) => string, unit: "ways" | "people"): ReactNode {
   if (draft.split === "full") return "Just me";
-  if (share === undefined) return "Check the split";
+  if (share === undefined) return draft.split === "equal" && !draft.amount.trim() && personalReady({ mode: "equal", input: draft.shareInput }, false) ? `${draft.shareInput} ${unit}` : "Check the split";
   const yours = (
     <>
       <b className="entry-row__share pk-num">{money(share)}</b> yours
@@ -990,8 +964,3 @@ function splitValue(draft: EntryDraft, share: number | undefined, money: (cents:
     yours
   );
 }
-
-const peopleCount = (input: string) => {
-  const value = Number.parseInt(input, 10);
-  return Number.isFinite(value) ? value : 2;
-};

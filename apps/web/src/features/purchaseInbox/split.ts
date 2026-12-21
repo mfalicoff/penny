@@ -2,7 +2,7 @@ import { convertAmount, parseAmount, type RateStatus } from "@domain/currency.ts
 import type { Transaction } from "@domain/ledger.ts";
 import type { Allocation, Household, PurchaseInboxItem, SharedExpense, SplitMode } from "../../api/schemas";
 import { shortDate } from "../entries/currency";
-import type { ShareMode } from "../entries/model";
+import { minorToInput, type ShareMode } from "../entries/model";
 import { equalSplit, parsePercent, percentSplit, pointsToInput } from "../households/model";
 
 /**
@@ -120,6 +120,57 @@ export function apportion(shares: readonly Share[], total: number): Share[] {
     left -= 1;
   }
   return parts.map(({ userId, amount }) => ({ userId, amount }));
+}
+
+/** The personal split as the entry form keeps it: the mode and its one input (a head count, an amount or a percentage). */
+export interface PersonalSplit {
+  mode: ShareMode;
+  input: string;
+}
+
+/** The input a personal split starts with when its mode changes: 2 people, 50%, or what was typed. */
+export function personalInputFor(previous: PersonalSplit, mode: ShareMode): string {
+  if (mode === "equal") return previous.mode === "equal" ? previous.input : "2";
+  if (mode === "percent") return "50";
+  return mode === "full" ? "" : previous.input;
+}
+
+/**
+ * Whether a personal split can be confirmed as typed. Without an amount only the choices that
+ * need no total can be: All mine, or a head count. With one, an amount or a percentage must be typed
+ * (whether it fits the total is the entry's own check, `entryAmounts`).
+ */
+export function personalReady(split: PersonalSplit, hasAmount: boolean): boolean {
+  if (split.mode === "full") return true;
+  if (split.mode === "equal") {
+    const people = split.input.trim() === "" ? Number.NaN : Number(split.input);
+    return Number.isInteger(people) && people >= 2 && people <= 100;
+  }
+  return hasAmount && split.input.trim() !== "";
+}
+
+/**
+ * Whether a household split can be confirmed: the payer is one of its people and the shares add
+ * up. Without an amount only an equal split can be, since amounts and percentages need the total.
+ */
+export function sharedReady(input: { hasAmount: boolean; ids: readonly string[]; split: Pick<SharedSplit, "payerUserId" | "mode">; preview: SharesPreview }): boolean {
+  const { hasAmount, ids, split, preview } = input;
+  if (!ids.length || !ids.includes(split.payerUserId)) return false;
+  return hasAmount ? preview.status === "ok" : split.mode === "equal";
+}
+
+/**
+ * Typed amounts carried from one currency to another total (`apportion`), as text in the new
+ * currency: shares typed in the currency paid become the household's and add up to its total.
+ * Null when a share isn't an amount or nothing is assigned, so there is nothing to carry.
+ */
+export function carryExact(exact: Readonly<Record<string, string>>, from: string, ids: readonly string[], total: number, to: string): Record<string, string> | null {
+  if (total < 1 || !ids.length) return null;
+  const amounts = ids.map((userId) => ({ userId, amount: minor(exact[userId] ?? "", from) }));
+  if (amounts.some((share) => share.amount === null)) return null;
+  const shares = amounts as Share[];
+  if (shares.reduce((sum, share) => sum + share.amount, 0) <= 0) return null;
+  return Object.fromEntries(apportion(shares, total).map((share) => [share.userId, minorToInput(share.amount, to)]));
 }
 
 /** The rate a shared purchase in another currency is recorded at: household units per unit, as the contract stores it. */
@@ -257,7 +308,7 @@ export function assignedText(preview: SharesPreview, total: number, money: (amou
 /** Just me's note (card `web-capture-split-personal`). */
 export function personalNote(mode: ShareMode, people: number | null, total: string): string {
   const rest = `Only your share counts toward your spending; the ${total} total stays on the entry.`;
-  if (mode === "full") return `All yours: the whole ${total} counts toward your spending.`;
+  if (mode === "full") return "All of it counts toward your spending.";
   if (mode === "equal" && people !== null) return `Split ${String(people)} ways with people outside Penny. ${rest}`;
   return rest;
 }
