@@ -21,8 +21,8 @@
   },
   {
     "pname": "HtmlSanitizer",
-    "version": "11.0.88",
-    "hash": "sha256-vR/nIuEkIp+2P8/wS4S26xAlwDfKYLH3WTX5M3HtzD8="
+    "version": "11.0.90",
+    "hash": "sha256-4h4HZQjGPff98NYzjm5WfFvfIsYUTwaPCZauJJUdTCc="
   },
   {
     "pname": "Humanizer.Core",
@@ -36,8 +36,8 @@
   },
   {
     "pname": "MailKit",
-    "version": "5.1.0",
-    "hash": "sha256-btgC+cgyji+u5stPZtlOmpxEBmyPyD4zzv5iOkEOEPU="
+    "version": "5.1.1",
+    "hash": "sha256-mu1P7ynyOegEyjG9BaAbqzsht7Vtb+Tr99+sv6MtovQ="
   },
   {
     "pname": "Microsoft.AspNetCore.OpenApi",
@@ -236,18 +236,18 @@
   },
   {
     "pname": "MimeKit",
-    "version": "5.1.0",
-    "hash": "sha256-azTW1oJbSIoMXljWWQhoJdreQGUtS2pz9LejLqQ45e0="
+    "version": "5.1.1",
+    "hash": "sha256-4rs4NaFcWnmA84ddSiQjo+aym7XR+QlmWhb+1fDWqRk="
   },
   {
     "pname": "MimeKit.Core",
-    "version": "5.1.0",
-    "hash": "sha256-GZDzg2f/NMJawYFiwWP2ismc+mqlNaWpDhEuk/GBsWo="
+    "version": "5.1.1",
+    "hash": "sha256-naWDpY49Om7mokkisqUyOBve78XqO4/qX10buiMjOys="
   },
   {
     "pname": "MimeKit.Cryptography",
-    "version": "5.1.0",
-    "hash": "sha256-sItTjFo4cuUWiRJP3X3AY4gVlnDCaVGipQOQOcFCO2U="
+    "version": "5.1.1",
+    "hash": "sha256-/sWMjtLYIX1YaBEqPIDcn0mQiI8BC8ONOoRqW8hbfsA="
   },
   {
     "pname": "Mono.TextTemplating",
@@ -281,8 +281,8 @@
   },
   {
     "pname": "OpenTelemetry",
-    "version": "1.21.0",
-    "hash": "sha256-TZ9NKrAwTcPLxD3TOF6lKk7qt2MbGnsBXpV+kILsUPs="
+    "version": "1.22.0",
+    "hash": "sha256-ArYavUDF4YxjoJStGkVYV5QJv5mjtSiPqrqkLA3rqt0="
   },
   {
     "pname": "OpenTelemetry.Api",
@@ -291,38 +291,38 @@
   },
   {
     "pname": "OpenTelemetry.Api",
-    "version": "1.21.0",
-    "hash": "sha256-YUmcMN6v16RWbcHsAzY3/yCuTh0ad5PbsHvzV1f2ysE="
+    "version": "1.22.0",
+    "hash": "sha256-H7EqSOuoFInROnYwf7j2VvzSDkHMbjxlvwf4CWjAi9Y="
   },
   {
     "pname": "OpenTelemetry.Api.ProviderBuilderExtensions",
-    "version": "1.21.0",
-    "hash": "sha256-hqHsKZxxVUNHT1e1vfqQjHEMG76izJbEGLosOxIMSAE="
+    "version": "1.22.0",
+    "hash": "sha256-dRAaP1OLw9XNNzBEolj6VQMnayFtky0rWbUbYPSC6fI="
   },
   {
     "pname": "OpenTelemetry.Exporter.OpenTelemetryProtocol",
-    "version": "1.21.0",
-    "hash": "sha256-us8wZq11zZNYoMcYW2e+pv49GwjwZXUAWysL5/O+y2U="
+    "version": "1.22.0",
+    "hash": "sha256-EN7cZ/gGexH7sM0qPTO739kpRQ36ggmBUGdEdP1hxWA="
   },
   {
     "pname": "OpenTelemetry.Extensions.Hosting",
-    "version": "1.21.0",
-    "hash": "sha256-8kWNlS8Firprzsq6GjsS/rQsdBPguomfNPy6Q5dGmOA="
+    "version": "1.22.0",
+    "hash": "sha256-GmIfIBblN3MqT1Xjb4ZGhO41m6bt4WOZpq603nJlStI="
   },
   {
     "pname": "OpenTelemetry.Instrumentation.AspNetCore",
-    "version": "1.21.0",
-    "hash": "sha256-/GFymHr+OCzMRBMnPR8ihGb7hjSxXTvSSCaoMZH1oxw="
+    "version": "1.22.0",
+    "hash": "sha256-fNb2Ed3rXMlPn5UvrPBrFOrxJIsKsZpjoGiqBP1B5Jw="
   },
   {
     "pname": "OpenTelemetry.Instrumentation.Http",
-    "version": "1.21.0",
-    "hash": "sha256-1x+pvJQ8l0oICbEzEzw3tUtSLkaxkg11Tcr+gDUYHZo="
+    "version": "1.22.0",
+    "hash": "sha256-j/ZU4B8d8WJB97LzipC3VmTNYMEJkEjf6+HVlCFJyyo="
   },
   {
     "pname": "OpenTelemetry.Instrumentation.Runtime",
-    "version": "1.21.0",
-    "hash": "sha256-n1lj1fs7uf/ItOo/0V+Liy41FF+zNMCHfDy3KTHhncc="
+    "version": "1.22.0",
+    "hash": "sha256-tDz1FFqQhdik95PBJiOfsf9WfiPnbRYuGa7fcJ/6/UI="
   },
   {
     "pname": "Pgvector",
@@ -336,8 +336,8 @@
   },
   {
     "pname": "Scalar.AspNetCore",
-    "version": "3.5.0",
-    "hash": "sha256-E76ILdXjXA6sLu5dG8gkGhWvmpnQMkWLQJG0H5geQmo="
+    "version": "3.6.0",
+    "hash": "sha256-Zg2u1Ves966wzyMDg1gyO0kwodo6TOJbKLVJtYAvEJ4="
   },
   {
     "pname": "System.CodeDom",
@@ -391,7 +391,7 @@
   },
   {
     "pname": "System.Security.Cryptography.Pkcs",
-    "version": "10.0.13",
-    "hash": "sha256-VO0kV46tNLW1DSWQhCQ0MvEXM+J1S4sZbnmdNBjTBKc="
+    "version": "10.0.16",
+    "hash": "sha256-FYReWMF2Zkjblj3RMLAjAmiH5bqiFLx731HSjjLzkwU="
   }
 ]
