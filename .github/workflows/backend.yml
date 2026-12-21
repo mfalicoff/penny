@@ -129,7 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Swift 6.2 (Ubuntu 24.04), pinned by digest.
-    container: docker.io/library/swift:6.4-noble@sha256:6257929ee2aa73b6a2dbfffb0518522964194fb9885455c131c4aaafcb805a17
+    container: docker.io/library/swift:6.4-noble@sha256:3fbe72cab3c132f3e441b6298f8626d11ff13eb363dcb23dea40871f9c5a4407
     steps:
       - uses: actions/checkout@v7
         with:
