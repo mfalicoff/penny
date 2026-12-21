@@ -5,11 +5,12 @@
 <style>
   .behind { position: absolute; border: 0; width: 482px; height: 954px; left: -40px; top: -40px; pointer-events: none; }
   .scrim { position: absolute; inset: 0; background: var(--dim); z-index: 5; }
-  .sheet { position: absolute; left: 6px; right: 6px; top: 384px; bottom: 6px; border-radius: 44px; background: var(--bg); z-index: 10; overflow: hidden; }
+  .sheet { position: absolute; left: 6px; right: 6px; top: 62px; bottom: 6px; border-radius: 44px; background: var(--bg); z-index: 10; overflow: hidden; }
   .grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--label-3); opacity: .5; margin: 7px auto 0; }
   .bar { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px 0; height: 56px; }
-  .bar h2 { font-size: 17px; font-weight: 600; }
-  .bar .side { width: 96px; display: flex; gap: 8px; } .bar .side.r { justify-content: flex-end; }
+  .bar h2 { font-size: 17px; font-weight: 600; text-align: center; line-height: 1.15; }
+  .bar h2 span { display: block; font-size: 12px; font-weight: 500; color: var(--label-2); }
+  .gbtn.plain { background: var(--fill); box-shadow: none; border: 0; }
   .gh { padding: 18px 32px 7px; font-size: 13px; font-weight: 600; color: var(--label-2); text-transform: uppercase; letter-spacing: .03em; }
   .gf { padding: 7px 32px 0; font-size: 13px; color: var(--label-2); line-height: 1.4; }
   .glist { background: var(--surface); border-radius: 22px; margin: 0 16px; overflow: hidden; }
@@ -19,6 +20,15 @@
   .si [data-i] { width: 18px; height: 18px; --sw: 40px; }
   .sr .tx { flex: 1; min-width: 0; } .sr .tx small { display: block; font-size: 13px; color: var(--label-2); margin-top: 1px; }
   .check { color: var(--tint); margin-left: auto; } .check[data-i] { width: 20px; height: 20px; --sw: 48px; }
+  .segwrap { margin: 0 16px; }
+  .yours { display: flex; justify-content: space-between; align-items: center; margin: 12px 16px 0; padding: 14px 16px; border-radius: 16px; background: var(--fill); font-size: 15px; }
+  .yours b { font-size: 20px; font-weight: 700; }
+  .yours span small { color: var(--label-2); }
+  .stp { display: flex; align-items: center; padding: 0 16px; height: 56px; font-size: 17px; }
+  .stp .s { margin-left: auto; display: flex; align-items: center; background: var(--fill); border-radius: 10px; height: 34px; }
+  .stp .s div { width: 46px; display: grid; place-items: center; font-size: 22px; font-weight: 400; }
+  .stp .s div + div { border-left: .5px solid var(--separator); }
+  .stp b { font-size: 20px; font-weight: 700; margin: 0 14px; min-width: 14px; text-align: center; }
 </style></head>
 <body class="canvas">
 <div class="iphone">
@@ -26,19 +36,22 @@
   <div class="scrim"></div>
   <div class="island"></div>
   <div class="status" style="color:#fff"><span>9:41</span><span class="r"><i data-i="wifi"></i><i data-i="battery-full"></i></span></div>
+
+  <!-- The one Split view: the same page as Inbox › Split (capture-split-personal), opened as a sheet over Add entry. -->
   <div class="sheet">
     <div class="grabber"></div>
-    <div class="bar"><div class="side"><div class="glass gbtn"><i data-i="close"></i></div></div><h2>Household</h2><div class="side r"></div></div>
-    <div class="glist" style="margin-top:10px">
-      <div class="sr"><div class="avatar" style="border:0;font-size:11px">MF</div><div class="tx">Personal<small>Only you</small></div><i data-i="checkmark" class="check"></i></div>
-    </div>
-    <div class="gf">Your share counts in your spending either way.</div>
-    <div class="gh">Split with</div>
+    <div class="bar"><div class="gbtn plain"><i data-i="close"></i></div><h2>Split<span class="num">Dinner with friends · $74.40</span></h2><div class="gbtn glass tinted"><i data-i="checkmark"></i></div></div>
+
+    <div class="gh">Add to</div>
     <div class="glist">
-      <div class="sr"><div class="si"><i data-i="home"></i></div><div class="tx">Apartment<small>3 members</small></div></div>
-      <div class="sr"><div class="si"><i data-i="airplane"></i></div><div class="tx">Lisbon<small>Shared trip · 4 members</small></div></div>
+      <div class="sr"><div class="si"><i data-i="person-add"></i></div><div class="tx">Just me<small>Only in your spending</small></div><i data-i="checkmark" class="check"></i></div>
+      <div class="sr"><div class="si"><i data-i="people"></i></div><div class="tx">Apartment<small>Household · You and Jo · <span class="num">CAD</span></small></div></div>
+      <div class="sr"><div class="si"><i data-i="airplane"></i></div><div class="tx">Lisbon<small>Shared trip · Nov 12–19 · 4 people · <span class="num">EUR</span></small></div></div>
     </div>
-    <div class="gf">Everyone in the household sees the full amount. Shared expenses need a connection.</div>
+    <div class="gh">Split</div>
+    <div class="segwrap"><div class="seg"><div class="on">All mine</div><div>Equally</div><div>Amount</div><div>Percent</div></div></div>
+    <div class="yours"><span>Your share <small>· in your spending</small></span><b class="num">$74.40</b></div>
+    <div class="gf">All of it counts toward your spending.</div>
   </div>
   <div class="home-ind"></div>
 </div>

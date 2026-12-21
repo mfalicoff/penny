@@ -734,7 +734,7 @@
       ],
       "scenario": "searchable-household",
       "as": "alex",
-      "view": "household picker from a new expense: Personal, Maison and Lisbon trip"
+      "view": "Split view from a new expense's Household row: Just me, Maison and Lisbon trip"
     },
     {
       "specimen": "iphone-edit-entry",

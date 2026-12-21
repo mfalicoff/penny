@@ -20,6 +20,7 @@ struct PurchaseDetailsPage: View {
     let done: () -> Void
     @State private var picker: ReceiptPickerKind?
     @State private var choosingFromInbox = false
+    @State private var previewing: ReceiptPreviewRequest?
     @State private var dropTargeted = false
     @FocusState private var noteFocused: Bool
 
@@ -122,19 +123,41 @@ struct PurchaseDetailsPage: View {
                         Divider()
                     case .uploading(let name, let fraction):
                         VStack(alignment: .leading, spacing: 8) {
-                            Text("Uploading \(name)… \(ReceiptText.percent(fraction))")
-                                .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
+                            HStack(spacing: 12) {
+                                Text("Uploading \(name)… \(ReceiptText.percent(fraction))")
+                                    .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
+                                Spacer(minLength: 0)
+                                // As in every form's Receipt group: an upload can be stopped.
+                                Button("Cancel upload", systemImage: "xmark") { upload.cancel() }
+                                    .labelStyle(.iconOnly)
+                                    .font(.footnote.weight(.bold))
+                                    .foregroundStyle(PennyColor.secondaryLabel)
+                                    .frame(width: Metrics.minTouchTarget, height: Metrics.minTouchTarget)
+                                    .background(PennyColor.fill, in: Circle().inset(by: 6))
+                                    .buttonStyle(.plain)
+                                    .accessibilityIdentifier("receiptUpload.cancel")
+                            }
                             ProgressView(value: fraction).tint(PennyColor.tint)
+                                .accessibilityIdentifier("receiptUpload.progress")
                         }
-                        .padding(16)
-                        .accessibilityIdentifier("receiptUpload.progress")
+                        .padding(.leading, 16)
+                        .padding(.trailing, 8)
+                        .padding(.vertical, 10)
                         Divider()
                     case .failed(let failure):
                         StatusBanner(tone: .error, title: "Couldn't attach the receipt", message: failure.message) {
-                            Button("Dismiss") { upload.dismiss() }
-                                .font(.subheadline.weight(.semibold))
-                                .buttonStyle(.plain)
-                                .frame(minHeight: Metrics.minTouchTarget)
+                            HStack(spacing: 8) {
+                                if failure.canRetry {
+                                    InlineActionButton("Try again") { upload.retry() }
+                                        .accessibilityIdentifier("receiptUpload.retry")
+                                }
+                                Button("Dismiss") { upload.dismiss() }
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(PennyColor.secondaryLabel)
+                                    .buttonStyle(.plain)
+                                    .frame(minHeight: Metrics.minTouchTarget)
+                                    .accessibilityIdentifier("receiptUpload.dismiss")
+                            }
                         }
                         .padding(8)
                         .accessibilityIdentifier("receiptUpload.error")
@@ -164,13 +187,26 @@ struct PurchaseDetailsPage: View {
 
     private func attachedRow(_ receipt: ReceiptReference) -> some View {
         HStack(spacing: 12) {
-            ReceiptThumbnail(mime: receipt.mime)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(receipt.name).font(.headline).lineLimit(1).truncationMode(.middle)
-                Text(ReceiptText.detail(mime: receipt.mime, bytes: pages.upload?.sizes[receipt.id]))
-                    .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
+            // Tap to look at it, as in every form's Receipt group.
+            Button {
+                previewing = ReceiptPreviewRequest(receipt: receipt)
+            } label: {
+                HStack(spacing: 12) {
+                    ReceiptThumbnail(mime: receipt.mime)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(receipt.name).font(.headline).foregroundStyle(PennyColor.label)
+                            .lineLimit(1).truncationMode(.middle)
+                        Text(ReceiptText.detail(mime: receipt.mime, bytes: pages.upload?.sizes[receipt.id]))
+                            .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .contentShape(Rectangle())
             }
-            Spacer(minLength: 0)
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint("Opens the receipt")
+            .accessibilityIdentifier("purchaseDetails.openReceipt")
             Button("Remove receipt", systemImage: "xmark") {
                 withAnimation(.snappy(duration: 0.25)) { pages.receipt = nil }
             }
@@ -186,6 +222,12 @@ struct PurchaseDetailsPage: View {
         .transition(.opacity.combined(with: .move(edge: .top)))
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("purchaseDetails.receipt")
+        .receiptViewer($previewing) { request in
+            ReceiptPreviewView(
+                receipt: request.receipt, transfers: shell.receipts,
+                localData: pages.upload?.localData(for: request.receipt.id),
+                context: nil, onRemove: { pages.receipt = nil })
+        }
     }
 
     private func dropZone(_ upload: ReceiptUploadModel) -> some View {
@@ -271,9 +313,7 @@ struct PurchaseDetailsPage: View {
             Text("From Inbox").cardSectionHeader().padding(.horizontal, 4)
             DetailCard {
                 ForEach(PurchaseReceiptInboxSheet.receipts(shell)) { receipt in
-                    PurchaseInboxReceiptRow(receipt: receipt, compact: true) {
-                        if let file = PurchaseReceiptInboxSheet.file(receipt) { attach(file) }
-                    }
+                    PurchaseInboxReceiptRow(receipt: receipt, compact: true) { attach($0) }
                 }
             }
             Text("Receipts emailed to your Penny address. An attached one leaves the Inbox when you add the expense.")
@@ -288,30 +328,26 @@ struct PurchaseDetailsPage: View {
 
     // MARK: Repeat
 
-    /// A purchase in another currency than the place it's recorded in can't repeat.
+    /// A shared expense paid in another currency than its household's can't repeat (shared rules
+    /// stay in the household's currency). A personal one repeats in the currency it was paid in,
+    /// as in Add entry (contract 2.8.0).
     private var repeatBlocked: String? {
-        if let shared = pages.shared, pages.target != nil {
+        if let shared = pages.split.shared, pages.split.target != nil {
             return shared.draft.isForeign
                 ? "Paid in \(item.currency), it can't repeat: repeating expenses stay in \(shared.draft.currency ?? "the household's currency")."
                 : nil
         }
-        return item.currency != home
-            ? "Paid in \(item.currency), it can't repeat: repeating expenses stay in \(home)." : nil
+        return nil
     }
 
     @ViewBuilder private var repeats: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Repeat").cardSectionHeader().padding(.horizontal, 4)
-            Picker("Repeat", selection: $pages.frequency) {
-                Text("Never").tag(RecurrenceFrequency?.none)
-                Text("Weekly").tag(RecurrenceFrequency?.some(.weekly))
-                Text("Monthly").tag(RecurrenceFrequency?.some(.monthly))
-                Text("Yearly").tag(RecurrenceFrequency?.some(.yearly))
-            }
-            .pickerStyle(.segmented)
-            .controlSize(.large)
-            .disabled(repeatBlocked != nil)
-            .accessibilityIdentifier("purchaseDetails.repeat")
+            RepeatPicker(selection: $pages.frequency)
+                .pickerStyle(.segmented)
+                .controlSize(.large)
+                .disabled(repeatBlocked != nil)
+                .accessibilityIdentifier("purchaseDetails.repeat")
             if let frequency = pages.frequency, repeatBlocked == nil {
                 let next = Recurrence.next(after: date, frequency: frequency, anchorDay: date.day)
                 DetailCard(dividerInset: 16) {
@@ -340,7 +376,7 @@ struct PurchaseDetailsPage: View {
     // MARK: Trip
 
     @ViewBuilder private var trip: some View {
-        if pages.target == nil, !trips.isEmpty || !sharedTrips.isEmpty {
+        if pages.split.target == nil, !trips.isEmpty || !sharedTrips.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Trip").cardSectionHeader().padding(.horizontal, 4)
                 DetailCard {
@@ -450,7 +486,8 @@ enum PurchaseDetailsText {
 // MARK: From Inbox
 
 /// `iphone-capture-receipt-inbox`: the emailed receipts, newest first, each with Attach; one
-/// that matches a purchase says so.
+/// that matches a purchase says so. An email with several files asks which one, and a sender
+/// that couldn't be verified is marked, as in the forms' From inbox.
 struct PurchaseReceiptInboxSheet: View {
     @Environment(ShellModel.self) private var shell
     @Environment(\.dismiss) private var dismiss
@@ -460,10 +497,17 @@ struct PurchaseReceiptInboxSheet: View {
         shell.receiptInbox.list(.toAttach).filter { file($0) != nil }.sorted { $0.receivedAt > $1.receivedAt }
     }
 
-    /// The file Attach takes: the first attachment, else the email itself.
+    /// The file Attach takes when there is nothing to choose between: the first attachment,
+    /// else the email itself.
     static func file(_ receipt: WireReceiptInboxItem) -> WireReceiptInboxFile? {
         let files = ReceiptInboxRules.attachableFiles(receipt)
         return files.first { $0.kind == "attachment" } ?? files.first
+    }
+
+    /// The files Attach offers: every attachment when the email has more than one.
+    static func choices(_ receipt: WireReceiptInboxItem) -> [WireReceiptInboxFile] {
+        let attachments = ReceiptInboxRules.attachableFiles(receipt).filter { $0.kind == "attachment" }
+        return attachments.count > 1 ? attachments : file(receipt).map { [$0] } ?? []
     }
 
     var body: some View {
@@ -476,11 +520,9 @@ struct PurchaseReceiptInboxSheet: View {
                     } else {
                         DetailCard {
                             ForEach(receipts) { receipt in
-                                PurchaseInboxReceiptRow(receipt: receipt, compact: false) {
-                                    if let file = Self.file(receipt) {
-                                        choose(file)
-                                        dismiss()
-                                    }
+                                PurchaseInboxReceiptRow(receipt: receipt, compact: false) { file in
+                                    choose(file)
+                                    dismiss()
                                 }
                             }
                         }
@@ -517,7 +559,7 @@ struct PurchaseInboxReceiptRow: View {
     @Environment(ShellModel.self) private var shell
     let receipt: WireReceiptInboxItem
     let compact: Bool
-    let attach: () -> Void
+    let attach: (WireReceiptInboxFile) -> Void
 
     private var matchesPurchase: Bool {
         shell.purchaseInbox.toReview.contains { item in
@@ -531,6 +573,7 @@ struct PurchaseInboxReceiptRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(verbatim: ReceiptInboxText.sender(receipt)).font(.headline).lineLimit(1)
+                    if !receipt.senderVerified { UnverifiedBadge() }
                     Spacer(minLength: 8)
                     Text(PurchaseText.capturedWhen(receipt.receivedAt, now: shell.now()))
                         .font(.subheadline).foregroundStyle(PennyColor.secondaryLabel)
@@ -544,17 +587,41 @@ struct PurchaseInboxReceiptRow: View {
                     PurchaseChip(title: "Matches a purchase", symbol: "link", tone: .match).padding(.top, 4)
                 }
             }
-            Button("Attach", action: attach)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(PennyColor.tintText)
-                .padding(.horizontal, 18)
-                .frame(minHeight: Metrics.minTouchTarget)
-                .background(PennyColor.fill, in: Capsule())
-                .buttonStyle(.plain)
-                .accessibilityLabel("Attach \(ReceiptInboxText.sender(receipt)) receipt")
-                .accessibilityIdentifier("purchaseReceiptInbox.attach.\(receipt.id)")
+            let choices = PurchaseReceiptInboxSheet.choices(receipt)
+            Group {
+                if choices.count > 1 {
+                    // Several files: say which one, instead of silently taking the first.
+                    Menu {
+                        ForEach(choices) { file in
+                            Button("\(ReceiptInboxRules.fileLabel(file)) · \(InboxText.fileDetail(file))") {
+                                attach(file)
+                            }
+                        }
+                    } label: {
+                        attachLabel
+                    }
+                } else {
+                    Button {
+                        if let file = choices.first { attach(file) }
+                    } label: {
+                        attachLabel
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Attach \(ReceiptInboxText.sender(receipt)) receipt")
+            .accessibilityIdentifier("purchaseReceiptInbox.attach.\(receipt.id)")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+    }
+
+    private var attachLabel: some View {
+        Text("Attach")
+            .font(.body.weight(.semibold))
+            .foregroundStyle(PennyColor.tintText)
+            .padding(.horizontal, 18)
+            .frame(minHeight: Metrics.minTouchTarget)
+            .background(PennyColor.fill, in: Capsule())
     }
 }

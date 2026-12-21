@@ -39,6 +39,7 @@ private struct ExpensePage: View {
     @State private var form: SharedFormRequest?
     @State private var payment: PaymentRequest?
     @State private var deleting: SharedDeleteRequest?
+    @State private var previewing: ReceiptPreviewRequest?
 
     var body: some View {
         List {
@@ -234,18 +235,40 @@ private struct ExpensePage: View {
                 }
             }
             if expense.receipt != nil || expense.receiptId != nil {
-                LabeledContent("Receipt") {
-                    // One line, like the note: a long emailed file name that wrapped here made the
-                    // row hundreds of points tall after an edit, hiding Shares, the actions and
-                    // Changes under it (MAZ-301).
-                    Label {
-                        Text(Self.receiptName(expense)).lineLimit(1).truncationMode(.middle)
-                    } icon: {
-                        Image(systemName: "doc.text.image")
+                // Tap to look at it, as a personal entry's receipt opens (the viewer needs the
+                // file's details, which an older server doesn't send).
+                Button {
+                    if let receipt = expense.receipt {
+                        previewing = ReceiptPreviewRequest(
+                            receipt: ReceiptReference(
+                                id: receipt.id, name: receipt.name, uri: receipt.uri, mime: receipt.mime))
                     }
-                    .foregroundStyle(PennyColor.label)
+                } label: {
+                    LabeledContent("Receipt") {
+                        // One line, like the note: a long emailed file name that wrapped here made the
+                        // row hundreds of points tall after an edit, hiding Shares, the actions and
+                        // Changes under it (MAZ-301).
+                        Label {
+                            Text(Self.receiptName(expense)).lineLimit(1).truncationMode(.middle)
+                        } icon: {
+                            Image(systemName: "doc.text.image")
+                        }
+                        .foregroundStyle(PennyColor.label)
+                    }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
+                .disabled(expense.receipt == nil)
+                .accessibilityHint(expense.receipt == nil ? "" : "Opens the receipt")
                 .accessibilityIdentifier("sharedExpense.receipt")
+                .receiptViewer($previewing) { request in
+                    ReceiptPreviewView(
+                        receipt: request.receipt, transfers: shell.receipts,
+                        context: ReceiptPreviewContext(
+                            title: expense.title,
+                            detail: "\(MoneyFormat.amount(expense.totalCents, currency: model.currency)) total",
+                            symbol: expense.category.symbol, color: expense.category.tint))
+                }
             }
         } footer: {
             Text(

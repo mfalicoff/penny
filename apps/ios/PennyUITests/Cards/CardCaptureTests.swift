@@ -326,7 +326,7 @@ final class CardCaptureTests: CardTestCase {
             try card.penny.draftEntry()
             // The card splits equally between 3 people, still open.
             try card.penny.splitEqually(people: 3, apply: false)
-            try card.penny.wait(for: AccessibilityID.Cards.splitShare)
+            try card.penny.wait(for: AccessibilityID.Split.share)
         }
     }
 
@@ -389,12 +389,13 @@ final class CardCaptureTests: CardTestCase {
     func test_whenSeeded_IphoneHouseholdPicker_ShouldBeCaptured() async throws {
         try await card(
             "iphone-household-picker", freshSeedPerAppearance: true,
-            note: "Household is a row of More details (iphone-entry-extras), so the picker opens over that page"
+            note: "Household, a row of More details (iphone-entry-extras), opens the Split view on Add to"
         ) { card in
             try card.penny.draftEntry()
             try card.penny.tapFormRow(AccessibilityID.Receipt.moreDetails, opening: AccessibilityID.Screen.entryExtras)
             try card.penny.tap(AccessibilityID.EntryForm.household)
-            try card.penny.wait(for: "screen.householdPicker")
+            try card.penny.wait(for: AccessibilityID.Screen.split)
+            try card.penny.wait(for: AccessibilityID.Split.justMe)
         }
     }
 
@@ -1366,9 +1367,9 @@ extension Penny {
     /// split (or leaves the Split sheet open, as the `iphone-split` card shows it).
     func splitEqually(people: Int, apply: Bool = true) throws {
         try tapFormRow(AccessibilityID.Cards.entrySplit, opening: AccessibilityID.Screen.split)
-        try selectSegment("Equally", in: AccessibilityID.Cards.splitMode)
+        try selectSegment("Equally", in: AccessibilityID.Split.mode)
         // The counter starts at 2; its buttons carry the count as their value ("3 people").
-        let increment = app.buttons["split.people.increment"]
+        let increment = app.buttons[AccessibilityID.Split.peopleIncrement]
         guard increment.waitForExistence(timeout: Penny.timeout) else {
             throw UIExpectationFailed(description: "The split has no people stepper")
         }
@@ -1379,7 +1380,7 @@ extension Penny {
                 == .completed
         else { throw UIExpectationFailed(description: "The split did not reach \(people) people") }
         guard apply else { return }
-        try tap("split.done")
+        try tap(AccessibilityID.Split.done)
         try waitForAbsence(of: AccessibilityID.Screen.split)
     }
 

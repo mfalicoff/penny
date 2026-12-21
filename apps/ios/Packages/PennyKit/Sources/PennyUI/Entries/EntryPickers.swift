@@ -5,14 +5,16 @@ import PennyDomain
 import SwiftUI
 
 /// `category-picker`: every category of the entry's kind, most used first, with search, a
-/// New tile (inline creation, the draft stays) and Edit categories (Settings).
+/// New tile (inline creation, the draft stays) and Edit categories, which opens the Categories
+/// list inside the picker. Every form that picks a category opens this one sheet, so the form
+/// behind it, and what was typed in it, stays as it is.
 struct EntryCategoryPickerSheet: View {
     @Environment(ShellModel.self) private var shell
     @Environment(\.dismiss) private var dismiss
     let kind: EntryKind
     @Binding var selection: String
     let ledger: Ledger
-    let editCategories: () -> Void
+    @State private var editingCategories = false
     @State private var query = ""
     @State private var creating = false
 
@@ -34,7 +36,7 @@ struct EntryCategoryPickerSheet: View {
                     } else {
                         section("Matching", matches, showNew: true)
                     }
-                    Button("Edit categories", action: editCategories)
+                    Button("Edit categories") { editingCategories = true }
                         .font(.body.weight(.semibold))
                         .foregroundStyle(PennyColor.tintText)
                         .frame(maxWidth: .infinity, minHeight: Metrics.minTouchTarget)
@@ -46,6 +48,7 @@ struct EntryCategoryPickerSheet: View {
             // At the top, under the title, as on the card (a sheet would put it at the bottom).
             .searchableAtTop(text: $query, prompt: "Search categories")
             .navigationTitle(Self.title(kind))
+            .navigationDestination(isPresented: $editingCategories) { CategoriesListView() }
             .toolbarTitleDisplayModeInline()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -282,167 +285,6 @@ struct EntryDatePickerSheet: View {
     static let range: ClosedRange<Date> = DayText.date(.earliest)...DayText.date(.latest)
 }
 
-/// `split`: a personal split, a half sheet stacked over the form (MAZ-255). Only your share
-/// counts toward spending; the total stays on the entry. A personal split stores no names:
-/// equally is a head count including you.
-struct EntrySplitSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Binding var draft: EntryDraft
-    let currency: String
-    @State private var mode: Money.SplitMode = .full
-    @State private var people = 2
-    @State private var input = ""
-    /// Half height, as on the card; Amount and Percent grow it for the keyboard.
-    @State private var detent: PresentationDetent = .medium
-
-    var body: some View {
-        // The amount and an amount split are in the currency the entry is typed in (minor units).
-        let total = try? Currencies.parseAmount(draft.amount, currency: currency)
-        let result = Result<Int64, LedgerRuleError>(catching: { () throws(LedgerRuleError) -> Int64 in
-            try EntryDraft.share(total: total ?? 0, currency: currency, mode: mode, input: shareInput)
-        })
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 16) {
-                    Picker("Split", selection: $mode) {
-                        Text("All mine").tag(Money.SplitMode.full)
-                        Text("Equally").tag(Money.SplitMode.equal)
-                        Text("Amount").tag(Money.SplitMode.amount)
-                        Text("Percent").tag(Money.SplitMode.percent)
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("split.mode")
-                    switch mode {
-                    case .full: EmptyView()
-                    case .equal:
-                        HStack {
-                            Text("People, including you")
-                            Spacer(minLength: 8)
-                            PeopleCounter(count: $people)
-                        }
-                        .padding(.leading, 16)
-                        .padding(.trailing, 12)
-                        .padding(.vertical, 10)
-                        .background(
-                            PennyColor.surface,
-                            in: RoundedRectangle(cornerRadius: Metrics.rowRadius, style: .continuous)
-                        )
-                        .accessibilityIdentifier("split.people")
-                    case .amount, .percent:
-                        HStack {
-                            Text(mode == .amount ? "Your share" : "Your percentage")
-                            Spacer()
-                            TextField(
-                                mode == .amount
-                                    ? AmountInput.placeholder(minorUnits: Currencies.info(currency)?.minorUnits ?? 2)
-                                    : "50", text: $input
-                            )
-                            .decimalEntry()
-                            .multilineTextAlignment(.trailing)
-                            .font(.title3.weight(.semibold).monospacedDigit())
-                            .accessibilityIdentifier("split.input")
-                            if mode == .percent { Text("%") }
-                        }
-                        .padding(16)
-                        .background(
-                            PennyColor.surface,
-                            in: RoundedRectangle(cornerRadius: Metrics.rowRadius, style: .continuous)
-                        )
-                    }
-                    shareCard(total: total, result: result)
-                }
-                .padding(Metrics.gutter)
-            }
-            .background(PennyColor.background)
-            .navigationTitle("Split")
-            // "Dinner with friends · $74.40", as on the card.
-            .navigationSubtitle(Self.subtitle(title: draft.title, total: total, currency: currency))
-            .toolbarTitleDisplayModeInline()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark") { dismiss() }
-                        .neutralToolbarGlyph()
-                        .accessibilityIdentifier("split.cancel")
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    // The copper check, as on the card and the form's own Save.
-                    Button("Done", systemImage: "checkmark") { apply() }
-                        .buttonStyle(.borderedProminent)
-                        .tint(PennyColor.tint)
-                        .disabled(total == nil || (try? result.get()) == nil)
-                        .accessibilityIdentifier("split.done")
-                }
-            }
-            .pennySolidBars()
-        }
-        .presentationDetents([.medium, .large], selection: $detent)
-        .onChange(of: mode) { detent = mode == .amount || mode == .percent ? .large : .medium }
-        .onAppear(perform: load)
-        .accessibilityIdentifier("screen.split")
-    }
-
-    /// The entry being split, under the title: its name and total, whichever are known.
-    static func subtitle(title: String, total: Int64?, currency: String) -> String {
-        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        return [name.isEmpty ? nil : name, total.map { MoneyFormat.amount($0, currency: currency) }]
-            .compactMap(\.self).joined(separator: " · ")
-    }
-
-    private var shareInput: String {
-        switch mode {
-        case .full: ""
-        case .equal: String(people)
-        case .amount, .percent: input
-        }
-    }
-
-    @ViewBuilder
-    private func shareCard(total: Int64?, result: Result<Int64, LedgerRuleError>) -> some View {
-        VStack(spacing: 8) {
-            Text("YOUR SHARE").font(.footnote.weight(.semibold)).foregroundStyle(PennyColor.secondaryLabel)
-            switch (total, result) {
-            case (nil, _):
-                Text("Enter the amount first.").foregroundStyle(PennyColor.secondaryLabel)
-            case (let total?, .success(let share)):
-                Text(MoneyFormat.amount(share, currency: currency))
-                    .font(.largeTitle.weight(.bold).monospacedDigit())
-                    .accessibilityIdentifier("split.share")
-                Text(
-                    "Only your share counts toward your spending. The \(MoneyFormat.amount(total, currency: currency)) total stays on the entry."
-                )
-                .font(.subheadline)
-                .foregroundStyle(PennyColor.secondaryLabel)
-                .multilineTextAlignment(.center)
-            case (_, .failure(let error)):
-                Text(error.message)
-                    .font(.subheadline)
-                    .foregroundStyle(PennyColor.danger)
-                    .multilineTextAlignment(.center)
-                    .accessibilityIdentifier("split.error")
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(20)
-        .background(PennyColor.surface, in: RoundedRectangle(cornerRadius: Metrics.cardRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-
-    private func load() {
-        mode = draft.split
-        switch draft.split {
-        case .equal: people = Int(draft.shareInput) ?? 2
-        case .amount, .percent: input = draft.shareInput
-        case .full: break
-        }
-    }
-
-    private func apply() {
-        draft.split = mode
-        draft.shareInput = shareInput
-        dismiss()
-    }
-}
-
 /// The split's head count (`split` card): − count + on the neutral fill, from 2 to 100. VoiceOver
 /// reads it as one adjustable value.
 struct PeopleCounter: View {
@@ -491,10 +333,10 @@ struct EntryExtrasView: View {
     let upload: ReceiptUploadModel
     let ledger: Ledger
     /// Shared trips a new expense can go to (MAZ-180). Picking one hands what was typed to the
-    /// shared expense form, as the Household row does; empty for an edit or without households.
+    /// shared expense form, as Split's Add to does; empty for an edit or without households.
     var sharedTrips: [WireHousehold] = []
     var chooseSharedTrip: (String) -> Void = { _ in }
-    /// Opens the Household picker (`iphone-household-picker`); nil when the expense can't go to a
+    /// Opens the Split view on Add to (`SplitPage`); nil when the expense can't go to a
     /// household (an edit, income, a personal trip, or no households).
     var chooseHousehold: (() -> Void)?
     let save: () -> Void
@@ -509,14 +351,9 @@ struct EntryExtrasView: View {
             Section {
                 // Contract 2.8.0: an entry in another currency repeats in it too.
                 if model.editor.isNew {
-                    Picker("Repeat", selection: $model.editor.draft.frequency) {
-                        Text("Never").tag(RecurrenceFrequency?.none)
-                        Text("Weekly").tag(RecurrenceFrequency?.some(.weekly))
-                        Text("Monthly").tag(RecurrenceFrequency?.some(.monthly))
-                        Text("Yearly").tag(RecurrenceFrequency?.some(.yearly))
-                    }
-                    .pickerStyle(.segmented)
-                    .accessibilityIdentifier("entryExtras.repeat")
+                    RepeatPicker(selection: $model.editor.draft.frequency)
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("entryExtras.repeat")
                 } else {
                     Text(model.editor.original?.recurringId == nil ? "Doesn't repeat" : "Recorded from a schedule")
                         .foregroundStyle(PennyColor.secondaryLabel)

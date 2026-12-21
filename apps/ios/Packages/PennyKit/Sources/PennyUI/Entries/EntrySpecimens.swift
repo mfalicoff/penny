@@ -96,17 +96,23 @@ private enum EntrySpecimen {
 }
 
 #Preview("iphone-split · split") {
-    @Previewable @State var draft = EntryDraft(
-        kind: .expense, title: "Dinner with friends", amount: "74.40", date: "2026-11-09", categoryId: "food",
-        split: .equal, shareInput: "3")
-    EntrySplitSheet(draft: $draft, currency: "CAD")
+    let split = SplitModel(amount: 7440, currency: "CAD")
+    split.setPersonal(.equal, input: "3")
+    return EntrySpecimenHost(shell: EntrySpecimen.demo()) {
+        NavigationStack {
+            SplitPage(
+                split: split, households: [], showsAddTo: false,
+                subtitle: SplitText.subtitle(title: "Dinner with friends", total: 7440, currency: "CAD"),
+                twoColumn: false, cancel: {}, choose: { _ in }, done: {})
+        }
+    }
 }
 
 #Preview("iphone-category-picker · category-picker") {
     @Previewable @State var selection = "food"
     let shell = EntrySpecimen.demo()
     EntrySpecimenHost(shell: shell) {
-        EntryCategoryPickerSheet(kind: .expense, selection: $selection, ledger: Specimen.ledger(), editCategories: {})
+        EntryCategoryPickerSheet(kind: .expense, selection: $selection, ledger: Specimen.ledger())
     }
 }
 

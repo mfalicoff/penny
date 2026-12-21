@@ -588,21 +588,9 @@ struct MonthPicker: View {
 
     var body: some View {
         @Bindable var shell = shell
-        Menu {
-            Picker("Month", selection: $shell.month) {
-                ForEach(Self.months(through: MonthKey(shell.today)), id: \.self) { month in
-                    Text(Self.title(month, long: true)).tag(month)
-                }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                Text(Self.title(shell.month, long: showsYear))
-                Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
-            }
-            .foregroundStyle(PennyColor.label)
-        }
-        .tint(PennyColor.label)
-        .accessibilityLabel("Month, \(Self.title(shell.month, long: true))")
+        MonthMenu(
+            month: $shell.month, months: Self.months(through: MonthKey(shell.today)), showsYear: showsYear
+        )
         .accessibilityIdentifier("home.month")
     }
 
@@ -614,6 +602,32 @@ struct MonthPicker: View {
     static func step(_ month: MonthKey, by offset: Int, through last: MonthKey) -> MonthKey? {
         guard let next = month.shifted(by: offset), months(through: last).contains(next) else { return nil }
         return next
+    }
+}
+
+/// The month pill and its menu, as Home and a household's page both draw it: "November ⌄" in the
+/// label color, the months listed with their year.
+struct MonthMenu: View {
+    @Binding var month: MonthKey
+    let months: [MonthKey]
+    var showsYear = false
+
+    var body: some View {
+        Menu {
+            Picker("Month", selection: $month) {
+                ForEach(months, id: \.self) { month in
+                    Text(MonthPicker.title(month, long: true)).tag(month)
+                }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Text(MonthPicker.title(month, long: showsYear))
+                Image(systemName: "chevron.down").font(.footnote.weight(.semibold))
+            }
+            .foregroundStyle(PennyColor.label)
+        }
+        .tint(PennyColor.label)
+        .accessibilityLabel("Month, \(MonthPicker.title(month, long: true))")
     }
 }
 

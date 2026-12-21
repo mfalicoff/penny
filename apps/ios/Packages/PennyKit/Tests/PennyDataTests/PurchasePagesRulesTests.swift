@@ -46,15 +46,16 @@ struct PurchasePagesRulesTests {
         #expect(entry.recurringId == "r")
     }
 
-    @Test("whenAPurchaseIsInAnotherCurrency_Draft_ShouldConvertAndNeverRepeat")
+    @Test("whenAPurchaseIsInAnotherCurrency_Draft_ShouldConvertAndRepeatInThatCurrency")
     func foreign() throws {
         let draft = PurchaseInboxRules.draft(
             Self.tap, categoryId: "food", accountId: nil, date: .day("2026-11-02"), home: "CAD", rate: Self.rate,
             extras: .init(frequency: .monthly))
-        #expect(draft.frequency == nil)
+        #expect(draft.frequency == .monthly)
         #expect(draft.currency == "EUR")
         let (entry, rule) = try draft.build(categories: Offline.ledger().categories, home: .cad, makeID: { "e" })
-        #expect(rule == nil)
+        #expect(rule?.originalCurrency == "EUR")
+        #expect(rule?.originalAmount == 28237)
         #expect(entry.total == 41260)
         #expect(entry.originalAmount == 28237)
         #expect(entry.originalCurrency == "EUR")

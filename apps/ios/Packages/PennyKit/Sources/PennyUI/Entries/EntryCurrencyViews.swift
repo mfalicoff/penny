@@ -373,10 +373,12 @@ extension View {
 /// what the amount converts to at it, and the published rate for the entry's date with **Use the
 /// published rate**. With fetching off it offers the last rate used for the currency instead.
 /// The system sheet at its medium detent.
+///
+/// The one rate sheet: Add entry, the shared expense form and the Inbox purchase sheet all open
+/// it, each with its own `ExchangeRateSubject`.
 struct ExchangeRateSheet: View {
     @Environment(\.dismiss) private var dismiss
-    let draft: EntryDraft
-    let home: Currency
+    let subject: ExchangeRateSubject
     let published: RateChoice?
     let source: String?
     let lastUsed: String?
@@ -389,14 +391,14 @@ struct ExchangeRateSheet: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        let code = draft.currency ?? ""
+        let code = subject.code
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(heading).cardSectionHeader()
+                        Text(subject.heading).cardSectionHeader()
                         Spacer()
-                        if draft.rateStatus == .edited {
+                        if subject.status == .edited {
                             HouseholdTag(text: "Edited", systemImage: "square.and.pencil")
                                 .accessibilityIdentifier("exchangeRate.edited")
                         }
@@ -423,15 +425,15 @@ struct ExchangeRateSheet: View {
                                 )
                                 .tint(PennyColor.tint)
                                 .pennyShake(trigger: shake)
-                                .accessibilityLabel("Rate, \(home.rawValue) per \(code)")
+                                .accessibilityLabel("Rate, \(subject.target) per \(code)")
                                 .accessibilityIdentifier("exchangeRate.field")
-                            Text(home.rawValue).font(.body.weight(.semibold))
+                            Text(subject.target).font(.body.weight(.semibold))
                         }
                         .font(.body)
                         .padding(.vertical, 14)
                         Divider()
                         HStack {
-                            Text("\(originalText) converts to").foregroundStyle(PennyColor.secondaryLabel)
+                            Text("\(subject.original) converts to").foregroundStyle(PennyColor.secondaryLabel)
                             Spacer(minLength: 8)
                             Text(convertedText).font(.body.weight(.semibold)).monospacedDigit()
                         }
@@ -446,14 +448,12 @@ struct ExchangeRateSheet: View {
                         Text(error).font(.footnote).foregroundStyle(PennyColor.danger).padding(.horizontal, 16)
                             .accessibilityIdentifier("exchangeRate.error")
                     }
-                    Text(
-                        "Use the rate on your card statement or from the exchange counter. Penny keeps a rate you edit: sync and date changes never replace it."
-                    )
-                    .font(.footnote)
-                    .foregroundStyle(PennyColor.secondaryLabel)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 12)
+                    Text(subject.note)
+                        .font(.footnote)
+                        .foregroundStyle(PennyColor.secondaryLabel)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 12)
                     if let published {
                         reference(
                             title: "Published rate", name: source ?? "Published rate",
@@ -502,32 +502,15 @@ struct ExchangeRateSheet: View {
         .pennyHaptic(.select, trigger: picked)
         .pennyHaptic(.refused, trigger: shake)
         .onAppear {
-            text = draft.rate.map(CurrencyText.rate) ?? ""
-            focused = draft.rate == nil
+            text = subject.rate.map(CurrencyText.rate) ?? ""
+            focused = subject.rate == nil
         }
         .accessibilityIdentifier("screen.exchangeRate")
     }
 
-    private var heading: String {
-        let title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        let day = CalendarDate.ledgerDate(draft.date).map(CurrencyText.mediumDay)
-        return [title.isEmpty ? nil : title, day].compactMap(\.self).joined(separator: " · ")
-    }
-
-    private var typedRate: String? { try? Currencies.normalizeRate(text) }
-
-    private var originalText: String {
-        guard let code = draft.currency, let amount = try? Currencies.parseAmount(draft.amount, currency: code) else {
-            return "The amount"
-        }
-        return CurrencyText.amount(amount, code: code, home: home.rawValue)
-    }
-
     private var convertedText: String {
-        var preview = draft
-        preview.rate = typedRate
-        guard let total = preview.convertedTotal(home: home) else { return "—" }
-        return "\(MoneyFormat.amount(total, currency: home.rawValue)) \(home.rawValue)"
+        guard let rate = try? Currencies.normalizeRate(text), let total = subject.converted(rate) else { return "—" }
+        return "\(MoneyFormat.amount(total, currency: subject.target)) \(subject.target)"
     }
 
     private func reference(
@@ -566,7 +549,7 @@ struct ExchangeRateSheet: View {
     private func done() {
         do {
             let rate = try Currencies.normalizeRate(text)
-            if rate != draft.rate || draft.rateStatus == nil {
+            if rate != subject.rate || subject.status == nil {
                 picked += 1
                 apply(RateChoice(rate: rate, status: .edited))
             }
@@ -575,5 +558,82 @@ struct ExchangeRateSheet: View {
             self.error = error.message
             shake += 1
         }
+    }
+}
+
+/// What an Exchange rate sheet is about: the amount in the currency it was paid in, the currency
+/// it converts to (home, or a household's), and the rate so far.
+struct ExchangeRateSubject {
+    /// The currency paid in.
+    let code: String
+    /// The currency the rate converts to.
+    let target: String
+    /// The line above the field: the title and the day.
+    let heading: String
+    let rate: String?
+    let status: RateStatus?
+    /// The amount as paid ("€45.00"), or "The amount" while there is none.
+    let original: String
+    let note: String
+    /// The amount in `target`'s minor units at a rate, or nil while there is no amount.
+    let converted: (String) -> Int64?
+
+    static let keeps = "Penny keeps a rate you edit: sync and date changes never replace it."
+
+    static func heading(_ title: String, _ day: CalendarDate?) -> String {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return [title.isEmpty ? nil : title, day.map(CurrencyText.mediumDay)].compactMap(\.self)
+            .joined(separator: " · ")
+    }
+
+    /// A personal entry in another currency, converted to the home currency.
+    init(entry draft: EntryDraft, home: Currency) {
+        let code = draft.currency ?? ""
+        self.code = code
+        target = home.rawValue
+        heading = Self.heading(draft.title, CalendarDate.ledgerDate(draft.date))
+        rate = draft.rate
+        status = draft.rateStatus
+        original =
+            (try? Currencies.parseAmount(draft.amount, currency: code)).map {
+                CurrencyText.amount($0, code: code, home: home.rawValue)
+            } ?? "The amount"
+        note = "Use the rate on your card statement or from the exchange counter. \(Self.keeps)"
+        converted = { rate in
+            var preview = draft
+            preview.rate = rate
+            return preview.convertedTotal(home: home)
+        }
+    }
+
+    /// A shared expense paid in another currency, converted to the household's.
+    init(shared draft: SharedExpenseDraft, household: String) {
+        let code = draft.paidCurrency ?? ""
+        self.code = code
+        target = household
+        heading = Self.heading(draft.title, draft.date)
+        rate = draft.rate
+        status = draft.rateStatus
+        original = draft.originalAmount.map { CurrencyText.amount($0, code: code, home: household) } ?? "The amount"
+        note =
+            "Each member's share is in \(household). Use the rate on your card statement or from the exchange "
+            + "counter. \(Self.keeps)"
+        converted = { rate in
+            var preview = draft
+            preview.rate = rate
+            return preview.totalCents
+        }
+    }
+
+    /// A captured purchase in another currency, converted to the home currency.
+    init(purchase item: WirePurchaseInboxItem, title: String, day: CalendarDate, home: String, rate: RateChoice?) {
+        code = item.currency
+        target = home
+        heading = Self.heading(title, day)
+        self.rate = rate?.rate
+        status = rate?.status
+        original = CurrencyText.amount(item.amount, code: item.currency, home: home)
+        note = "The rate Penny converts this purchase at. You can change it later in Activity."
+        converted = { PurchaseInboxRules.homeAmount(item, home: home, rate: $0) }
     }
 }

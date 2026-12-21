@@ -21,15 +21,15 @@ extension CardCaptureTests {
         try card.openPurchaseInbox()
         try card.openPurchase(merchant: "Metro")
         try card.penny.tap(Purchases.split)
-        try card.penny.wait(for: Purchases.splitScreen, timeout: 20)
+        try card.penny.wait(for: AccessibilityID.Screen.split, timeout: 20)
     }
 
     /// Chooses the household or trip seeded as `ref` on the Split page and waits for its people.
     @MainActor
     private func choose(_ ref: String, _ card: CardContext) throws {
         guard let id = card.seed?.households[ref] else { throw UIExpectationFailed(description: "no \(ref)") }
-        try card.penny.tap(Purchases.splitHousehold(id), timeout: 20)
-        try card.penny.wait(for: Purchases.splitMode, timeout: 30)
+        try card.penny.tap(AccessibilityID.Split.household(id), timeout: 20)
+        try card.penny.wait(for: AccessibilityID.Split.sharedMode, timeout: 30)
     }
 
     @MainActor
@@ -54,7 +54,7 @@ extension CardCaptureTests {
     @MainActor
     private func type(_ text: String, member alias: String, _ card: CardContext) throws {
         guard let id = card.seed?.userIDs[alias] else { throw UIExpectationFailed(description: "no \(alias)") }
-        try card.penny.replaceText(text, in: Purchases.splitField(id))
+        try card.penny.replaceText(text, in: AccessibilityID.Split.field(id))
     }
 
     // MARK: iPhone: Split
@@ -64,7 +64,7 @@ extension CardCaptureTests {
         try await purchaseCard("iphone-capture-split-shares", note: Self.samplePlaces) { card in
             try openSplitPage(card)
             try choose("maison", card)
-            try card.penny.wait(for: Purchases.splitYourShare)
+            try card.penny.wait(for: AccessibilityID.Split.share)
         }
     }
 
@@ -72,9 +72,9 @@ extension CardCaptureTests {
     func test_whenSeeded_IphoneCaptureSplitPersonal_ShouldBeCaptured() async throws {
         try await purchaseCard("iphone-capture-split-personal", note: Self.samplePlaces) { card in
             try openSplitPage(card)
-            try segment(Purchases.splitPersonalMode, "Equally", card)
-            try card.penny.tap("split.people.increment")
-            try card.penny.wait(for: Purchases.splitNote)
+            try segment(AccessibilityID.Split.mode, "Equally", card)
+            try card.penny.tap(AccessibilityID.Split.peopleIncrement)
+            try card.penny.wait(for: AccessibilityID.Split.note)
         }
     }
 
@@ -83,12 +83,12 @@ extension CardCaptureTests {
         try await purchaseCard("iphone-capture-split-amounts", note: Self.samplePlaces) { card in
             try openSplitPage(card)
             try choose("maison", card)
-            try segment(Purchases.splitMode, "Amounts", card)
+            try segment(AccessibilityID.Split.sharedMode, "Amounts", card)
             try type("30.00", member: "alex", card)
             try type("20.00", member: "bea", card)
-            try card.penny.wait(for: Purchases.splitLeftToAssign)
-            closeKeyboard(card, tapping: Purchases.splitLeftToAssign)
-            XCTAssertFalse(card.penny.element(Purchases.splitDone).isEnabled)
+            try card.penny.wait(for: AccessibilityID.Split.leftToAssign)
+            closeKeyboard(card, tapping: AccessibilityID.Split.leftToAssign)
+            XCTAssertFalse(card.penny.element(AccessibilityID.Split.done).isEnabled)
         }
     }
 
@@ -100,11 +100,11 @@ extension CardCaptureTests {
         ) { card in
             try openSplitPage(card)
             try choose("lisbon", card)
-            try segment(Purchases.splitMode, "Percent", card)
+            try segment(AccessibilityID.Split.sharedMode, "Percent", card)
             try type("60", member: "alex", card)
             try type("40", member: "bea", card)
-            try card.penny.wait(for: Purchases.splitYourShare)
-            closeKeyboard(card, tapping: Purchases.splitYourShare)
+            try card.penny.wait(for: AccessibilityID.Split.share)
+            closeKeyboard(card, tapping: AccessibilityID.Split.share)
         }
     }
 
@@ -263,11 +263,11 @@ extension CardCaptureTests {
         try await purchaseCard("ipad-capture-split-shares", note: Self.samplePlaces) { card in
             try openSplitPage(card)
             try choose("lisbon", card)
-            try segment(Purchases.splitMode, "Amounts", card)
+            try segment(AccessibilityID.Split.sharedMode, "Amounts", card)
             try type("30.00", member: "alex", card)
             try type("24.18", member: "bea", card)
-            try card.penny.wait(for: Purchases.splitAddsUp)
-            closeKeyboard(card, tapping: Purchases.splitAddsUp)
+            try card.penny.wait(for: AccessibilityID.Split.addsUp)
+            closeKeyboard(card, tapping: AccessibilityID.Split.addsUp)
         }
     }
 
@@ -275,9 +275,9 @@ extension CardCaptureTests {
     func test_whenSeeded_IpadCaptureSplitPersonal_ShouldBeCaptured() async throws {
         try await purchaseCard("ipad-capture-split-personal", note: Self.samplePlaces) { card in
             try openSplitPage(card)
-            try segment(Purchases.splitPersonalMode, "Equally", card)
-            try card.penny.tap("split.people.increment")
-            try card.penny.wait(for: Purchases.splitNote)
+            try segment(AccessibilityID.Split.mode, "Equally", card)
+            try card.penny.tap(AccessibilityID.Split.peopleIncrement)
+            try card.penny.wait(for: AccessibilityID.Split.note)
         }
     }
 
