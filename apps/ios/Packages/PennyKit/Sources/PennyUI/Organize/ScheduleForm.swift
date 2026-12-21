@@ -114,8 +114,7 @@ struct ScheduleFormSheet: View {
             .onChange(of: model.draft.date) { if model.isNew { lookUpRate(ledger) } }
             .sheet(isPresented: $pickingCategory) {
                 EntryCategoryPickerSheet(
-                    kind: model.draft.kind, selection: $model.draft.categoryId, ledger: ledger,
-                    editCategories: { pickingCategory = false })
+                    kind: model.draft.kind, selection: $model.draft.categoryId, ledger: ledger)
             }
             .pennySolidBars()
         }

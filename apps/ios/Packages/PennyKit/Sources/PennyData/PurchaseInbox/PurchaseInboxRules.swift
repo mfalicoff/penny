@@ -121,7 +121,7 @@ public enum PurchaseInboxRules {
 
     /// The entry form's draft for the purchase, so Add saves through the same rules as Add entry:
     /// the amount as paid, in its own currency with the rate when it isn't `home`, and `extras`.
-    /// A purchase in another currency never repeats (recurring rules stay in the home currency).
+    /// A purchase in another currency repeats in it, as an entry typed in Add entry does (contract 2.8.0).
     public static func draft(
         _ item: WirePurchaseInboxItem, title: String? = nil, categoryId: String, accountId: String?,
         date: PennyDomain.CalendarDate, home: String, rate: RateChoice?, extras: Extras = Extras()
@@ -134,7 +134,7 @@ public enum PurchaseInboxRules {
             amount: SharedExpenseDraft.amountText(item.amount, currency: item.currency), date: date.description,
             categoryId: categoryId, accountId: accountId, tripId: extras.tripId, note: extras.note,
             split: extras.split, shareInput: extras.split == .full ? "" : extras.shareInput,
-            frequency: foreign ? nil : extras.frequency, receipt: extras.receipt,
+            frequency: extras.frequency, receipt: extras.receipt,
             currency: foreign ? item.currency : nil)
         if foreign, let rate { draft.applyRate(rate) }
         return draft

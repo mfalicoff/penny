@@ -70,13 +70,20 @@ describe("adding entries", () => {
 
     // Unsplit, the row reads Just me, as in the Inbox and quick add (owner decision, 2026-11-29).
     expect(within(form).getByRole("button", { name: /^Split/ })).toHaveTextContent("Just me");
-    // Split opens in the form (iphone-split); the row then shows the share (iphone-add-expense).
+    // Split opens the Inbox's Split view over the form; with no household to add to, only the personal split.
     await user.click(within(form).getByRole("button", { name: /^Split/ }));
-    await user.click(within(form).getByRole("radio", { name: "Percent" }));
-    await user.clear(within(form).getByLabelText("Your percentage"));
-    await user.type(within(form).getByLabelText("Your percentage"), "50");
+    const split = await screen.findByRole("dialog", { name: "Split" });
+    expect(within(split).queryByRole("group", { name: "Add to" })).not.toBeInTheDocument();
+    await user.click(within(split).getByRole("radio", { name: "Percent" }));
+    await user.clear(within(split).getByLabelText("Your percentage"));
+    await user.type(within(split).getByLabelText("Your percentage"), "50");
+    expect(within(split).getByText("Your share · in your spending").parentElement).toHaveTextContent("$42.10");
+    expect(within(split).getByText("Only your share counts toward your spending; the $84.20 total stays on the entry.")).toBeInTheDocument();
+    // Nothing changes in the form until Done; the row then shows the share (iphone-add-expense).
+    expect(form.querySelector(".entry-row--button")).toHaveTextContent("Just me");
+    await user.click(within(split).getByRole("button", { name: "Done" }));
+    expect(screen.queryByRole("dialog", { name: "Split" })).not.toBeInTheDocument();
     expect(within(form).getByRole("button", { name: /^Split/ })).toHaveTextContent("$42.10 yours");
-    expect(within(form).getByText("Only your share counts toward your spending. The $84.20 total stays on the entry.")).toBeInTheDocument();
     // Receipt, repeat, trip (iphone-entry-extras): the trip is a list, the note a field.
     await user.click(within(form).getByRole("button", { name: /^Receipt, repeat, trip/ }));
     await user.click(within(within(form).getByRole("group", { name: "Trip" })).getByRole("radio", { name: "Lisbon" }));
@@ -210,15 +217,79 @@ describe("adding entries", () => {
 
     await fill(user, form, { amount: "40", title: "Taxi" });
     await user.click(within(form).getByRole("button", { name: /^Split/ }));
-    await user.click(within(form).getByRole("radio", { name: "Amount" }));
-    await user.type(within(form).getByLabelText("Your share"), "50");
-    // Closing Split doesn't hide the problem: saving opens it again on the field.
-    await user.click(within(form).getByRole("button", { name: /^Split/ }));
+    let split = await screen.findByRole("dialog", { name: "Split" });
+    await user.click(within(split).getByRole("radio", { name: "Amount" }));
+    // A share over the total can't be confirmed: the Split view says why and Done stays off.
+    await user.type(within(split).getByLabelText("Your share"), "50");
+    expect(within(split).getByLabelText("Your share")).toHaveAccessibleDescription("Your share cannot exceed the receipt total.");
+    expect(within(split).getByRole("button", { name: "Done" })).toBeDisabled();
+    await user.clear(within(split).getByLabelText("Your share"));
+    await user.type(within(split).getByLabelText("Your share"), "30");
+    await user.click(within(split).getByRole("button", { name: "Done" }));
+    expect(within(form).getByRole("button", { name: /^Split/ })).toHaveTextContent("$30.00 yours");
+    // The total drops under the share afterwards: saving opens Split again on the field, with why.
+    await fill(user, form, { amount: "20" });
+    expect(within(form).getByRole("button", { name: /^Split/ })).toHaveTextContent("Check the split");
     await save(user);
-    expect(within(form).getByLabelText("Your share")).toHaveFocus();
-    expect(within(form).getByLabelText("Your share")).toHaveAccessibleDescription("Your share cannot exceed the receipt total.");
+    split = await screen.findByRole("dialog", { name: "Split" });
+    expect(within(split).getByLabelText("Your share")).toHaveFocus();
+    expect(within(split).getByLabelText("Your share")).toHaveAccessibleDescription("Your share cannot exceed the receipt total.");
+    expect(within(split).getByRole("button", { name: "Done" })).toBeDisabled();
     expect(server.state.puts).toBe(0);
     expect((await stored())?.local.transactions).toHaveLength(0);
+  });
+
+  it("with no amount yet, confirms only a split that needs no total, and Cancel leaves the draft alone", async () => {
+    ledgerServer();
+    const user = userEvent.setup();
+    renderApp("/");
+    const form = await openAdd(user);
+    const row = () => within(form).getByRole("button", { name: /^Split/ });
+    await user.click(row());
+    let split = await screen.findByRole("dialog", { name: "Split" });
+    const done = () => within(split).getByRole("button", { name: "Done" });
+    // All mine needs no total.
+    expect(done()).toBeEnabled();
+    expect(within(split).getByText("Enter the amount to see each share.")).toBeInTheDocument();
+    for (const mode of ["Amount", "Percent"]) {
+      await user.click(within(split).getByRole("radio", { name: mode }));
+      await user.clear(within(split).getByLabelText(mode === "Amount" ? "Your share" : "Your percentage"));
+      await user.type(within(split).getByLabelText(mode === "Amount" ? "Your share" : "Your percentage"), "10");
+      expect(done()).toBeDisabled();
+      expect(done()).toHaveAccessibleDescription("Enter the amount first. Without it, only All mine or a number of people can be set.");
+    }
+    // A head count does not need one either, as long as it is a count.
+    await user.click(within(split).getByRole("radio", { name: "Equally" }));
+    await user.click(within(split).getByRole("button", { name: "More people" }));
+    expect(within(split).getByLabelText("People, including you")).toHaveValue("3");
+    expect(done()).toBeEnabled();
+    await user.clear(within(split).getByLabelText("People, including you"));
+    expect(done()).toBeDisabled();
+    expect(done()).toHaveAccessibleDescription("Split between 2 and 100 people.");
+
+    // Cancel (and Esc) leave the form as it was.
+    await user.click(within(split).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog", { name: "Split" })).not.toBeInTheDocument();
+    expect(row()).toHaveTextContent("Just me");
+    expect(row()).toHaveFocus();
+
+    await user.click(row());
+    split = await screen.findByRole("dialog", { name: "Split" });
+    await user.click(within(split).getByRole("radio", { name: "Equally" }));
+    await user.click(within(split).getByRole("button", { name: "More people" }));
+    await user.keyboard("{Escape}");
+    expect(row()).toHaveTextContent("Just me");
+    // The entry form stays open behind it.
+    expect(screen.getByRole("form", { name: "New entry" })).toBeInTheDocument();
+
+    await user.click(row());
+    split = await screen.findByRole("dialog", { name: "Split" });
+    await user.click(within(split).getByRole("radio", { name: "Equally" }));
+    await user.click(within(split).getByRole("button", { name: "More people" }));
+    await user.click(done());
+    expect(row()).toHaveTextContent("3 ways");
+    await fill(user, form, { amount: "90", title: "Dinner" });
+    expect(row()).toHaveTextContent("3 ways · $30.00 yours");
   });
 
   it("saves with Ctrl+Enter, and a second press while saving adds nothing twice", async () => {

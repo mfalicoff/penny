@@ -651,27 +651,7 @@
   margin-top: -6px;
 }
 
-/* ---------- split ---------- */
-.entry-split {
-  display: grid;
-  gap: 12px;
-}
-
-.entry-split__field {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 56px;
-  padding: 0 16px;
-  border-radius: 16px;
-  background: var(--pk-surface-2);
-}
-
-.entry-split__field label {
-  flex: 1;
-  min-width: 0;
-}
-
+/* ---------- the people stepper (the Split page, `inbox.css`) ---------- */
 .entry-stepper {
   display: flex;
   align-items: center;
@@ -698,8 +678,7 @@
   cursor: default;
 }
 
-.entry-stepper input,
-.entry-split__input input {
+.entry-stepper input {
   width: 3ch;
   padding: 0;
   border: 0;
@@ -710,43 +689,6 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
-}
-
-.entry-split__input {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.entry-split__input input {
-  width: 6ch;
-  font-weight: 600;
-  text-align: end;
-}
-
-.entry-share {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 18px;
-  border-radius: var(--pk-r-card);
-  background: var(--pk-surface);
-  box-shadow: 0 0 0 0.5px var(--pk-separator);
-  text-align: center;
-}
-
-.entry-share__amount {
-  font-size: 2.75rem;
-  font-weight: 700;
-  letter-spacing: -0.04em;
-}
-
-.entry-share .note {
-  max-width: 34ch;
-  margin: 2px 0 0;
-  font-size: 0.875rem;
 }
 
 /* ---------- more details (phones), note, receipt ---------- */

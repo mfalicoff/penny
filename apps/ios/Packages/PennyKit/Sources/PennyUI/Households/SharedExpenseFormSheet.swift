@@ -21,13 +21,7 @@ enum SharedFormText {
         return draft.receipt?.id != linked
     }
 
-    static func frequency(_ frequency: RecurrenceFrequency) -> String {
-        switch frequency {
-        case .weekly: "Weekly"
-        case .monthly: "Monthly"
-        case .yearly: "Yearly"
-        }
-    }
+    static func frequency(_ frequency: RecurrenceFrequency) -> String { RepeatPicker.title(frequency) }
 }
 
 /// Add or edit a shared expense or a repeating one (`iphone-shared-expense-add`, the redesign's
@@ -114,7 +108,7 @@ private enum SharedFormPage: Hashable {
 
 /// Sheets stacked over the shared expense form.
 private enum SharedFormOverlay: String, Identifiable {
-    case date, split, category, household
+    case date, split, category
     /// MAZ-151 phase 2: the currency it was paid in, and its rate.
     case currency, rate
     var id: String { rawValue }
@@ -134,8 +128,12 @@ private struct SharedExpenseForm: View {
     @State private var saved = false
     @State private var discarded = false
     @State private var overlay: SharedFormOverlay?
-    /// The Household sheet's choice, applied once the sheet has gone (`nil` inside: Personal).
+    /// The Split view's state while its sheet is open (`SplitPage`: the Household row and Edit
+    /// shares both open it).
+    @State private var split: SplitModel?
+    /// Its choice of somewhere else, applied once the sheet has gone (`nil` inside: Just me).
     @State private var pendingHousehold: String??
+    @State private var pendingSplit: SplitModel?
     @State private var amountActive = true
     /// The receipt upload (MAZ-256), shared with Receipt, repeat, note.
     @State private var upload: ReceiptUploadModel?
@@ -229,24 +227,29 @@ private struct SharedExpenseForm: View {
                 case .date:
                     EntryDatePickerSheet(date: dateText, today: shell.today)
                 case .split:
-                    SharedSplitSheet(form: form, model: model)
+                    if let split {
+                        let targets = scope.map { isNew ? SplitText.ordered($0.households) : [] } ?? []
+                        NavigationStack {
+                            SplitPage(
+                                split: split, households: targets, showsAddTo: !targets.isEmpty,
+                                subtitle: SplitText.subtitle(
+                                    title: form.draft.title, total: split.amount, currency: split.currency),
+                                twoColumn: false, cancel: { self.overlay = nil },
+                                choose: { id in split.choose(id, seed: splitSeed, shell: shell) },
+                                done: { applySplit(split) })
+                        }
+                        .environment(shell)
+                        .presentationDetents([.large])
+                    }
                 case .category:
                     if let ledger {
                         EntryCategoryPickerSheet(
-                            kind: .expense, selection: categoryId(in: ledger), ledger: ledger,
-                            editCategories: { self.overlay = nil })
+                            kind: .expense, selection: categoryId(in: ledger), ledger: ledger)
                     }
                 case .currency:
                     currencyPicker
                 case .rate:
                     rateSheet
-                case .household:
-                    EntryHouseholdSheet(
-                        households: scope?.households ?? [], current: model.id,
-                        face: shell.accountFace
-                    ) { id in
-                        pendingHousehold = .some(id)
-                    }
                 }
             }
             .confirmationDialog("Keep your changes?", isPresented: $confirmingClose, titleVisibility: .visible) {
@@ -315,7 +318,9 @@ private struct SharedExpenseForm: View {
     }
 
     private var rateSheet: some View {
-        SharedRateSheet(form: form, household: model.currency, published: rateState.published, apply: applyRate)
+        ExchangeRateSheet(
+            subject: ExchangeRateSubject(shared: form.draft, household: model.currency),
+            published: rateState.published, source: rateState.source, lastUsed: nil, apply: applyRate)
     }
 
     /// The published rate replaces an edited one; a typed rate is edited.
@@ -614,7 +619,7 @@ private struct SharedExpenseForm: View {
         VStack(spacing: 0) {
             if let scope, isNew {
                 Button {
-                    overlay = .household
+                    openSplit()
                 } label: {
                     EntryFieldRow("Household", systemImage: "house", value: scope.name(of: model.id))
                 }
@@ -660,7 +665,8 @@ private struct SharedExpenseForm: View {
 
     /// Paid by and Split in the form, as on the card, so the split shows above the keypad: the
     /// members on the expense's date as chips, then the split mode and each member's share.
-    /// Amounts and percentages are typed in the Split sheet (Edit shares).
+    /// Amounts and percentages are typed in the Split view (Edit shares), the same one the
+    /// Household row opens.
     @ViewBuilder private var payerAndSplit: some View {
         let preview = form.draft.preview(participants: participants)
         VStack(alignment: .leading, spacing: 10) {
@@ -713,7 +719,7 @@ private struct SharedExpenseForm: View {
                 }
                 if form.draft.mode != .equal {
                     Button {
-                        overlay = .split
+                        openSplit()
                     } label: {
                         EntryFieldRow("Edit shares", systemImage: "slider.horizontal.3", value: splitValue)
                     }
@@ -821,124 +827,62 @@ private struct SharedExpenseForm: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// After the Household sheet: Personal or another household takes what was typed.
+    /// Opens the Split view on this expense as it stands: its total in the currency paid, this
+    /// household, who paid and the shares.
+    private func openSplit() {
+        let code = form.draft.paidCurrency ?? model.currency
+        let next = SplitModel(
+            amount: form.draft.isForeign ? form.draft.originalAmount : form.draft.totalCents, currency: code)
+        next.adopt(form.draft, household: model)
+        split = next
+        overlay = .split
+    }
+
+    /// What another household's shared expense starts from when it's chosen in the Split view.
+    private var splitSeed: SplitModel.Seed {
+        SplitModel.Seed(
+            date: form.draft.date, category: form.draft.category,
+            title: form.draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
+            accountId: form.draft.payerId == viewerId ? form.draft.accountId : nil,
+            home: ledger?.currency.rawValue ?? model.currency, homeRate: nil)
+    }
+
+    /// Done in the Split view: this household keeps who paid and the shares; Just me or another
+    /// household takes the expense once the sheet has gone (`applyHousehold`).
+    private func applySplit(_ split: SplitModel) {
+        if split.target == model.id, let next = split.householdDraft {
+            if next.payerId != form.draft.payerId { form.draft.choosePayer(next.payerId, viewerId: viewerId) }
+            form.draft.mode = next.mode
+            form.draft.exactTexts = next.exactTexts
+            form.draft.percentTexts = next.percentTexts
+        } else if scope != nil, isNew {
+            pendingHousehold = .some(split.target)
+            pendingSplit = split
+        }
+        overlay = nil
+    }
+
+    /// After the Split sheet: Just me or another household takes what was typed, with the split
+    /// chosen for it.
     private func applyHousehold() {
+        split = nil
         guard let choice = pendingHousehold else { return }
         pendingHousehold = nil
+        let chosen = pendingSplit
+        pendingSplit = nil
         guard let scope, choice != model.id else { return }
         discarded = true
         form.discardDraft()
-        scope.choose(choice, EntryHandoff(form.draft, viewerId: viewerId))
+        var handoff = EntryHandoff(form.draft, viewerId: viewerId)
+        if choice == nil, let chosen {
+            handoff.personal = EntryHandoff.PersonalSplit(mode: chosen.personalSplit, input: chosen.personalShareInput)
+        } else {
+            handoff.shared = chosen?.householdDraft
+        }
+        scope.choose(choice, handoff)
     }
 }
 
-/// Split: equally, by amount or by percent, with each member's share and yours.
-private struct SharedSplitSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Bindable var form: SharedExpenseFormModel
-    let model: HouseholdModel
-
-    private var participants: [WireHouseholdMember] { form.participants }
-    private var locked: Bool { form.draft.isPaidExpense }
-
-    var body: some View {
-        let preview = form.draft.preview(participants: participants)
-        NavigationStack {
-            Form {
-                Section {
-                    Picker(
-                        "Split",
-                        selection: Binding(
-                            get: { form.draft.mode }, set: { form.draft.switchMode($0, participants: participants) })
-                    ) {
-                        Text("Equally").tag(SharedSplitMode.equal)
-                        Text("Amounts").tag(SharedSplitMode.exact)
-                        Text("Percent").tag(SharedSplitMode.percent)
-                    }
-                    .pickerStyle(.segmented)
-                    .disabled(locked)
-                    .accessibilityIdentifier("sharedForm.mode")
-                    ForEach(participants) { member in
-                        splitRow(member, preview: preview)
-                            .accessibilityIdentifier("sharedForm.split.\(member.userId)")
-                    }
-                    HStack {
-                        Text("Your share · counts in your spending").font(.subheadline.weight(.semibold))
-                        Spacer()
-                        if let share = form.viewerShare {
-                            MoneyText(share, meaning: .expense, currency: model.currency)
-                        } else {
-                            Text("—").foregroundStyle(PennyColor.secondaryLabel)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                } footer: {
-                    if case .failure(let problem) = preview, form.draft.totalCents != nil {
-                        Text(problem.message(money: HouseholdText.money(model.currency)))
-                    } else {
-                        Text(
-                            "Only your share counts in your spending. Splits include the members on the expense's "
-                                + "date; the server rounds leftover cents the same way.")
-                    }
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .background(PennyColor.background)
-            .navigationTitle("Split")
-            .toolbarTitleDisplayModeInline()
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", systemImage: "checkmark") { dismiss() }
-                }
-            }
-            .pennySolidBars()
-        }
-        .presentationDetents([.large])
-    }
-
-    @ViewBuilder
-    private func splitRow(_ member: WireHouseholdMember, preview: Result<[SharedShare], SharedExpenseDraft.Problem>)
-        -> some View
-    {
-        let share = (try? preview.get())?.first { $0.userId == member.userId }?.amountCents
-        HStack(spacing: 12) {
-            Monogram(face: model.people.face(member.userId))
-            Text(model.people.name(member.userId))
-            Spacer(minLength: 8)
-            switch form.draft.mode {
-            case .equal:
-                Text(share.map { MoneyFormat.amount($0, currency: model.currency) } ?? "—")
-                    .monospacedDigit()
-            case .exact:
-                TextField("0.00", text: binding(\.exactTexts, member.userId))
-                    .amountEntry()
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 120)
-                    .disabled(locked)
-                    .accessibilityLabel("\(model.people.name(member.userId))'s share")
-            case .percent:
-                TextField("0", text: binding(\.percentTexts, member.userId))
-                    .amountEntry()
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: 80)
-                    .disabled(locked)
-                    .accessibilityLabel("\(model.people.name(member.userId))'s percentage")
-                Text("%").foregroundStyle(PennyColor.secondaryLabel)
-                Text(share.map { MoneyFormat.amount($0, currency: model.currency) } ?? "")
-                    .font(.footnote.monospacedDigit()).foregroundStyle(PennyColor.secondaryLabel)
-            }
-        }
-        .frame(minHeight: Metrics.minTouchTarget)
-    }
-
-    private func binding(_ path: WritableKeyPath<SharedExpenseDraft, [String: String]>, _ id: String)
-        -> Binding<String>
-    {
-        Binding(get: { form.draft[keyPath: path][id] ?? "" }, set: { form.draft[keyPath: path][id] = $0 })
-    }
-}
-
-/// Repeat, Active (a repeating expense) and Note, behind the form's last row as in Add entry.
 private struct SharedDetailsPage: View {
     @Bindable var form: SharedExpenseFormModel
     /// The form's receipt upload: it outlives this page, so going back keeps it running.
@@ -954,19 +898,17 @@ private struct SharedDetailsPage: View {
             }
             if form.draft.original == nil || form.draft.isEditingRule {
                 Section {
-                    Picker("Repeat", selection: $form.draft.repeats) {
-                        if form.draft.original == nil { Text("Never").tag(RecurrenceFrequency?.none) }
-                        ForEach(RecurrenceFrequency.allCases, id: \.self) { frequency in
-                            Text(SharedFormText.frequency(frequency)).tag(RecurrenceFrequency?.some(frequency))
-                        }
-                    }
-                    // MAZ-151 phase 2: repeating expenses stay in the household's currency.
-                    .disabled(form.draft.isForeign)
-                    .accessibilityIdentifier("sharedForm.repeat")
+                    RepeatPicker(selection: $form.draft.repeats, offersNever: form.draft.original == nil)
+                        .pickerStyle(.segmented)
+                        // MAZ-151 phase 2: repeating expenses stay in the household's currency.
+                        .disabled(form.draft.isForeign)
+                        .accessibilityIdentifier("sharedForm.repeat")
                     if form.draft.isEditingRule {
                         Toggle("Active", isOn: $form.draft.active)
                             .accessibilityIdentifier("sharedForm.active")
                     }
+                } header: {
+                    Text("Repeat").cardSectionHeader()
                 } footer: {
                     if form.draft.isForeign {
                         Text(
@@ -976,12 +918,17 @@ private struct SharedDetailsPage: View {
                         Text(
                             "A repeating expense is added on each date, split among the members active that day; "
                                 + "when the members change, it's split equally.")
+                    } else {
+                        // The words under Repeat in Add entry and the Inbox.
+                        Text("Repeating creates a schedule you can pause in Recurring.")
                     }
                 }
             }
-            Section {
-                TextField("Note", text: $form.draft.note, axis: .vertical)
+            CardSection("Note") {
+                TextField("Anything you'd like to remember", text: $form.draft.note, axis: .vertical)
+                    .lineLimit(3...8)
                     .focused($noteFocused)
+                    .accessibilityLabel("Note")
                     .accessibilityIdentifier("sharedForm.note")
             }
         }

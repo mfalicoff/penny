@@ -1130,6 +1130,129 @@ button.purchase-row__main {
   font-size: 0.8125rem;
 }
 
+/*
+ * The entry forms' Split view (`SplitDialog`): the same page in a dialog over the form, on the
+ * sheet background so its menus and fields read as they do in the purchase dialog's column.
+ */
+
+.split-dialog__body {
+  display: grid;
+  gap: 0;
+  min-width: min(420px, 100%);
+}
+
+/* Add to as the cards list it (iphone-split, iphone-household-picker): one group, a check on the choice. */
+
+.split-targets {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+}
+
+.split-targets__legend {
+  padding: 0 0 6px;
+  color: var(--pk-label-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.split-targets__list,
+.split-dialog__body .purchase-split__method + .purchase-split__row {
+  border-radius: 14px;
+  background: var(--pk-surface);
+  overflow: hidden;
+}
+
+.split-dialog__body .purchase-split__method + .purchase-split__row {
+  margin-top: 10px;
+  padding-inline: 14px;
+  border-top: 0;
+}
+
+.split-targets__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+
+.split-targets__row + .split-targets__row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 56px;
+  border-top: 0.5px solid var(--pk-separator);
+}
+
+.split-targets__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.split-targets__row:has(.split-targets__input:focus-visible) {
+  outline: 2px solid var(--pk-tint);
+  outline-offset: -2px;
+}
+
+.split-targets__tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--pk-fill);
+}
+
+.split-targets__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+}
+
+.split-targets__text small {
+  display: block;
+  margin-top: 1px;
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+}
+
+.split-targets__check {
+  display: none;
+  flex: none;
+  color: var(--pk-tint);
+}
+
+.split-targets__input:checked ~ .split-targets__check {
+  display: block;
+}
+
+.split-dialog .pk-dialog__titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.split-dialog .pk-dialog__sub {
+  margin: 1px 0 0;
+  color: var(--pk-label-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.split-dialog__body > .form-error {
+  margin: 12px 0 0;
+}
+
 /* Done (card web-capture-added): where each purchase went. */
 
 .purchase-went {

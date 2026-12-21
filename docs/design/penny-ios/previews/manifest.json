@@ -1799,7 +1799,7 @@
     {
       "id": "iphone-household-picker",
       "source": "docs/design/penny-ios/iphone/household-picker.html",
-      "sourceSha256": "13343c2bdf04a792756d71ced3dbcd485d338e025635b7284fd01a36f17a6522",
+      "sourceSha256": "78dfec76b6453b24be980a988324207e241a7f11aec174dad17bd0e765b016db",
       "viewport": {
         "w": 482,
         "h": 954
@@ -1808,12 +1808,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-household-picker.light.png",
-          "sha256": "9854b69f5eb169baa6fb677c4db8fc4ec7fec31b6d9b280c13d69fbfc105a4f1"
+          "sha256": "f5267df3d97899961258cabb8c82ba4e316abd61cf839950922dc4f579390710"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-household-picker.dark.png",
-          "sha256": "5e025ebe74af1eec06fe690d8cbf853ec9b4db968d3cc45336f96ca6861061ef"
+          "sha256": "fcfe1224da67e64eae0c6bd9d9245dd2513959cf40a73417cc629a9324a772a0"
         }
       ]
     },
@@ -3726,7 +3726,7 @@
     {
       "id": "iphone-split",
       "source": "docs/design/penny-ios/iphone/split.html",
-      "sourceSha256": "041240854898aa74b11330d441b9a03713e73ed7a972ff94f3febbfdce14aad5",
+      "sourceSha256": "6d3c153668e3a05ea7332185dccdffd01397f662bd9b05c937abb80c7133850a",
       "viewport": {
         "w": 482,
         "h": 954
@@ -3735,12 +3735,12 @@
         {
           "appearance": "light",
           "file": "previews/iphone-split.light.png",
-          "sha256": "66db9b1de151a0e48288c1201502db7a72956f5daab2175abc35c2505934796e"
+          "sha256": "eda18964f964cf16302a4bb04550c897e913963423aef462effe2bbc2d5ca6f3"
         },
         {
           "appearance": "dark",
           "file": "previews/iphone-split.dark.png",
-          "sha256": "0f8cfa0c286de28e5b201ade7f9748497083306a9d719f3a85da5ba0b51f70fa"
+          "sha256": "94447f81790b144b18c9a06c6d25aa80de61d7880313183b95bdb2bd333cfd7d"
         }
       ]
     },

@@ -1,16 +1,20 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
+import { useQueries } from "@tanstack/react-query";
+import { householdDetailQuery } from "../../api/households";
+import { useAccountEmail } from "../../auth/account";
 import type { Household, HouseholdMember, SplitMode } from "../../api/schemas";
 import { Avatar, ChoiceGroup, cx } from "../../design/controls";
 import { Icon, type IconName } from "../../design/Icon";
 import type { ShareMode } from "../entries/model";
 import { amountPlaceholder } from "../entries/EntryParts";
-import { memberName } from "../households/model";
+import { findMe, isCurrent, memberName, shortRange } from "../households/model";
 import { assignedText, offText, personalNote, type SharedSplit, type SharesPreview } from "./split";
 
 /**
- * The purchase dialog's Split page (cards `web-capture-split-shares`, `web-capture-split-personal`):
- * in the dialog's right column, where the purchase goes (Just me, a household or a shared trip,
+ * The Split page (cards `web-capture-split-shares`, `web-capture-split-personal`), driven by
+ * `useSplit`: in the purchase dialog's right column and in the entry forms' Split view
+ * (`SplitDialog`), where the purchase goes (Just me, a household or a shared trip,
  * each with its people and currency), who paid, and how it's split. Shares are typed in the
  * currency the purchase was paid in. Under Just me, the entry form's personal split.
  */
@@ -63,7 +67,16 @@ export function SplitPage({
   personal,
   canShare,
   symbol,
+  hideTarget = false,
+  listTarget = false,
+  emptyNote,
 }: {
+  /** "Add to" as a list of every choice with a check on the chosen one (cards `iphone-split`, `iphone-household-picker`), not a menu. */
+  listTarget?: boolean;
+  /** Leave "Add to" out: the expense can only be personal (an edit, a personal trip, no households). */
+  hideTarget?: boolean;
+  /** Said under the split while there is no amount to work the shares out from. */
+  emptyNote?: string;
   /** The purchase currency's symbol, shown in the amount fields ("$"). */
   symbol: string;
   choices: Household[];
@@ -134,9 +147,66 @@ export function SplitPage({
 
   return (
     <div className="purchase-split">
-      {addTo}
+      {hideTarget ? null : listTarget ? <TargetList choices={canShare ? choices : []} targetId={targetId} onTarget={onTarget} /> : addTo}
       {shared ? <SharedPage shared={shared} ids={ids} code={code} symbol={symbol} total={total} money={money} /> : <PersonalPage personal={personal} ids={ids} code={code} total={total} money={money} homeMoney={homeMoney} />}
+      {total === null && emptyNote ? <p className="purchase-split__note">{emptyNote}</p> : null}
     </div>
+  );
+}
+
+const listText = (names: string[]) => (names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1] ?? ""}`);
+
+/** "Add to" as the cards list it: Just me, each household ("Household · You and Jo · CAD") and each shared trip ("Shared trip · Nov 12–19 · 4 people · EUR"). */
+function TargetList({ choices, targetId, onTarget }: { choices: Household[]; targetId: string | null; onTarget: (id: string | null) => void }) {
+  const email = useAccountEmail();
+  const name = useId();
+  const homes = choices.filter((choice) => !choice.trip);
+  // The households' people, for their names; until they load, "You and 1 other".
+  const details = useQueries({ queries: homes.map((choice) => householdDetailQuery(email, choice.id)) });
+  const detailOf = (choice: Household): string => {
+    if (choice.trip) return `Shared trip · ${shortRange(choice.trip.startDate, choice.trip.endDate)} · ${peopleText(choice.memberCount)} · ${choice.currency}`;
+    const members = details[homes.indexOf(choice)]?.data?.members.filter(isCurrent);
+    const me = members ? findMe(members, email) : undefined;
+    const others = members && me ? members.filter((member) => member.userId !== me.userId).map((member) => memberName(member).split(" ")[0] ?? "") : null;
+    const count = others ? others.length : choice.memberCount - 1;
+    const people = count < 1 ? "Just you" : others ? listText(["You", ...others]) : `You and ${String(count)} ${count === 1 ? "other" : "others"}`;
+    return `Household · ${people} · ${choice.currency}`;
+  };
+  const rows: { id: string | null; icon: IconName; title: string; detail: string }[] = [
+    { id: null, icon: "person-add", title: "Just me", detail: "Only in your spending" },
+    // Households, then shared trips, as the menu groups them.
+    ...[...homes, ...choices.filter((choice) => choice.trip)].map((choice) => ({ id: choice.id, icon: choice.trip ? ("airplane" as const) : ("people" as const), title: choice.name, detail: detailOf(choice) })),
+  ];
+  return (
+    <fieldset className="split-targets">
+      <legend className="split-targets__legend">Add to</legend>
+      <div className="split-targets__list">
+        {rows.map((row) => (
+          <label key={row.id ?? ""} className="split-targets__row">
+            <input
+              type="radio"
+              className="split-targets__input"
+              name={name}
+              value={row.id ?? ""}
+              checked={row.id === targetId}
+              onChange={() => {
+                onTarget(row.id);
+              }}
+            />
+            <span className="split-targets__tile" aria-hidden="true">
+              <Icon name={row.icon} size={18} weight={40} />
+            </span>
+            <span className="split-targets__text">
+              {row.title}{" "}
+              <small>{row.detail}</small>
+            </span>
+            <span className="split-targets__check" aria-hidden="true">
+              <Icon name="checkmark" size={20} weight={48} />
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -283,7 +353,7 @@ function PersonalPage({
   homeMoney,
 }: {
   personal: PersonalTarget;
-  ids: { share: string };
+  ids: { share: string; status: string };
   code: string;
   total: number | null;
   money: (amount: number) => string;
@@ -302,7 +372,7 @@ function PersonalPage({
           <button type="button" aria-label="Fewer people" disabled={peopleCount(input) <= 2} onClick={() => { personal.onInput(String(Math.max(2, peopleCount(input) - 1))); }}>
             −
           </button>
-          <input id={ids.share} className="pk-num" inputMode="numeric" autoComplete="off" value={input} aria-invalid={personal.error ? true : undefined} onChange={(event) => { personal.onInput(event.currentTarget.value); }} />
+          <input id={ids.share} className="pk-num" inputMode="numeric" autoComplete="off" value={input} aria-invalid={personal.error ? true : undefined} aria-describedby={personal.error ? ids.status : undefined} onChange={(event) => { personal.onInput(event.currentTarget.value); }} />
           <button type="button" aria-label="More people" disabled={peopleCount(input) >= 100} onClick={() => { personal.onInput(String(Math.min(100, peopleCount(input) + 1))); }}>
             +
           </button>
@@ -316,7 +386,7 @@ function PersonalPage({
           {mode === "amount" ? "Your share" : "Your percentage"}
         </label>
         <span className={cx("purchase-split__field", mode === "percent" && "purchase-split__field--percent")}>
-          <input id={ids.share} className="pk-num" inputMode="decimal" autoComplete="off" placeholder={mode === "amount" ? amountPlaceholder(code) : "50"} value={input} aria-invalid={personal.error ? true : undefined} onChange={(event) => { personal.onInput(event.currentTarget.value); }} />
+          <input id={ids.share} className="pk-num" inputMode="decimal" autoComplete="off" placeholder={mode === "amount" ? amountPlaceholder(code) : "50"} value={input} aria-invalid={personal.error ? true : undefined} aria-describedby={personal.error ? ids.status : undefined} onChange={(event) => { personal.onInput(event.currentTarget.value); }} />
           {mode === "percent" ? <span aria-hidden="true">%</span> : null}
         </span>
       </div>
@@ -339,7 +409,11 @@ function PersonalPage({
         />
       </div>
       {field}
-      {personal.error ? <p className="form-error">{personal.error}</p> : null}
+      {personal.error ? (
+        <p id={ids.status} className="form-error">
+          {personal.error}
+        </p>
+      ) : null}
       {personal.share !== null ? <YourShare amount={homeMoney(personal.share)} /> : null}
       {total !== null ? <p className="purchase-split__note">{personalNote(mode, people, money(total))}</p> : null}
     </>

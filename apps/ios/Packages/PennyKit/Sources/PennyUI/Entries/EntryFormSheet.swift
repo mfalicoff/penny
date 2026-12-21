@@ -15,9 +15,10 @@ import SwiftUI
 /// sheet replaced by something else (a deep link, Settings) keeps the draft on the shell's
 /// shelf and restores it next time.
 ///
-/// Household: a new expense can go to a household or shared trip instead. The same sheet then
-/// shows the shared expense form, laid out the same way, with what was typed carried over
-/// (`EntryHandoff`); choosing Personal brings it back.
+/// Split: the Split row opens the one Split view (`SplitPage`), as the Inbox's purchase sheet
+/// does. A new expense can go to a household or shared trip there instead (Add to). The same sheet
+/// then shows the shared expense form, laid out the same way, with what was typed and the split
+/// chosen carried over (`EntryHandoff`); choosing Just me brings it back.
 struct EntryFormSheet: View {
     @Environment(ShellModel.self) private var shell
     @Environment(\.dismiss) private var dismiss
@@ -115,7 +116,7 @@ enum EntryFormPage: Hashable {
 
 /// Sheets stacked over the entry form.
 enum EntryFormOverlay: String, Identifiable {
-    case date, split, category, household
+    case date, split, category
     /// MAZ-151: the currency picker and the Exchange rate sheet.
     case currency, rate
     var id: String { rawValue }
@@ -129,11 +130,15 @@ private struct EntryForm: View {
     let ledger: Ledger
     /// What was typed in the shared form before Personal was chosen.
     var handoff: EntryHandoff?
-    /// Add entry's Household choice (new entries only).
+    /// Where a new expense can go besides the personal ledger (new entries only).
     var scope: EntryScope?
 
     @State private var model: EntryFormModel?
-    /// The household picked in the Household sheet, applied once the sheet has gone.
+    /// The Split view's state while its sheet is open, and the household split it ended on.
+    @State private var split: SplitModel?
+    @State private var pendingShared: SharedExpenseDraft?
+    /// The household picked in the Split view (or a shared trip under Trip), applied once the
+    /// sheet has gone.
     @State private var pendingHousehold: String??
     /// The receipt upload (MAZ-78). Owned by the form so it survives leaving More details; it
     /// is cancelled when the form closes.
@@ -412,7 +417,7 @@ private struct EntryForm: View {
                             pendingHousehold = .some(id)
                             applyHousehold(model)
                         },
-                        chooseHousehold: offersHousehold(model) ? { overlay = .household } : nil,
+                        chooseHousehold: offersHousehold(model) ? { openSplit(model) } : nil,
                         save: { save(model) })
                 }
             }
@@ -422,12 +427,23 @@ private struct EntryForm: View {
             case .date:
                 EntryDatePickerSheet(date: $model.editor.draft.date, today: shell.today)
             case .split:
-                EntrySplitSheet(
-                    draft: $model.editor.draft, currency: model.draft.currency ?? ledger.currency.rawValue)
+                if let split {
+                    let targets = splitTargets(model)
+                    NavigationStack {
+                        SplitPage(
+                            split: split, households: targets, showsAddTo: !targets.isEmpty,
+                            subtitle: SplitText.subtitle(
+                                title: draft.title, total: split.amount, currency: split.currency),
+                            twoColumn: false, cancel: { self.overlay = nil },
+                            choose: { id in split.choose(id, seed: splitSeed(model), shell: shell) },
+                            done: { applySplit(split, model: model) })
+                    }
+                    .environment(shell)
+                    .presentationDetents([.large])
+                }
             case .category:
                 EntryCategoryPickerSheet(
-                    kind: draft.kind, selection: $model.editor.draft.categoryId, ledger: ledger,
-                    editCategories: { editCategories() })
+                    kind: draft.kind, selection: $model.editor.draft.categoryId, ledger: ledger)
             case .currency:
                 CurrencyPickerSheet(
                     selection: draft.currency ?? ledger.currency.rawValue, home: ledger.currency.rawValue,
@@ -440,7 +456,8 @@ private struct EntryForm: View {
                 .tripNote(draft.tripId.flatMap(ledger.trip(id:)).map { "\($0.name)'s currency" })
             case .rate:
                 ExchangeRateSheet(
-                    draft: draft, home: ledger.currency, published: rateState.published, source: rateState.source,
+                    subject: ExchangeRateSubject(entry: draft, home: ledger.currency),
+                    published: rateState.published, source: rateState.source,
                     lastUsed: draft.currency.flatMap(CurrencyUsage(ledger).lastRate)
                 ) { choice in
                     withAnimation(.snappy) {
@@ -448,13 +465,6 @@ private struct EntryForm: View {
                         if choice.status != .edited { model.editor.draft.rateStatus = nil }
                         model.editor.draft.applyRate(choice)
                     }
-                }
-            case .household:
-                EntryHouseholdSheet(
-                    households: scope?.households ?? [], current: nil,
-                    face: shell.accountFace
-                ) { id in
-                    pendingHousehold = .some(id)
                 }
             }
         }
@@ -653,7 +663,7 @@ private struct EntryForm: View {
             if expense {
                 EntryFieldRow.divider
                 Button {
-                    overlay = .split
+                    openSplit(model)
                 } label: {
                     EntryFieldRow(
                         "Split", systemImage: "person.2", value: splitValue(draft, currency: currency),
@@ -672,7 +682,7 @@ private struct EntryForm: View {
                 // After Trip, as on `ipad-add-entry` (MAZ-277).
                 if offersHousehold(model) {
                     EntryFieldRow.divider
-                    householdRow(height: height)
+                    householdRow(model, height: height)
                 }
                 EntryFieldRow.divider
                 NavigationLink(value: EntryFormPage.details) {
@@ -706,12 +716,7 @@ private struct EntryForm: View {
         @Bindable var model = model
         if model.editor.isNew {
             Menu {
-                Picker("Repeat", selection: $model.editor.draft.frequency) {
-                    Text("Never").tag(RecurrenceFrequency?.none)
-                    Text("Weekly").tag(RecurrenceFrequency?.some(.weekly))
-                    Text("Monthly").tag(RecurrenceFrequency?.some(.monthly))
-                    Text("Yearly").tag(RecurrenceFrequency?.some(.yearly))
-                }
+                RepeatPicker(selection: $model.editor.draft.frequency)
             } label: {
                 EntryFieldRow(
                     "Repeat", systemImage: "repeat",
@@ -758,10 +763,11 @@ private struct EntryForm: View {
     }
 
     /// Household: Personal, or a household or shared trip to split a new expense with. On iPad it
-    /// follows Trip in the details; on iPhone it is in More details (`iphone-entry-extras`).
-    private func householdRow(height: Double) -> some View {
+    /// follows Trip in the details; on iPhone it is in More details (`iphone-entry-extras`). It
+    /// opens the Split view, as the Split row does: where it goes is chosen under Add to.
+    private func householdRow(_ model: EntryFormModel, height: Double) -> some View {
         Button {
-            overlay = .household
+            openSplit(model)
         } label: {
             EntryFieldRow("Household", systemImage: "house", value: "Personal", chevron: true, height: height)
         }
@@ -815,21 +821,70 @@ private struct EntryForm: View {
     }
 
     /// The shared trips More details › Trip offers a new expense (MAZ-180), newest first. Like
-    /// the Household row, only while adding, with the households read.
+    /// Split's Add to, only while adding, with the households read.
     private func sharedTrips(_ model: EntryFormModel) -> [WireHousehold] {
         guard let scope, model.editor.isNew, model.draft.kind == .expense else { return [] }
         return scope.sharedTrips
     }
 
-    /// After the Household sheet: a household hands what was typed to the shared form. Nothing
-    /// is kept here, so the draft can't come back as a second copy.
+    /// After the Split sheet: a household hands what was typed, and the split chosen there, to the
+    /// shared form. Nothing is kept here, so the draft can't come back as a second copy.
     private func applyHousehold(_ model: EntryFormModel) {
+        split = nil
         guard let choice = pendingHousehold else { return }
         pendingHousehold = nil
+        let shared = pendingShared
+        pendingShared = nil
         guard let id = choice, let scope else { return }
         closing = true
         shell.drafts.discard(mode)
-        scope.choose(id, EntryHandoff(model.draft, ledger: ledger))
+        var handoff = EntryHandoff(model.draft, ledger: ledger)
+        handoff.shared = shared
+        scope.choose(id, handoff)
+    }
+
+    /// The households and shared trips Split's Add to offers: none for an edit, income, an
+    /// expense on a personal trip, or an account without households.
+    private func splitTargets(_ model: EntryFormModel) -> [WireHousehold] {
+        guard offersHousehold(model), let scope else { return [] }
+        return SplitText.ordered(scope.households)
+    }
+
+    /// Opens the Split view on the draft as it stands: its total in the currency typed, and the
+    /// personal split it has.
+    private func openSplit(_ model: EntryFormModel) {
+        let draft = model.draft
+        let code = draft.currency ?? ledger.currency.rawValue
+        let next = SplitModel(amount: try? Currencies.parseAmount(draft.amount, currency: code), currency: code)
+        next.setPersonal(draft.split, input: draft.shareInput)
+        split = next
+        overlay = .split
+    }
+
+    /// What a household's shared expense starts from when it's chosen in the Split view.
+    private func splitSeed(_ model: EntryFormModel) -> SplitModel.Seed {
+        let draft = model.draft
+        return SplitModel.Seed(
+            date: CalendarDate.ledgerDate(draft.date) ?? shell.today,
+            category: ledger.category(id: draft.categoryId).map(WireSharedCategory.init) ?? .other,
+            title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines), accountId: draft.accountId,
+            home: ledger.currency.rawValue,
+            homeRate: draft.rate.map {
+                RateChoice(rate: $0, status: draft.rateStatus ?? .edited, date: draft.rateDate)
+            })
+    }
+
+    /// Done in the Split view: Just me keeps the split on this draft; a household takes the
+    /// expense once the sheet has gone (`applyHousehold`).
+    private func applySplit(_ split: SplitModel, model: EntryFormModel) {
+        if let id = split.target, let shared = split.householdDraft {
+            pendingHousehold = .some(id)
+            pendingShared = shared
+        } else {
+            model.editor.draft.split = split.personalSplit
+            model.editor.draft.shareInput = split.personalShareInput
+        }
+        overlay = nil
     }
 
     private func splitValue(_ draft: EntryDraft, currency: String) -> String {
@@ -953,15 +1008,6 @@ private struct EntryForm: View {
         closing = discard
         if discard { shell.drafts.discard(mode) }
         dismissSheet()
-    }
-
-    /// Opens Settings › Categories (MAZ-74's page). The draft stays on the shelf and comes
-    /// back the next time this form opens.
-    private func editCategories() {
-        overlay = nil
-        // `navigate` closes this sheet first and opens Settings once it has gone: SwiftUI cannot
-        // present Settings in the same update that dismisses the edit or Add entry sheet.
-        shell.navigate { $0.openSettings(.categories) }
     }
 
     private func dismissSheet() {

@@ -204,11 +204,12 @@ async function draftDinner(dialog: ReturnType<Page["getByRole"]>) {
   await dialog.getByLabel("Amount (CAD)").fill("74.40");
   const split = dialog.getByRole("button", { name: /^Split/ });
   await split.click();
-  await dialog.getByRole("group", { name: "Split" }).getByRole("radio", { name: "Equally" }).check({ force: true });
-  await dialog.getByRole("button", { name: "More people" }).click();
+  // The Split view opens over the form; Done brings the share back to the row.
+  const view = dialog.page().getByRole("dialog", { name: "Split" });
+  await view.getByRole("group", { name: "Split" }).getByRole("radio", { name: "Equally" }).check({ force: true });
+  await view.getByRole("button", { name: "More people" }).click();
+  await view.getByRole("button", { name: "Done" }).click();
   await expect(split).toContainText("$24.80 yours");
-  // Split closes again, as on the cards, and the amount keeps focus.
-  await split.click();
   await dialog.getByLabel("Amount (CAD)").focus();
 }
 
@@ -714,17 +715,16 @@ const cards: Record<string, Card> = {
       await dialog.getByLabel("Amount (CAD)").fill("74.40");
       await dialog.getByLabel("Title").fill("Dinner with friends");
       await dialog.getByRole("button", { name: /^Split/ }).click();
-      const split = dialog.getByRole("group", { name: "Split" });
-      // By keyboard: on a phone the dialog's sticky footer covers the group until it scrolls.
+      const view = p.getByRole("dialog", { name: "Split" });
+      const split = view.getByRole("group", { name: "Split" });
       await split.getByRole("radio", { name: "All mine" }).focus();
       await p.keyboard.press("ArrowRight");
       await expect(split.getByRole("radio", { name: "Equally" })).toBeChecked();
       // The card splits equally between 3 people (as the iOS capture does).
-      await dialog.getByRole("button", { name: "More people" }).click();
-      await expect(dialog.getByRole("status").filter({ hasText: "Your share" })).toContainText("$24.80");
-      await scrollTo(p, split);
+      await view.getByRole("button", { name: "More people" }).click();
+      await expect(view.getByRole("status").filter({ hasText: "Your share" })).toContainText("$24.80");
     },
-    note: "The draft amount and title are typed to match the card ($74.40, Dinner with friends); Split expands inside the form instead of a stacked sheet (MAZ-227).",
+    note: "The draft amount and title are typed to match the card ($74.40, Dinner with friends); Split opens the Split view (the Inbox's Split page) in a dialog over the form.",
   },
   "iphone-category-picker": {
     open: async ({ page: p }) => {
@@ -1020,7 +1020,21 @@ const cards: Record<string, Card> = {
     },
   },
   "iphone-account-picker": { skip: { status: "not-built", note: NATIVE_SELECT("account") } },
-  "iphone-household-picker": { skip: { status: "not-built", note: NATIVE_SELECT("household") } },
+  "iphone-household-picker": {
+    open: async ({ page: p }) => {
+      // The card's draft, All mine: the Household row (under Receipt, repeat, trip on a phone) opens the Split view.
+      const dialog = await addEntry(p);
+      await dialog.getByLabel("Amount (CAD)").fill("74.40");
+      await dialog.getByLabel("Title").fill("Dinner with friends");
+      await dialog.getByRole("button", { name: /^Receipt, repeat, trip/ }).click();
+      await dialog.getByRole("button", { name: /^Household/ }).click();
+      const view = p.getByRole("dialog", { name: "Split" });
+      await expect(view.getByRole("radio", { name: /^Just me/ })).toBeChecked();
+      await expect(view.getByRole("radio", { name: "All mine" })).toBeChecked();
+      await expect(view.getByRole("status").filter({ hasText: "Your share" })).toContainText("$74.40");
+    },
+    note: "The Household row opens the Split view in a dialog over the form, with Cancel and Done in its footer (MAZ-227).",
+  },
   "iphone-edit-entry": { open: ({ page: p }) => editEntry(p) },
   "iphone-shared-expense-detail": { open: (run) => sharedExpense(run) },
   "iphone-join-code": { open: ({ page: p }) => joinWithCode(p) },

@@ -426,13 +426,13 @@ struct EntryFlowTests {
         #expect(EntryText.saveTitle(.income, isNew: false) == "Save")
     }
 
-    @Test("whenSplitting_EntrySplitSheet_ShouldShowTheEntryAndItsTotalUnderTheTitle")
+    @Test("whenSplitting_SplitPage_ShouldShowTheEntryAndItsTotalUnderTheTitle")
     func splitSubtitle() {
         #expect(
-            EntrySplitSheet.subtitle(title: " Dinner with friends ", total: 7440, currency: "CAD").hasPrefix(
+            SplitText.subtitle(title: " Dinner with friends ", total: 7440, currency: "CAD").hasPrefix(
                 "Dinner with friends · "))
-        #expect(EntrySplitSheet.subtitle(title: "", total: nil, currency: "CAD").isEmpty)
-        #expect(EntrySplitSheet.subtitle(title: "Dinner", total: nil, currency: "CAD") == "Dinner")
+        #expect(SplitText.subtitle(title: "", total: nil, currency: "CAD").isEmpty)
+        #expect(SplitText.subtitle(title: "Dinner", total: nil, currency: "CAD") == "Dinner")
     }
 
     @Test("whenTheSplitRowHasAShare_EntryFieldRow_ShouldDrawOnlyTheShareInCopper")

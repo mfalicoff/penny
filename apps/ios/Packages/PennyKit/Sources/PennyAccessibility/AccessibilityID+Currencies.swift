@@ -79,13 +79,13 @@ extension AccessibilityID {
     /// Shared trips and households in several currencies (MAZ-151 phase 2): the trip form's
     /// currency row, the trip page's currencies chip, Exchange rates and amounts (ending in an
     /// expense id or an ISO 4217 code), Balances in a currency with Settle in, a shared expense's
-    /// rate, and the shared expense form's currency, converted amount, Rate row and rate sheet.
+    /// rate, and the shared expense form's currency, converted amount and Rate row (its rate sheet is
+    /// the entry form's, `Currencies.Screen.exchangeRate`).
     public enum SharedCurrencies {
         public enum Screen {
             public static let tripRates = "screen.tripRates"
-            public static let sharedRate = "screen.sharedRate"
 
-            static let all = [tripRates, sharedRate]
+            static let all = [tripRates]
         }
 
         // The trip form.
@@ -112,18 +112,11 @@ extension AccessibilityID {
         public static let formCurrency = "sharedForm.currency"
         public static let formConverted = "sharedForm.converted"
         public static let formRate = "sharedForm.rate"
-        public static let rateField = "sharedRate.field"
-        public static let rateConverted = "sharedRate.converted"
-        public static let rateError = "sharedRate.error"
-        public static let rateDone = "sharedRate.done"
-        public static let rateClose = "sharedRate.close"
-        public static let usePublished = "sharedRate.usePublished"
 
         static let all =
             Screen.all + [
                 tripCurrency, tripCurrencyNote, chip, ratesNote, ratesClose, settleIn, balancesTitle, currencyNote,
-                expenseRate, formCurrency, formConverted, formRate, rateField, rateConverted, rateError, rateDone,
-                rateClose, usePublished,
+                expenseRate, formCurrency, formConverted, formRate,
             ]
         static let prefixes = ["tripPage.amount.", "tripPage.rate.", "household.expense.paid."]
     }
