@@ -7,8 +7,8 @@ public static class ObservabilityImages
     public static readonly PinnedImage Alloy = new(
         "docker.io",
         "grafana/alloy",
-        "v1.22.1",
-        "74a1164f67d9ca7aa08e2d83cbe757bfcc1347376f89b90ac41ab1b668881ee9"
+        "v1.23.0",
+        "b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74"
     );
 
     public static readonly PinnedImage Loki = new(
@@ -28,8 +28,8 @@ public static class ObservabilityImages
     public static readonly PinnedImage Prometheus = new(
         "docker.io",
         "prom/prometheus",
-        "v3.16.0",
-        "e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06"
+        "v3.17.0",
+        "a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c"
     );
 
     public static readonly PinnedImage Grafana = new(
