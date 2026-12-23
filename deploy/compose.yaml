@@ -1,4 +1,4 @@
-# Penny self-hosting stack (MAZ-63): pinned PostgreSQL 18, the .NET API (it migrates
+# Penny self-hosting stack (MAZ-63): pinned PostgreSQL 19, the .NET API (it migrates
 # the database on startup) and the nginx web front end on one origin.
 #
 #   cp .env.example .env   # once: set the origin and secrets (chmod 600)
@@ -21,9 +21,11 @@ name: penny
 services:
   postgres:
     profiles: [bundled-postgres]
-    # PostgreSQL 18.6 with pgvector 0.8.7: the digest pinned in apps/backend/compose.yaml
-    # and DatabaseSchema.Image. Upgrades follow docs/self-hosting/deployment.md#upgrade-postgresql.
-    image: docker.io/pgvector/pgvector:0.8.7-pg18-trixie@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
+    # PostgreSQL 19.0 with pgvector 0.8.7: the digest pinned in apps/backend/compose.yaml
+    # and DatabaseSchema.Image. Upgrades follow docs/self-hosting/operations.md#upgrade-postgresql:
+    # this image refuses to start on a volume that still holds a PostgreSQL 18 cluster. Until
+    # it is upgraded, PENNY_POSTGRES_IMAGE in .env keeps the previous image (18 is supported).
+    image: ${PENNY_POSTGRES_IMAGE:-docker.io/pgvector/pgvector:0.8.7-pg19-trixie@sha256:ace863afa68a13560603dc7366fad0adb4f5ddd0a21c8f06418195f32e03fa08}
     # A statement whose client gave up (a timed-out command whose cancellation wasn't
     # acknowledged closes the socket) stops within a second instead of running on and
     # holding its locks (docs/self-hosting/deployment.md#client-connection-checks).

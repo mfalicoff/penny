@@ -55,7 +55,7 @@ internal static class MaintenanceCommand
                 $"Database migration failed: {MigrationFailure.Describe(error)}"
             );
             Console.Error.WriteLine(
-                "Check connectivity, PostgreSQL 18, the search extensions, schema compatibility, the database user's privileges and the migration lock. No credentials or row values are logged."
+                "Check connectivity, PostgreSQL 18 or 19, the search extensions, schema compatibility, the database user's privileges and the migration lock. No credentials or row values are logged."
             );
             return 1;
         }

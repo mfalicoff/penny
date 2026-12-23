@@ -17,7 +17,7 @@ The `api` container's health check runs `dotnet Penny.Backend.Api.dll health-pro
 | Code | Message starts with | Action |
 | --- | --- | --- |
 | `unavailable` | "Database is unavailable." | PostgreSQL down, unreachable, wrong credentials or TLS: see [database loss](#postgresql-is-down-or-unreachable) |
-| `postgres-version` | "The backend requires PostgreSQL 18." | Point at a PostgreSQL 18 server |
+| `postgres-version` | "The backend requires PostgreSQL 18 or 19." | Point at a PostgreSQL 18 or 19 server |
 | `permissions` | "Database user cannot read compatibility metadata…" | The API's login cannot read schema `penny`: [database privileges](#database-privileges-missing) |
 | `search-extensions` | "Database is missing the pg_trgm or vector extension…" | [Extension missing](#extension-missing) |
 | `schema` | "Database schema is missing or incompatible…" | Restart the API so it migrates, and check its startup log ([migration failed](#migration-failed)); with `Database__MigrateOnStartup=false`, run `migrate`. Or you are running an older build against a newer schema ([rollback](deployment.md#roll-back)) |
@@ -137,7 +137,7 @@ penny exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --sc
 penny exec -T api tar -C /var/lib/penny/receipts -cf - . > "penny-receipts-$stamp.tar"
 ```
 
-For an external PostgreSQL, run `pg_dump` with the PostgreSQL 18 client tools from a host that can reach it, using a password file (`PGPASSFILE`) and `sslmode=verify-full`. Store backups encrypted and off the host; they contain password hashes, sessions and financial data, including the unencrypted text extracted from receipts ([receipt OCR](#receipt-text-ocr)). Do not run `receipts-sweep` between the dump and the file copy.
+For an external PostgreSQL, run `pg_dump` with client tools of the server's major version or newer from a host that can reach it, using a password file (`PGPASSFILE`) and `sslmode=verify-full`. Store backups encrypted and off the host; they contain password hashes, sessions and financial data, including the unencrypted text extracted from receipts ([receipt OCR](#receipt-text-ocr)). Do not run `receipts-sweep` between the dump and the file copy.
 
 The dump restores to its point in time. To lose nothing after it, enable WAL archiving and point-in-time recovery on the database (built into most managed services; for the bundled container use a tool such as pgBackRest or WAL-G against the `penny-postgres` volume) and back up the receipt volume at least as often.
 
@@ -291,7 +291,7 @@ Connection strings are Npgsql key/value strings (`Host=…;Port=…;Database=…
 
 ### Migrations and locks
 
-On startup the API (or `migrate`, with `Database__MigrateOnStartup=false`) takes the session advisory lock `0x50454E4E59`, checks PostgreSQL 18, creates missing extensions when its login may, refuses a database with migrations unknown to the build and applies pending migrations (each in its own transaction). Workers and the HTTP listener start only afterwards. An API that finds the lock held, or the database unreachable, logs `Waiting to migrate the database (migration-lock)` (or `(database)`), followed by the same redacted reason, and retries every 2 seconds for up to 5 minutes, then exits. If a migration seems stuck:
+On startup the API (or `migrate`, with `Database__MigrateOnStartup=false`) takes the session advisory lock `0x50454E4E59`, checks PostgreSQL 18 or 19, creates missing extensions when its login may, refuses a database with migrations unknown to the build and applies pending migrations (each in its own transaction). Workers and the HTTP listener start only afterwards. An API that finds the lock held, or the database unreachable, logs `Waiting to migrate the database (migration-lock)` (or `(database)`), followed by the same redacted reason, and retries every 2 seconds for up to 5 minutes, then exits. If a migration seems stuck:
 
 ```sql
 -- The advisory lock shows as classid 80, objid 1162760793
@@ -314,13 +314,51 @@ To upgrade pgvector within a release: `ALTER EXTENSION vector UPDATE;` after the
 
 ### Managed PostgreSQL hosts
 
-Penny needs PostgreSQL 18, `pg_trgm`, pgvector 0.8+, one login that can create (or owns) the `penny` schema, an administrator that can create both extensions, and session-level advisory locks (no transaction-mode pooler in front of the API). Major cloud providers advertise both extensions on their PostgreSQL services, but support for PostgreSQL 18 and the exact pgvector version varies by provider, region and date. **This has not been verified against any specific managed host.** Before choosing one, create a test database there and check `pg_available_extensions` (above), then run a [restore drill](#restore) against it. Record what you find in your own runbook. On services where the administrator isn't a superuser, extensions are created through the provider's mechanism (often an allow-list parameter followed by `CREATE EXTENSION` as the provided admin role).
+Penny needs PostgreSQL 18 or 19, `pg_trgm`, pgvector 0.8+, one login that can create (or owns) the `penny` schema, an administrator that can create both extensions, and session-level advisory locks (no transaction-mode pooler in front of the API). Major cloud providers advertise both extensions on their PostgreSQL services, but support for these majors and the exact pgvector version varies by provider, region and date. **This has not been verified against any specific managed host.** Before choosing one, create a test database there and check `pg_available_extensions` (above), then run a [restore drill](#restore) against it. Record what you find in your own runbook. On services where the administrator isn't a superuser, extensions are created through the provider's mechanism (often an allow-list parameter followed by `CREATE EXTENSION` as the provided admin role).
+
+### Upgrade PostgreSQL
+
+Moves the bundled container's volume from PostgreSQL 18 to 19 with a dump and restore. The old cluster stays in the volume until you delete it, so the volume needs free space for a second copy of the database. Take a full [backup](#back-up) first and keep `PENNY_POSTGRES_IMAGE` unset.
+
+With the **old** `compose.yaml` still in place, stop the writers, dump, and set the old cluster aside:
+
+```sh
+umask 077
+penny stop web api
+penny exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" --schema=penny --format=custom' > penny-pg18.dump
+penny exec -T postgres pg_restore --list < penny-pg18.dump > /dev/null && echo "dump is readable"
+penny stop postgres
+penny run --rm --no-deps -T --entrypoint sh postgres -c 'mkdir /var/lib/postgresql/old && mv /var/lib/postgresql/18 /var/lib/postgresql/old/18'
+```
+
+Then switch to the new `compose.yaml` and restore into the new, empty cluster:
+
+```sh
+penny up -d --wait postgres
+penny exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" --set=ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA public; CREATE EXTENSION IF NOT EXISTS vector SCHEMA public;"'
+penny exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --no-privileges --exit-on-error' < penny-pg18.dump
+penny exec -T postgres sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c ANALYZE'
+penny up -d --wait
+```
+
+The new cluster has one login, `PENNY_DB_USER` with `PENNY_DB_PASSWORD`; roles you created yourself are not in the dump. Check `/api/ready`, sign in and open a ledger. Once verified, delete the old cluster and the dump:
+
+```sh
+penny exec postgres rm -r /var/lib/postgresql/old
+```
+
+**To go back** before that, run `penny down`, restore the old `compose.yaml` (or set `PENNY_POSTGRES_IMAGE`), and swap the directories; writes accepted on 19 are lost:
+
+```sh
+penny run --rm --no-deps -T --entrypoint sh postgres -c 'cd /var/lib/postgresql && mv 19 old/19 && mv old/18 18'
+penny up -d --wait
+```
 
 ### Version and upgrade policy
 
-- **PostgreSQL major:** 18 only. The startup migration, `migrate` and readiness reject other majors. A Penny release will announce support for a new major; until then, don't upgrade the server's major version.
+- **PostgreSQL major:** 18 or 19; the bundled image runs 19. The startup migration, `migrate` and readiness reject other majors. A Penny release will announce support for a newer major; until then, don't upgrade past 19.
 - **PostgreSQL minor:** the bundled image is pinned by digest and moves only in a Penny release (the release notes say so). On an external server, apply minor releases as your provider recommends; they need no Penny change.
-- **Major upgrade (when supported):** take a backup, run a [restore drill](#restore) on the new major, then either `pg_dump`/`pg_restore` into a new cluster or `pg_upgrade` it. Update `PENNY_DB_*`, start the API (it migrates), and verify readiness. Keep the old cluster read-only until verified.
+- **Major upgrade:** for the bundled container, see [Upgrade PostgreSQL](#upgrade-postgresql). On an external server, take a backup, run a [restore drill](#restore) on the new major, then either `pg_dump`/`pg_restore` into a new cluster or `pg_upgrade` it. Update `PENNY_DB_*`, start the API (it migrates), and verify readiness. Keep the old cluster read-only until verified.
 - **Penny releases:** forward-only. Any v2 release migrates any earlier v2 database, and no release downgrades. Deploy exact image tags and keep the previous tags and the pre-upgrade backup until the new release is verified ([upgrade](deployment.md#upgrade)).
 
 ### Secret rotation

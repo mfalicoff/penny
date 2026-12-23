@@ -24,7 +24,7 @@
             (penny // { default = penny.penny-api; });
         in
         selfHosting // {
-          # PostgreSQL 18 with pgvector for disposable test environments without a container
+          # PostgreSQL 18 (nixos-26.05 has no 19; the backend supports both) with pgvector for disposable test environments without a container
           # runtime (`PENNY_POSTGRES=native`, scripts/test-env). Build it on demand with
           # `nix build .#test-postgres` and point PENNY_POSTGRES_BIN at its bin. Deliberately
           # not in the dev shell: entering the project should not fetch or provide a database.

@@ -30,7 +30,7 @@ npm ci
 npm run dev           # http://localhost:4173, or the next free port
 ```
 
-The dev server forwards `/api/` to `PENNY_API_URL`, which defaults to `http://127.0.0.1:8080`. Vite reads that variable on the Node side, so it never reaches the browser bundle. To work against a disposable real backend (PostgreSQL 18 plus the .NET API, see [test environment](../../docs/reference/test-environment.md)):
+The dev server forwards `/api/` to `PENNY_API_URL`, which defaults to `http://127.0.0.1:8080`. Vite reads that variable on the Node side, so it never reaches the browser bundle. To work against a disposable real backend (PostgreSQL 19 plus the .NET API, see [test environment](../../docs/reference/test-environment.md)):
 
 ```sh
 # From the repository root: start the stack, then export its variables in this shell.
@@ -462,7 +462,7 @@ Every Playwright run serves the production build (`npm run build` first) with `v
 | Suite | Specs | Server | Command |
 | --- | --- | --- | --- |
 | Mocked smoke | `e2e/*.spec.ts` except `*.real.spec.ts` | `/api` and the OIDC provider mocked per test with `page.route`; a free port (`PENNY_E2E_PORT` overrides) | `npm run test:e2e` |
-| Real stack | `e2e/*.real.spec.ts` | The [full-stack test environment](../../docs/reference/test-environment.md): PostgreSQL 18 with pg_trgm and pgvector in a container, a migrated `penny_test_<run id>` database on tmpfs, the .NET API built from this checkout with test controls, and the local OIDC provider; the run's web port (`PENNY_WEB_PORT`), an origin and redirect URI the environment registers | `npm run test:e2e:real` |
+| Real stack | `e2e/*.real.spec.ts` | The [full-stack test environment](../../docs/reference/test-environment.md): PostgreSQL 19 with pg_trgm and pgvector in a container, a migrated `penny_test_<run id>` database on tmpfs, the .NET API built from this checkout with test controls, and the local OIDC provider; the run's web port (`PENNY_WEB_PORT`), an origin and redirect URI the environment registers | `npm run test:e2e:real` |
 
 Mocked specs import `test` and `expect` from `e2e/test.ts`, not `@playwright/test`. Its automatic `mockedApi` fixture does two things for the test's context. It answers any `/api` request no mock in the spec answered with status 599, so nothing reaches `vite preview`'s `/api` proxy (which has no API behind it in mocked runs), and then fails the test with the list of unmocked requests (MAZ-211): mock every endpoint a page calls, including new ones. It also waits after each test until the context's `/api` requests have finished and stayed quiet for 500ms (5s at most), because closing a page drops its routes first and a request sent in that moment, such as the offline store's follow-up ledger sync, would miss the spec's page mocks (MAZ-210). `e2e/mock-guard.spec.ts` checks the guard itself.
 

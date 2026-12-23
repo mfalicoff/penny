@@ -192,7 +192,7 @@ Messages ending in "…" are shortened here; `<household>` is the household's na
 | `health.database_unavailable` | 503 | Database is unavailable. … |
 | `health.disk_space` | 503 | Receipt storage is low on free disk space. … |
 | `health.permissions` | 503 | Database user cannot read compatibility metadata. … |
-| `health.postgres_version` | 503 | The backend requires PostgreSQL 18. |
+| `health.postgres_version` | 503 | The backend requires PostgreSQL 18 or 19. |
 | `health.receipt_storage` | 503 | Receipt storage is not writable. … |
 | `health.schema` | 503 | Database schema is missing or incompatible. … |
 | `health.search_extensions` | 503 | Database is missing the pg_trgm or vector extension. … |

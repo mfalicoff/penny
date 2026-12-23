@@ -19,7 +19,7 @@ public sealed class PointInTimeRecoveryTests(ApiFixture fixture) : SharedExpense
 {
     private const string Base = "/var/lib/postgresql/drill-base";
     private const string Recovered = "/var/lib/postgresql/drill-recovered";
-    private const string PgCtl = "/usr/lib/postgresql/18/bin/pg_ctl";
+    private const string PgCtl = "pg_ctl";
     private const string RestorePoint = "penny-drill";
 
     [Fact]

@@ -10,7 +10,7 @@ public static class SearchSchema
     public const string Trigrams = "pg_trgm";
 
     // Iterative index scans (filtering inside the HNSW scan) arrived in pgvector 0.8.0;
-    // `word_similarity` and `<%` exist in every pg_trgm shipped with PostgreSQL 18.
+    // `word_similarity` and `<%` exist in every pg_trgm shipped with PostgreSQL 18 and 19.
     public static readonly Version MinimumVector = new(0, 8, 0);
     public static readonly Version MinimumTrigrams = new(1, 6);
 }
