@@ -21,15 +21,15 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
-    <PackageVersion Include="MailKit" Version="5.1.1" />
-    <PackageVersion Include="MimeKit" Version="5.1.1" />
-    <PackageVersion Include="HtmlSanitizer" Version="11.0.90" />
+    <PackageVersion Include="MailKit" Version="5.2.1" />
+    <PackageVersion Include="MimeKit" Version="5.2.1" />
+    <PackageVersion Include="HtmlSanitizer" Version="11.0.113" />
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
     <PackageVersion Include="Microsoft.ML.Tokenizers" Version="3.0.0" />
     <PackageVersion Include="Pgvector.EntityFrameworkCore" Version="0.3.0" />
     <PackageVersion Include="System.Numerics.Tensors" Version="11.0.1" />
-    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
-    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.26.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" Version="8.26.0" />
     <!-- Transitive through Microsoft.IdentityModel.Tokens, which asks for 10.0.2: pinned to the
          release that fixes CVE-2026-128145 (GHSA-jhxf-6qff-p2jg). Drop it once IdentityModel depends on a fixed version. -->
     <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
